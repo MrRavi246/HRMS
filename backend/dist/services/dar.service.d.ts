@@ -44,11 +44,11 @@ export declare class DARService {
             createdAt: Date;
             updatedAt: Date;
             employeeCode: string;
-            designation: string;
-            department: string;
             userId: string;
             departmentId: string | null;
+            department: string;
             designationId: string | null;
+            designation: string;
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;
@@ -83,14 +83,14 @@ export declare class DARService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+        rejectionReason: string | null;
         summary: string;
+        submittedAt: Date;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
         challenges: string | null;
         nextDayPlan: string | null;
-        submittedAt: Date;
         reviewedById: string | null;
         reviewedByName: string | null;
         reviewedAt: Date | null;
@@ -109,8 +109,8 @@ export declare class DARService {
         employee: {
             user: {
                 name: string;
-                email: string;
                 phone: string | null;
+                email: string;
                 avatar: string | null;
             };
         } & {
@@ -122,11 +122,11 @@ export declare class DARService {
             createdAt: Date;
             updatedAt: Date;
             employeeCode: string;
-            designation: string;
-            department: string;
             userId: string;
             departmentId: string | null;
+            department: string;
             designationId: string | null;
+            designation: string;
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;
@@ -161,14 +161,14 @@ export declare class DARService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+        rejectionReason: string | null;
         summary: string;
+        submittedAt: Date;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
         challenges: string | null;
         nextDayPlan: string | null;
-        submittedAt: Date;
         reviewedById: string | null;
         reviewedByName: string | null;
         reviewedAt: Date | null;

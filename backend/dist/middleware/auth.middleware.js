@@ -8,8 +8,11 @@ export const authenticate = async (req, res, next) => {
         if (authHeader && authHeader.startsWith('Bearer ')) {
             token = authHeader.split(' ')[1];
         }
+        else if (req.query?.token && typeof req.query.token === 'string') {
+            token = req.query.token;
+        }
         if (!token) {
-            return sendUnauthorized(res, 'Authentication token required (Bearer header)');
+            return sendUnauthorized(res, 'Authentication token required (Bearer header or token query parameter)');
         }
         // Strictly verify cryptographic JWT signature on all incoming requests
         let payload;

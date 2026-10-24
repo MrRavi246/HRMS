@@ -17,14 +17,21 @@ import {
   ChevronRight,
   Info,
   X,
+  FileText,
+  Award,
+  Download,
 } from 'lucide-react';
 import { JobOpening, JobApplication, ApplicationStage, CallStatus } from '../../types/hrms';
 import {
   useJobApplicationsQuery,
   useUpdateApplicationCallMutation,
   useUpdateApplicationStageMutation,
+  useRecordOfferDecisionMutation,
 } from '../../hooks/useHRMSQueries';
 import { useHRMS } from '../../context/HRMSContext';
+import { ScheduleInterviewModal } from '../modals/ScheduleInterviewModal';
+import { LetterWizardModal } from '../modals/LetterWizardModal';
+import { CompleteHiringModal } from '../modals/CompleteHiringModal';
 
 interface PipelineBoardProps {
   job: JobOpening;
@@ -66,9 +73,54 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
   const [rejectDialogApp, setRejectDialogApp] = useState<JobApplication | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
 
+  // Schedule Interview modal state
+  const [scheduleModalApp, setScheduleModalApp] = useState<JobApplication | null>(null);
+
+  // Letter wizard modal state
+  const [letterModal, setLetterModal] = useState<{
+    isOpen: boolean;
+    type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+    applicationId?: string;
+    employeeId?: string;
+    candidateName?: string;
+  }>({ isOpen: false, type: 'offer' });
+
+  // Complete Hiring modal state
+  const [hiringModalApp, setHiringModalApp] = useState<JobApplication | null>(null);
+
   const { data: applications = [], isLoading, refetch } = useJobApplicationsQuery(job.id);
   const callMutation = useUpdateApplicationCallMutation();
   const stageMutation = useUpdateApplicationStageMutation();
+  const recordOfferDecisionMutation = useRecordOfferDecisionMutation();
+
+  const handleRecordOfferDecision = async (
+    app: JobApplication,
+    decision: 'offer_accepted' | 'offer_declined',
+    e: React.MouseEvent
+  ) => {
+    e.stopPropagation();
+    let reason = '';
+    if (decision === 'offer_declined') {
+      const inputReason = window.prompt('Please enter the reason for offer decline:');
+      if (inputReason === null) return;
+      reason = inputReason.trim() || 'Candidate declined employment offer';
+    }
+
+    try {
+      await recordOfferDecisionMutation.mutateAsync({
+        applicationId: app.id,
+        data: { decision, reason },
+      });
+      showToast(
+        decision === 'offer_accepted'
+          ? '✓ Offer accepted! Candidate is ready for complete hiring.'
+          : 'Candidate marked as offer declined.'
+      );
+      refetch();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to update offer decision');
+    }
+  };
 
   const handleOpenCallDialog = (app: JobApplication, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -409,7 +461,10 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
                               <button
                                 type="button"
                                 disabled={!canSchedule}
-                                onClick={(e) => handleAdvanceStage(app, 'interview_scheduled', e)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setScheduleModalApp(app);
+                                }}
                                 className={`px-2.5 py-1 rounded-md font-semibold transition-colors inline-flex items-center gap-1 ${
                                   canSchedule
                                     ? 'bg-[#112349] dark:bg-white text-white dark:text-slate-900 cursor-pointer shadow-2xs hover:bg-[#1a346b]'
@@ -452,33 +507,88 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
                           {app.stage === 'selected' && (
                             <button
                               type="button"
-                              onClick={(e) => handleAdvanceStage(app, 'offer_sent', e)}
-                              className="ml-auto px-2.5 py-1 rounded-md bg-purple-600 hover:bg-purple-700 text-white font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setLetterModal({
+                                  isOpen: true,
+                                  type: 'offer',
+                                  applicationId: app.id,
+                                  candidateName: app.candidate?.name,
+                                });
+                              }}
+                              className="ml-auto px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 shadow-xs"
                             >
-                              <span>Send Offer</span>
-                              <ArrowRight className="w-3 h-3" />
+                              <FileText className="w-3 h-3" />
+                              <span>Generate Offer Letter</span>
                             </button>
                           )}
 
                           {app.stage === 'offer_sent' && (
-                            <button
-                              type="button"
-                              onClick={(e) => handleAdvanceStage(app, 'offer_accepted', e)}
-                              className="ml-auto px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
-                            >
-                              <span>Offer Accepted</span>
-                              <CheckCircle className="w-3 h-3" />
-                            </button>
+                            <div className="ml-auto flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={(e) => handleRecordOfferDecision(app, 'offer_accepted', e)}
+                                className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 shadow-xs text-xs"
+                              >
+                                <CheckCircle className="w-3 h-3" />
+                                <span>Accepted</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => handleRecordOfferDecision(app, 'offer_declined', e)}
+                                className="px-2 py-1 rounded-md border border-slate-300 dark:border-zinc-600 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 transition-colors cursor-pointer text-xs"
+                              >
+                                <span>Declined</span>
+                              </button>
+                              <button
+                                type="button"
+                                title="View / Re-issue Offer Letter"
+                                onClick={() => {
+                                  setLetterModal({
+                                    isOpen: true,
+                                    type: 'offer',
+                                    applicationId: app.id,
+                                    candidateName: app.candidate?.name,
+                                  });
+                                }}
+                                className="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+                              >
+                                <FileText className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           )}
 
                           {app.stage === 'offer_accepted' && (
                             <button
                               type="button"
-                              onClick={(e) => handleAdvanceStage(app, 'hired', e)}
-                              className="ml-auto px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors cursor-pointer inline-flex items-center gap-1 shadow-xs"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setHiringModalApp(app);
+                              }}
+                              className="ml-auto px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm shadow-emerald-600/30 animate-pulse"
                             >
-                              <span>Hire Employee</span>
-                              <CheckCircle className="w-3 h-3" />
+                              <UserCheck className="w-3.5 h-3.5" />
+                              <span>Complete Hiring</span>
+                            </button>
+                          )}
+
+                          {app.stage === 'hired' && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setLetterModal({
+                                  isOpen: true,
+                                  type: 'appointment',
+                                  applicationId: app.id,
+                                  employeeId: app.candidate?.employeeId || undefined,
+                                  candidateName: app.candidate?.name,
+                                });
+                              }}
+                              className="ml-auto px-2.5 py-1 rounded-md border border-emerald-300 dark:border-emerald-700/60 bg-emerald-50/60 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 text-xs"
+                            >
+                              <Award className="w-3 h-3" />
+                              <span>Appointment Letter</span>
                             </button>
                           )}
                         </div>
@@ -668,6 +778,64 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
             </form>
           </div>
         </div>
+      )}
+
+      {/* Schedule Interview Modal */}
+      {scheduleModalApp && (
+        <ScheduleInterviewModal
+          isOpen={Boolean(scheduleModalApp)}
+          onClose={() => setScheduleModalApp(null)}
+          application={scheduleModalApp}
+          onSuccess={refetch}
+        />
+      )}
+
+      {/* Letter Wizard Modal (Offer / Appointment / Confirmation / Termination) */}
+      {letterModal.isOpen && (
+        <LetterWizardModal
+          isOpen={letterModal.isOpen}
+          onClose={() => setLetterModal({ isOpen: false, type: 'offer' })}
+          type={letterModal.type}
+          applicationId={letterModal.applicationId}
+          employeeId={letterModal.employeeId}
+          candidateName={letterModal.candidateName}
+          onSuccess={() => {
+            refetch();
+          }}
+        />
+      )}
+
+      {/* Complete Hiring Modal */}
+      {hiringModalApp && (
+        <CompleteHiringModal
+          isOpen={Boolean(hiringModalApp)}
+          onClose={() => setHiringModalApp(null)}
+          applicationId={hiringModalApp.id}
+          candidate={{
+            id: hiringModalApp.candidate?.id || hiringModalApp.candidateId,
+            name: hiringModalApp.candidate?.name || 'Candidate',
+            email: hiringModalApp.candidate?.email || '',
+            phone: hiringModalApp.candidate?.phone || '',
+            role: job.title,
+            expectedCtc: hiringModalApp.candidate?.expectedCtc,
+            currentLocation: hiringModalApp.candidate?.currentLocation,
+            avatar: hiringModalApp.candidate?.avatar,
+          }}
+          jobTitle={job.title}
+          jobDepartment={job.department}
+          onHiredSuccess={() => {
+            refetch();
+          }}
+          onOpenAppointmentWizard={(empId) => {
+            setLetterModal({
+              isOpen: true,
+              type: 'appointment',
+              applicationId: hiringModalApp.id,
+              employeeId: empId,
+              candidateName: hiringModalApp.candidate?.name,
+            });
+          }}
+        />
       )}
     </div>
   );

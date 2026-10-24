@@ -16,4 +16,15 @@ export declare class RecruitmentController {
     static updateApplicationStage(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getJobApplications(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getCandidateActivities(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static checkInterviewConflicts(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static scheduleInterview(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static rescheduleInterview(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static cancelInterview(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getInterviews(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getMyInterviews(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getInterviewById(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static submitInterviewFeedback(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static submitApplicationDecision(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static recordOfferDecision(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static completeHiring(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

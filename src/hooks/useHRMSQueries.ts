@@ -13,6 +13,7 @@ import {
   attendancePermissionService,
   reportsService,
   recruitmentService,
+  letterService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -715,3 +716,287 @@ export const useUpdateApplicationStageMutation = () => {
     },
   });
 };
+
+// ==================== Phase 3: Interviews & Decisions ====================
+
+export const useMyInterviewsQuery = () => {
+  return useQuery({
+    queryKey: ['my-interviews'],
+    queryFn: async () => {
+      const res = await recruitmentService.getMyInterviews();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useInterviewsQuery = (filters?: {
+  startDate?: string;
+  endDate?: string;
+  status?: string;
+  jobId?: string;
+  interviewerId?: string;
+}) => {
+  return useQuery({
+    queryKey: ['interviews', filters],
+    queryFn: async () => {
+      const res = await recruitmentService.getInterviews(filters);
+      return res.data || [];
+    },
+    staleTime: 20 * 1000,
+  });
+};
+
+export const useInterviewDetailQuery = (interviewId?: string | null) => {
+  return useQuery({
+    queryKey: ['interview-detail', interviewId],
+    queryFn: async () => {
+      if (!interviewId) return null;
+      const res = await recruitmentService.getInterviewById(interviewId);
+      return res.data;
+    },
+    enabled: !!interviewId,
+    staleTime: 15 * 1000,
+  });
+};
+
+export const useScheduleInterviewMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ applicationId, data }: { applicationId: string; data: any }) => {
+      return await recruitmentService.scheduleInterview(applicationId, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useRescheduleInterviewMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ interviewId, data }: { interviewId: string; data: any }) => {
+      return await recruitmentService.rescheduleInterview(interviewId, data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['interview-detail', variables.interviewId] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useCancelInterviewMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ interviewId, reason }: { interviewId: string; reason?: string }) => {
+      return await recruitmentService.cancelInterview(interviewId, reason);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['interview-detail', variables.interviewId] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useSubmitInterviewFeedbackMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ interviewId, data }: { interviewId: string; data: any }) => {
+      return await recruitmentService.submitInterviewFeedback(interviewId, data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['interview-detail', variables.interviewId] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useSubmitApplicationDecisionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      data,
+    }: {
+      applicationId: string;
+      data: { decision: 'selected' | 'rejected'; remarks?: string };
+    }) => {
+      return await recruitmentService.submitApplicationDecision(applicationId, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useRecordOfferDecisionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      data,
+    }: {
+      applicationId: string;
+      data: { decision: 'offer_accepted' | 'offer_declined'; reason?: string };
+    }) => {
+      return await recruitmentService.recordOfferDecision(applicationId, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['candidates'] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useCompleteHiringMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      data,
+    }: {
+      applicationId: string;
+      data: any;
+    }) => {
+      return await recruitmentService.completeHiring(applicationId, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['candidates'] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['probation-employees'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
+    },
+  });
+};
+
+// ==================== LETTERS & DOCUMENTS ====================
+export const useLetterPrefillQuery = (
+  params: {
+    type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+    applicationId?: string;
+    employeeId?: string;
+  },
+  enabled = true
+) => {
+  return useQuery({
+    queryKey: ['letter-prefill', params],
+    queryFn: async () => {
+      const res = await letterService.getPrefill(params);
+      return res.data;
+    },
+    enabled: enabled && !!params.type && (!!params.applicationId || !!params.employeeId),
+    staleTime: 0, // Always get freshest prefill
+  });
+};
+
+export const useGenerateLetterMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: {
+      type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+      applicationId?: string;
+      employeeId?: string;
+      fields: Record<string, any>;
+    }) => {
+      return await letterService.generateLetter(payload);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['letters'] });
+      if (variables.applicationId) {
+        queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+        queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+      }
+      if (variables.employeeId) {
+        queryClient.invalidateQueries({ queryKey: ['employee', variables.employeeId] });
+      }
+    },
+  });
+};
+
+export const useLettersQuery = (params?: {
+  applicationId?: string;
+  employeeId?: string;
+  type?: string;
+}) => {
+  return useQuery({
+    queryKey: ['letters', params],
+    queryFn: async () => {
+      const res = await letterService.getLetters(params);
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+// ==================== PROBATION TRACKING ====================
+export const useProbationEmployeesQuery = () => {
+  return useQuery({
+    queryKey: ['probation-employees'],
+    queryFn: async () => {
+      const res = await employeeService.getProbationEmployees();
+      return res.data;
+    },
+    staleTime: 60 * 1000,
+  });
+};
+
+export const useConfirmEmployeeMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { effectiveDate?: string; remarks?: string; changes?: any };
+    }) => {
+      return await employeeService.confirmEmployee(id, data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['probation-employees'] });
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['employee', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
+    },
+  });
+};
+
+export const useExtendProbationMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { months: number; reason: string };
+    }) => {
+      return await employeeService.extendProbation(id, data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['probation-employees'] });
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['employee', variables.id] });
+    },
+  });
+};
+

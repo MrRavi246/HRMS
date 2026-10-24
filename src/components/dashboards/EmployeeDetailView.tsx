@@ -55,6 +55,7 @@ import {
   Camera,
   Wallet,
   Layers,
+  CalendarPlus,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Avatar } from '../common/Avatar';
@@ -73,6 +74,7 @@ import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { AvatarCropModal } from '../modals/AvatarCropModal';
 import { EditJobHierarchyModal } from '../modals/EditJobHierarchyModal';
+import { LetterWizardModal } from '../modals/LetterWizardModal';
 import { EmployeeAttendanceTab } from './employee-detail/EmployeeAttendanceTab';
 import { EmployeePayslipsTab } from './employee-detail/EmployeePayslipsTab';
 import { EmployeeLeavesTab } from './employee-detail/EmployeeLeavesTab';
@@ -182,6 +184,90 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   // Master Dossier Modal State (Admin / HR full 8-section editor)
   const [isMasterModalOpen, setIsMasterModalOpen] = useState(false);
+
+  // Letter Wizard Modal State
+  const [letterModal, setLetterModal] = useState<{
+    isOpen: boolean;
+    type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+  }>({ isOpen: false, type: 'appointment' });
+
+  // Confirm Probation Modal State
+  const [isConfirmProbationOpen, setIsConfirmProbationOpen] = useState(false);
+  const [confirmNotes, setConfirmNotes] = useState('');
+  const [isConfirmingProbation, setIsConfirmingProbation] = useState(false);
+
+  // Extend Probation Modal State
+  const [isExtendProbationOpen, setIsExtendProbationOpen] = useState(false);
+  const [extendMonths, setExtendMonths] = useState(1);
+  const [extendReason, setExtendReason] = useState('');
+  const [isExtendingProbation, setIsExtendingProbation] = useState(false);
+
+  const isProbation =
+    employee.probationStatus === 'probation' ||
+    (employee as any).confirmationStatus === 'probation' ||
+    (employee as any).isProbation === true;
+
+  const probationDaysLeft = useMemo(() => {
+    const end = employee.probationEndDate || (employee as any).probation_end_date;
+    if (!end) return null;
+    const endDate = new Date(end);
+    const now = new Date();
+    const diffTime = endDate.getTime() - now.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  }, [employee.probationEndDate, (employee as any).probation_end_date]);
+
+  const handleConfirmProbation = async () => {
+    setIsConfirmingProbation(true);
+    try {
+      await employeeService.confirmEmployee(employee.id, { remarks: confirmNotes });
+      showToast(`✓ ${employee.name} is now confirmed as Permanent employee. 18 days annual leave allocated.`);
+      setIsConfirmProbationOpen(false);
+      setConfirmNotes('');
+      setEmployee((prev) => ({
+        ...prev,
+        probationStatus: 'confirmed',
+        confirmationStatus: 'confirmed',
+        confirmedAt: new Date().toISOString(),
+      }));
+      refreshEmployees();
+      setLetterModal({
+        isOpen: true,
+        type: 'confirmation',
+      });
+    } catch (err: any) {
+      showToast(err.message || 'Failed to confirm employee probation');
+    } finally {
+      setIsConfirmingProbation(false);
+    }
+  };
+
+  const handleExtendProbation = async () => {
+    if (!extendReason.trim()) {
+      showToast('Please provide a reason for extending probation.');
+      return;
+    }
+    setIsExtendingProbation(true);
+    try {
+      const res = await employeeService.extendProbation(employee.id, {
+        months: extendMonths,
+        reason: extendReason,
+      });
+      showToast(`✓ ${employee.name}'s probation has been extended by ${extendMonths} month(s).`);
+      setIsExtendProbationOpen(false);
+      setExtendReason('');
+      if (res?.data?.probationEndDate) {
+        setEmployee((prev) => ({
+          ...prev,
+          probationEndDate: res.data.probationEndDate,
+        }));
+      }
+      refreshEmployees();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to extend employee probation');
+    } finally {
+      setIsExtendingProbation(false);
+    }
+  };
 
   // Profile Photo Upload & Cropper State
   const [isAvatarCropOpen, setIsAvatarCropOpen] = useState(false);
@@ -937,6 +1023,70 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           </div>
         </div>
 
+        {/* Probation Alert & Action Banner */}
+        {isProbation && (
+          <div className="mt-4 p-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0 mt-0.5">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                    Employee On Active Probation
+                  </h4>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200">
+                    {probationDaysLeft === null
+                      ? '3-Month Evaluation'
+                      : probationDaysLeft < 0
+                      ? 'Evaluation Overdue'
+                      : probationDaysLeft === 0
+                      ? 'Evaluation Due Today'
+                      : `${probationDaysLeft} days remaining`}
+                  </span>
+                </div>
+                <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-0.5">
+                  Probation period: <strong>{employee.probationStartDate || 'Joining date'}</strong> to <strong>{employee.probationEndDate || 'N/A'}</strong>. Paid leave remains blocked until confirmation.
+                </p>
+              </div>
+            </div>
+
+            {canManage && (
+              <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmProbationOpen(true)}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Confirm Probation</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsExtendProbationOpen(true)}
+                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 font-semibold text-xs transition-colors cursor-pointer inline-flex items-center gap-1"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" />
+                  <span>Extend</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setLetterModal({
+                    isOpen: true,
+                    type: 'appointment',
+                  })}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold text-xs transition-colors cursor-pointer inline-flex items-center gap-1"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Appointment Letter</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* 4-Column x 2-Row Metadata Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-6 pt-7 pb-2 text-left">
           {/* Row 1, Col 1: Employee ID */}
@@ -952,12 +1102,16 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           {/* Row 1, Col 2: Employment */}
           <div>
             <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Employment</div>
-            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-              {employee.status === 'resigned'
-                ? 'Resigned'
-                : employee.status === 'terminated'
-                ? 'Terminated'
-                : `${details.metrics.confirmationStatus || 'Confirmed'}, permanent`}
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+              <span>
+                {employee.status === 'resigned'
+                  ? 'Resigned'
+                  : employee.status === 'terminated'
+                  ? 'Terminated'
+                  : isProbation
+                  ? 'Probation (3 Months)'
+                  : `${details.metrics.confirmationStatus || 'Confirmed'}, permanent`}
+              </span>
             </div>
           </div>
 
@@ -1161,6 +1315,22 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           >
             Verify KYC
           </button>
+
+          {canManage && (
+            <button
+              onClick={() => {
+                setLetterModal({
+                  isOpen: true,
+                  type: isProbation ? 'appointment' : 'confirmation',
+                });
+              }}
+              className="px-3.5 py-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-medium text-xs transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5"
+              title="Generate Appointment, Confirmation, or Termination letter"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Generate letter...</span>
+            </button>
+          )}
 
           {canManage && (
             employee.status === 'resigned' || employee.status === 'terminated' ? (
@@ -3506,6 +3676,170 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           onSuccess={(updated) => {
             setEmployee(updated);
             setSelectedEmployee(updated);
+          }}
+        />
+      )}
+
+      {/* Confirm Probation Modal */}
+      {isConfirmProbationOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-neutral-900 dark:text-white text-sm">Confirm Probation</h3>
+                  <p className="text-[11px] text-neutral-500">{employee.name} ({details.employeeCode})</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsConfirmProbationOpen(false)}
+                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="text-xs text-neutral-600 dark:text-neutral-300 space-y-2 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40">
+              <p className="font-semibold text-emerald-800 dark:text-emerald-200">
+                Confirmation benefits & policy actions:
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-900/80 dark:text-emerald-300/80">
+                <li>Employment type transitions to <strong>Permanent</strong></li>
+                <li>Probation status changes to <strong>Confirmed</strong></li>
+                <li>Leave entitlement unlocked: <strong>18 days allocated</strong></li>
+                <li>Enables generating official <strong>Confirmation Letter</strong></li>
+              </ul>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                Evaluation Notes / Remarks (Optional)
+              </label>
+              <textarea
+                rows={2}
+                value={confirmNotes}
+                onChange={(e) => setConfirmNotes(e.target.value)}
+                placeholder="Specify probation review observations..."
+                className="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-900 dark:text-neutral-100 outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+              <button
+                type="button"
+                onClick={() => setIsConfirmProbationOpen(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isConfirmingProbation}
+                onClick={handleConfirmProbation}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{isConfirmingProbation ? 'Confirming...' : 'Confirm Employment'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Extend Probation Modal */}
+      {isExtendProbationOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <CalendarPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-neutral-900 dark:text-white text-sm">Extend Probation Period</h3>
+                  <p className="text-[11px] text-neutral-500">{employee.name} ({details.employeeCode})</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsExtendProbationOpen(false)}
+                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+                Extension Duration
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[1, 2, 3].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setExtendMonths(m)}
+                    className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      extendMonths === m
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                        : 'bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100'
+                    }`}
+                  >
+                    +{m} Month{m > 1 ? 's' : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                Reason for Extension <span className="text-rose-500">*</span>
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={extendReason}
+                onChange={(e) => setExtendReason(e.target.value)}
+                placeholder="Specify performance or evaluation criteria requiring extension..."
+                className="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-900 dark:text-neutral-100 outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+              <button
+                type="button"
+                onClick={() => setIsExtendProbationOpen(false)}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isExtendingProbation || !extendReason.trim()}
+                onClick={handleExtendProbation}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs cursor-pointer disabled:opacity-50"
+              >
+                {isExtendingProbation ? 'Extending...' : `Extend by ${extendMonths} Mo`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Letter Wizard Modal */}
+      {letterModal.isOpen && (
+        <LetterWizardModal
+          isOpen={letterModal.isOpen}
+          onClose={() => setLetterModal({ isOpen: false, type: 'appointment' })}
+          type={letterModal.type}
+          employeeId={employee.id}
+          candidateName={employee.name}
+          onSuccess={() => {
+            refreshEmployees();
           }}
         />
       )}

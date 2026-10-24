@@ -9,4 +9,7 @@ export declare class EmployeeController {
     static updateCompensation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateWorkingSite(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getPhoto(req: Request, res: Response): Promise<void | Response<any, Record<string, any>>>;
+    static getProbation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static confirm(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static extendProbation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

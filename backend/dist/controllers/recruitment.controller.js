@@ -1,6 +1,7 @@
 import fs from 'fs';
 import { RecruitmentService } from '../services/recruitment.service.js';
 import { JobMatchingService } from '../services/jobMatching.service.js';
+import { InterviewService } from '../services/interview.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import { jobOpeningSchema, shortlistCandidatesSchema, updateCallStatusSchema, updateStageSchema, } from '../validators/recruitment.validator.js';
 export class RecruitmentController {
@@ -132,15 +133,21 @@ export class RecruitmentController {
         try {
             const companyId = req.user.companyId;
             const userId = req.user.id;
+            const userRole = req.user.role;
             const candidateId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-            const { filePath, mimeType, downloadName } = await RecruitmentService.getResumeFile(companyId, userId, candidateId);
+            const { filePath, mimeType, downloadName } = await RecruitmentService.getResumeFile(companyId, userId, candidateId, userRole);
             res.setHeader('Content-Type', mimeType);
             res.setHeader('Content-Disposition', `inline; filename="${downloadName}"`);
             const stream = fs.createReadStream(filePath);
             stream.pipe(res);
         }
         catch (error) {
-            const status = error.message.includes('not found') ? 404 : 500;
+            const status = error.statusCode ||
+                (error.message.includes('not found')
+                    ? 404
+                    : error.message.includes('Access denied')
+                        ? 403
+                        : 500);
             return sendError(res, error.message || 'Failed to stream resume file', status);
         }
     }
@@ -243,6 +250,173 @@ export class RecruitmentController {
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 500;
             return sendError(res, error.message || 'Failed to retrieve candidate activities', status);
+        }
+    }
+    // ==================== Phase 3: Interviews & Decisions ====================
+    static async checkInterviewConflicts(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const { panelistEmployeeIds, scheduledAt, durationMinutes, excludeInterviewId } = req.body;
+            if (!scheduledAt) {
+                return sendError(res, 'scheduledAt is required', 400);
+            }
+            const warnings = await InterviewService.checkConflicts(companyId, panelistEmployeeIds || [], scheduledAt, durationMinutes ? Number(durationMinutes) : 45, excludeInterviewId);
+            return sendSuccess(res, { warnings, hasConflicts: warnings.length > 0 }, 'Interview conflicts checked successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to check interview conflicts', 400);
+        }
+    }
+    static async scheduleInterview(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const interview = await InterviewService.scheduleInterview(companyId, userId, applicationId, req.body);
+            return sendSuccess(res, interview, 'Interview scheduled successfully', 201);
+        }
+        catch (error) {
+            const isNotFound = error.message.includes('not found');
+            return sendError(res, error.message || 'Failed to schedule interview', isNotFound ? 404 : 400);
+        }
+    }
+    static async rescheduleInterview(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const interviewId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const interview = await InterviewService.rescheduleInterview(companyId, userId, interviewId, req.body);
+            return sendSuccess(res, interview, 'Interview rescheduled successfully');
+        }
+        catch (error) {
+            const isNotFound = error.message.includes('not found');
+            return sendError(res, error.message || 'Failed to reschedule interview', isNotFound ? 404 : 400);
+        }
+    }
+    static async cancelInterview(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const interviewId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const { reason } = req.body;
+            const interview = await InterviewService.cancelInterview(companyId, userId, interviewId, reason);
+            return sendSuccess(res, interview, 'Interview cancelled successfully');
+        }
+        catch (error) {
+            const isNotFound = error.message.includes('not found');
+            return sendError(res, error.message || 'Failed to cancel interview', isNotFound ? 404 : 400);
+        }
+    }
+    static async getInterviews(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const { startDate, endDate, status, jobId, interviewerId } = req.query;
+            const interviews = await InterviewService.getInterviews(companyId, {
+                startDate: startDate,
+                endDate: endDate,
+                status: status,
+                jobId: jobId,
+                interviewerId: interviewerId,
+            });
+            return sendSuccess(res, interviews, 'Interviews retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to retrieve interviews', 500);
+        }
+    }
+    static async getMyInterviews(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const employee = await InterviewService.getEmployeeForUser(companyId, userId);
+            if (!employee) {
+                return sendSuccess(res, { upcoming: [], past: [], pendingFeedbackCount: 0, totalCount: 0 }, 'No employee profile associated');
+            }
+            const data = await InterviewService.getMyInterviews(companyId, employee.id);
+            return sendSuccess(res, data, 'Assigned interviews retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to retrieve assigned interviews', 500);
+        }
+    }
+    static async getInterviewById(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const userRole = req.user.role;
+            const interviewId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const interview = await InterviewService.getInterviewById(companyId, userId, userRole, interviewId);
+            return sendSuccess(res, interview, 'Interview details retrieved successfully');
+        }
+        catch (error) {
+            const status = error.statusCode ||
+                (error.message.includes('not found')
+                    ? 404
+                    : error.message.includes('Access denied')
+                        ? 403
+                        : 500);
+            return sendError(res, error.message || 'Failed to retrieve interview details', status);
+        }
+    }
+    static async submitInterviewFeedback(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const interviewId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const feedback = await InterviewService.submitFeedback(companyId, userId, interviewId, req.body);
+            return sendSuccess(res, feedback, 'Interview feedback submitted successfully');
+        }
+        catch (error) {
+            const status = error.statusCode || (error.message.includes('not found') ? 404 : 400);
+            return sendError(res, error.message || 'Failed to submit feedback', status);
+        }
+    }
+    static async submitApplicationDecision(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const { decision, remarks } = req.body;
+            const updated = await InterviewService.submitFinalDecision(companyId, userId, applicationId, decision, remarks);
+            return sendSuccess(res, updated, `Decision "${decision}" recorded successfully`);
+        }
+        catch (error) {
+            const isNotFound = error.message.includes('not found');
+            return sendError(res, error.message || 'Failed to record decision', isNotFound ? 404 : 400);
+        }
+    }
+    static async recordOfferDecision(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const { decision, reason } = req.body;
+            if (!decision || (decision !== 'offer_accepted' && decision !== 'offer_declined')) {
+                return sendError(res, 'Invalid decision. Must be "offer_accepted" or "offer_declined".', 400);
+            }
+            const updated = await RecruitmentService.recordOfferDecision(companyId, applicationId, decision, reason, userId);
+            return sendSuccess(res, updated, `Candidate offer marked as ${decision.replace('_', ' ')}`);
+        }
+        catch (error) {
+            const isNotFound = error.message.includes('not found');
+            return sendError(res, error.message || 'Failed to record offer decision', isNotFound ? 404 : 400);
+        }
+    }
+    static async completeHiring(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userId = req.user.id;
+            const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const meta = {
+                ipAddress: req.ip || req.socket.remoteAddress,
+                userAgent: req.headers['user-agent'],
+            };
+            const result = await RecruitmentService.completeHiring(companyId, applicationId, req.body, userId, meta);
+            return sendSuccess(res, result, result.message, 201);
+        }
+        catch (error) {
+            const isNotFound = error.message.includes('not found');
+            return sendError(res, error.message || 'Failed to complete hiring', isNotFound ? 404 : 400);
         }
     }
 }

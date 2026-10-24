@@ -128,6 +128,8 @@ exports.Prisma.CompanyScalarFieldEnum = {
   slug: 'slug',
   domain: 'domain',
   status: 'status',
+  notifyHrOnPunch: 'notifyHrOnPunch',
+  hrPunchNotificationCopy: 'hrPunchNotificationCopy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -716,10 +718,46 @@ exports.Prisma.NotificationScalarFieldEnum = {
   type: 'type',
   title: 'title',
   body: 'body',
+  data: 'data',
   entityType: 'entityType',
   entityId: 'entityId',
   actorName: 'actorName',
   isRead: 'isRead',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PushDeviceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  companyId: 'companyId',
+  token: 'token',
+  platform: 'platform',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.NotificationPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  waterReminders: 'waterReminders',
+  engagementMessages: 'engagementMessages',
+  punchConfirmations: 'punchConfirmations',
+  leaveUpdates: 'leaveUpdates',
+  soundEnabled: 'soundEnabled',
+  waterIntervalMinutes: 'waterIntervalMinutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AppReleaseConfigScalarFieldEnum = {
+  id: 'id',
+  platform: 'platform',
+  latestVersion: 'latestVersion',
+  minSupportedVersion: 'minSupportedVersion',
+  storeUrl: 'storeUrl',
+  message: 'message',
+  updatedAt: 'updatedAt',
   createdAt: 'createdAt'
 };
 
@@ -1227,6 +1265,9 @@ exports.Prisma.ModelName = {
   Subtask: 'Subtask',
   AuditLog: 'AuditLog',
   Notification: 'Notification',
+  PushDevice: 'PushDevice',
+  NotificationPreference: 'NotificationPreference',
+  AppReleaseConfig: 'AppReleaseConfig',
   Branch: 'Branch',
   WorkingSite: 'WorkingSite',
   Designation: 'Designation',

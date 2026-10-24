@@ -7,15 +7,15 @@ export declare const claimExpenseSchema: z.ZodObject<{
     receiptUrl: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     date: string;
+    title: string;
     amount: number;
     category: "Office" | "Travel" | "Food" | "Hotel" | "Fuel" | "Internet";
-    title: string;
     receiptUrl?: string | undefined;
 }, {
     date: string;
+    title: string;
     amount: number;
     category: "Office" | "Travel" | "Food" | "Hotel" | "Fuel" | "Internet";
-    title: string;
     receiptUrl?: string | undefined;
 }>;
 export declare const createTaskSchema: z.ZodObject<{

@@ -156,6 +156,15 @@ export interface BackendEmployee {
   documents?: any[];
   facePhotoUrl?: string | null;
   master?: any;
+  confirmationStatus?: 'probation' | 'confirmed' | 'extended';
+  probationStatus?: string;
+  probationStartDate?: string | null;
+  probationEndDate?: string | null;
+  probationMonths?: number;
+  probationPeriodMonths?: number;
+  confirmedAt?: string | null;
+  isProbation?: boolean;
+  daysLeft?: number;
 }
 
 export const authService = {
@@ -288,6 +297,27 @@ export const employeeService = {
 
   async updateWorkingSite(id: string, data: { workingSite: string; workingSiteId?: string }): Promise<ApiResponse<any>> {
     const response = await api.put<ApiResponse<any>>(`/employees/${id}/workplace`, data);
+    return response.data;
+  },
+
+  async getProbationEmployees(): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/employees/probation');
+    return response.data;
+  },
+
+  async confirmEmployee(
+    id: string,
+    payload: { effectiveDate?: string; remarks?: string; changes?: any }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/employees/${id}/confirm`, payload);
+    return response.data;
+  },
+
+  async extendProbation(
+    id: string,
+    payload: { months: number; reason: string }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/employees/${id}/extend-probation`, payload);
     return response.data;
   },
 };
@@ -957,6 +987,185 @@ export const recruitmentService = {
 
   async getCandidateActivities(candidateId: string): Promise<ApiResponse<any>> {
     const response = await api.get<ApiResponse<any>>(`/recruitment/candidates/${candidateId}/activities`);
+    return response.data;
+  },
+
+  // ==================== Phase 3: Interviews & Decisions ====================
+
+  async checkConflicts(data: {
+    panelistEmployeeIds: string[];
+    scheduledAt: string;
+    durationMinutes?: number;
+    excludeInterviewId?: string;
+  }): Promise<ApiResponse<{ warnings: any[]; hasConflicts: boolean }>> {
+    const response = await api.post<ApiResponse<{ warnings: any[]; hasConflicts: boolean }>>(
+      '/recruitment/interviews/check-conflicts',
+      data
+    );
+    return response.data;
+  },
+
+  async scheduleInterview(applicationId: string, payload: any): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/recruitment/applications/${applicationId}/interviews`,
+      payload
+    );
+    return response.data;
+  },
+
+  async rescheduleInterview(interviewId: string, payload: any): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(
+      `/recruitment/interviews/${interviewId}`,
+      payload
+    );
+    return response.data;
+  },
+
+  async cancelInterview(interviewId: string, reason?: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/recruitment/interviews/${interviewId}/cancel`,
+      { reason }
+    );
+    return response.data;
+  },
+
+  async getInterviews(params?: {
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    jobId?: string;
+    interviewerId?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/recruitment/interviews', { params });
+    return response.data;
+  },
+
+  async getMyInterviews(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/recruitment/interviews/mine');
+    return response.data;
+  },
+
+  async getInterviewById(interviewId: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/recruitment/interviews/${interviewId}`);
+    return response.data;
+  },
+
+  async submitInterviewFeedback(
+    interviewId: string,
+    payload: {
+      rating: number;
+      recommendation: string;
+      strengths?: string;
+      concerns?: string;
+      comments?: string;
+    }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/recruitment/interviews/${interviewId}/feedback`,
+      payload
+    );
+    return response.data;
+  },
+
+  async submitApplicationDecision(
+    applicationId: string,
+    payload: {
+      decision: 'selected' | 'rejected';
+      remarks?: string;
+    }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/recruitment/applications/${applicationId}/decision`,
+      payload
+    );
+    return response.data;
+  },
+
+  async recordOfferDecision(
+    applicationId: string,
+    payload: {
+      decision: 'offer_accepted' | 'offer_declined';
+      reason?: string;
+    }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/recruitment/applications/${applicationId}/offer-decision`,
+      payload
+    );
+    return response.data;
+  },
+
+  async completeHiring(
+    applicationId: string,
+    payload: {
+      joiningDate?: string;
+      department?: string;
+      designation?: string;
+      branch?: string;
+      workingSite?: string;
+      shift?: string;
+      reportingManagerId?: string;
+      reportingManagerName?: string;
+      employeeCode?: string;
+      probationMonths?: number;
+      ctc?: number;
+      basicSalary?: number;
+      grossSalary?: number;
+      hra?: number;
+      conveyance?: number;
+      specialAllowance?: number;
+      officialEmail?: string;
+      password?: string;
+      pfApplicable?: boolean;
+      ptApplicable?: boolean;
+    }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/recruitment/applications/${applicationId}/complete-hiring`,
+      payload
+    );
+    return response.data;
+  },
+};
+
+export const letterService = {
+  async getPrefill(params: {
+    type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+    applicationId?: string;
+    employeeId?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/letters/prefill', { params });
+    return response.data;
+  },
+
+  async generateLetter(payload: {
+    type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+    applicationId?: string;
+    employeeId?: string;
+    fields: Record<string, any>;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/letters/generate', payload);
+    return response.data;
+  },
+
+  async getLetters(params?: {
+    applicationId?: string;
+    employeeId?: string;
+    type?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/letters', { params });
+    return response.data;
+  },
+
+  getDownloadUrl(letterId: string): string {
+    const token = localStorage.getItem('hrms_auth_token') || '';
+    return `${API_BASE_URL}/letters/${letterId}/download?token=${encodeURIComponent(token)}`;
+  },
+
+  async downloadLetterPdf(letterId: string): Promise<Blob> {
+    const response = await api.get(`/letters/${letterId}/download`, {
+      responseType: 'blob',
+    });
     return response.data;
   },
 };

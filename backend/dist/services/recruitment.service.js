@@ -1,10 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { ResumeParserService } from './resumeParser.service.js';
 import { RESUME_STORAGE_DIR } from '../middleware/resumeUpload.middleware.js';
 import { evaluateCandidateMatch } from './jobMatching.service.js';
+import { SocketService } from './socket.service.js';
 export class RecruitmentService {
     /**
      * Retrieves all job openings for the given company.
@@ -627,8 +629,51 @@ export class RecruitmentService {
     }
     /**
      * Retrieves secure file path for inline resume viewing.
+     * Super Admin & HR Manager have global access.
+     * Regular employees (interviewer panelists) have access ONLY if they are assigned
+     * to a non-cancelled interview for this candidate.
      */
-    static async getResumeFile(companyId, userId, candidateId) {
+    static async getResumeFile(companyId, userId, candidateId, userRole) {
+        const isHrOrAdmin = userRole ? ['super_admin', 'hr_manager'].includes(userRole) : false;
+        if (!isHrOrAdmin) {
+            // Find employee associated with userId
+            const user = await prisma.user.findFirst({
+                where: { id: userId, companyId },
+                include: { employee: true },
+            });
+            let employeeId = user?.employee?.id;
+            if (!employeeId && user?.email) {
+                const emp = await prisma.employee.findFirst({
+                    where: { user: { email: user.email }, companyId, status: 'active' },
+                    select: { id: true },
+                });
+                employeeId = emp?.id;
+            }
+            if (!employeeId) {
+                const err = new Error('Access denied: no active employee profile found');
+                err.statusCode = 403;
+                throw err;
+            }
+            // Check if employee is an assigned panelist on an active (non-cancelled) interview for this candidate
+            const isAssigned = await prisma.interviewPanelist.findFirst({
+                where: {
+                    companyId,
+                    employeeId,
+                    interview: {
+                        status: { not: 'cancelled' },
+                        application: {
+                            candidateId,
+                        },
+                    },
+                },
+                select: { id: true },
+            });
+            if (!isAssigned) {
+                const err = new Error('Access denied: you are not an assigned interviewer for this candidate');
+                err.statusCode = 403;
+                throw err;
+            }
+        }
         const candidate = await prisma.candidate.findFirst({
             where: { id: candidateId, companyId },
         });
@@ -661,6 +706,7 @@ export class RecruitmentService {
                     candidateId: candidate.id,
                     candidateName: candidate.name,
                     fileName: candidate.resumeFileName,
+                    accessedByRole: userRole || 'employee',
                 },
             },
         })
@@ -1137,6 +1183,325 @@ export class RecruitmentService {
                 performedByName: act.performedById ? userNameMap.get(act.performedById) || 'HR' : 'System',
                 createdAt: act.createdAt.toISOString(),
             })),
+        };
+    }
+    /**
+     * Records candidate decision for an offer ('offer_accepted' or 'offer_declined').
+     */
+    static async recordOfferDecision(companyId, applicationId, decision, reason, userId) {
+        const app = await prisma.jobApplication.findFirst({
+            where: { id: applicationId, companyId },
+            include: { candidate: true, jobOpening: true },
+        });
+        if (!app) {
+            throw new Error('Application not found');
+        }
+        if (app.stage !== 'offer_sent') {
+            throw new Error(`Cannot record offer decision: Application is in "${app.stage}" stage. Candidate must be in "offer_sent" stage.`);
+        }
+        if (decision !== 'offer_accepted' && decision !== 'offer_declined') {
+            throw new Error('Invalid decision. Must be either "offer_accepted" or "offer_declined".');
+        }
+        const targetStage = decision;
+        const noteText = reason?.trim() ||
+            (decision === 'offer_accepted' ? 'Candidate accepted employment offer' : 'Candidate declined employment offer');
+        const updated = await prisma.jobApplication.update({
+            where: { id: applicationId },
+            data: {
+                stage: targetStage,
+                rejectionReason: decision === 'offer_declined' ? noteText : app.rejectionReason,
+            },
+        });
+        // Keep candidate status synced
+        await prisma.candidate.update({
+            where: { id: app.candidateId },
+            data: { status: 'offered' },
+        });
+        // Record activity
+        await prisma.candidateActivity.create({
+            data: {
+                companyId,
+                candidateId: app.candidateId,
+                applicationId: app.id,
+                type: decision === 'offer_accepted' ? 'STAGE_CHANGE' : 'OFFER_DECLINED',
+                fromStage: 'offer_sent',
+                toStage: targetStage,
+                note: noteText,
+                performedById: userId || null,
+            },
+        });
+        // Write audit log
+        if (userId) {
+            await prisma.auditLog
+                .create({
+                data: {
+                    companyId,
+                    userId,
+                    event: decision === 'offer_accepted' ? 'OFFER_ACCEPTED' : 'OFFER_DECLINED',
+                    payload: {
+                        applicationId: app.id,
+                        candidateId: app.candidateId,
+                        candidateName: app.candidate.name,
+                        reason: noteText,
+                    },
+                },
+            })
+                .catch(() => { });
+        }
+        return updated;
+    }
+    /**
+     * Completes hiring for an accepted candidate in an atomic transaction:
+     * Creates User, Employee (on 3-month probation), SalaryStructure, EmployeeMaster, and LeaveBalance (allocated: 0),
+     * sets Candidate.employeeId, transitions stage to 'hired', and logs CandidateActivity + AuditLog.
+     */
+    static async completeHiring(companyId, applicationId, hiringDetails, userId, meta) {
+        const app = await prisma.jobApplication.findFirst({
+            where: { id: applicationId, companyId },
+            include: {
+                candidate: true,
+                jobOpening: true,
+            },
+        });
+        if (!app) {
+            throw new Error('Application not found');
+        }
+        if (app.stage !== 'offer_accepted') {
+            throw new Error(`Cannot complete hiring: Application is in "${app.stage}" stage. Candidate must be in "offer_accepted" stage.`);
+        }
+        const candidate = app.candidate;
+        if (candidate.employeeId) {
+            throw new Error(`Candidate "${candidate.name}" is already hired with Employee ID ${candidate.employeeId}.`);
+        }
+        // Resolve employee code
+        let employeeCode = (hiringDetails.employeeCode || '').trim();
+        if (employeeCode) {
+            const existing = await prisma.employee.findUnique({
+                where: { employeeCode },
+            });
+            if (existing) {
+                throw new Error(`Employee code "${employeeCode}" already exists. Please choose a different code.`);
+            }
+        }
+        else {
+            // Find highest numeric code in company
+            const allEmps = await prisma.employee.findMany({
+                where: { companyId },
+                select: { employeeCode: true },
+            });
+            let maxNum = 1000;
+            for (const e of allEmps) {
+                const n = parseInt(e.employeeCode, 10);
+                if (!isNaN(n) && String(n) === e.employeeCode.trim() && n > maxNum) {
+                    maxNum = n;
+                }
+            }
+            employeeCode = String(maxNum + 1);
+        }
+        // Resolve user email
+        const emailToUse = (hiringDetails.officialEmail || candidate.email || '').trim().toLowerCase();
+        if (!emailToUse) {
+            throw new Error('An email address is required to create the employee user account.');
+        }
+        const existingUser = await prisma.user.findUnique({
+            where: { email: emailToUse },
+        });
+        if (existingUser) {
+            throw new Error(`A user with email "${emailToUse}" already exists in the system.`);
+        }
+        // Resolve Department record
+        const departmentName = hiringDetails.department || app.jobOpening?.department || 'PRODUCTION';
+        const deptRecord = await prisma.department.findFirst({
+            where: { companyId, name: departmentName },
+        });
+        const designationName = hiringDetails.designation || app.jobOpening?.title || candidate.role || 'Associate';
+        const branchName = hiringDetails.branch || 'Head Office';
+        const workingSite = hiringDetails.workingSite || (departmentName.toUpperCase() === 'PRODUCTION' ? 'Plant' : 'Office');
+        const shiftName = hiringDetails.shift || 'General Shift (09:30 AM - 06:30 PM)';
+        // Dates & Probation
+        const joiningDate = hiringDetails.joiningDate ? new Date(hiringDetails.joiningDate) : new Date();
+        const probationMonths = hiringDetails.probationMonths !== undefined ? Number(hiringDetails.probationMonths) : 3;
+        const probationStartDate = new Date(joiningDate);
+        const probationEndDate = new Date(joiningDate);
+        probationEndDate.setMonth(probationEndDate.getMonth() + probationMonths);
+        // Initial password
+        const rawPassword = hiringDetails.password || `Cmk@${employeeCode}`;
+        const hashedPassword = await bcrypt.hash(rawPassword, 10);
+        // Compensation calculation
+        const annualCtc = hiringDetails.ctc !== undefined && hiringDetails.ctc !== null
+            ? Number(hiringDetails.ctc)
+            : candidate.expectedCtc
+                ? candidate.expectedCtc * 12
+                : 360000;
+        const monthlyGross = Math.round(annualCtc / 12);
+        let basicSalary = hiringDetails.basicSalary !== undefined ? Number(hiringDetails.basicSalary) : Math.round(monthlyGross * 0.5);
+        let hra = hiringDetails.hra !== undefined ? Number(hiringDetails.hra) : Math.round(basicSalary * 0.4);
+        let conveyance = hiringDetails.conveyance !== undefined ? Number(hiringDetails.conveyance) : 1600;
+        let specialAllowance = hiringDetails.specialAllowance !== undefined
+            ? Number(hiringDetails.specialAllowance)
+            : Math.max(0, monthlyGross - basicSalary - hra - conveyance);
+        let grossSalary = hiringDetails.grossSalary !== undefined
+            ? Number(hiringDetails.grossSalary)
+            : basicSalary + hra + conveyance + specialAllowance;
+        // Single atomic Prisma Transaction
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. Create User
+            const user = await tx.user.create({
+                data: {
+                    companyId,
+                    roleId: hiringDetails.roleId || 4, // 4 = employee
+                    name: candidate.name,
+                    email: emailToUse,
+                    password: hashedPassword,
+                    phone: candidate.phone,
+                    avatar: candidate.avatar ||
+                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+                    status: 'active',
+                },
+            });
+            // 2. Create Employee
+            const employee = await tx.employee.create({
+                data: {
+                    companyId,
+                    userId: user.id,
+                    employeeCode,
+                    departmentId: deptRecord?.id || null,
+                    department: departmentName,
+                    designation: designationName,
+                    branch: branchName,
+                    workingSite,
+                    reportingManagerId: hiringDetails.reportingManagerId || null,
+                    reportingManagerName: hiringDetails.reportingManagerName || null,
+                    joiningDate,
+                    phone: candidate.phone,
+                    shift: shiftName,
+                    status: 'probation',
+                    confirmationStatus: 'probation',
+                    probationMonths,
+                    probationStartDate,
+                    probationEndDate,
+                    sourceCandidateId: candidate.id,
+                },
+            });
+            // 3. Create SalaryStructure
+            await tx.salaryStructure.create({
+                data: {
+                    companyId,
+                    employeeId: employee.id,
+                    ctc: annualCtc,
+                    grossSalary,
+                    basicSalary,
+                    hra,
+                    conveyance,
+                    specialAllowance,
+                    pfApplicable: hiringDetails.pfApplicable ?? true,
+                    pfValue: 12.0,
+                    employerPfApplicable: true,
+                    employerPfValue: 12.0,
+                    ptApplicable: hiringDetails.ptApplicable ?? true,
+                    ptAmount: 200,
+                    bankName: hiringDetails.bankName || null,
+                    accountNumber: hiringDetails.accountNumber || null,
+                    ifscCode: hiringDetails.ifscCode || null,
+                },
+            });
+            // 4. Create EmployeeMaster
+            await tx.employeeMaster.create({
+                data: {
+                    companyId,
+                    employeeId: employee.id,
+                    fullName: candidate.name,
+                    personalMobile: candidate.phone,
+                    personalEmail: candidate.email,
+                    officialEmail: emailToUse,
+                    employmentType: 'Probation',
+                    location: branchName,
+                    currentCity: candidate.currentLocation || null,
+                },
+            });
+            // 5. Create LeaveBalance with allocated: 0
+            await tx.leaveBalance.create({
+                data: {
+                    companyId,
+                    employeeId: employee.id,
+                    type: 'LEAVE',
+                    name: 'Monthly Leave (1.5 Days/Mo)',
+                    allocated: 0,
+                    used: 0,
+                    pending: 0,
+                    remaining: 0,
+                    monthlyAccrual: 1.5,
+                    year: new Date().getFullYear(),
+                },
+            });
+            // 6. Update Candidate
+            await tx.candidate.update({
+                where: { id: candidate.id },
+                data: {
+                    employeeId: employee.id,
+                    status: 'hired',
+                },
+            });
+            // 7. Update JobApplication
+            await tx.jobApplication.update({
+                where: { id: app.id },
+                data: {
+                    stage: 'hired',
+                },
+            });
+            // 8. Record CandidateActivity
+            await tx.candidateActivity.create({
+                data: {
+                    companyId,
+                    candidateId: candidate.id,
+                    applicationId: app.id,
+                    type: 'STAGE_CHANGE',
+                    fromStage: 'offer_accepted',
+                    toStage: 'hired',
+                    note: `Candidate hired as Employee Code ${employeeCode} (${designationName}) on 3-month probation until ${probationEndDate.toISOString().split('T')[0]}.`,
+                    performedById: userId,
+                },
+            });
+            // 9. Write AuditLog
+            await tx.auditLog.create({
+                data: {
+                    companyId,
+                    userId,
+                    event: 'CANDIDATE_HIRED',
+                    payload: {
+                        applicationId: app.id,
+                        candidateId: candidate.id,
+                        candidateName: candidate.name,
+                        employeeId: employee.id,
+                        employeeCode,
+                        department: departmentName,
+                        designation: designationName,
+                        probationMonths,
+                        probationEndDate: probationEndDate.toISOString().split('T')[0],
+                    },
+                },
+            });
+            return {
+                employee,
+                user,
+            };
+        });
+        // Notify sockets
+        SocketService.emitEmployeeUpdated(companyId, result.employee);
+        return {
+            success: true,
+            message: `Candidate ${candidate.name} successfully hired as Employee ${result.employee.employeeCode}`,
+            employee: {
+                id: result.employee.id,
+                employeeCode: result.employee.employeeCode,
+                name: candidate.name,
+                email: result.user.email,
+                department: result.employee.department,
+                designation: result.employee.designation,
+                joiningDate: result.employee.joiningDate.toISOString().split('T')[0],
+                probationEndDate: result.employee.probationEndDate?.toISOString().split('T')[0],
+                confirmationStatus: result.employee.confirmationStatus,
+            },
         };
     }
 }

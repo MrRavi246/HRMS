@@ -1,17 +1,57 @@
 import { prisma } from '../config/prisma.js';
 export class LeaveService {
     /**
-     * Calculate leave balance with 1.5 days/month accrual and cumulative rollover.
-     * If not used in a month, it accumulates and carries forward into next months.
+     * Calculate leave balance with 1.5 days/month accrual for confirmed employees.
+     * Probation employees receive 0 leave until confirmation.
+     * If confirmed, accrual begins from the confirmedAt month in the current calendar year.
      */
     static async getBalances(companyId, employeeId) {
-        const currentMonth = new Date().getMonth() + 1; // 1-12
-        const earnedYTD = Math.round(currentMonth * 1.5 * 10) / 10; // e.g. 9 * 1.5 = 13.5 days in September
+        const employee = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                OR: [{ id: employeeId }, { employeeCode: employeeId }],
+            },
+            select: { id: true, confirmationStatus: true, confirmedAt: true, probationEndDate: true },
+        });
+        const isProbation = employee?.confirmationStatus === 'probation';
+        const targetEmpId = employee?.id || employeeId;
         const balance = await prisma.leaveBalance.findFirst({
-            where: { companyId, employeeId },
+            where: { companyId, employeeId: targetEmpId },
         });
         const used = balance?.used ?? 0;
         const pending = balance?.pending ?? 0;
+        if (isProbation) {
+            return [
+                {
+                    type: 'LEAVE',
+                    name: 'Monthly Leave (1.5 Days/Mo)',
+                    allocated: 0,
+                    accruedYTD: 0,
+                    monthlyAccrual: 0,
+                    used,
+                    pending,
+                    remaining: 0,
+                    isProbation: true,
+                    probationEndDate: employee?.probationEndDate?.toISOString().split('T')[0] || null,
+                    rolloverNotice: 'Employees on probation are not eligible for paid leave. Accrual begins upon confirmation.',
+                },
+            ];
+        }
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1; // 1-12
+        const currentYear = now.getFullYear();
+        let startMonth = 1;
+        if (employee?.confirmedAt) {
+            const confDate = new Date(employee.confirmedAt);
+            if (confDate.getFullYear() === currentYear) {
+                startMonth = confDate.getMonth() + 1;
+            }
+            else if (confDate.getFullYear() > currentYear) {
+                startMonth = currentMonth + 1; // Future confirmation
+            }
+        }
+        const eligibleMonths = Math.max(0, currentMonth - startMonth + 1);
+        const earnedYTD = Math.round(eligibleMonths * 1.5 * 10) / 10;
         const remaining = Math.max(0, earnedYTD - used - pending);
         return [
             {
@@ -23,6 +63,8 @@ export class LeaveService {
                 used,
                 pending,
                 remaining,
+                isProbation: false,
+                confirmedAt: employee?.confirmedAt?.toISOString().split('T')[0] || null,
                 rolloverNotice: '1.5 days accrued monthly. Unused quota accumulates and rolls over.',
             },
         ];
@@ -73,6 +115,23 @@ export class LeaveService {
     static async applyLeave(companyId, employeeId, payload) {
         const isOutdoorDuty = (payload.type || '').toLowerCase().includes('outdoor') ||
             (payload.type || '').trim().toUpperCase() === 'OD';
+        const employee = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                OR: [{ id: employeeId }, { employeeCode: employeeId }],
+            },
+            select: { confirmationStatus: true, probationEndDate: true },
+        });
+        if (employee?.confirmationStatus === 'probation' && !isOutdoorDuty) {
+            const endDateStr = employee.probationEndDate
+                ? new Date(employee.probationEndDate).toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                })
+                : 'end of probation period';
+            throw new Error(`PROBATION_NO_LEAVE: Employees on probation are not eligible for paid leave until probation ends on ${endDateStr}. Outdoor Duty (OD) is permitted.`);
+        }
         if (!isOutdoorDuty && payload.days > 3) {
             throw new Error('MAX_LEAVE_LIMIT_EXCEEDED: Employees can take a maximum of 3 leaves per application, even if total quota is higher.');
         }

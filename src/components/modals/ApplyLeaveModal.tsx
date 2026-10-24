@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calendar, ShieldCheck, Briefcase } from 'lucide-react';
+import { Calendar, ShieldCheck, Briefcase, Clock, AlertTriangle } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
+import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { MasterModal } from '../common/MasterModal';
 import {
   Select,
@@ -36,8 +37,17 @@ const applyLeaveSchema = z.object({
 type ApplyLeaveFormValues = z.infer<typeof applyLeaveSchema>;
 
 export const ApplyLeaveModal: React.FC = () => {
-  const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances } = useHRMS();
+  const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances, showToast } = useHRMS();
+  const { data: dbBalances } = useLeaveBalancesQuery();
   const [durationMode, setDurationMode] = useState<'full' | 'first_half' | 'second_half'>('full');
+
+  const balances = dbBalances || leaveBalances;
+  const isEmployeeOnProbation = Boolean(
+    balances?.[0]?.isProbation ||
+    (currentUser as any)?.confirmationStatus === 'probation' ||
+    (currentUser as any)?.probationStatus === 'probation'
+  );
+  const probationEndDate = balances?.[0]?.probationEndDate || (currentUser as any)?.probationEndDate;
 
   const {
     register,
@@ -49,13 +59,19 @@ export const ApplyLeaveModal: React.FC = () => {
   } = useForm<ApplyLeaveFormValues>({
     resolver: zodResolver(applyLeaveSchema),
     defaultValues: {
-      type: 'Monthly Leave (1.5 Days/Mo)',
+      type: isEmployeeOnProbation ? 'Outdoor Duty' : 'Monthly Leave (1.5 Days/Mo)',
       startDate: new Date().toISOString().split('T')[0],
       endDate: new Date().toISOString().split('T')[0],
       days: 1,
       reason: '',
     },
   });
+
+  useEffect(() => {
+    if (isEmployeeOnProbation) {
+      setValue('type', 'Outdoor Duty', { shouldValidate: true });
+    }
+  }, [isEmployeeOnProbation, setValue]);
 
   const leaveType = watch('type');
   const startDate = watch('startDate');
@@ -113,6 +129,11 @@ export const ApplyLeaveModal: React.FC = () => {
   };
 
   const onSubmit = (data: ApplyLeaveFormValues) => {
+    const isOD = data.type.toLowerCase().includes('outdoor') || data.type.toUpperCase() === 'OD';
+    if (isEmployeeOnProbation && !isOD) {
+      showToast('Paid leave is not available during probation period. You may only apply for Outdoor Duty (OD).');
+      return;
+    }
     addLeaveRequest(data);
     handleClose();
   };
@@ -134,6 +155,10 @@ export const ApplyLeaveModal: React.FC = () => {
           {isOutdoorDuty ? (
             <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
               ✓ Leave balance unaffected (0 days deducted)
+            </span>
+          ) : isEmployeeOnProbation ? (
+            <span className="text-amber-600 dark:text-amber-400 font-semibold">
+              ⚠️ Probation: 0 paid leave balance
             </span>
           ) : (
             <>
@@ -163,6 +188,19 @@ export const ApplyLeaveModal: React.FC = () => {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Probation Policy Notice */}
+        {isEmployeeOnProbation && (
+          <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/40 flex items-start gap-3 text-amber-950 dark:text-amber-100 animate-in fade-in duration-150">
+            <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-xs leading-relaxed">
+              <strong className="font-bold block text-amber-900 dark:text-amber-200 mb-0.5">
+                Active Probation Period Notice
+              </strong>
+              In accordance with company policy, employees on probation are not eligible for paid leave (0 leave entitlement) until confirmation{probationEndDate ? ` on ${probationEndDate}` : ''}. You may apply for <strong>Outdoor Duty (OD)</strong>, which counts as Present and does not deduct leave balance.
+            </div>
+          </div>
+        )}
+
         {/* Leave Type */}
         <div>
           <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
@@ -176,11 +214,19 @@ export const ApplyLeaveModal: React.FC = () => {
               <SelectValue placeholder="Select type" />
             </SelectTrigger>
             <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
-              <SelectItem value="Monthly Leave (1.5 Days/Mo)">Monthly Accrued Leave (1.5 Days/Mo)</SelectItem>
               <SelectItem value="Outdoor Duty">Outdoor Duty (OD - Counts as Present)</SelectItem>
-              <SelectItem value="Casual Leave">Casual Leave</SelectItem>
-              <SelectItem value="Sick Leave">Sick / Medical Leave</SelectItem>
-              <SelectItem value="Compensatory Off">Compensatory Off</SelectItem>
+              <SelectItem value="Monthly Leave (1.5 Days/Mo)" disabled={isEmployeeOnProbation}>
+                Monthly Accrued Leave {isEmployeeOnProbation ? '(Disabled on Probation)' : '(1.5 Days/Mo)'}
+              </SelectItem>
+              <SelectItem value="Casual Leave" disabled={isEmployeeOnProbation}>
+                Casual Leave {isEmployeeOnProbation ? '(Disabled on Probation)' : ''}
+              </SelectItem>
+              <SelectItem value="Sick Leave" disabled={isEmployeeOnProbation}>
+                Sick / Medical Leave {isEmployeeOnProbation ? '(Disabled on Probation)' : ''}
+              </SelectItem>
+              <SelectItem value="Compensatory Off" disabled={isEmployeeOnProbation}>
+                Compensatory Off {isEmployeeOnProbation ? '(Disabled on Probation)' : ''}
+              </SelectItem>
             </SelectContent>
           </Select>
           {errors.type && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.type.message}</p>}

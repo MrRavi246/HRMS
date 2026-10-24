@@ -44,6 +44,7 @@ import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { WorkforceOverview } from './WorkforceOverview';
+import { MyInterviewsCard } from './MyInterviewsCard';
 import type { AttendanceTabType } from '../modals/TodayAttendanceModal';
 import { Avatar } from '../common/Avatar';
 
@@ -633,6 +634,9 @@ export const SuperAdminDashboard: React.FC = () => {
 
       {activeViewTab === 'overview' && (
         <div className="space-y-6">
+          {/* Assigned Interviews Hero Widget (shown only if admin has interview assignments) */}
+          <MyInterviewsCard />
+
           {/* ======================================================== */}
           {/* A. WORKFORCE OVERVIEW (Replaced UI from Reference Design)*/}
           {/* ======================================================== */}

@@ -22,6 +22,13 @@ export declare class EmployeeService {
         phone: string;
         shift: string;
         status: string;
+        confirmationStatus: string;
+        probationStatus: string;
+        probationStartDate: string | null;
+        probationEndDate: string | null;
+        probationMonths: number;
+        probationPeriodMonths: number;
+        confirmedAt: string | null;
         exitDate: string | null;
         allowMobilePunch: boolean;
         role: string;
@@ -130,6 +137,13 @@ export declare class EmployeeService {
         phone: string;
         shift: string;
         status: string;
+        confirmationStatus: string;
+        probationStatus: string;
+        probationStartDate: string | null;
+        probationEndDate: string | null;
+        probationMonths: number;
+        probationPeriodMonths: number;
+        confirmedAt: string | null;
         allowMobilePunch: boolean;
         role: string;
         panNumber: string | null;
@@ -300,8 +314,8 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string | null;
-            category: string;
             title: string;
+            category: string;
             subCategory: string | null;
             filePath: string;
             fileName: string;
@@ -355,9 +369,9 @@ export declare class EmployeeService {
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            email: string;
             phone: string | null;
             roleId: number;
+            email: string;
             password: string;
             avatar: string | null;
             customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -371,8 +385,8 @@ export declare class EmployeeService {
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
-            employeeId: string;
             avatar: string | null;
+            employeeId: string;
             location: string | null;
             verificationStatus: string;
             verifiedAt: Date | null;
@@ -474,11 +488,11 @@ export declare class EmployeeService {
         createdAt: Date;
         updatedAt: Date;
         employeeCode: string;
-        designation: string;
-        department: string;
         userId: string;
         departmentId: string | null;
+        department: string;
         designationId: string | null;
+        designation: string;
         branchId: string | null;
         branch: string;
         workingSiteId: string | null;
@@ -511,11 +525,11 @@ export declare class EmployeeService {
         createdAt: Date;
         updatedAt: Date;
         employeeCode: string;
-        designation: string;
-        department: string;
         userId: string;
         departmentId: string | null;
+        department: string;
         designationId: string | null;
+        designation: string;
         branchId: string | null;
         branch: string;
         workingSiteId: string | null;
@@ -630,11 +644,11 @@ export declare class EmployeeService {
         createdAt: Date;
         updatedAt: Date;
         employeeCode: string;
-        designation: string;
-        department: string;
         userId: string;
         departmentId: string | null;
+        department: string;
         designationId: string | null;
+        designation: string;
         branchId: string | null;
         branch: string;
         workingSiteId: string | null;
@@ -681,4 +695,141 @@ export declare class EmployeeService {
         type: 'redirect';
         url: string;
     } | null>;
+    /**
+     * Retrieves all employees currently on probation for the company.
+     * Department managers are scoped to their department; Super Admin and HR see all.
+     */
+    static getProbationEmployees(companyId: string, caller: {
+        role: string;
+        employeeId?: string;
+    }): Promise<{
+        id: string;
+        employeeCode: string;
+        name: string;
+        email: string;
+        avatar: string | null;
+        phone: string | null;
+        department: string;
+        designation: string;
+        branch: string;
+        workingSite: string;
+        reportingManagerName: string | null;
+        joiningDate: string | null;
+        probationMonths: number;
+        probationStartDate: string | null;
+        probationEndDate: string | null;
+        confirmationStatus: string;
+        daysLeft: number | null;
+        isOverdue: boolean;
+        salary: {
+            ctc: number;
+            grossSalary: number;
+            basicSalary: number;
+        } | null;
+    }[]>;
+    /**
+     * Confirms employee's probation:
+     * Sets confirmationStatus='confirmed', confirmedAt=effectiveDate, updates LeaveBalance to allocated=18,
+     * updates employmentType='Permanent', logs AuditLog and CandidateActivity, and emits socket update.
+     */
+    static confirmEmployee(companyId: string, employeeId: string, payload: {
+        effectiveDate?: string;
+        remarks?: string;
+        changes?: any;
+    }, userId: string): Promise<{
+        shift: string;
+        status: string;
+        workingSite: string;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeCode: string;
+        userId: string;
+        departmentId: string | null;
+        department: string;
+        designationId: string | null;
+        designation: string;
+        branchId: string | null;
+        branch: string;
+        workingSiteId: string | null;
+        reportingManagerId: string | null;
+        reportingManagerName: string | null;
+        joiningDate: Date;
+        phone: string | null;
+        shiftId: string | null;
+        allowMobilePunch: boolean;
+        panNumber: string | null;
+        aadharNumber: string | null;
+        uanNumber: string | null;
+        esicNumber: string | null;
+        drivingLicense: string | null;
+        passportNumber: string | null;
+        voterId: string | null;
+        kycStatus: string;
+        kycVerifiedAt: Date | null;
+        kycVerifiedBy: string | null;
+        probationMonths: number;
+        probationStartDate: Date | null;
+        probationEndDate: Date | null;
+        confirmationStatus: string;
+        confirmedAt: Date | null;
+        sourceCandidateId: string | null;
+    }>;
+    /**
+     * Extends employee's probation by a number of months:
+     * Updates probationMonths and probationEndDate, logs AuditLog, and emits socket update.
+     */
+    static extendProbation(companyId: string, employeeId: string, payload: {
+        months: number;
+        reason: string;
+    }, userId: string): Promise<{
+        shift: string;
+        status: string;
+        workingSite: string;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeCode: string;
+        userId: string;
+        departmentId: string | null;
+        department: string;
+        designationId: string | null;
+        designation: string;
+        branchId: string | null;
+        branch: string;
+        workingSiteId: string | null;
+        reportingManagerId: string | null;
+        reportingManagerName: string | null;
+        joiningDate: Date;
+        phone: string | null;
+        shiftId: string | null;
+        allowMobilePunch: boolean;
+        panNumber: string | null;
+        aadharNumber: string | null;
+        uanNumber: string | null;
+        esicNumber: string | null;
+        drivingLicense: string | null;
+        passportNumber: string | null;
+        voterId: string | null;
+        kycStatus: string;
+        kycVerifiedAt: Date | null;
+        kycVerifiedBy: string | null;
+        probationMonths: number;
+        probationStartDate: Date | null;
+        probationEndDate: Date | null;
+        confirmationStatus: string;
+        confirmedAt: Date | null;
+        sourceCandidateId: string | null;
+    }>;
+    /**
+     * Scans active probation employees for upcoming end dates:
+     * Dispatches reminders 7 days prior and on end date to HR managers and Super Admins.
+     * Deduplicated at most once per 20 hours per employee/event.
+     */
+    static runProbationReminders(): Promise<{
+        notified7d: number;
+        notifiedDue: number;
+    }>;
 }

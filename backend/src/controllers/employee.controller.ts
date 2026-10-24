@@ -215,4 +215,61 @@ export class EmployeeController {
       return res.redirect(302, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
     }
   }
+
+  static async getProbation(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const caller = {
+        role: req.user!.role,
+        employeeId: req.user!.employee?.id,
+      };
+
+      const employees = await EmployeeService.getProbationEmployees(companyId, caller);
+      return sendSuccess(res, employees, 'Probation employees retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch probation employees', 500, error.message);
+    }
+  }
+
+  static async confirm(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const userId = req.user!.id;
+
+      const confirmed = await EmployeeService.confirmEmployee(companyId, id, req.body, userId);
+      return sendSuccess(res, confirmed, 'Employee probation confirmed successfully');
+    } catch (error: any) {
+      const status = error.message === 'EMPLOYEE_NOT_FOUND' ? 404 : 400;
+      return sendError(res, error.message || 'Failed to confirm employee', status);
+    }
+  }
+
+  static async extendProbation(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const userId = req.user!.id;
+      const { months, reason } = req.body;
+
+      if (!months || Number(months) <= 0) {
+        return sendError(res, 'Extension months must be greater than 0', 400);
+      }
+      if (!reason || !reason.trim()) {
+        return sendError(res, 'A justification reason is required for probation extension', 400);
+      }
+
+      const updated = await EmployeeService.extendProbation(
+        companyId,
+        id,
+        { months: Number(months), reason },
+        userId
+      );
+      return sendSuccess(res, updated, 'Employee probation extended successfully');
+    } catch (error: any) {
+      const status = error.message === 'EMPLOYEE_NOT_FOUND' ? 404 : 400;
+      return sendError(res, error.message || 'Failed to extend probation', status);
+    }
+  }
 }
+

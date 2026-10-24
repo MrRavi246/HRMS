@@ -475,6 +475,13 @@ export const LeaveView: React.FC = () => {
     }
   };
 
+  const isCurrentUserProbation = Boolean(
+    (balancesList && (balancesList as any)[0]?.isProbation) ||
+    (currentUser as any)?.confirmationStatus === 'probation' ||
+    (currentUser as any)?.probationStatus === 'probation'
+  );
+  const userProbationEnd = (balancesList as any)?.[0]?.probationEndDate || (currentUser as any)?.probationEndDate;
+
   return (
     <div className="space-y-6 max-w-[1440px] mx-auto pb-12 font-sans select-none text-slate-900 dark:text-zinc-100">
       {/* ======================================================== */}
@@ -485,6 +492,28 @@ export const LeaveView: React.FC = () => {
           Leave and holidays
         </h1>
       </div>
+
+      {/* Probation Leave Policy Banner */}
+      {isCurrentUserProbation && (
+        <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/40 flex items-start gap-3.5 text-amber-950 dark:text-amber-100 shadow-xs">
+          <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="text-xs leading-relaxed space-y-1">
+            <div className="flex items-center gap-2">
+              <strong className="font-bold text-sm text-amber-900 dark:text-amber-200">
+                You are currently on 3-month probation
+              </strong>
+              {userProbationEnd && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200">
+                  Ends on {userProbationEnd}
+                </span>
+              )}
+            </div>
+            <p className="text-amber-800/90 dark:text-amber-300/90">
+              In accordance with company policy, paid leave is not available during probation (0 leave entitlement). Once your probation is evaluated and confirmed, 1.5 days/month leave entitlement will automatically accrue. You can still apply for <strong>Outdoor Duty (OD)</strong>.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 4 TOP SUMMARY CARDS */}
       <div className="bg-white dark:bg-zinc-900/90 rounded-xl border border-slate-200/90 dark:border-zinc-800 overflow-hidden shadow-2xs">

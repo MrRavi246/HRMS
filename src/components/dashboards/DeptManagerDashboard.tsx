@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { MyInterviewsCard } from './MyInterviewsCard';
 import {
   Users,
   CheckSquare,
@@ -333,6 +334,9 @@ export const DeptManagerDashboard: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Assigned Interviews Hero Widget (shown only if manager has interview assignments) */}
+      <MyInterviewsCard />
 
       {/* ======================================================== */}
       {/* 1. TOP 4 DYNAMIC SHADCN STAT CARDS                       */}

@@ -10,15 +10,19 @@ generator client {
 }
 
 model Company {
-  id        String   @id @default(uuid())
-  name      String   @db.VarChar(191)
-  slug      String   @unique @db.VarChar(191)
-  domain    String?  @db.VarChar(191)
-  status    String   @default("active") @db.VarChar(50)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                      String   @id @default(uuid())
+  name                    String   @db.VarChar(191)
+  slug                    String   @unique @db.VarChar(191)
+  domain                  String?  @db.VarChar(191)
+  status                  String   @default("active") @db.VarChar(50)
+  notifyHrOnPunch         Boolean  @default(false)
+  hrPunchNotificationCopy String?  @db.Text
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
 
   users                  User[]
+  notifications          Notification[]
+  pushDevices            PushDevice[]
   employees              Employee[]
   departments            Department[]
   attendances            Attendance[]
@@ -97,12 +101,15 @@ model User {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  role          Role            @relation(fields: [roleId], references: [id])
-  employee      Employee?
-  auditLogs     AuditLog[]
-  preference    UserPreference?
-  personalTodos PersonalTodo[]
+  company                Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  role                   Role                    @relation(fields: [roleId], references: [id])
+  employee               Employee?
+  auditLogs              AuditLog[]
+  preference             UserPreference?
+  personalTodos          PersonalTodo[]
+  notifications          Notification[]
+  pushDevices            PushDevice[]
+  notificationPreference NotificationPreference?
 
   @@index([companyId])
   @@index([roleId])
@@ -949,22 +956,74 @@ model AuditLog {
 
 /// Persistent in-app notification for the web bell (complements Expo push).
 model Notification {
-  id         String   @id @default(uuid())
+  id         String    @id @default(uuid())
   companyId  String
   userId     String // recipient User id
-  type       String   @db.VarChar(50) // task_assigned, task_review_requested, task_approved, task_changes_requested, task_due_soon, mention
-  title      String   @db.VarChar(200)
-  body       String?  @db.Text
-  entityType String?  @db.VarChar(50) // task, project
-  entityId   String?  @db.VarChar(100)
-  actorName  String?  @db.VarChar(100)
-  isRead     Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  type       String    @db.VarChar(50) // task_assigned, leave_applied, punch_in, ...
+  title      String    @db.VarChar(200)
+  body       String?   @db.Text
+  data       Json?
+  entityType String?   @db.VarChar(50) // task, project, leave, attendance
+  entityId   String?   @db.VarChar(100)
+  actorName  String?   @db.VarChar(100)
+  isRead     Boolean   @default(false)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([companyId, userId, isRead])
   @@index([userId, createdAt])
   @@index([entityId])
   @@map("notifications")
+}
+
+model PushDevice {
+  id        String   @id @default(uuid())
+  userId    String
+  companyId String
+  token     String   @unique @db.VarChar(255)
+  platform  String   @default("android") @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([companyId])
+  @@map("push_devices")
+}
+
+model NotificationPreference {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  waterReminders       Boolean  @default(true)
+  engagementMessages   Boolean  @default(true)
+  punchConfirmations   Boolean  @default(true)
+  leaveUpdates         Boolean  @default(true)
+  soundEnabled         Boolean  @default(true)
+  waterIntervalMinutes Int      @default(90)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model AppReleaseConfig {
+  id                  String   @id @default(uuid())
+  platform            String   @unique @db.VarChar(20)
+  latestVersion       String   @db.VarChar(20)
+  minSupportedVersion String   @db.VarChar(20)
+  storeUrl            String   @db.VarChar(500)
+  message             String?  @db.Text
+  updatedAt           DateTime @updatedAt
+  createdAt           DateTime @default(now())
+
+  @@map("app_release_configs")
 }
 
 model Branch {

@@ -34,6 +34,9 @@ import {
   List,
   Calendar,
   X,
+  Award,
+  CheckCircle,
+  CalendarPlus,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
@@ -44,6 +47,7 @@ import { employeeService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
+import { LetterWizardModal } from '../modals/LetterWizardModal';
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
@@ -154,6 +158,47 @@ export const AdminDashboard: React.FC = () => {
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
   const [resetPasswordEmp, setResetPasswordEmp] = useState<BackendEmployee | null>(null);
 
+  // Letter Wizard Modal State
+  const [letterModal, setLetterModal] = useState<{
+    isOpen: boolean;
+    type: 'offer' | 'appointment' | 'confirmation' | 'termination';
+    employeeId?: string;
+    candidateName?: string;
+  }>({ isOpen: false, type: 'appointment' });
+
+  // Confirm Probation Modal State
+  const [confirmProbationModal, setConfirmProbationModal] = useState<{
+    isOpen: boolean;
+    employee: any | null;
+    notes: string;
+    isSubmitting: boolean;
+  }>({ isOpen: false, employee: null, notes: '', isSubmitting: false });
+
+  // Extend Probation Modal State
+  const [extendProbationModal, setExtendProbationModal] = useState<{
+    isOpen: boolean;
+    employee: any | null;
+    months: number;
+    reason: string;
+    isSubmitting: boolean;
+  }>({ isOpen: false, employee: null, months: 1, reason: '', isSubmitting: false });
+
+  // Helper functions for probation
+  const isEmployeeProbation = (emp: any) =>
+    emp.probationStatus === 'probation' ||
+    emp.confirmationStatus === 'probation' ||
+    emp.isProbation === true ||
+    emp.status === 'probation';
+
+  const getProbationDaysLeft = (emp: any): number | null => {
+    const end = emp.probationEndDate || emp.probation_end_date;
+    if (!end) return null;
+    const endDate = new Date(end);
+    const now = new Date();
+    const diffTime = endDate.getTime() - now.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
   // Role-based scope filter
   // Dept Manager defaults to 'my_team' (employees under manager)
   // Employee defaults to 'my_colleagues' (department colleagues)
@@ -171,7 +216,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await employeeService.getEmployees({
         department: selectedDept !== 'all' ? selectedDept : undefined,
-        status: selectedStatus !== 'all' ? selectedStatus : undefined,
+        status: selectedStatus !== 'all' && selectedStatus !== 'probation' ? selectedStatus : undefined,
         search: searchQuery || undefined,
       });
       if (res.success && Array.isArray(res.data)) {
@@ -184,6 +229,52 @@ export const AdminDashboard: React.FC = () => {
       setEmployees(MASTER_EMPLOYEES);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleConfirmProbationSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!confirmProbationModal.employee) return;
+    const emp = confirmProbationModal.employee;
+    setConfirmProbationModal((prev) => ({ ...prev, isSubmitting: true }));
+    try {
+      await employeeService.confirmEmployee(emp.id, { remarks: confirmProbationModal.notes });
+      showToast(`✓ ${emp.name} is now confirmed as Permanent employee. 18 days annual leave allocated.`);
+      setConfirmProbationModal({ isOpen: false, employee: null, notes: '', isSubmitting: false });
+      await fetchEmployees();
+      // Prompt to generate confirmation letter
+      setLetterModal({
+        isOpen: true,
+        type: 'confirmation',
+        employeeId: emp.id,
+        candidateName: emp.name,
+      });
+    } catch (err: any) {
+      showToast(err.message || 'Failed to confirm employee probation');
+      setConfirmProbationModal((prev) => ({ ...prev, isSubmitting: false }));
+    }
+  };
+
+  const handleExtendProbationSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!extendProbationModal.employee) return;
+    const emp = extendProbationModal.employee;
+    if (!extendProbationModal.reason.trim()) {
+      showToast('Please provide a valid reason for extending probation.');
+      return;
+    }
+    setExtendProbationModal((prev) => ({ ...prev, isSubmitting: true }));
+    try {
+      await employeeService.extendProbation(emp.id, {
+        months: extendProbationModal.months,
+        reason: extendProbationModal.reason,
+      });
+      showToast(`✓ ${emp.name}'s probation has been extended by ${extendProbationModal.months} month(s).`);
+      setExtendProbationModal({ isOpen: false, employee: null, months: 1, reason: '', isSubmitting: false });
+      await fetchEmployees();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to extend employee probation');
+      setExtendProbationModal((prev) => ({ ...prev, isSubmitting: false }));
     }
   };
 
@@ -233,7 +324,12 @@ export const AdminDashboard: React.FC = () => {
 
   const filteredEmployees = baseEmployees.filter((emp) => {
     const matchesDept = selectedDept === 'all' || emp.department === selectedDept;
-    const matchesStatus = selectedStatus === 'all' || emp.status === selectedStatus;
+    const matchesStatus =
+      selectedStatus === 'all'
+        ? true
+        : selectedStatus === 'probation'
+        ? isEmployeeProbation(emp)
+        : emp.status === selectedStatus;
     const s = searchQuery.toLowerCase().trim();
     const matchesSearch =
       !s ||
@@ -590,7 +686,19 @@ export const AdminDashboard: React.FC = () => {
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Active ({baseEmployees.filter((e) => e.status !== 'resigned' && e.status !== 'terminated').length})
+                  Active ({baseEmployees.filter((e) => e.status !== 'resigned' && e.status !== 'terminated' && !isEmployeeProbation(e)).length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStatus('probation')}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    selectedStatus === 'probation'
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100 border border-amber-200 dark:border-amber-800/40'
+                  }`}
+                >
+                  <Clock className="w-3 h-3 text-amber-500" />
+                  Probation ({baseEmployees.filter((e) => isEmployeeProbation(e)).length})
                 </button>
                 <button
                   type="button"
@@ -650,6 +758,20 @@ export const AdminDashboard: React.FC = () => {
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${emp.status === 'resigned' ? 'bg-amber-500' : 'bg-rose-500'}`} />
                             <span>{emp.status === 'resigned' ? 'Resigned' : 'Terminated'}</span>
+                          </span>
+                        ) : isEmployeeProbation(emp) ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60 shadow-2xs">
+                            <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                            <span>
+                              Probation
+                              {(() => {
+                                const d = getProbationDaysLeft(emp);
+                                if (d === null) return '';
+                                if (d < 0) return ' · Overdue';
+                                if (d === 0) return ' · Due today';
+                                return ` · ${d}d left`;
+                              })()}
+                            </span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
@@ -784,6 +906,43 @@ export const AdminDashboard: React.FC = () => {
                             <Key className="w-3.5 h-3.5 text-amber-600" />
                           </button>
 
+                          {/* Probation Actions */}
+                          {isEmployeeProbation(emp) && !isExited && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmProbationModal({ isOpen: true, employee: emp, notes: '', isSubmitting: false })}
+                                className="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                                title={`Confirm probation for ${emp.name}`}
+                              >
+                                <Award className="w-3.5 h-3.5 text-emerald-600" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setExtendProbationModal({ isOpen: true, employee: emp, months: 1, reason: '', isSubmitting: false })}
+                                className="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                                title={`Extend probation for ${emp.name}`}
+                              >
+                                <CalendarPlus className="w-3.5 h-3.5 text-amber-600" />
+                              </button>
+                            </>
+                          )}
+
+                          {/* Letter Wizard Action */}
+                          <button
+                            type="button"
+                            onClick={() => setLetterModal({
+                              isOpen: true,
+                              type: isEmployeeProbation(emp) ? 'appointment' : 'confirmation',
+                              employeeId: emp.id,
+                              candidateName: emp.name,
+                            })}
+                            className="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                            title={`Generate official letters for ${emp.name}`}
+                          >
+                            <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                          </button>
+
                           {/* Exit Employee Separation Action */}
                           {isExited ? (
                             <span
@@ -904,6 +1063,20 @@ export const AdminDashboard: React.FC = () => {
                               >
                                 {emp.status === 'resigned' ? 'Resigned' : 'Terminated'}
                               </span>
+                            ) : isEmployeeProbation(emp) ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/80 inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                                <span>
+                                  Probation
+                                  {(() => {
+                                    const d = getProbationDaysLeft(emp);
+                                    if (d === null) return '';
+                                    if (d < 0) return ' (Overdue)';
+                                    if (d === 0) return ' (Due)';
+                                    return ` (${d}d)`;
+                                  })()}
+                                </span>
+                              </span>
                             ) : (
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 inline-flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -981,6 +1154,39 @@ export const AdminDashboard: React.FC = () => {
                                     title={`Reset password for ${emp.name}`}
                                   >
                                     <Lock className="w-3.5 h-3.5 text-amber-600" />
+                                  </button>
+                                  {isEmployeeProbation(emp) && !isExited && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmProbationModal({ isOpen: true, employee: emp, notes: '', isSubmitting: false })}
+                                        className="p-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all cursor-pointer"
+                                        title={`Confirm probation for ${emp.name}`}
+                                      >
+                                        <Award className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setExtendProbationModal({ isOpen: true, employee: emp, months: 1, reason: '', isSubmitting: false })}
+                                        className="p-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all cursor-pointer"
+                                        title={`Extend probation for ${emp.name}`}
+                                      >
+                                        <CalendarPlus className="w-3.5 h-3.5" />
+                                      </button>
+                                    </>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => setLetterModal({
+                                      isOpen: true,
+                                      type: isEmployeeProbation(emp) ? 'appointment' : 'confirmation',
+                                      employeeId: emp.id,
+                                      candidateName: emp.name,
+                                    })}
+                                    className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer"
+                                    title={`Generate official letters for ${emp.name}`}
+                                  >
+                                    <FileText className="w-3.5 h-3.5" />
                                   </button>
                                   {!isExited && (
                                     <button
@@ -1198,6 +1404,170 @@ export const AdminDashboard: React.FC = () => {
         onClose={() => setResetPasswordEmp(null)}
         employee={resetPasswordEmp}
       />
+
+      {/* Confirm Probation Modal */}
+      {confirmProbationModal.isOpen && confirmProbationModal.employee && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">Confirm Probation</h3>
+                  <p className="text-[11px] text-slate-500">{confirmProbationModal.employee.name} ({confirmProbationModal.employee.employee_code})</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmProbationModal({ isOpen: false, employee: null, notes: '', isSubmitting: false })}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40">
+              <p className="font-semibold text-emerald-800 dark:text-emerald-200">
+                Confirmation benefits & policy actions:
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-900/80 dark:text-emerald-300/80">
+                <li>Employment type transitions to <strong>Permanent</strong></li>
+                <li>Probation status changes to <strong>Confirmed</strong></li>
+                <li>Leave entitlement unlocked: <strong>18 days allocated</strong></li>
+                <li>Enables generating official <strong>Confirmation Letter</strong></li>
+              </ul>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Evaluation Notes / Remarks (Optional)
+              </label>
+              <textarea
+                rows={2}
+                value={confirmProbationModal.notes}
+                onChange={(e) => setConfirmProbationModal((prev) => ({ ...prev, notes: e.target.value }))}
+                placeholder="e.g. Consistently exceeded sales targets and adhered to engineering best practices."
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs text-slate-900 dark:text-slate-100 outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
+              <button
+                type="button"
+                onClick={() => setConfirmProbationModal({ isOpen: false, employee: null, notes: '', isSubmitting: false })}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={confirmProbationModal.isSubmitting}
+                onClick={handleConfirmProbationSubmit}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+              >
+                <CheckCircle className="w-3.5 h-3.5" />
+                <span>{confirmProbationModal.isSubmitting ? 'Confirming...' : 'Confirm Employment'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Extend Probation Modal */}
+      {extendProbationModal.isOpen && extendProbationModal.employee && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <CalendarPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">Extend Probation Period</h3>
+                  <p className="text-[11px] text-slate-500">{extendProbationModal.employee.name} ({extendProbationModal.employee.employee_code})</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExtendProbationModal({ isOpen: false, employee: null, months: 1, reason: '', isSubmitting: false })}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Extension Duration
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[1, 2, 3].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setExtendProbationModal((prev) => ({ ...prev, months: m }))}
+                    className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      extendProbationModal.months === m
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                        : 'bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    +{m} Month{m > 1 ? 's' : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Reason for Extension <span className="text-rose-500">*</span>
+              </label>
+              <textarea
+                rows={3}
+                required
+                value={extendProbationModal.reason}
+                onChange={(e) => setExtendProbationModal((prev) => ({ ...prev, reason: e.target.value }))}
+                placeholder="Specify performance or attendance evaluation criteria requiring extended assessment..."
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs text-slate-900 dark:text-slate-100 outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
+              <button
+                type="button"
+                onClick={() => setExtendProbationModal({ isOpen: false, employee: null, months: 1, reason: '', isSubmitting: false })}
+                className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={extendProbationModal.isSubmitting || !extendProbationModal.reason.trim()}
+                onClick={handleExtendProbationSubmit}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs cursor-pointer disabled:opacity-50"
+              >
+                {extendProbationModal.isSubmitting ? 'Extending...' : `Extend by ${extendProbationModal.months} Mo`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Letter Wizard Modal */}
+      {letterModal.isOpen && (
+        <LetterWizardModal
+          isOpen={letterModal.isOpen}
+          onClose={() => setLetterModal({ isOpen: false, type: 'appointment' })}
+          type={letterModal.type}
+          employeeId={letterModal.employeeId}
+          candidateName={letterModal.candidateName}
+          onSuccess={() => {
+            fetchEmployees();
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -217,9 +217,9 @@ export declare class PayrollService {
                 name: string;
                 createdAt: Date;
                 updatedAt: Date;
-                email: string;
                 phone: string | null;
                 roleId: number;
+                email: string;
                 password: string;
                 avatar: string | null;
                 customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -267,11 +267,11 @@ export declare class PayrollService {
             createdAt: Date;
             updatedAt: Date;
             employeeCode: string;
-            designation: string;
-            department: string;
             userId: string;
             departmentId: string | null;
+            department: string;
             designationId: string | null;
+            designation: string;
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;

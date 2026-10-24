@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { MyInterviewsCard } from './MyInterviewsCard';
 import {
   Clock,
   CalendarCheck,
@@ -647,6 +648,9 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           </div>
         </div>
       </div>
+
+      {/* Assigned Interviews Hero Card (shown only if employee has interview assignments) */}
+      <MyInterviewsCard />
 
       {/* ======================================================== */}
       {/* 1. ATTENTION ALERT BANNER (Smart Action Strip)           */}

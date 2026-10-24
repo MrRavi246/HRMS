@@ -60,8 +60,8 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         department: string;
-        location: string;
         title: string;
+        location: string;
         experience: string;
         vacancies: number;
         applicantsCount: number;
@@ -83,8 +83,8 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         department: string;
-        location: string;
         title: string;
+        location: string;
         experience: string;
         vacancies: number;
         applicantsCount: number;
@@ -148,15 +148,15 @@ export declare class RecruitmentService {
         name: string;
         createdAt: Date;
         updatedAt: Date;
-        email: string;
         phone: string;
+        email: string;
+        avatar: string | null;
         role: string;
         employeeId: string | null;
-        avatar: string | null;
+        createdById: string | null;
         totalExperienceYears: number | null;
         source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        createdById: string | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
@@ -187,15 +187,15 @@ export declare class RecruitmentService {
         name: string;
         createdAt: Date;
         updatedAt: Date;
-        email: string;
         phone: string;
+        email: string;
+        avatar: string | null;
         role: string;
         employeeId: string | null;
-        avatar: string | null;
+        createdById: string | null;
         totalExperienceYears: number | null;
         source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        createdById: string | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
@@ -226,15 +226,15 @@ export declare class RecruitmentService {
         name: string;
         createdAt: Date;
         updatedAt: Date;
-        email: string;
         phone: string;
+        email: string;
+        avatar: string | null;
         role: string;
         employeeId: string | null;
-        avatar: string | null;
+        createdById: string | null;
         totalExperienceYears: number | null;
         source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        createdById: string | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
@@ -265,15 +265,15 @@ export declare class RecruitmentService {
         name: string;
         createdAt: Date;
         updatedAt: Date;
-        email: string;
         phone: string;
+        email: string;
+        avatar: string | null;
         role: string;
         employeeId: string | null;
-        avatar: string | null;
+        createdById: string | null;
         totalExperienceYears: number | null;
         source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        createdById: string | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
@@ -309,8 +309,11 @@ export declare class RecruitmentService {
     }>;
     /**
      * Retrieves secure file path for inline resume viewing.
+     * Super Admin & HR Manager have global access.
+     * Regular employees (interviewer panelists) have access ONLY if they are assigned
+     * to a non-cancelled interview for this candidate.
      */
-    static getResumeFile(companyId: string, userId: string, candidateId: string): Promise<{
+    static getResumeFile(companyId: string, userId: string, candidateId: string, userRole?: string): Promise<{
         filePath: string;
         mimeType: string;
         downloadName: string;
@@ -341,9 +344,9 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
+        candidateId: string;
         jobOpeningId: string;
         matchScore: number | null;
-        candidateId: string;
         stage: string;
         shortlistedAt: Date | null;
         shortlistedById: string | null;
@@ -369,8 +372,8 @@ export declare class RecruitmentService {
             createdAt: Date;
             updatedAt: Date;
             department: string;
-            location: string;
             title: string;
+            location: string;
             experience: string;
             vacancies: number;
             applicantsCount: number;
@@ -388,15 +391,15 @@ export declare class RecruitmentService {
             name: string;
             createdAt: Date;
             updatedAt: Date;
-            email: string;
             phone: string;
+            email: string;
+            avatar: string | null;
             role: string;
             employeeId: string | null;
-            avatar: string | null;
+            createdById: string | null;
             totalExperienceYears: number | null;
             source: string;
             education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            createdById: string | null;
             experience: string;
             skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             jobOpeningId: string | null;
@@ -422,9 +425,9 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
+        candidateId: string;
         jobOpeningId: string;
         matchScore: number | null;
-        candidateId: string;
         stage: string;
         shortlistedAt: Date | null;
         shortlistedById: string | null;
@@ -439,9 +442,9 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
+        candidateId: string;
         jobOpeningId: string;
         matchScore: number | null;
-        candidateId: string;
         stage: string;
         shortlistedAt: Date | null;
         shortlistedById: string | null;
@@ -526,5 +529,70 @@ export declare class RecruitmentService {
             performedByName: string;
             createdAt: string;
         }[];
+    }>;
+    /**
+     * Records candidate decision for an offer ('offer_accepted' or 'offer_declined').
+     */
+    static recordOfferDecision(companyId: string, applicationId: string, decision: 'offer_accepted' | 'offer_declined', reason?: string, userId?: string): Promise<{
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        rejectionReason: string | null;
+        candidateId: string;
+        jobOpeningId: string;
+        matchScore: number | null;
+        stage: string;
+        shortlistedAt: Date | null;
+        shortlistedById: string | null;
+        callStatus: string;
+        calledAt: Date | null;
+        calledById: string | null;
+        callNotes: string | null;
+    }>;
+    /**
+     * Completes hiring for an accepted candidate in an atomic transaction:
+     * Creates User, Employee (on 3-month probation), SalaryStructure, EmployeeMaster, and LeaveBalance (allocated: 0),
+     * sets Candidate.employeeId, transitions stage to 'hired', and logs CandidateActivity + AuditLog.
+     */
+    static completeHiring(companyId: string, applicationId: string, hiringDetails: {
+        joiningDate?: string;
+        department?: string;
+        designation?: string;
+        branch?: string;
+        workingSite?: string;
+        shift?: string;
+        reportingManagerId?: string;
+        reportingManagerName?: string;
+        employeeCode?: string;
+        probationMonths?: number;
+        ctc?: number;
+        basicSalary?: number;
+        grossSalary?: number;
+        hra?: number;
+        conveyance?: number;
+        specialAllowance?: number;
+        roleId?: number;
+        officialEmail?: string;
+        password?: string;
+        pfApplicable?: boolean;
+        ptApplicable?: boolean;
+        bankName?: string;
+        accountNumber?: string;
+        ifscCode?: string;
+    }, userId: string, meta?: any): Promise<{
+        success: boolean;
+        message: string;
+        employee: {
+            id: string;
+            employeeCode: string;
+            name: string;
+            email: string;
+            department: string;
+            designation: string;
+            joiningDate: string;
+            probationEndDate: string | undefined;
+            confirmationStatus: string;
+        };
     }>;
 }

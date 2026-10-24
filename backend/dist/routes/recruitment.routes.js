@@ -24,8 +24,20 @@ router.post('/jobs/:id/shortlist', authorize(['super_admin', 'hr_manager']), Rec
 router.get('/jobs/:id/applications', authorize(['super_admin', 'hr_manager']), RecruitmentController.getJobApplications);
 router.patch('/applications/:id/call', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateApplicationCall);
 router.patch('/applications/:id/stage', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateApplicationStage);
-// Secure Resume Streaming (HR only)
-router.get('/candidates/:id/resume', authorize(['super_admin', 'hr_manager']), RecruitmentController.streamResume);
+// Secure Resume Streaming (HR or assigned panelist)
+router.get('/candidates/:id/resume', RecruitmentController.streamResume);
+// Interviews & Scheduling (Phase 3)
+router.post('/interviews/check-conflicts', authorize(['super_admin', 'hr_manager']), RecruitmentController.checkInterviewConflicts);
+router.post('/applications/:id/interviews', authorize(['super_admin', 'hr_manager']), RecruitmentController.scheduleInterview);
+router.patch('/interviews/:id', authorize(['super_admin', 'hr_manager']), RecruitmentController.rescheduleInterview);
+router.post('/interviews/:id/cancel', authorize(['super_admin', 'hr_manager']), RecruitmentController.cancelInterview);
+router.get('/interviews', authorize(['super_admin', 'hr_manager']), RecruitmentController.getInterviews);
+router.get('/interviews/mine', RecruitmentController.getMyInterviews);
+router.get('/interviews/:id', RecruitmentController.getInterviewById);
+router.post('/interviews/:id/feedback', RecruitmentController.submitInterviewFeedback);
+router.post('/applications/:id/decision', authorize(['super_admin', 'hr_manager']), RecruitmentController.submitApplicationDecision);
+router.post('/applications/:id/offer-decision', authorize(['super_admin', 'hr_manager']), RecruitmentController.recordOfferDecision);
+router.post('/applications/:id/complete-hiring', authorize(['super_admin', 'hr_manager']), RecruitmentController.completeHiring);
 // Bulk Resume Upload & Automatic Detail Extraction
 router.post('/resumes/bulk-upload', authorize(['super_admin', 'hr_manager']), resumeUploadMiddleware.array('files', 30), RecruitmentController.bulkUploadResumes);
 export default router;

@@ -97,7 +97,11 @@ export class LeaveController {
       SocketService.emitLeaveStatusChange(companyId, employeeId, leave);
       return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
     } catch (error: any) {
-      return sendError(res, 'Failed to submit leave request', 500, error.message);
+      const isClientError =
+        error.message?.includes('PROBATION_NO_LEAVE') ||
+        error.message?.includes('MAX_LEAVE_LIMIT_EXCEEDED') ||
+        error.message?.includes('OVERLAPPING_LEAVE');
+      return sendError(res, error.message || 'Failed to submit leave request', isClientError ? 400 : 500, error.message);
     }
   }
 

@@ -4,6 +4,8 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { WorkingSiteService } from './workingSite.service.js';
 import { getExitDate } from '../utils/employmentWindow.js';
+import { SocketService } from './socket.service.js';
+import { NotificationService } from './notification.service.js';
 export function isManualPhoto(avatar) {
     if (!avatar)
         return false;
@@ -102,6 +104,13 @@ export class EmployeeService {
                 phone: emp.phone || emp.user.phone || '+91 98765 43210',
                 shift: emp.shift,
                 status: emp.status,
+                confirmationStatus: emp.confirmationStatus,
+                probationStatus: emp.confirmationStatus,
+                probationStartDate: emp.probationStartDate?.toISOString().split('T')[0] || null,
+                probationEndDate: emp.probationEndDate?.toISOString().split('T')[0] || null,
+                probationMonths: emp.probationMonths,
+                probationPeriodMonths: emp.probationMonths,
+                confirmedAt: emp.confirmedAt?.toISOString() || null,
                 exitDate: getExitDate(emp)?.toISOString().split('T')[0] || null,
                 allowMobilePunch: Boolean(emp.allowMobilePunch),
                 role: emp.user.role.name,
@@ -262,6 +271,13 @@ export class EmployeeService {
             phone: emp.phone || emp.user.phone || '+91 98765 43210',
             shift: emp.shift,
             status: emp.status,
+            confirmationStatus: emp.confirmationStatus,
+            probationStatus: emp.confirmationStatus,
+            probationStartDate: emp.probationStartDate?.toISOString().split('T')[0] || null,
+            probationEndDate: emp.probationEndDate?.toISOString().split('T')[0] || null,
+            probationMonths: emp.probationMonths,
+            probationPeriodMonths: emp.probationMonths,
+            confirmedAt: emp.confirmedAt?.toISOString() || null,
             allowMobilePunch: Boolean(emp.allowMobilePunch),
             role: emp.user.role.name,
             panNumber: emp.panNumber,
@@ -906,5 +922,320 @@ export class EmployeeService {
             catch { }
         }
         return null;
+    }
+    /**
+     * Retrieves all employees currently on probation for the company.
+     * Department managers are scoped to their department; Super Admin and HR see all.
+     */
+    static async getProbationEmployees(companyId, caller) {
+        const where = {
+            companyId,
+            confirmationStatus: 'probation',
+            status: { not: 'terminated' },
+        };
+        if (caller.role === 'department_manager' && caller.employeeId) {
+            const managerEmp = await prisma.employee.findUnique({
+                where: { id: caller.employeeId },
+                select: { department: true },
+            });
+            if (managerEmp) {
+                where.department = managerEmp.department;
+            }
+        }
+        const employees = await prisma.employee.findMany({
+            where,
+            include: {
+                user: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        avatar: true,
+                        phone: true,
+                    },
+                },
+                salaryStructure: {
+                    select: {
+                        ctc: true,
+                        grossSalary: true,
+                        basicSalary: true,
+                    },
+                },
+            },
+            orderBy: { probationEndDate: 'asc' },
+        });
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return employees.map((emp) => {
+            let daysLeft = null;
+            if (emp.probationEndDate) {
+                const end = new Date(emp.probationEndDate);
+                end.setHours(0, 0, 0, 0);
+                daysLeft = Math.ceil((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+            }
+            return {
+                id: emp.id,
+                employeeCode: emp.employeeCode,
+                name: emp.user?.name || 'Staff Member',
+                email: emp.user?.email || '',
+                avatar: emp.user?.avatar || null,
+                phone: emp.phone || emp.user?.phone || null,
+                department: emp.department,
+                designation: emp.designation,
+                branch: emp.branch,
+                workingSite: emp.workingSite,
+                reportingManagerName: emp.reportingManagerName,
+                joiningDate: emp.joiningDate ? emp.joiningDate.toISOString().split('T')[0] : null,
+                probationMonths: emp.probationMonths,
+                probationStartDate: emp.probationStartDate ? emp.probationStartDate.toISOString().split('T')[0] : null,
+                probationEndDate: emp.probationEndDate ? emp.probationEndDate.toISOString().split('T')[0] : null,
+                confirmationStatus: emp.confirmationStatus,
+                daysLeft,
+                isOverdue: daysLeft !== null && daysLeft <= 0,
+                salary: emp.salaryStructure,
+            };
+        });
+    }
+    /**
+     * Confirms employee's probation:
+     * Sets confirmationStatus='confirmed', confirmedAt=effectiveDate, updates LeaveBalance to allocated=18,
+     * updates employmentType='Permanent', logs AuditLog and CandidateActivity, and emits socket update.
+     */
+    static async confirmEmployee(companyId, employeeId, payload, userId) {
+        const emp = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                OR: [{ id: employeeId }, { employeeCode: employeeId }],
+            },
+            include: { user: true },
+        });
+        if (!emp) {
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        }
+        const effectiveDate = payload.effectiveDate ? new Date(payload.effectiveDate) : new Date();
+        const updated = await prisma.$transaction(async (tx) => {
+            // 1. Update Employee confirmation status
+            const updatedEmp = await tx.employee.update({
+                where: { id: emp.id },
+                data: {
+                    confirmationStatus: 'confirmed',
+                    confirmedAt: effectiveDate,
+                    status: 'active',
+                },
+            });
+            // 2. Set allocated = 18 on LeaveBalance (or create if not present)
+            const existingBalance = await tx.leaveBalance.findFirst({
+                where: { companyId, employeeId: emp.id },
+            });
+            if (existingBalance) {
+                await tx.leaveBalance.update({
+                    where: { id: existingBalance.id },
+                    data: { allocated: 18 },
+                });
+            }
+            else {
+                await tx.leaveBalance.create({
+                    data: {
+                        companyId,
+                        employeeId: emp.id,
+                        type: 'LEAVE',
+                        name: 'Monthly Leave (1.5 Days/Mo)',
+                        allocated: 18,
+                        used: 0,
+                        pending: 0,
+                        remaining: 0,
+                        monthlyAccrual: 1.5,
+                        year: new Date().getFullYear(),
+                    },
+                });
+            }
+            // 3. Update EmployeeMaster employmentType if exists
+            await tx.employeeMaster.updateMany({
+                where: { companyId, employeeId: emp.id },
+                data: { employmentType: 'Permanent' },
+            });
+            // 4. Record CandidateActivity if linked to a candidate
+            if (emp.sourceCandidateId) {
+                await tx.candidateActivity.create({
+                    data: {
+                        companyId,
+                        candidateId: emp.sourceCandidateId,
+                        type: 'PROBATION_CONFIRMED',
+                        note: payload.remarks || `Employee confirmed as permanent staff effective ${effectiveDate.toISOString().split('T')[0]}.`,
+                        performedById: userId,
+                    },
+                }).catch(() => { });
+            }
+            // 5. Audit Log
+            await tx.auditLog.create({
+                data: {
+                    companyId,
+                    userId,
+                    event: 'EMPLOYEE_PROBATION_CONFIRMED',
+                    payload: {
+                        employeeId: emp.id,
+                        employeeCode: emp.employeeCode,
+                        employeeName: emp.user?.name,
+                        effectiveDate: effectiveDate.toISOString().split('T')[0],
+                        remarks: payload.remarks || null,
+                    },
+                },
+            });
+            return updatedEmp;
+        });
+        SocketService.emitEmployeeUpdated(companyId, updated);
+        return updated;
+    }
+    /**
+     * Extends employee's probation by a number of months:
+     * Updates probationMonths and probationEndDate, logs AuditLog, and emits socket update.
+     */
+    static async extendProbation(companyId, employeeId, payload, userId) {
+        const months = Number(payload.months);
+        if (!months || months <= 0) {
+            throw new Error('Extension duration must be at least 1 month');
+        }
+        if (!payload.reason || !payload.reason.trim()) {
+            throw new Error('A reason is required when extending probation');
+        }
+        const emp = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                OR: [{ id: employeeId }, { employeeCode: employeeId }],
+            },
+            include: { user: true },
+        });
+        if (!emp) {
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        }
+        const currentEnd = emp.probationEndDate ? new Date(emp.probationEndDate) : new Date();
+        const newEnd = new Date(currentEnd);
+        newEnd.setMonth(newEnd.getMonth() + months);
+        const updated = await prisma.$transaction(async (tx) => {
+            const updatedEmp = await tx.employee.update({
+                where: { id: emp.id },
+                data: {
+                    probationMonths: emp.probationMonths + months,
+                    probationEndDate: newEnd,
+                    confirmationStatus: 'probation',
+                },
+            });
+            // Record CandidateActivity if linked
+            if (emp.sourceCandidateId) {
+                await tx.candidateActivity.create({
+                    data: {
+                        companyId,
+                        candidateId: emp.sourceCandidateId,
+                        type: 'PROBATION_EXTENDED',
+                        note: `Probation extended by ${months} month(s) to ${newEnd.toISOString().split('T')[0]}. Reason: ${payload.reason}`,
+                        performedById: userId,
+                    },
+                }).catch(() => { });
+            }
+            // Audit Log
+            await tx.auditLog.create({
+                data: {
+                    companyId,
+                    userId,
+                    event: 'EMPLOYEE_PROBATION_EXTENDED',
+                    payload: {
+                        employeeId: emp.id,
+                        employeeCode: emp.employeeCode,
+                        employeeName: emp.user?.name,
+                        monthsAdded: months,
+                        previousEndDate: emp.probationEndDate ? emp.probationEndDate.toISOString().split('T')[0] : null,
+                        newEndDate: newEnd.toISOString().split('T')[0],
+                        reason: payload.reason,
+                    },
+                },
+            });
+            return updatedEmp;
+        });
+        SocketService.emitEmployeeUpdated(companyId, updated);
+        return updated;
+    }
+    /**
+     * Scans active probation employees for upcoming end dates:
+     * Dispatches reminders 7 days prior and on end date to HR managers and Super Admins.
+     * Deduplicated at most once per 20 hours per employee/event.
+     */
+    static async runProbationReminders() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const employees = await prisma.employee.findMany({
+            where: {
+                confirmationStatus: 'probation',
+                status: { not: 'terminated' },
+                probationEndDate: { not: null },
+            },
+            include: {
+                user: { select: { id: true, name: true } },
+            },
+        });
+        let notified7d = 0;
+        let notifiedDue = 0;
+        const dedupeSince = new Date(Date.now() - 20 * 60 * 60 * 1000);
+        for (const emp of employees) {
+            if (!emp.probationEndDate)
+                continue;
+            const end = new Date(emp.probationEndDate);
+            end.setHours(0, 0, 0, 0);
+            const daysLeft = Math.ceil((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+            // Resolve HR recipients for this company
+            const hrUsers = await prisma.user.findMany({
+                where: {
+                    companyId: emp.companyId,
+                    role: { name: { in: ['super_admin', 'hr_manager'] } },
+                },
+                select: { id: true },
+            });
+            const recipientIds = hrUsers.map((u) => u.id);
+            if (!recipientIds.length)
+                continue;
+            const endDateStr = new Date(emp.probationEndDate).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+            });
+            if (daysLeft === 7) {
+                const existing = await prisma.notification.findFirst({
+                    where: {
+                        entityId: emp.id,
+                        type: 'probation_reminder_7d',
+                        createdAt: { gte: dedupeSince },
+                    },
+                });
+                if (!existing) {
+                    await NotificationService.createForUsers(emp.companyId, recipientIds, {
+                        type: 'probation_reminder_7d',
+                        title: 'Probation Ending in 7 Days',
+                        body: `${emp.user?.name} (${emp.employeeCode}) probation period will end on ${endDateStr}. Please review and prepare confirmation or extension.`,
+                        entityType: 'employee',
+                        entityId: emp.id,
+                    });
+                    notified7d++;
+                }
+            }
+            else if (daysLeft <= 0) {
+                const existing = await prisma.notification.findFirst({
+                    where: {
+                        entityId: emp.id,
+                        type: 'probation_due_today',
+                        createdAt: { gte: dedupeSince },
+                    },
+                });
+                if (!existing) {
+                    await NotificationService.createForUsers(emp.companyId, recipientIds, {
+                        type: 'probation_due_today',
+                        title: 'Probation Action Required Today',
+                        body: `${emp.user?.name} (${emp.employeeCode}) probation period ended on ${endDateStr}. Please confirm or extend now.`,
+                        entityType: 'employee',
+                        entityId: emp.id,
+                    });
+                    notifiedDue++;
+                }
+            }
+        }
+        return { notified7d, notifiedDue };
     }
 }

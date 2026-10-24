@@ -46,9 +46,9 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        eventType: string;
         title: string;
         createdById: string | null;
+        eventType: string;
         venue: string | null;
         eventDate: Date;
         startTime: string | null;
@@ -74,9 +74,9 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        eventType: string;
         title: string;
         createdById: string | null;
+        eventType: string;
         venue: string | null;
         eventDate: Date;
         startTime: string | null;
@@ -104,9 +104,9 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        eventType: string;
         title: string;
         createdById: string | null;
+        eventType: string;
         venue: string | null;
         eventDate: Date;
         startTime: string | null;
@@ -132,9 +132,9 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        eventType: string;
         title: string;
         createdById: string | null;
+        eventType: string;
         venue: string | null;
         eventDate: Date;
         startTime: string | null;
@@ -160,9 +160,9 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        eventType: string;
         title: string;
         createdById: string | null;
+        eventType: string;
         venue: string | null;
         eventDate: Date;
         startTime: string | null;
@@ -199,8 +199,8 @@ export declare class EventService {
         employeeCode: string | null;
         department: string | null;
         employeeId: string;
-        category: string;
         title: string;
+        category: string;
         employeeName: string;
         awardDate: Date;
         badgeIcon: string | null;
@@ -218,8 +218,8 @@ export declare class EventService {
         employeeCode: string | null;
         department: string | null;
         employeeId: string;
-        category: string;
         title: string;
+        category: string;
         employeeName: string;
         awardDate: Date;
         badgeIcon: string | null;
@@ -258,9 +258,9 @@ export declare class EventService {
             updatedAt: Date;
             departmentId: string | null;
             branchId: string | null;
-            eventType: string;
             title: string;
             createdById: string | null;
+            eventType: string;
             venue: string | null;
             eventDate: Date;
             startTime: string | null;
@@ -283,8 +283,8 @@ export declare class EventService {
             employeeCode: string | null;
             department: string | null;
             employeeId: string;
-            category: string;
             title: string;
+            category: string;
             employeeName: string;
             awardDate: Date;
             badgeIcon: string | null;

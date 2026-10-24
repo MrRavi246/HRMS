@@ -11,6 +11,7 @@ import assetRoutes from './asset.routes.js';
 import taskRoutes from './task.routes.js';
 import projectRoutes from './project.routes.js';
 import recruitmentRoutes from './recruitment.routes.js';
+import letterRoutes from './letter.routes.js';
 
 import fs from 'fs';
 import { prisma } from '../config/prisma.js';
@@ -137,5 +138,6 @@ router.use('/dar', darRoutes);
 router.use('/events', eventRoutes);
 router.use('/personal-todos', personalTodoRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/letters', letterRoutes);
 
 export default router;

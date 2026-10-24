@@ -25,9 +25,9 @@ export declare const createEmployeeSchema: z.ZodObject<{
     shift: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    email: string;
-    designation: string;
     department: string;
+    designation: string;
+    email: string;
     password: string;
     roleName: "employee" | "super_admin" | "hr_manager" | "department_manager";
     shift?: string | undefined;
@@ -36,9 +36,9 @@ export declare const createEmployeeSchema: z.ZodObject<{
     reportingManager?: string | undefined;
 }, {
     name: string;
-    email: string;
-    designation: string;
     department: string;
+    designation: string;
+    email: string;
     password: string;
     roleName: "employee" | "super_admin" | "hr_manager" | "department_manager";
     shift?: string | undefined;

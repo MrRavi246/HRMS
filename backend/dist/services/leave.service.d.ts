@@ -1,7 +1,8 @@
 export declare class LeaveService {
     /**
-     * Calculate leave balance with 1.5 days/month accrual and cumulative rollover.
-     * If not used in a month, it accumulates and carries forward into next months.
+     * Calculate leave balance with 1.5 days/month accrual for confirmed employees.
+     * Probation employees receive 0 leave until confirmation.
+     * If confirmed, accrual begins from the confirmedAt month in the current calendar year.
      */
     static getBalances(companyId: string, employeeId: string): Promise<{
         type: string;
@@ -12,6 +13,20 @@ export declare class LeaveService {
         used: number;
         pending: number;
         remaining: number;
+        isProbation: boolean;
+        probationEndDate: string | null;
+        rolloverNotice: string;
+    }[] | {
+        type: string;
+        name: string;
+        allocated: number;
+        accruedYTD: number;
+        monthlyAccrual: number;
+        used: number;
+        pending: number;
+        remaining: number;
+        isProbation: boolean;
+        confirmedAt: string | null;
         rolloverNotice: string;
     }[]>;
     static getRequests(companyId: string, employeeIds?: string[]): Promise<{

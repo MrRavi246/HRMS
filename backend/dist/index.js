@@ -16,6 +16,8 @@ import apiRoutes from './routes/index.js';
 import { authenticate } from './middleware/auth.middleware.js';
 import { AttendanceService } from './services/attendance.service.js';
 import { NotificationService } from './services/notification.service.js';
+import { InterviewService } from './services/interview.service.js';
+import { EmployeeService } from './services/employee.service.js';
 import { prisma } from './config/prisma.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -227,13 +229,24 @@ setTimeout(async () => {
         logger.error(`[MissedPunch Boot] Boot-time catch-up error: ${err.message}`);
     }
 }, 30 * 1000).unref();
-// Task deadline reminder scanner — notifies assignees of tasks due within 24h.
-// Runs every 15 minutes (deduped per task/day); one initial pass shortly after boot.
+// Background reminder scanner:
+// 1. Notifies assignees of tasks due within 24h (deduped per task/day).
+// 2. Notifies panelists 1 hour before scheduled interview (deduped/idempotent).
+// 3. Notifies panelists for feedback pending ~2 hours after interview (deduped/idempotent).
+// Runs every 15 minutes; one initial pass 30 seconds after boot.
 const runReminders = async () => {
     try {
-        const count = await NotificationService.runDeadlineReminders();
-        if (count > 0)
-            logger.info(`[Reminder] Dispatched due-soon notifications for ${count} task(s).`);
+        const taskCount = await NotificationService.runDeadlineReminders();
+        if (taskCount > 0)
+            logger.info(`[Reminder] Dispatched due-soon notifications for ${taskCount} task(s).`);
+        const interviewReminders = await InterviewService.runInterviewReminders();
+        if (interviewReminders.preReminders > 0 || interviewReminders.postReminders > 0) {
+            logger.info(`[Interview Reminder] Dispatched ${interviewReminders.preReminders} 1h-pre reminders and ${interviewReminders.postReminders} feedback reminders.`);
+        }
+        const probationReminders = await EmployeeService.runProbationReminders();
+        if (probationReminders.notified7d > 0 || probationReminders.notifiedDue > 0) {
+            logger.info(`[Probation Reminder] Dispatched ${probationReminders.notified7d} 7-day reminders and ${probationReminders.notifiedDue} due-today reminders.`);
+        }
     }
     catch (err) {
         logger.error(`[Reminder] Execution error: ${err.message}`);

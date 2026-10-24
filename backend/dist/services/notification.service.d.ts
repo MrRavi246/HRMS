@@ -48,6 +48,7 @@ export declare class NotificationService {
         id: string;
         companyId: string;
         createdAt: Date;
+        data: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         userId: string;
         title: string;
         body: string | null;
@@ -55,6 +56,7 @@ export declare class NotificationService {
         entityId: string | null;
         actorName: string | null;
         isRead: boolean;
+        readAt: Date | null;
     }[]>;
     static getUnreadCount(companyId: string, userId: string): Promise<number>;
     static markRead(companyId: string, userId: string, id: string): Promise<{

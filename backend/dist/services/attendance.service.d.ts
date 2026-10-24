@@ -305,11 +305,11 @@ export declare class AttendanceService {
             createdAt: Date;
             updatedAt: Date;
             employeeCode: string;
-            designation: string;
-            department: string;
             userId: string;
             departmentId: string | null;
+            department: string;
             designationId: string | null;
+            designation: string;
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;

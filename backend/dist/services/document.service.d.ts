@@ -17,8 +17,8 @@ export declare class DocumentService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
-        category: string;
         title: string;
+        category: string;
         subCategory: string | null;
         filePath: string;
         fileName: string;
@@ -68,8 +68,8 @@ export declare class DocumentService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
-        category: string;
         title: string;
+        category: string;
         subCategory: string | null;
         filePath: string;
         fileName: string;
@@ -92,8 +92,8 @@ export declare class DocumentService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string | null;
-            category: string;
             title: string;
+            category: string;
             subCategory: string | null;
             filePath: string;
             fileName: string;

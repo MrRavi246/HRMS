@@ -16,8 +16,8 @@ export declare const jobOpeningSchema: z.ZodEffects<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     status: "active" | "closed" | "draft";
     department: string;
-    location: string;
     title: string;
+    location: string;
     experience: string;
     vacancies: number;
     salaryRange: string;
@@ -44,8 +44,8 @@ export declare const jobOpeningSchema: z.ZodEffects<z.ZodObject<{
 }>, {
     status: "active" | "closed" | "draft";
     department: string;
-    location: string;
     title: string;
+    location: string;
     experience: string;
     vacancies: number;
     salaryRange: string;

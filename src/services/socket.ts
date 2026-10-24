@@ -86,6 +86,35 @@ class SocketManager {
         queryClient.invalidateQueries({ queryKey: ['departments'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
       });
+
+      /**
+       * Phase 3: Realtime Interview Updates
+       * Emitted to room `user_${userId}` whenever an interview is scheduled, rescheduled,
+       * cancelled, or marked completed. Invalidates:
+       * - 'my-interviews': Interviewer self-dashboard widget
+       * - 'interviews': HR management calendar & list tabs
+       * - 'job-applications': Recruitment pipeline stage boards
+       * - 'interview-detail': Modal details
+       */
+      this.socket.on('interview:updated', (payload: any) => {
+        queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+        queryClient.invalidateQueries({ queryKey: ['interviews'] });
+        queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+        if (payload?.interviewId) {
+          queryClient.invalidateQueries({ queryKey: ['interview-detail', payload.interviewId] });
+        }
+      });
+
+      /**
+       * In-app notification delivery event. Invalidate my-interviews if notification is an interview entity.
+       */
+      this.socket.on('notification:new', (notif: any) => {
+        if (notif?.entityType === 'interview') {
+          queryClient.invalidateQueries({ queryKey: ['my-interviews'] });
+          queryClient.invalidateQueries({ queryKey: ['interviews'] });
+          queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+        }
+      });
     }
     return this.socket;
   }

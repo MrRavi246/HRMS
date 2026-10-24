@@ -222,6 +222,15 @@ class SocketManager {
   }
 
   /**
+   * Deliver real-time interview update to a specific panelist user
+   * (e.g. interview scheduled, rescheduled, cancelled, or feedback requested).
+   */
+  public emitInterviewUpdated(userId: string, data: any) {
+    if (!this.io) return;
+    this.io.to(`user_${userId}`).emit('interview:updated', data);
+  }
+
+  /**
    * Generic company-room broadcast. Use for non-attendance events
    * (e.g. missed punch-out flag updates from the midnight cron).
    */

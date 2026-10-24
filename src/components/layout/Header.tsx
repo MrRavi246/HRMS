@@ -28,6 +28,7 @@ import {
   Users,
   IdCard,
 } from 'lucide-react';
+import { InterviewDetailModal } from '../modals/InterviewDetailModal';
 
 interface HeaderProps {
   onOpenMobileMenu?: () => void;
@@ -126,6 +127,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
   const [unreadCount, setUnreadCount] = useState(0);
   const [showQuickTodos, setShowQuickTodos] = useState(false);
   const [quickTodoInput, setQuickTodoInput] = useState('');
+  const [selectedInterviewId, setSelectedInterviewId] = useState<string | null>(null);
 
   const { isDark, setThemeMode } = useTheme();
 
@@ -181,6 +183,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       } catch {
         /* non-fatal */
       }
+    }
+
+    // Deep-link interview notifications directly to the InterviewDetailModal
+    if ((n.entityType === 'interview' || n.type?.startsWith('interview')) && n.entityId) {
+      setSelectedInterviewId(n.entityId);
+      setShowNotifications(false);
     }
   };
 
@@ -1223,6 +1231,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           </div>
         )}
       </div>
+
+      {selectedInterviewId && (
+        <InterviewDetailModal
+          isOpen={Boolean(selectedInterviewId)}
+          interviewId={selectedInterviewId}
+          onClose={() => setSelectedInterviewId(null)}
+        />
+      )}
     </header>
   );
 };

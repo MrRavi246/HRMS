@@ -16,6 +16,7 @@ import { MasterModal } from '../common/MasterModal';
 import { Avatar } from '../common/Avatar';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
+import { LetterWizardModal } from './LetterWizardModal';
 
 const RESIGNATION_PRESETS = [
   'Better career advancement & external opportunity',
@@ -58,6 +59,7 @@ export const ExitEmployeeModal: React.FC = () => {
   const [confirmed, setConfirmed] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isLetterModalOpen, setIsLetterModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialEmp) {
@@ -130,6 +132,9 @@ export const ExitEmployeeModal: React.FC = () => {
         noticePeriod: selectedNotice,
         lastWorkingDate: lastWorkingDate || new Date().toISOString().split('T')[0],
       });
+      if (exitType === 'termination') {
+        setIsLetterModalOpen(true);
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to process employee exit');
     } finally {
@@ -138,62 +143,74 @@ export const ExitEmployeeModal: React.FC = () => {
   };
 
   return (
-    <MasterModal
-      isOpen={!!activeEmployee}
-      onClose={closeExitEmployeeModal}
-      width="lg"
-      leadIcon={
-        <div
-          className={cn(
-            'w-10 h-10 rounded-[8px] flex items-center justify-center border',
-            exitType === 'termination'
-              ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/60'
-              : 'bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border-[#E5E3DC] dark:border-[#282A33]'
-          )}
-        >
-          <UserX className="w-5 h-5" />
-        </div>
-      }
-      title="Employee Separation & Exit Processing"
-      description={`Offboard ${activeEmployee.name} and manage system credential revocation`}
-      footerLeft={
-        <span className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">
-          Status: <strong className="text-[#18191E] dark:text-white capitalize">{activeEmployee.status || 'Active'}</strong>
-        </span>
-      }
-      footerRight={
-        <>
-          <button
-            type="button"
-            onClick={closeExitEmployeeModal}
-            disabled={isSubmitting}
-            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSubmit()}
-            disabled={isSubmitting}
+    <>
+      <MasterModal
+        isOpen={!!activeEmployee && !isLetterModalOpen}
+        onClose={closeExitEmployeeModal}
+        width="lg"
+        leadIcon={
+          <div
             className={cn(
-              'h-10 px-5 text-xs font-semibold rounded-[8px] text-white transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer',
+              'w-10 h-10 rounded-[8px] flex items-center justify-center border',
               exitType === 'termination'
-                ? 'bg-[#A31D1D] hover:bg-[#851616]'
-                : 'bg-[#18191E] hover:bg-[#2A2B33]'
+                ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/60'
+                : 'bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border-[#E5E3DC] dark:border-[#282A33]'
             )}
           >
-            <UserX className="w-3.5 h-3.5" />
-            <span>
-              {isSubmitting
-                ? 'Processing Separation...'
-                : exitType === 'termination'
-                ? 'Confirm Termination & Revoke Access'
-                : 'Confirm Resignation & Revoke Access'}
-            </span>
-          </button>
-        </>
-      }
-    >
+            <UserX className="w-5 h-5" />
+          </div>
+        }
+        title="Employee Separation & Exit Processing"
+        description={`Offboard ${activeEmployee.name} and manage system credential revocation`}
+        footerLeft={
+          <span className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">
+            Status: <strong className="text-[#18191E] dark:text-white capitalize">{activeEmployee.status || 'Active'}</strong>
+          </span>
+        }
+        footerRight={
+          <>
+            <button
+              type="button"
+              onClick={closeExitEmployeeModal}
+              disabled={isSubmitting}
+              className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            {exitType === 'termination' && (
+              <button
+                type="button"
+                onClick={() => setIsLetterModalOpen(true)}
+                className="h-10 px-3.5 text-xs font-semibold rounded-[8px] border border-red-200 dark:border-red-900 bg-red-50 hover:bg-red-100 text-red-700 dark:text-red-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+                title="Preview and generate official Termination Letter"
+              >
+                <FileText className="w-3.5 h-3.5 text-red-600" />
+                <span>Termination Letter</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleSubmit()}
+              disabled={isSubmitting}
+              className={cn(
+                'h-10 px-5 text-xs font-semibold rounded-[8px] text-white transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer',
+                exitType === 'termination'
+                  ? 'bg-[#A31D1D] hover:bg-[#851616]'
+                  : 'bg-[#18191E] hover:bg-[#2A2B33]'
+              )}
+            >
+              <UserX className="w-3.5 h-3.5" />
+              <span>
+                {isSubmitting
+                  ? 'Processing Separation...'
+                  : exitType === 'termination'
+                  ? 'Confirm Termination & Revoke Access'
+                  : 'Confirm Resignation & Revoke Access'}
+              </span>
+            </button>
+          </>
+        }
+      >
       <form onSubmit={handleSubmit} className="space-y-4.5 text-xs">
         {/* Switch / Select Employee */}
         {employees && employees.length > 1 && (
@@ -535,5 +552,23 @@ export const ExitEmployeeModal: React.FC = () => {
         )}
       </form>
     </MasterModal>
+
+    {isLetterModalOpen && activeEmployee && (
+      <LetterWizardModal
+        isOpen={isLetterModalOpen}
+        onClose={() => {
+          setIsLetterModalOpen(false);
+          closeExitEmployeeModal();
+        }}
+        type="termination"
+        employeeId={activeEmployee.id}
+        candidateName={activeEmployee.name}
+        onSuccess={() => {
+          setIsLetterModalOpen(false);
+          closeExitEmployeeModal();
+        }}
+      />
+    )}
+  </>
   );
 };

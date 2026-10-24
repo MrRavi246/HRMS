@@ -23,6 +23,8 @@ import { TalentPoolTab } from './TalentPoolTab';
 import { CreateJobModal } from '../modals/CreateJobModal';
 import { JobMatchesModal } from './JobMatchesModal';
 import { PipelineBoard } from './PipelineBoard';
+import { InterviewsTab } from '../recruitment/InterviewsTab';
+import { Calendar } from 'lucide-react';
 import {
   useJobOpeningsQuery,
   useCreateJobMutation,
@@ -42,7 +44,7 @@ export const RecruitmentView: React.FC = () => {
   const { data: serverJobs, refetch: refetchJobs } = useJobOpeningsQuery();
   const jobOpenings = (serverJobs && serverJobs.length > 0 ? serverJobs : contextJobs) as JobOpening[];
 
-  const [mainTab, setMainTab] = useState<'pipeline' | 'talent_pool'>('pipeline');
+  const [mainTab, setMainTab] = useState<'pipeline' | 'talent_pool' | 'interviews'>('pipeline');
   const [pipelineViewMode, setPipelineViewMode] = useState<'board' | 'list'>('board');
   const [activeFilter, setActiveFilter] = useState<'all' | 'screened' | 'interview' | 'offered'>('all');
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
@@ -218,6 +220,19 @@ export const RecruitmentView: React.FC = () => {
             <Users className="w-4 h-4" />
             <span>Talent Pool & Resumes</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMainTab('interviews')}
+            className={`pb-3 px-3 text-xs font-semibold cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
+              mainTab === 'interviews'
+                ? 'border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400'
+                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Interviews & Evaluation</span>
+          </button>
         </div>
 
         {/* View Switcher when in pipeline tab */}
@@ -253,6 +268,8 @@ export const RecruitmentView: React.FC = () => {
 
       {mainTab === 'talent_pool' ? (
         <TalentPoolTab jobOpenings={jobOpenings} showToast={showToast} />
+      ) : mainTab === 'interviews' ? (
+        <InterviewsTab jobOpenings={jobOpenings} showToast={showToast} />
       ) : (
         <>
           {/* KPI Stats Cards */}

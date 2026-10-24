@@ -40,6 +40,7 @@
     "multer": "^2.4.0",
     "onnxruntime-node": "^1.30.0",
     "pdf-parse": "^2.4.5",
+    "pdfkit": "^0.20.2",
     "pngjs": "^7.0.0",
     "prisma": "^5.22.0",
     "socket.io": "^4.8.4",
@@ -49,6 +50,7 @@
   },
   "devDependencies": {
     "@types/pdf-parse": "^1.1.5",
+    "@types/pdfkit": "^0.17.7",
     "tsx": "^4.23.15"
   }
 }

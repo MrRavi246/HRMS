@@ -55,6 +55,11 @@ declare class SocketManager {
      */
     emitNotification(userId: string, notification: any): void;
     /**
+     * Deliver real-time interview update to a specific panelist user
+     * (e.g. interview scheduled, rescheduled, cancelled, or feedback requested).
+     */
+    emitInterviewUpdated(userId: string, data: any): void;
+    /**
      * Generic company-room broadcast. Use for non-attendance events
      * (e.g. missed punch-out flag updates from the midnight cron).
      */

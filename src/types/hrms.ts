@@ -406,6 +406,103 @@ export interface CandidateActivity {
   createdAt: string;
 }
 
+export type InterviewMode = 'in_person' | 'phone' | 'video';
+export type InterviewStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
+export type InterviewRecommendation = 'select' | 'reject' | 'hold';
+
+export interface InterviewFeedback {
+  id?: string;
+  interviewId?: string;
+  interviewerEmployeeId: string;
+  interviewerName?: string;
+  rating: number; // 1-5
+  recommendation: InterviewRecommendation;
+  strengths?: string | null;
+  concerns?: string | null;
+  comments?: string | null;
+  submittedAt?: string;
+}
+
+export interface InterviewPanelist {
+  id?: string;
+  employeeId: string;
+  name?: string;
+  department?: string;
+  designation?: string;
+  avatar?: string | null;
+}
+
+export interface Interview {
+  id: string;
+  applicationId: string;
+  round: number;
+  roundName?: string | null;
+  scheduledAt: string;
+  endsAt: string;
+  durationMinutes: number;
+  mode: InterviewMode;
+  location?: string | null;
+  meetingLink?: string | null;
+  status: InterviewStatus;
+  notes?: string | null;
+  createdAt?: string;
+  totalPanelists?: number;
+  submittedFeedbackCount?: number;
+  feedbackProgress?: string;
+  canDecide?: boolean;
+  applicationStage?: ApplicationStage;
+  application?: {
+    id: string;
+    stage: ApplicationStage;
+    callStatus: CallStatus;
+  };
+  job?: {
+    id: string;
+    title: string;
+    department: string;
+    location: string;
+    description?: string;
+    requiredSkills?: string[];
+    minExperienceYears?: number | null;
+    maxExperienceYears?: number | null;
+  } | null;
+  candidate?: {
+    id: string;
+    name: string;
+    currentDesignation?: string | null;
+    currentCompany?: string | null;
+    currentLocation?: string | null;
+    totalExperienceYears?: number | null;
+    skills?: string[] | null;
+    education?: any;
+    hasResume?: boolean;
+    email?: string;
+    phone?: string;
+    currentCtc?: number;
+    expectedCtc?: number;
+  } | null;
+  panelists: InterviewPanelist[];
+  feedbacks?: InterviewFeedback[];
+  hrContact?: { name: string };
+  myFeedbackSubmitted?: boolean;
+  myFeedback?: Partial<InterviewFeedback> | null;
+}
+
+export interface MyInterviewsResponse {
+  upcoming: Interview[];
+  past: Interview[];
+  pendingFeedbackCount: number;
+  totalCount: number;
+}
+
+export interface ConflictWarning {
+  panelistId: string;
+  panelistName: string;
+  type: 'leave' | 'interview';
+  message: string;
+  details?: any;
+}
+
 export interface JobMatchCandidate {
   candidateId: string;
   candidate: Candidate;
