@@ -14,7 +14,7 @@ export class AttendanceController {
             if (targetEmp === 'me' || targetEmp === 'self') {
                 targetEmp = req.user.employee?.id || req.user.id;
             }
-            else if (!targetEmp && req.user.role === 'employee') {
+            else if (!targetEmp && (req.user.role === 'employee' || req.headers['x-active-role'] === 'employee')) {
                 targetEmp = req.user.employee?.id || req.user.id;
             }
             const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
@@ -47,7 +47,11 @@ export class AttendanceController {
     static async getMonthlySummary(req, res) {
         try {
             const companyId = req.user.companyId;
-            const employeeId = req.user.role === 'employee' ? req.user.employee?.id : req.query.employeeId;
+            let targetEmp = req.query.employeeId;
+            if (targetEmp === 'me' || targetEmp === 'self' || (!targetEmp && (req.user.role === 'employee' || req.headers['x-active-role'] === 'employee'))) {
+                targetEmp = req.user.employee?.id || req.user.id;
+            }
+            const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
             const month = req.query.month;
             const year = req.query.year ? Number(req.query.year) : undefined;
             const department = req.query.department;
