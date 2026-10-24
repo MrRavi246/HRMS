@@ -95,6 +95,7 @@ export class LeaveController {
         reason: req.body.reason,
       });
       SocketService.emitLeaveStatusChange(companyId, employeeId, leave);
+      NotificationService.notifyLeaveApplied(companyId, leave).catch(() => {});
       return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
     } catch (error: any) {
       const isClientError =
@@ -144,6 +145,7 @@ export class LeaveController {
 
         const updated = await LeaveService.updateStatus(companyId, id, 'cancelled', approverId, approverRole, 'Withdrawn by employee');
         SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+        NotificationService.notifyLeaveStatusChange(companyId, updated, 'cancelled', callerName || 'Applicant').catch(() => {});
         return sendSuccess(res, updated, 'Leave request cancelled successfully');
       }
 
@@ -181,14 +183,14 @@ export class LeaveController {
         if (action === 'reject' || status === 'rejected') {
           const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);
           SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-          NotificationService.notifyLeaveStatusChange(updated, 'rejected').catch(() => {});
+          NotificationService.notifyLeaveStatusChange(companyId, updated, 'rejected', callerName || 'Reporting Manager', rejectionReason).catch(() => {});
           return sendSuccess(res, updated, 'Leave request rejected by reporting manager');
         }
 
         // Advance to Stage 2: pending_hr
         const updated = await LeaveService.updateStatus(companyId, id, 'pending_hr', approverId, approverRole);
         SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-        NotificationService.notifyLeaveStatusChange(updated, 'pending_hr').catch(() => {});
+        NotificationService.notifyLeaveStatusChange(companyId, updated, 'pending_hr', callerName || 'Reporting Manager').catch(() => {});
         return sendSuccess(res, updated, 'Leave request approved by reporting manager and forwarded to HR');
       } else if (existing.status === 'pending_hr') {
         // Stage 2: Requires HR Manager or Super Admin sign-off
@@ -199,14 +201,14 @@ export class LeaveController {
         if (action === 'reject' || status === 'rejected') {
           const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);
           SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-          NotificationService.notifyLeaveStatusChange(updated, 'rejected').catch(() => {});
+          NotificationService.notifyLeaveStatusChange(companyId, updated, 'rejected', callerName || 'HR Manager', rejectionReason).catch(() => {});
           return sendSuccess(res, updated, 'Leave request rejected by HR');
         }
 
         // Stage 2 final approval
         const updated = await LeaveService.updateStatus(companyId, id, 'approved', approverId, approverRole);
         SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-        NotificationService.notifyLeaveStatusChange(updated, 'approved').catch(() => {});
+        NotificationService.notifyLeaveStatusChange(companyId, updated, 'approved', callerName || 'HR Manager').catch(() => {});
         return sendSuccess(res, updated, 'Leave request authorized and finalized by HR');
       } else {
         // Already finalized
@@ -214,6 +216,7 @@ export class LeaveController {
           const targetStatus = action === 'manager_approve' ? 'pending_hr' : action === 'hr_approve' ? 'approved' : status;
           const updated = await LeaveService.updateStatus(companyId, id, targetStatus, approverId, approverRole, rejectionReason);
           SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+          NotificationService.notifyLeaveStatusChange(companyId, updated, targetStatus, callerName || 'Super Admin', rejectionReason).catch(() => {});
           return sendSuccess(res, updated, `Leave request marked as ${targetStatus}`);
         }
         return sendError(res, `Leave request is already in '${existing.status}' status.`, 400);

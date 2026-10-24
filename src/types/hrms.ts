@@ -738,10 +738,12 @@ export interface NotificationItem {
   type: NotificationType | string;
   title: string;
   body?: string | null;
+  data?: any;
   entityType?: string | null;
   entityId?: string | null;
   actorName?: string | null;
   isRead: boolean;
+  readAt?: string | null;
   createdAt: string;
 }
 

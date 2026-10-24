@@ -88,6 +88,7 @@ import workingSiteRoutes from './workingSite.routes.js';
 import preferenceRoutes from './preference.routes.js';
 import notificationRoutes from './notification.routes.js';
 import shiftRoutes from './shift.routes.js';
+import appReleaseRoutes from './appRelease.routes.js';
 
 import employeeMasterRoutes from './employeeMaster.routes.js';
 import holidayRoutes from './holiday.routes.js';
@@ -134,6 +135,7 @@ router.use('/working-sites', workingSiteRoutes);
 router.use('/preferences', preferenceRoutes);
 router.use('/shifts', shiftRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/app-release', appReleaseRoutes);
 router.use('/dar', darRoutes);
 router.use('/events', eventRoutes);
 router.use('/personal-todos', personalTodoRoutes);

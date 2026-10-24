@@ -1308,8 +1308,8 @@ export const taskService = {
 };
 
 export const notificationService = {
-  async list(params?: { unread?: boolean; limit?: number }): Promise<ApiResponse<{ notifications: any[]; unreadCount: number }>> {
-    const response = await api.get<ApiResponse<{ notifications: any[]; unreadCount: number }>>('/notifications', { params });
+  async list(params?: { unread?: boolean; limit?: number; page?: number; type?: string }): Promise<ApiResponse<{ notifications: any[]; total?: number; page?: number; limit?: number; totalPages?: number; unreadCount: number }>> {
+    const response = await api.get<ApiResponse<{ notifications: any[]; total?: number; page?: number; limit?: number; totalPages?: number; unreadCount: number }>>('/notifications', { params });
     return response.data;
   },
 
@@ -1325,6 +1325,21 @@ export const notificationService = {
 
   async markAllRead(): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>('/notifications/read-all');
+    return response.data;
+  },
+
+  async delete(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/notifications/${id}`);
+    return response.data;
+  },
+
+  async getPreferences(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/notifications/preferences');
+    return response.data;
+  },
+
+  async updatePreferences(data: any): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>('/notifications/preferences', data);
     return response.data;
   },
 };

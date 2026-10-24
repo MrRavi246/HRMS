@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   Users,
   IdCard,
+  Trash2,
 } from 'lucide-react';
 import { InterviewDetailModal } from '../modals/InterviewDetailModal';
 
@@ -144,12 +145,50 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     }
   }, []);
 
+  const [browserPermission, setBrowserPermission] = useState<NotificationPermission>(() => {
+    return typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default';
+  });
+
+  const requestBrowserPermission = async () => {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      try {
+        const perm = await Notification.requestPermission();
+        setBrowserPermission(perm);
+        if (perm === 'granted') {
+          showToast('Desktop notifications enabled successfully! 🔔');
+        }
+      } catch {
+        /* non-fatal */
+      }
+    }
+  };
+
   useEffect(() => {
     loadNotifications();
     const socket = socketManager.getSocket();
     const onNew = (notif: NotificationItem) => {
       setNotifications((prev) => [notif, ...prev.filter((n) => n.id !== notif.id)].slice(0, 30));
       setUnreadCount((c) => c + 1);
+
+      // In-app toast feedback
+      showToast(`${notif.title}${notif.body ? ': ' + notif.body : ''}`);
+
+      // Background tab browser notification (only when tab is not focused/visible)
+      if (
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        Notification.permission === 'granted' &&
+        (document.hidden || document.visibilityState !== 'visible')
+      ) {
+        try {
+          new Notification(notif.title, {
+            body: notif.body || 'New HRMS alert',
+            icon: '/favicon.ico',
+          });
+        } catch {
+          /* non-fatal */
+        }
+      }
     };
     socket?.on('notification:new', onNew);
     const handleVisibility = () => {
@@ -162,13 +201,24 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       window.removeEventListener('focus', loadNotifications);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [loadNotifications]);
+  }, [loadNotifications, showToast]);
 
   const handleMarkAllRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     setUnreadCount(0);
     try {
       await notificationService.markAllRead();
+    } catch {
+      /* non-fatal */
+    }
+  };
+
+  const handleDeleteNotif = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setUnreadCount((c) => Math.max(0, c - 1));
+    try {
+      await notificationService.delete(id);
     } catch {
       /* non-fatal */
     }
@@ -185,10 +235,26 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       }
     }
 
-    // Deep-link interview notifications directly to the InterviewDetailModal
+    // Deep-link according to notification category / entity type
     if ((n.entityType === 'interview' || n.type?.startsWith('interview')) && n.entityId) {
       setSelectedInterviewId(n.entityId);
       setShowNotifications(false);
+      return;
+    }
+    if (n.entityType === 'leave' || n.type?.startsWith('leave')) {
+      setActiveTab('leaves');
+      setShowNotifications(false);
+      return;
+    }
+    if (n.entityType === 'attendance' || n.type?.startsWith('punch')) {
+      setActiveTab('attendance');
+      setShowNotifications(false);
+      return;
+    }
+    if (n.entityType === 'task' || n.type?.startsWith('task')) {
+      setActiveTab('tasks');
+      setShowNotifications(false);
+      return;
     }
   };
 
@@ -733,6 +799,22 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                   </span>
                 </div>
               </div>
+              {/* Polite Browser Notification Prompt */}
+              {browserPermission === 'default' && (
+                <div className="mb-2.5 p-2 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/40 flex items-center justify-between gap-2 text-[10px]">
+                  <span className="text-blue-800 dark:text-blue-300 font-medium">
+                    Show desktop alerts when tab is in background?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={requestBrowserPermission}
+                    className="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shrink-0 cursor-pointer"
+                  >
+                    Enable
+                  </button>
+                </div>
+              )}
+
               <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-0.5">
                 {notifications.length === 0 ? (
                   <div className="py-8 text-center">
@@ -741,11 +823,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                   </div>
                 ) : (
                   notifications.map((n) => (
-                    <button
+                    <div
                       key={n.id}
-                      type="button"
                       onClick={() => handleNotifClick(n)}
-                      className={`w-full text-left p-2.5 rounded-2xl border transition-colors ${
+                      className={`group w-full text-left p-2.5 rounded-2xl border transition-colors cursor-pointer ${
                         n.isRead
                           ? 'bg-transparent border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
                           : 'bg-slate-50 dark:bg-[var(--surface-2)] border-slate-200 dark:border-[var(--color-border)]'
@@ -758,9 +839,19 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                             <p className="font-bold text-[11px] text-[#111318] dark:text-[var(--color-text-primary)] truncate">
                               {n.title}
                             </p>
-                            <span className="text-[9px] text-slate-400 dark:text-[var(--color-text-muted)] shrink-0">
-                              {formatNotifTime(n.createdAt)}
-                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="text-[9px] text-slate-400 dark:text-[var(--color-text-muted)]">
+                                {formatNotifTime(n.createdAt)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => handleDeleteNotif(e, n.id)}
+                                className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-500 rounded transition-opacity"
+                                title="Delete notification"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
                           {n.body && (
                             <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5 line-clamp-2">
@@ -769,7 +860,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                           )}
                         </div>
                       </div>
-                    </button>
+                    </div>
                   ))
                 )}
               </div>

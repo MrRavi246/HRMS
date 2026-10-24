@@ -1,4 +1,5 @@
 import { SocketService } from '../services/socket.service.js';
+import { NotificationService } from '../services/notification.service.js';
 import { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
@@ -162,6 +163,21 @@ export class AttendanceController {
 
       const record = await AttendanceService.punch(companyId, employeeId, type, location);
       SocketService.emitPunch(companyId, record);
+
+      // Dispatch punch notification to employee (and to HR/Admin if company setting enabled)
+      try {
+        const rawDate = type === 'in' ? record.punchIn : record.punchOut;
+        const timeStr = rawDate
+          ? new Date(rawDate).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+          : new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+        const shiftName = (record as any).shift || 'General Shift (9h)';
+        NotificationService.notifyPunch(companyId, record, type, timeStr, shiftName).catch((err) => {
+          console.warn('[AttendanceController] Failed to dispatch punch notification:', err.message);
+        });
+      } catch (notifErr: any) {
+        console.warn('[AttendanceController] Notice creating punch notification:', notifErr.message);
+      }
+
       return sendSuccess(res, record, `Successfully clocked ${type.toUpperCase()}`);
     } catch (error: any) {
       return sendError(res, 'Clock in/out failed', 500, error.message);

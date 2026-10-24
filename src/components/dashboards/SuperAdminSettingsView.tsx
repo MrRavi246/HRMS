@@ -81,6 +81,8 @@ export const SuperAdminSettingsView: React.FC = () => {
     broadcastBirthdays: true,
     broadcastWorkAnniversaries: true,
     notifyLateMarks: true,
+    notifyHrOnPunch: false,
+    hrPunchNotificationCopy: '{firstName} punched {direction} at {time} ({shift}).',
   });
 
   // Database & Backup State
@@ -813,6 +815,48 @@ export const SuperAdminSettingsView: React.FC = () => {
                 </p>
               </div>
               <ToggleSwitch enabled={notificationConfig.broadcastBirthdays} onToggle={() => setNotificationConfig({ ...notificationConfig, broadcastBirthdays: !notificationConfig.broadcastBirthdays })} />
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 interactive-card">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h4 className="type-h3 text-[var(--color-text-primary)]">Notify HR & Admin on employee punch in / out</h4>
+                  <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+                    Sends a real-time team attendance notification to HR Managers & Admins whenever an employee clocks in or out. (Default: OFF to prevent clutter).
+                  </p>
+                </div>
+                <ToggleSwitch
+                  enabled={Boolean(notificationConfig.notifyHrOnPunch)}
+                  onToggle={() =>
+                    setNotificationConfig({
+                      ...notificationConfig,
+                      notifyHrOnPunch: !notificationConfig.notifyHrOnPunch,
+                    })
+                  }
+                />
+              </div>
+              {notificationConfig.notifyHrOnPunch && (
+                <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)]">
+                  <label className="block type-caption text-slate-700 dark:text-[var(--color-text-secondary)] mb-1 font-semibold">
+                    Custom HR Notification Copy Template
+                  </label>
+                  <input
+                    type="text"
+                    value={notificationConfig.hrPunchNotificationCopy}
+                    onChange={(e) =>
+                      setNotificationConfig({
+                        ...notificationConfig,
+                        hrPunchNotificationCopy: e.target.value,
+                      })
+                    }
+                    placeholder="{firstName} punched {direction} at {time} ({shift})."
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--surface-4)] text-xs text-[#111318] dark:text-[var(--color-text-primary)] outline-none"
+                  />
+                  <p className="type-caption mt-1 text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                    Variables supported: {'{firstName}'}, {'{direction}'}, {'{time}'}, {'{shift}'}.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
