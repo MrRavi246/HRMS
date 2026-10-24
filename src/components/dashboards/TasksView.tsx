@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   CheckSquare,
@@ -21,6 +21,16 @@ import {
   Eye,
   Send,
   ShieldAlert,
+  Check,
+  X,
+  Receipt,
+  ShieldCheck,
+  ExternalLink,
+  RefreshCw,
+  FileText,
+  CheckCircle,
+  Tag,
+  Briefcase,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -28,6 +38,16 @@ import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { PersonalTodoList } from '../common/PersonalTodoList';
 import { TaskStatus, TaskPriority, TaskItem } from '../../types/hrms';
+import {
+  useAttendanceQuery,
+  useUpdateRegularizationMutation,
+  useExpenseClaimsQuery,
+  useUpdateExpenseStatusMutation,
+  useAttendancePermissionsQuery,
+  useUpdatePermissionStatusMutation,
+} from '../../hooks/useHRMSQueries';
+import { ExpenseProofModal } from '../modals/ExpenseProofModal';
+import { resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: 'To Do',
@@ -66,7 +86,52 @@ export const TasksView: React.FC = () => {
     projects,
   } = useHRMS();
 
-  const [taskMode, setTaskMode] = useState<'sprint_board' | 'personal_todos'>('sprint_board');
+  const [taskMode, setTaskMode] = useState<'sprint_board' | 'hr_approvals' | 'personal_todos'>(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('mode') === 'hr_approvals' || p.get('tab') === 'approvals') {
+        return 'hr_approvals';
+      }
+    }
+    return 'sprint_board';
+  });
+
+  const [approvalCategory, setApprovalCategory] = useState<'punch' | 'expenses' | 'permissions'>(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search);
+      const cat = p.get('cat') || p.get('category');
+      if (cat === 'expenses') return 'expenses';
+      if (cat === 'permissions') return 'permissions';
+    }
+    return 'punch';
+  });
+
+  const [approvalSearch, setApprovalSearch] = useState('');
+  const [approvalStatusFilter, setApprovalStatusFilter] = useState<'pending' | 'approved' | 'rejected' | 'all'>('pending');
+  const [selectedExpenseForProof, setSelectedExpenseForProof] = useState<any | null>(null);
+
+  // HR approvals server queries
+  const { data: dbRegularizations = [], isLoading: regLoading, refetch: refetchRegs } = useAttendanceQuery({ regularizationStatus: 'all' });
+  const updateRegMutation = useUpdateRegularizationMutation();
+
+  const { data: dbExpenses = [], isLoading: expLoading, refetch: refetchExpenses } = useExpenseClaimsQuery();
+  const updateExpenseMutation = useUpdateExpenseStatusMutation();
+
+  const { data: dbPermissions = [], isLoading: permLoading, refetch: refetchPermissions } = useAttendancePermissionsQuery();
+  const updatePermissionMutation = useUpdatePermissionStatusMutation();
+
+  // Listen to deep-link events from notifications
+  useEffect(() => {
+    const handleOpenApprovalTab = (e: any) => {
+      setTaskMode('hr_approvals');
+      if (e.detail?.category) {
+        setApprovalCategory(e.detail.category);
+      }
+    };
+    window.addEventListener('open_hr_approval_tab', handleOpenApprovalTab);
+    return () => window.removeEventListener('open_hr_approval_tab', handleOpenApprovalTab);
+  }, []);
+
   const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -79,6 +144,7 @@ export const TasksView: React.FC = () => {
   const isSuperAdmin = activeRole === 'super_admin';
   const isHR = activeRole === 'hr_manager';
   const isDeptManager = activeRole === 'department_manager';
+  const isElevated = !isEmployee || isHR || isSuperAdmin;
   const canCreate = !isEmployee;
 
   // Extract unique departments
@@ -254,11 +320,85 @@ export const TasksView: React.FC = () => {
   const completedCount = visibleTasks.filter((t) => t.status === 'completed' || t.status === 'closed' || t.completed).length;
   const myTasksCount = visibleTasks.filter(isTaskAssignedToMe).length;
 
+  // Pending HR Approval lists & metrics
+  const pendingRegularizations = useMemo(() => {
+    return (dbRegularizations || []).filter(
+      (a: any) => a.regularizationStatus === 'pending' || a.regularizationStatus === 'PENDING'
+    );
+  }, [dbRegularizations]);
+
+  const pendingExpenses = useMemo(() => {
+    return (dbExpenses || []).filter(
+      (e: any) => e.status === 'pending' || e.status === 'PENDING'
+    );
+  }, [dbExpenses]);
+
+  const pendingPermissions = useMemo(() => {
+    return (dbPermissions || []).filter(
+      (p: any) => p.status === 'pending' || p.status === 'PENDING'
+    );
+  }, [dbPermissions]);
+
+  const totalPendingApprovals =
+    pendingRegularizations.length + pendingExpenses.length + pendingPermissions.length;
+
+  const filteredRegs = useMemo(() => {
+    return (dbRegularizations || []).filter((r: any) => {
+      if (approvalStatusFilter === 'pending' && r.regularizationStatus !== 'pending' && r.regularizationStatus !== 'PENDING') return false;
+      if (approvalStatusFilter === 'approved' && r.regularizationStatus !== 'approved' && r.regularizationStatus !== 'APPROVED') return false;
+      if (approvalStatusFilter === 'rejected' && r.regularizationStatus !== 'rejected' && r.regularizationStatus !== 'REJECTED') return false;
+      if (approvalStatusFilter === 'all' && (!r.regularizationStatus || r.regularizationStatus === 'none')) return false;
+
+      if (approvalSearch.trim()) {
+        const q = approvalSearch.toLowerCase();
+        const matchName = (r.employeeName || '').toLowerCase().includes(q);
+        const matchCode = (r.employeeCode || '').toLowerCase().includes(q);
+        const matchReason = (r.regularizationReason || '').toLowerCase().includes(q);
+        const matchDate = (r.date || '').toLowerCase().includes(q);
+        if (!matchName && !matchCode && !matchReason && !matchDate) return false;
+      }
+      return true;
+    });
+  }, [dbRegularizations, approvalStatusFilter, approvalSearch]);
+
+  const filteredExpenses = useMemo(() => {
+    return (dbExpenses || []).filter((e: any) => {
+      if (approvalStatusFilter === 'pending' && e.status !== 'pending' && e.status !== 'PENDING') return false;
+      if (approvalStatusFilter === 'approved' && e.status !== 'approved' && e.status !== 'APPROVED') return false;
+      if (approvalStatusFilter === 'rejected' && e.status !== 'rejected' && e.status !== 'REJECTED') return false;
+
+      if (approvalSearch.trim()) {
+        const q = approvalSearch.toLowerCase();
+        const matchName = (e.employeeName || e.employee?.user?.name || '').toLowerCase().includes(q);
+        const matchCat = (e.category || '').toLowerCase().includes(q);
+        const matchDesc = (e.description || '').toLowerCase().includes(q);
+        if (!matchName && !matchCat && !matchDesc) return false;
+      }
+      return true;
+    });
+  }, [dbExpenses, approvalStatusFilter, approvalSearch]);
+
+  const filteredPermissions = useMemo(() => {
+    return (dbPermissions || []).filter((p: any) => {
+      if (approvalStatusFilter === 'pending' && p.status !== 'pending' && p.status !== 'PENDING') return false;
+      if (approvalStatusFilter === 'approved' && p.status !== 'approved' && p.status !== 'APPROVED') return false;
+      if (approvalStatusFilter === 'rejected' && p.status !== 'rejected' && p.status !== 'REJECTED') return false;
+
+      if (approvalSearch.trim()) {
+        const q = approvalSearch.toLowerCase();
+        const matchName = (p.employee?.user?.name || p.employee?.employeeCode || '').toLowerCase().includes(q);
+        const matchReason = (p.reason || '').toLowerCase().includes(q);
+        if (!matchName && !matchReason) return false;
+      }
+      return true;
+    });
+  }, [dbPermissions, approvalStatusFilter, approvalSearch]);
+
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
       {/* Top Level Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <button
             type="button"
             onClick={() => setTaskMode('sprint_board')}
@@ -274,6 +414,30 @@ export const TasksView: React.FC = () => {
               {visibleTasks.length}
             </span>
           </button>
+
+          {isElevated && (
+            <button
+              type="button"
+              onClick={() => setTaskMode('hr_approvals')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                taskMode === 'hr_approvals'
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
+              <span>HR Approvals & Requests</span>
+              {totalPendingApprovals > 0 ? (
+                <span className="w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center tabular-nums badge-pulse">
+                  {totalPendingApprovals}
+                </span>
+              ) : (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
+                  0
+                </span>
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -314,6 +478,533 @@ export const TasksView: React.FC = () => {
               : 'Your private daily checklist for shift tasks, DAR items & personal reminders'
           }
         />
+      ) : taskMode === 'hr_approvals' ? (
+        <div className="space-y-6">
+          {/* 1. Category Switcher Tabs & Live Counts */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setApprovalCategory('punch')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  approvalCategory === 'punch'
+                    ? 'bg-amber-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>Pending Punch Regularization</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+                  approvalCategory === 'punch'
+                    ? 'bg-white/20 text-white'
+                    : pendingRegularizations.length > 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-zinc-700'
+                }`}>
+                  {pendingRegularizations.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setApprovalCategory('expenses')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  approvalCategory === 'expenses'
+                    ? 'bg-purple-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Receipt className="w-3.5 h-3.5" />
+                <span>Expense Pending Approval</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+                  approvalCategory === 'expenses'
+                    ? 'bg-white/20 text-white'
+                    : pendingExpenses.length > 0 ? 'bg-purple-500 text-white' : 'bg-slate-200 dark:bg-zinc-700'
+                }`}>
+                  {pendingExpenses.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setApprovalCategory('permissions')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  approvalCategory === 'permissions'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>Shift Permissions Pending</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+                  approvalCategory === 'permissions'
+                    ? 'bg-white/20 text-white'
+                    : pendingPermissions.length > 0 ? 'bg-blue-500 text-white' : 'bg-slate-200 dark:bg-zinc-700'
+                }`}>
+                  {pendingPermissions.length}
+                </span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  refetchRegs();
+                  refetchExpenses();
+                  refetchPermissions();
+                  showToast('Refreshed approval records');
+                }}
+                className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 cursor-pointer transition-colors"
+                title="Refresh Approvals"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${regLoading || expLoading || permLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Top Glance Metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="Total Pending Approvals"
+              value={totalPendingApprovals}
+              subtitle="All pending items awaiting HR sign-off"
+              icon={ShieldCheck}
+              accentColor={totalPendingApprovals > 0 ? "rose" : "emerald"}
+            />
+            <MetricCard
+              title="Punch Fix Requests"
+              value={pendingRegularizations.length}
+              subtitle="Attendance correction requests"
+              icon={Clock}
+              accentColor="amber"
+            />
+            <MetricCard
+              title="Expense Claims"
+              value={pendingExpenses.length}
+              subtitle="Pending vouchers & reimbursements"
+              icon={Receipt}
+              accentColor="purple"
+            />
+            <MetricCard
+              title="Shift Permissions"
+              value={pendingPermissions.length}
+              subtitle="Early Going / Late Coming requests"
+              icon={ShieldAlert}
+              accentColor="brand"
+            />
+          </div>
+
+          {/* 3. Filter & Search Controls */}
+          <div className="bg-white dark:bg-[var(--surface-1)] p-4 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={approvalSearch}
+                  onChange={(e) => setApprovalSearch(e.target.value)}
+                  placeholder="Search by employee, code, reason, or date..."
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                />
+              </div>
+
+              {/* Status pills */}
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800/60 p-1 rounded-xl">
+                {(['pending', 'approved', 'rejected', 'all'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setApprovalStatusFilter(st)}
+                    className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition-all cursor-pointer ${
+                      approvalStatusFilter === st
+                        ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {st === 'pending' ? 'Pending Review' : st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Active Category Cards */}
+          {approvalCategory === 'punch' && (
+            <div className="space-y-3">
+              {filteredRegs.length === 0 ? (
+                <div className="py-16 text-center bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-6 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+                    <CheckCircle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                      All Punch Regularizations Cleared!
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                      No attendance punch regularization requests match your filters.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filteredRegs.map((reg: any) => {
+                    const isPending = reg.regularizationStatus === 'pending' || reg.regularizationStatus === 'PENDING';
+                    const isApproved = reg.regularizationStatus === 'approved' || reg.regularizationStatus === 'APPROVED';
+
+                    return (
+                      <div
+                        key={reg.id}
+                        className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-2xs flex flex-col justify-between gap-4 transition-all hover:shadow-xs"
+                      >
+                        <div className="space-y-3">
+                          {/* Employee Header */}
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold flex items-center justify-center text-xs shrink-0 overflow-hidden shadow-2xs">
+                                {reg.avatar ? (
+                                  <img src={resolveAvatarUrl(reg.avatar)} alt="" className="w-full h-full object-cover" />
+                                ) : (
+                                  <span>{(reg.employeeName || 'EM').slice(0, 2).toUpperCase()}</span>
+                                )}
+                              </div>
+                              <div>
+                                <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
+                                  <span>{reg.employeeName || reg.employeeId}</span>
+                                </h4>
+                                <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-zinc-400">
+                                  <span className="font-mono">{reg.employeeCode || 'EMP'}</span>
+                                  {reg.department && <span>• {reg.department}</span>}
+                                </div>
+                              </div>
+                            </div>
+
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                isPending
+                                  ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                                  : isApproved
+                                  ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300'
+                              }`}
+                            >
+                              {isPending ? 'Pending Fix' : isApproved ? 'Approved' : 'Rejected'}
+                            </span>
+                          </div>
+
+                          {/* Details */}
+                          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] text-xs space-y-1.5 border border-slate-100 dark:border-zinc-800">
+                            <div className="flex justify-between text-slate-600 dark:text-zinc-300">
+                              <span className="text-slate-400">Target Date:</span>
+                              <strong className="text-slate-900 dark:text-white">{reg.date}</strong>
+                            </div>
+                            <div className="flex justify-between text-slate-600 dark:text-zinc-300">
+                              <span className="text-slate-400">Punch Times:</span>
+                              <strong className="text-slate-900 dark:text-white font-mono">
+                                {reg.punchIn || reg.checkIn || '--'} → {reg.punchOut || reg.checkOut || '--'}
+                              </strong>
+                            </div>
+                            {reg.workingHours && (
+                              <div className="flex justify-between text-slate-600 dark:text-zinc-300">
+                                <span className="text-slate-400">Work Duration:</span>
+                                <span>{reg.workingHours}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Reason */}
+                          {reg.regularizationReason && (
+                            <p className="text-xs text-slate-600 dark:text-zinc-400 italic bg-amber-50/50 dark:bg-amber-950/20 p-2 rounded-lg border border-amber-200/40 dark:border-amber-900/30">
+                              "{reg.regularizationReason}"
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Actions */}
+                        {isPending ? (
+                          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateRegMutation.mutateAsync({ id: reg.id, status: 'approved' });
+                                  showToast(`Punch regularization approved for ${reg.employeeName || 'employee'}`);
+                                } catch (e: any) {
+                                  showToast(e?.message || 'Failed to approve regularization');
+                                }
+                              }}
+                              disabled={updateRegMutation.isPending}
+                              className="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateRegMutation.mutateAsync({ id: reg.id, status: 'rejected' });
+                                  showToast(`Punch regularization rejected for ${reg.employeeName || 'employee'}`);
+                                } catch (e: any) {
+                                  showToast(e?.message || 'Failed to reject regularization');
+                                }
+                              }}
+                              disabled={updateRegMutation.isPending}
+                              className="py-1.5 px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-slate-700 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-slate-400 dark:text-zinc-500 pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                            <span>Status: {reg.regularizationStatus}</span>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Category: Expenses */}
+          {approvalCategory === 'expenses' && (
+            <div className="space-y-3">
+              {filteredExpenses.length === 0 ? (
+                <div className="py-16 text-center bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-6 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center">
+                    <CheckCircle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                      All Expense Claims Cleared!
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                      No expense reimbursement vouchers awaiting HR review.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filteredExpenses.map((exp: any) => {
+                    const isPending = exp.status === 'pending' || exp.status === 'PENDING';
+                    const isApproved = exp.status === 'approved' || exp.status === 'APPROVED';
+
+                    return (
+                      <div
+                        key={exp.id}
+                        className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-2xs flex flex-col justify-between gap-4 transition-all hover:shadow-xs"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <span className="font-semibold text-xs text-slate-900 dark:text-zinc-100">
+                                {exp.employeeName || exp.employee?.user?.name || exp.employeeId}
+                              </span>
+                              <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                                <span>{exp.category}</span>
+                                <span>• {exp.date}</span>
+                              </div>
+                            </div>
+
+                            <span className="px-2 py-0.5 rounded-md text-xs font-extrabold bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
+                              ₹{exp.amount}
+                            </span>
+                          </div>
+
+                          {exp.description && (
+                            <p className="text-xs text-slate-600 dark:text-zinc-400 italic">
+                              "{exp.description}"
+                            </p>
+                          )}
+
+                          {(exp.receiptUrl || exp.proofUrl) && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedExpenseForProof(exp)}
+                              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Paperclip className="w-3.5 h-3.5" />
+                              <span>View Proof Receipt</span>
+                            </button>
+                          )}
+                        </div>
+
+                        {isPending ? (
+                          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateExpenseMutation.mutateAsync({ id: exp.id, status: 'approved' });
+                                  showToast('Expense claim approved');
+                                } catch (e: any) {
+                                  showToast(e?.message || 'Failed to approve expense');
+                                }
+                              }}
+                              disabled={updateExpenseMutation.isPending}
+                              className="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateExpenseMutation.mutateAsync({ id: exp.id, status: 'rejected' });
+                                  showToast('Expense claim rejected');
+                                } catch (e: any) {
+                                  showToast(e?.message || 'Failed to reject expense');
+                                }
+                              }}
+                              disabled={updateExpenseMutation.isPending}
+                              className="py-1.5 px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-slate-700 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-slate-400 dark:text-zinc-500 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            Status: <span className="capitalize">{exp.status}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Category: Permissions */}
+          {approvalCategory === 'permissions' && (
+            <div className="space-y-3">
+              {filteredPermissions.length === 0 ? (
+                <div className="py-16 text-center bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-6 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center">
+                    <CheckCircle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                      All Shift Permissions Cleared!
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                      No Early Going or Late Coming permissions awaiting HR review.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filteredPermissions.map((perm: any) => {
+                    const isPending = perm.status === 'pending' || perm.status === 'PENDING';
+                    const isApproved = perm.status === 'approved' || perm.status === 'APPROVED';
+
+                    return (
+                      <div
+                        key={perm.id}
+                        className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-2xs flex flex-col justify-between gap-4 transition-all hover:shadow-xs"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <span className="font-semibold text-xs text-slate-900 dark:text-zinc-100">
+                                {perm.employee?.user?.name || perm.employee?.employeeCode || 'Employee'}
+                              </span>
+                              <div className="text-[10px] text-slate-400">
+                                {perm.employee?.department || 'Department Staff'}
+                              </div>
+                            </div>
+
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                perm.type === 'early_going'
+                                  ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                                  : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
+                              }`}
+                            >
+                              {perm.type === 'early_going' ? 'Early Going (-1h)' : 'Late Coming (+1h)'}
+                            </span>
+                          </div>
+
+                          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] text-xs space-y-1.5 border border-slate-100 dark:border-zinc-800">
+                            <div className="flex justify-between text-slate-600 dark:text-zinc-300">
+                              <span className="text-slate-400">Date:</span>
+                              <strong>{new Date(perm.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
+                            </div>
+                            <div className="flex justify-between text-slate-600 dark:text-zinc-300">
+                              <span className="text-slate-400">Duration:</span>
+                              <span>{perm.durationMinutes || 60} mins</span>
+                            </div>
+                            {perm.expectedTime && (
+                              <div className="flex justify-between text-slate-600 dark:text-zinc-300">
+                                <span className="text-slate-400">Expected Time:</span>
+                                <span>{perm.expectedTime}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {perm.reason && (
+                            <p className="text-xs text-slate-600 dark:text-zinc-400 italic">
+                              "{perm.reason}"
+                            </p>
+                          )}
+                        </div>
+
+                        {isPending ? (
+                          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updatePermissionMutation.mutateAsync({ id: perm.id, status: 'approved' });
+                                  showToast('Shift permission approved');
+                                } catch (e: any) {
+                                  showToast('Failed to approve permission');
+                                }
+                              }}
+                              disabled={updatePermissionMutation.isPending}
+                              className="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updatePermissionMutation.mutateAsync({
+                                    id: perm.id,
+                                    status: 'rejected',
+                                    rejectionReason: 'Declined by HR',
+                                  });
+                                  showToast('Shift permission rejected');
+                                } catch (e: any) {
+                                  showToast('Failed to reject permission');
+                                }
+                              }}
+                              disabled={updatePermissionMutation.isPending}
+                              className="py-1.5 px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-slate-700 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-slate-400 dark:text-zinc-500 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            Status: <span className="capitalize">{perm.status}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       ) : (
         <>
           {/* 1. Metric Cards */}
@@ -820,6 +1511,13 @@ export const TasksView: React.FC = () => {
             )}
           </Card>
         </>
+      )}
+      {selectedExpenseForProof && (
+        <ExpenseProofModal
+          isOpen={Boolean(selectedExpenseForProof)}
+          onClose={() => setSelectedExpenseForProof(null)}
+          claim={selectedExpenseForProof}
+        />
       )}
     </div>
   );

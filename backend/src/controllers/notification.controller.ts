@@ -10,7 +10,7 @@ export class NotificationController {
    */
   static async index(req: Request, res: Response) {
     try {
-      const { companyId, id: userId } = req.user!;
+      const { companyId, id: userId, role } = req.user!;
       const unreadOnly = req.query.unread === 'true';
       const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
       const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
@@ -21,9 +21,10 @@ export class NotificationController {
         page,
         limit,
         type,
+        role,
       });
 
-      const unreadCount = await NotificationService.getUnreadCount(companyId, userId);
+      const unreadCount = await NotificationService.getUnreadCount(companyId, userId, role);
 
       return sendSuccess(
         res,
@@ -43,8 +44,8 @@ export class NotificationController {
    */
   static async unreadCount(req: Request, res: Response) {
     try {
-      const { companyId, id: userId } = req.user!;
-      const count = await NotificationService.getUnreadCount(companyId, userId);
+      const { companyId, id: userId, role } = req.user!;
+      const count = await NotificationService.getUnreadCount(companyId, userId, role);
       return sendSuccess(res, { count }, 'Unread count retrieved');
     } catch (error: any) {
       return sendError(res, error.message || 'Failed to fetch unread count', 500);

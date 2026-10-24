@@ -99,8 +99,8 @@ export declare class LoanService {
         updatedAt: Date;
         employeeId: string;
         reason: string | null;
-        loanType: string;
         amount: number;
+        loanType: string;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -119,8 +119,8 @@ export declare class LoanService {
         updatedAt: Date;
         employeeId: string;
         reason: string | null;
-        loanType: string;
         amount: number;
+        loanType: string;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -139,8 +139,8 @@ export declare class LoanService {
         updatedAt: Date;
         employeeId: string;
         reason: string | null;
-        loanType: string;
         amount: number;
+        loanType: string;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -159,8 +159,8 @@ export declare class LoanService {
         updatedAt: Date;
         employeeId: string;
         reason: string | null;
-        loanType: string;
         amount: number;
+        loanType: string;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;

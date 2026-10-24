@@ -412,7 +412,132 @@ export class NotificationService {
         }
     }
     // ==================== Query & Status Management ====================
+    /**
+     * Fetch live pending HR approvals (punch regularization, expenses, shift permissions)
+     * so they appear directly in notifications and remain until HR resolves them.
+     */
+    static async getPendingApprovalsForHR(companyId) {
+        try {
+            const [pendingRegularizations, pendingExpenses, pendingPermissions] = await Promise.all([
+                prisma.attendance.findMany({
+                    where: { companyId, regularizationStatus: 'pending' },
+                    include: { employee: { include: { user: true } } },
+                    orderBy: { date: 'desc' },
+                    take: 30,
+                }).catch(() => []),
+                prisma.expenseClaim.findMany({
+                    where: { companyId, status: 'pending' },
+                    include: { employee: { include: { user: true } } },
+                    orderBy: { createdAt: 'desc' },
+                    take: 30,
+                }).catch(() => []),
+                prisma.attendancePermission.findMany({
+                    where: { companyId, status: 'pending' },
+                    include: { employee: { include: { user: true } } },
+                    orderBy: { date: 'desc' },
+                    take: 30,
+                }).catch(() => []),
+            ]);
+            const approvalNotifs = [];
+            for (const reg of pendingRegularizations) {
+                const dStr = reg.date ? new Date(reg.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '';
+                approvalNotifs.push({
+                    id: `pending-reg-${reg.id}`,
+                    companyId,
+                    userId: 'hr',
+                    type: 'pending_approval_punch',
+                    title: 'Punch Regularization Pending',
+                    body: `${reg.employee?.user?.name || reg.employee?.employeeCode || 'Employee'} requested punch fix for ${dStr} (${reg.punchIn || '--'} - ${reg.punchOut || '--'})`,
+                    entityType: 'attendance',
+                    entityId: reg.id,
+                    isRead: false,
+                    createdAt: reg.updatedAt || reg.createdAt,
+                    metadata: {
+                        category: 'punch_regularization',
+                        approvalId: reg.id,
+                        employeeId: reg.employeeId,
+                        employeeName: reg.employee?.user?.name,
+                        employeeCode: reg.employee?.employeeCode,
+                        date: dStr,
+                        punchIn: reg.punchIn,
+                        punchOut: reg.punchOut,
+                        reason: reg.regularizationReason,
+                        route: '/tasks',
+                        tab: 'approvals',
+                        subCategory: 'punch',
+                    },
+                });
+            }
+            for (const exp of pendingExpenses) {
+                approvalNotifs.push({
+                    id: `pending-exp-${exp.id}`,
+                    companyId,
+                    userId: 'hr',
+                    type: 'pending_approval_expense',
+                    title: 'Expense Claim Pending',
+                    body: `${exp.employee?.user?.name || exp.employee?.employeeCode || 'Employee'} submitted expense claim of ₹${exp.amount} for ${exp.category}`,
+                    entityType: 'expense',
+                    entityId: exp.id,
+                    isRead: false,
+                    createdAt: exp.createdAt,
+                    metadata: {
+                        category: 'expense_claim',
+                        approvalId: exp.id,
+                        employeeId: exp.employeeId,
+                        employeeName: exp.employee?.user?.name,
+                        employeeCode: exp.employee?.employeeCode,
+                        amount: exp.amount,
+                        expenseCategory: exp.category,
+                        date: exp.date,
+                        proofUrl: exp.receiptUrl || exp.proofUrl,
+                        route: '/tasks',
+                        tab: 'approvals',
+                        subCategory: 'expenses',
+                    },
+                });
+            }
+            for (const perm of pendingPermissions) {
+                const dStr = perm.date ? new Date(perm.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '';
+                approvalNotifs.push({
+                    id: `pending-perm-${perm.id}`,
+                    companyId,
+                    userId: 'hr',
+                    type: 'pending_approval_permission',
+                    title: 'Shift Permission Pending',
+                    body: `${perm.employee?.user?.name || perm.employee?.employeeCode || 'Employee'} requested ${perm.type === 'early_going' ? 'Early Going (-1h)' : 'Late Coming (+1h)'} on ${dStr}`,
+                    entityType: 'permission',
+                    entityId: perm.id,
+                    isRead: false,
+                    createdAt: perm.createdAt,
+                    metadata: {
+                        category: 'shift_permission',
+                        approvalId: perm.id,
+                        employeeId: perm.employeeId,
+                        employeeName: perm.employee?.user?.name,
+                        employeeCode: perm.employee?.employeeCode,
+                        permissionType: perm.type,
+                        date: dStr,
+                        reason: perm.reason,
+                        durationMinutes: perm.durationMinutes,
+                        route: '/tasks',
+                        tab: 'approvals',
+                        subCategory: 'permissions',
+                    },
+                });
+            }
+            return approvalNotifs;
+        }
+        catch (err) {
+            console.warn('[NotificationService] getPendingApprovalsForHR error:', err?.message);
+            return [];
+        }
+    }
     static async getForUser(companyId, userId, opts = {}) {
+        const isElevated = ['hr_manager', 'super_admin', 'admin'].includes(opts.role || '');
+        let pendingApprovals = [];
+        if (isElevated && (!opts.type || opts.type.startsWith('pending_approval'))) {
+            pendingApprovals = await NotificationService.getPendingApprovalsForHR(companyId);
+        }
         const where = { companyId, userId };
         if (opts.unreadOnly)
             where.isRead = false;
@@ -430,16 +555,26 @@ export class NotificationService {
             }),
             prisma.notification.count({ where }),
         ]);
+        // On the first page, prepend live pending approval alerts so HR sees them immediately until resolved
+        const combinedNotifications = page === 1 ? [...pendingApprovals, ...notifications] : notifications;
+        const grandTotal = total + pendingApprovals.length;
         return {
-            notifications,
-            total,
+            notifications: combinedNotifications,
+            total: grandTotal,
             page,
             limit,
-            totalPages: Math.ceil(total / limit),
+            totalPages: Math.ceil(grandTotal / limit),
         };
     }
-    static async getUnreadCount(companyId, userId) {
-        return prisma.notification.count({ where: { companyId, userId, isRead: false } });
+    static async getUnreadCount(companyId, userId, role) {
+        const isElevated = ['hr_manager', 'super_admin', 'admin'].includes(role || '');
+        let pendingCount = 0;
+        if (isElevated) {
+            const pendingApprovals = await NotificationService.getPendingApprovalsForHR(companyId);
+            pendingCount = pendingApprovals.length;
+        }
+        const dbCount = await prisma.notification.count({ where: { companyId, userId, isRead: false } });
+        return dbCount + pendingCount;
     }
     static async markRead(companyId, userId, id) {
         const now = new Date();

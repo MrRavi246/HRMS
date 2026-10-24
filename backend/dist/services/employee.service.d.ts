@@ -73,8 +73,8 @@ export declare class EmployeeService {
             updatedAt: Date;
             employeeId: string;
             reason: string | null;
-            loanType: string;
             amount: number;
+            loanType: string;
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
@@ -197,8 +197,8 @@ export declare class EmployeeService {
             updatedAt: Date;
             employeeId: string;
             reason: string | null;
-            loanType: string;
             amount: number;
+            loanType: string;
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
@@ -214,8 +214,8 @@ export declare class EmployeeService {
             updatedAt: Date;
             employeeId: string;
             reason: string | null;
-            loanType: string;
             amount: number;
+            loanType: string;
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
@@ -231,7 +231,6 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
-            approvedById: string | null;
             punchIn: string | null;
             lunchOut: string | null;
             lunchIn: string | null;
@@ -244,6 +243,7 @@ export declare class EmployeeService {
             regularizationReason: string | null;
             missedPunchOut: boolean;
             missedPunchOutAt: Date | null;
+            approvedById: string | null;
         }[];
         leaveBalances: {
             type: string;
@@ -254,9 +254,9 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
+            pending: number;
             allocated: number;
             used: number;
-            pending: number;
             remaining: number;
             monthlyAccrual: number;
         }[];
@@ -301,8 +301,8 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string | null;
-            assetCode: string;
             category: string;
+            assetCode: string;
             serialNumber: string;
             assignedDate: Date | null;
             warrantyExpiry: Date | null;
@@ -333,11 +333,11 @@ export declare class EmployeeService {
             createdAt: Date;
             employeeId: string;
             reason: string | null;
+            approvedById: string | null;
             eventType: string;
             previousValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             newValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             effectiveDate: Date;
-            approvedById: string | null;
         }[];
     }>;
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{

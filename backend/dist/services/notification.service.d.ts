@@ -71,33 +71,25 @@ export declare class NotificationService {
      * Punch in / punch out: notify the employee with confirmation, and notify HR/Admin if setting enables it.
      */
     static notifyPunch(companyId: string, attendanceRecord: any, type: 'in' | 'out', timeStr: string, shiftName?: string): Promise<void>;
+    /**
+     * Fetch live pending HR approvals (punch regularization, expenses, shift permissions)
+     * so they appear directly in notifications and remain until HR resolves them.
+     */
+    static getPendingApprovalsForHR(companyId: string): Promise<any[]>;
     static getForUser(companyId: string, userId: string, opts?: {
         unreadOnly?: boolean;
         limit?: number;
         page?: number;
         type?: string;
+        role?: string;
     }): Promise<{
-        notifications: {
-            type: string;
-            id: string;
-            companyId: string;
-            createdAt: Date;
-            data: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            userId: string;
-            title: string;
-            body: string | null;
-            entityType: string | null;
-            entityId: string | null;
-            actorName: string | null;
-            isRead: boolean;
-            readAt: Date | null;
-        }[];
+        notifications: any[];
         total: number;
         page: number;
         limit: number;
         totalPages: number;
     }>;
-    static getUnreadCount(companyId: string, userId: string): Promise<number>;
+    static getUnreadCount(companyId: string, userId: string, role?: string): Promise<number>;
     static markRead(companyId: string, userId: string, id: string): Promise<{
         id: string;
         isRead: boolean;

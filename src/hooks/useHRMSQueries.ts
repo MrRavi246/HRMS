@@ -225,6 +225,7 @@ export const useUpdateRegularizationMutation = () => {
       queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
       queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
       queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 };
@@ -293,6 +294,20 @@ export const useSubmitExpenseMutation = () => {
     mutationFn: expenseService.submit,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+    },
+  });
+};
+
+export const useUpdateExpenseStatusMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: 'approved' | 'rejected' | 'paid' }) => {
+      return await expenseService.updateStatus(id, status);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 };
@@ -524,6 +539,7 @@ export const useUpdatePermissionStatusMutation = () => {
       queryClient.invalidateQueries({ queryKey: ['attendance-permissions'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
       queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 };

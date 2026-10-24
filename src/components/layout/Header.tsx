@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import { useTheme } from '../../context/ThemeContext';
-import { notificationService, resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
+import { notificationService, resolveAvatarUrl, getEffectiveAvatar, attendanceService, expenseService, attendancePermissionService } from '../../services/api';
 import { socketManager } from '../../services/socket';
 import { NotificationItem } from '../../types/hrms';
 import {
@@ -24,10 +24,14 @@ import {
   Moon,
   Key,
   ShieldCheck,
+  ShieldAlert,
   LayoutDashboard,
   Users,
   IdCard,
   Trash2,
+  Receipt,
+  ExternalLink,
+  X,
 } from 'lucide-react';
 import { InterviewDetailModal } from '../modals/InterviewDetailModal';
 
@@ -191,6 +195,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       }
     };
     socket?.on('notification:new', onNew);
+    socket?.on('attendance_regularized', loadNotifications);
+    socket?.on('attendance_regularization_updated', loadNotifications);
+    socket?.on('attendance_updated', loadNotifications);
+
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') loadNotifications();
     };
@@ -198,6 +206,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       socket?.off('notification:new', onNew);
+      socket?.off('attendance_regularized', loadNotifications);
+      socket?.off('attendance_regularization_updated', loadNotifications);
+      socket?.off('attendance_updated', loadNotifications);
       window.removeEventListener('focus', loadNotifications);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
@@ -224,8 +235,52 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     }
   };
 
+  const handleApprovePendingNotif = async (e: React.MouseEvent, n: NotificationItem) => {
+    e.stopPropagation();
+    try {
+      if (n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg-')) {
+        const regId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-reg-', '');
+        await attendanceService.updateRegularization(regId, 'approved');
+        showToast('Punch regularization approved');
+      } else if (n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp-')) {
+        const expId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-exp-', '');
+        await expenseService.updateStatus(expId, 'approved');
+        showToast('Expense claim approved');
+      } else if (n.type === 'pending_approval_permission' || n.id.startsWith('pending-perm-')) {
+        const permId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-perm-', '');
+        await attendancePermissionService.updateStatus(permId, 'approved');
+        showToast('Shift permission approved');
+      }
+      await loadNotifications();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to approve item');
+    }
+  };
+
+  const handleRejectPendingNotif = async (e: React.MouseEvent, n: NotificationItem) => {
+    e.stopPropagation();
+    try {
+      if (n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg-')) {
+        const regId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-reg-', '');
+        await attendanceService.updateRegularization(regId, 'rejected');
+        showToast('Punch regularization rejected');
+      } else if (n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp-')) {
+        const expId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-exp-', '');
+        await expenseService.updateStatus(expId, 'rejected');
+        showToast('Expense claim rejected');
+      } else if (n.type === 'pending_approval_permission' || n.id.startsWith('pending-perm-')) {
+        const permId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-perm-', '');
+        await attendancePermissionService.updateStatus(permId, 'rejected', 'Declined by HR');
+        showToast('Shift permission rejected');
+      }
+      await loadNotifications();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to reject item');
+    }
+  };
+
   const handleNotifClick = async (n: NotificationItem) => {
-    if (!n.isRead) {
+    if (!n.isRead && !n.id.startsWith('pending-')) {
       setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
       setUnreadCount((c) => Math.max(0, c - 1));
       try {
@@ -233,6 +288,23 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       } catch {
         /* non-fatal */
       }
+    }
+
+    // Pending approval deep-link to Tasks -> HR Approvals tab
+    if (n.type?.startsWith('pending_approval_') || n.id.startsWith('pending-')) {
+      setActiveTab('tasks');
+      const cat =
+        (n as any).metadata?.subCategory ||
+        (n.type?.includes('punch') || n.id.startsWith('pending-reg')
+          ? 'punch'
+          : n.type?.includes('expense') || n.id.startsWith('pending-exp')
+          ? 'expenses'
+          : 'permissions');
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('open_hr_approval_tab', { detail: { category: cat } }));
+      }, 50);
+      setShowNotifications(false);
+      return;
     }
 
     // Deep-link according to notification category / entity type
@@ -776,10 +848,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-72 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-dropdown p-4 z-50 animate-in fade-in zoom-in-95 duration-150 text-xs specular-top">
+            <div className="absolute right-0 mt-2 w-84 sm:w-[380px] bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-dropdown p-4 z-50 animate-in fade-in zoom-in-95 duration-150 text-xs specular-top">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[var(--color-border)] mb-2">
-                <span className="font-semibold text-[var(--color-text-primary)] text-[11px]">
-                  Notifications {unreadCount > 0 && <span className="text-rose-500">({unreadCount})</span>}
+                <span className="font-semibold text-[var(--color-text-primary)] text-[11px] flex items-center gap-1.5">
+                  <span>Notifications</span>
+                  {unreadCount > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">
+                      {unreadCount}
+                    </span>
+                  )}
                 </span>
                 <div className="flex items-center gap-2.5">
                   {unreadCount > 0 && (
@@ -815,53 +892,145 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 </div>
               )}
 
-              <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-0.5">
+              <div className="space-y-2 max-h-[360px] overflow-y-auto pr-0.5">
                 {notifications.length === 0 ? (
                   <div className="py-8 text-center">
                     <Bell className="w-6 h-6 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
                     <p className="text-[11px] text-slate-400 dark:text-[var(--color-text-muted)]">You're all caught up.</p>
                   </div>
                 ) : (
-                  notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      onClick={() => handleNotifClick(n)}
-                      className={`group w-full text-left p-2.5 rounded-2xl border transition-colors cursor-pointer ${
-                        n.isRead
-                          ? 'bg-transparent border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
-                          : 'bg-slate-50 dark:bg-[var(--surface-2)] border-slate-200 dark:border-[var(--color-border)]'
-                      }`}
-                    >
-                      <div className="flex items-start gap-2">
-                        {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />}
-                        <div className={`flex-1 min-w-0 ${n.isRead ? 'pl-3.5' : ''}`}>
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-bold text-[11px] text-[#111318] dark:text-[var(--color-text-primary)] truncate">
+                  notifications.map((n) => {
+                    const isPendingApproval = Boolean(n.type?.startsWith('pending_approval_') || n.id?.startsWith('pending-'));
+
+                    if (isPendingApproval) {
+                      const isPunch = n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg');
+                      const isExpense = n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp');
+
+                      return (
+                        <div
+                          key={n.id}
+                          onClick={() => handleNotifClick(n)}
+                          className="w-full text-left p-3 rounded-2xl border transition-all cursor-pointer bg-amber-50/80 dark:bg-amber-950/25 border-amber-200/90 dark:border-amber-800/50 hover:border-amber-400 dark:hover:border-amber-600 shadow-2xs space-y-2 group"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider flex items-center gap-1 ${
+                                  isPunch
+                                    ? 'bg-amber-200/90 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200'
+                                    : isExpense
+                                    ? 'bg-purple-200/90 dark:bg-purple-900/60 text-purple-900 dark:text-purple-200'
+                                    : 'bg-blue-200/90 dark:bg-blue-900/60 text-blue-900 dark:text-blue-200'
+                                }`}
+                              >
+                                {isPunch ? (
+                                  <>
+                                    <Clock className="w-2.5 h-2.5" />
+                                    <span>Punch Regularization</span>
+                                  </>
+                                ) : isExpense ? (
+                                  <>
+                                    <Receipt className="w-2.5 h-2.5" />
+                                    <span>Expense Claim</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShieldAlert className="w-2.5 h-2.5" />
+                                    <span>Shift Permission</span>
+                                  </>
+                                )}
+                              </span>
+                              <span className="text-[9px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-0.5">
+                                • Pending Review
+                              </span>
+                            </div>
+                            <span className="text-[9px] text-slate-400 dark:text-zinc-500 tabular-nums shrink-0">
+                              {formatNotifTime(n.createdAt)}
+                            </span>
+                          </div>
+
+                          <div>
+                            <p className="font-bold text-[11px] text-slate-900 dark:text-zinc-100">
                               {n.title}
                             </p>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[9px] text-slate-400 dark:text-[var(--color-text-muted)]">
-                                {formatNotifTime(n.createdAt)}
-                              </span>
+                            {n.body && (
+                              <p className="text-[10px] text-slate-600 dark:text-zinc-300 mt-0.5 leading-snug">
+                                {n.body}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1.5 border-t border-amber-200/60 dark:border-amber-800/40 gap-2">
+                            <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 group-hover:underline flex items-center gap-0.5">
+                              <span>Open in Tasks</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                               <button
                                 type="button"
-                                onClick={(e) => handleDeleteNotif(e, n.id)}
-                                className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-500 rounded transition-opacity"
-                                title="Delete notification"
+                                onClick={(e) => handleApprovePendingNotif(e, n)}
+                                className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 cursor-pointer shadow-2xs transition-all active:scale-95"
+                                title="Approve immediately"
                               >
-                                <Trash2 className="w-3 h-3" />
+                                <Check className="w-3 h-3" />
+                                <span>Approve</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => handleRejectPendingNotif(e, n)}
+                                className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-slate-700 dark:text-zinc-200 flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                                title="Reject request"
+                              >
+                                <X className="w-3 h-3" />
+                                <span>Reject</span>
                               </button>
                             </div>
                           </div>
-                          {n.body && (
-                            <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5 line-clamp-2">
-                              {n.body}
-                            </p>
-                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={n.id}
+                        onClick={() => handleNotifClick(n)}
+                        className={`group w-full text-left p-2.5 rounded-2xl border transition-colors cursor-pointer ${
+                          n.isRead
+                            ? 'bg-transparent border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
+                            : 'bg-slate-50 dark:bg-[var(--surface-2)] border-slate-200 dark:border-[var(--color-border)]'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />}
+                          <div className={`flex-1 min-w-0 ${n.isRead ? 'pl-3.5' : ''}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-bold text-[11px] text-[#111318] dark:text-[var(--color-text-primary)] truncate">
+                                {n.title}
+                              </p>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span className="text-[9px] text-slate-400 dark:text-[var(--color-text-muted)]">
+                                  {formatNotifTime(n.createdAt)}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDeleteNotif(e, n.id)}
+                                  className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-500 rounded transition-opacity"
+                                  title="Delete notification"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                            {n.body && (
+                              <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5 line-clamp-2">
+                                {n.body}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>

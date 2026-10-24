@@ -311,9 +311,9 @@ export declare class DashboardService {
         leaveBalances: {
             type: string;
             name: string;
+            pending: number;
             allocated: number;
             used: number;
-            pending: number;
             remaining: number;
         }[];
         leaves: {

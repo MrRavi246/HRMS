@@ -80,8 +80,8 @@ export declare class AssetService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
-        assetCode: string;
         category: string;
+        assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
@@ -94,8 +94,8 @@ export declare class AssetService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
-        assetCode: string;
         category: string;
+        assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
@@ -108,8 +108,8 @@ export declare class AssetService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
-        assetCode: string;
         category: string;
+        assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
@@ -122,8 +122,8 @@ export declare class AssetService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
-        assetCode: string;
         category: string;
+        assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
