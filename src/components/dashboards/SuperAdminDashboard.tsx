@@ -45,6 +45,7 @@ import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetr
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { WorkforceOverview } from './WorkforceOverview';
 import { MyInterviewsCard } from './MyInterviewsCard';
+import { AdminHRMSCharts } from './AdminHRMSCharts';
 import type { AttendanceTabType } from '../modals/TodayAttendanceModal';
 import { Avatar } from '../common/Avatar';
 
@@ -362,278 +363,124 @@ export const SuperAdminDashboard: React.FC = () => {
   return (
     <div className="space-y-6 max-w-[1440px] mx-auto pb-12 font-sans select-none text-slate-900 dark:text-zinc-100">
       {/* ======================================================== */}
-      {/* 1. TOP HERO BANNER & GOVERNANCE AUDIT CARD (From Image)  */}
+      {/* 1. EXECUTIVE COMMAND HEADER & TAB SWITCHER               */}
       {/* ======================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Blue / Navy Ocean Hero Banner */}
-        <div
-          className="lg:col-span-8 rounded-[28px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between min-h-[250px] text-white"
-          style={{
-            background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 50%, #075985 100%)',
-          }}
-        >
-          {/* Subtle geometric circles */}
-          <div className="absolute right-0 bottom-0 pointer-events-none opacity-20">
-            <svg width="260" height="220" viewBox="0 0 260 220" fill="none">
-              <circle cx="200" cy="180" r="120" stroke="currentColor" strokeWidth="16" />
-              <circle cx="200" cy="180" r="170" stroke="currentColor" strokeWidth="10" />
-            </svg>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-[24px] shadow-xs">
+        <div>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              Super Admin Executive Command
+            </h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Live Telemetry
+            </span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+              {totalEmployeesCount} Personnel • {departmentsList.length} Units
+            </span>
           </div>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            Workforce intelligence, attendance dynamics, and organizational governance
+          </p>
+        </div>
 
-          <div className="z-10">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[11px] font-black uppercase tracking-widest bg-[#111214] text-white px-3 py-1 rounded-full shadow-xs">
-                SUPER ADMIN COMMAND CENTER
-              </span>
-              <span className="text-xs font-semibold opacity-90 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                Enterprise Production Node v2.6
-              </span>
-            </div>
-
-            <div className="mt-4">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-                Enterprise Global Governance & Workforce
-              </h1>
-            </div>
-          </div>
-
-          {/* Quick Action Buttons inside Hero */}
-          <div className="flex flex-wrap items-center gap-2.5 mt-6 z-10">
+        {/* View Switcher & Quick Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* View Switcher Segmented Control */}
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-xl">
             <button
-              onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-              className="py-2.5 px-4 sm:px-5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              onClick={() => setActiveViewTab('overview')}
+              className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeViewTab === 'overview'
+                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
             >
-              <UserPlus className="w-4 h-4 text-[#A3E635]" />
-              <span>Add Employee (UI / Bulk Excel)</span>
+              <Activity className="w-3.5 h-3.5" />
+              <span>Analytics</span>
             </button>
-
             <button
-              onClick={handleDownloadTemplate}
-              className="py-2.5 px-4 rounded-full bg-white/95 hover:bg-white text-[#111214] font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
-              title="Download Pre-written Sample Format File (.CSV)"
+              onClick={() => setActiveViewTab('employees')}
+              className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeViewTab === 'employees'
+                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download Format File</span>
+              <Users className="w-3.5 h-3.5" />
+              <span>Staff ({totalEmployeesCount})</span>
             </button>
-
             <button
-              onClick={() => setModalState((prev) => ({ ...prev, createDepartment: true }))}
-              className="py-2.5 px-4 rounded-full bg-white/30 hover:bg-white/40 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              onClick={() => setActiveViewTab('hierarchy')}
+              className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeViewTab === 'hierarchy'
+                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <FolderTree className="w-3.5 h-3.5" />
+              <span>Org Tree</span>
+            </button>
+            <button
+              onClick={() => setActiveViewTab('departments')}
+              className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeViewTab === 'departments'
+                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>+ New Department</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('face_auth')}
-              className="py-2.5 px-4 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-              title="View face-kiosk app enrolled employees and captured photos"
-            >
-              <ScanFace className="w-3.5 h-3.5" />
-              <span>Face-Kiosk Biometrics</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Workforce by Department (Donut Chart) Card */}
-        <div className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-[28px] border border-slate-200/90 dark:border-zinc-800 p-6 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Workforce by Department
-            </h3>
-            <button
-              onClick={handleDownloadTemplate}
-              className="text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1"
-            >
-              <Download className="w-3 h-3" />
-              <span>Export</span>
+              <span>Departments</span>
             </button>
           </div>
 
-          {/* Donut Chart Visual */}
-          <div className="my-3 flex items-center justify-center relative">
-            <div className="relative w-44 h-44 flex items-center justify-center">
-              <svg className="w-44 h-44 -rotate-90" viewBox="0 0 100 100">
-                {/* Circle 1: Production (Minimal Blue) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  fill="none"
-                  stroke="#3B82F6"
-                  strokeWidth="13"
-                  strokeDasharray={`${circumference * prodPct} ${circumference * (1 - prodPct)}`}
-                  strokeDashoffset="0"
-                  className="transition-all duration-300"
-                >
-                  <title>{`Production: ${prodCount} staff (${Math.round(prodPct * 100)}%)`}</title>
-                </circle>
-                {/* Circle 2: Sales (Minimal Teal) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  fill="none"
-                  stroke="#0D9488"
-                  strokeWidth="13"
-                  strokeDasharray={`${circumference * salesPct} ${circumference * (1 - salesPct)}`}
-                  strokeDashoffset={-circumference * prodPct}
-                  className="transition-all duration-300"
-                >
-                  <title>{`Sales: ${salesCount} staff (${Math.round(salesPct * 100)}%)`}</title>
-                </circle>
-                {/* Circle 3: Dispatch (Warm Amber) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  fill="none"
-                  stroke="#F59E0B"
-                  strokeWidth="13"
-                  strokeDasharray={`${circumference * dispPct} ${circumference * (1 - dispPct)}`}
-                  strokeDashoffset={-circumference * (prodPct + salesPct)}
-                  className="transition-all duration-300"
-                >
-                  <title>{`Dispatch: ${dispCount} staff (${Math.round(dispPct * 100)}%)`}</title>
-                </circle>
-                {/* Circle 4: Others (Neutral Slate) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  fill="none"
-                  stroke="#94A3B8"
-                  strokeWidth="13"
-                  strokeDasharray={`${circumference * otherPct} ${circumference * (1 - otherPct)}`}
-                  strokeDashoffset={-circumference * (prodPct + salesPct + dispPct)}
-                  className="transition-all duration-300"
-                >
-                  <title>{`Other: ${otherCount} staff (${Math.round(otherPct * 100)}%)`}</title>
-                </circle>
-              </svg>
-              <div className="absolute flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
-                  {totalEmployeesCount}
-                </span>
-                <span className="text-[11px] text-slate-400 font-medium uppercase mt-1 tracking-wider">
-                  Staff
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* Quick Add Employee Action */}
+          <button
+            onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+            className="h-8 px-3.5 bg-[#111214] hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+            <span>+ Add Employee</span>
+          </button>
 
-          {/* Bottom 4-Column Legend matching screenshot */}
-          <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-slate-100 dark:border-zinc-800 text-center">
-            <div title={`Production: ${prodCount} staff`}>
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0" />
-                <span>PROD</span>
-              </div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{prodCount}</p>
-            </div>
-            <div title={`Sales: ${salesCount} staff`}>
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#0D9488] shrink-0" />
-                <span>SALES</span>
-              </div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{salesCount}</p>
-            </div>
-            <div title={`Dispatch: ${dispCount} staff`}>
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
-                <span>DISP</span>
-              </div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{dispCount}</p>
-            </div>
-            <div title={`Other: ${otherCount} staff`}>
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#94A3B8] shrink-0" />
-                <span>OTHER</span>
-              </div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{otherCount}</p>
-            </div>
-          </div>
+          {/* Download CSV Format */}
+          <button
+            onClick={handleDownloadTemplate}
+            className="h-8 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Download Sample Format File (.CSV)"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>CSV</span>
+          </button>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* 2. SUB-NAVIGATION PILL TABS (From Screenshot)            */}
-      {/* ======================================================== */}
-      <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl shadow-2xs overflow-x-auto">
-        <button
-          onClick={() => setActiveViewTab('overview')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
-            activeViewTab === 'overview'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
-          }`}
-        >
-          <Activity className="w-3.5 h-3.5" />
-          <span>Executive Governance</span>
-        </button>
-
-        <button
-          onClick={() => setActiveViewTab('employees')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
-            activeViewTab === 'employees'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>Employee Directory & Bulk Add</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-sky-500 text-white tabular-nums">
-            {totalEmployeesCount}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveViewTab('hierarchy')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
-            activeViewTab === 'hierarchy'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
-          }`}
-        >
-          <FolderTree className="w-3.5 h-3.5" />
-          <span>Org Hierarchy Tree</span>
-        </button>
-
-        <button
-          onClick={() => setActiveViewTab('departments')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
-            activeViewTab === 'departments'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
-          }`}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Departments Management</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 tabular-nums">
-            {departmentsList.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('face_auth')}
-          className="py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-emerald-500/20"
-          title="Face-Kiosk app enrolled vs unenrolled employees"
-        >
-          <ScanFace className="w-3.5 h-3.5" />
-          <span>Face-Kiosk Biometrics</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500 text-white tabular-nums">
-            {faceSummary?.enrolledCount ?? 26} Enrolled
-          </span>
-        </button>
-      </div>
-
-      {/* ======================================================== */}
-      {/* 3. CONDITIONAL TAB VIEW RENDERING                        */}
+      {/* 2. CONDITIONAL TAB VIEW RENDERING                        */}
       {/* ======================================================== */}
 
       {activeViewTab === 'overview' && (
         <div className="space-y-6">
+          {/* ======================================================== */}
+          {/* A. HRMS & EMPLOYEE ANALYTICS CHARTS                      */}
+          {/* ======================================================== */}
+          <AdminHRMSCharts
+            totalEmployees={totalEmployeesCount}
+            presentCount={presentEmployeesCount}
+            lateCount={lateEmployeesCount}
+            absentCount={absentEmployeesCount}
+            onLeaveCount={onLeaveEmployeesCount}
+            departments={departmentsList}
+            attendanceRecords={dbTodayAttendance.length > 0 ? dbTodayAttendance : dbRecentAttendance}
+            leaveRequests={leaveList}
+            onNavigateTab={(tab) => {
+              if (tab === 'employees') setActiveViewTab('employees');
+              else if (tab === 'departments') setActiveViewTab('departments');
+              else setActiveTab(tab);
+            }}
+            onOpenAttendanceModal={(tab) => setAttendanceModalTab(tab)}
+          />
+
           {/* Assigned Interviews Hero Widget (shown only if admin has interview assignments) */}
           <MyInterviewsCard />
 
