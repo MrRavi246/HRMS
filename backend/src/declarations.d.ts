@@ -15,3 +15,22 @@ declare module 'onnxruntime-node' {
     constructor(type: string, data: any, dims: number[]);
   }
 }
+
+declare module 'pdfkit' {
+  class PDFDocument {
+    constructor(options?: any);
+    [key: string]: any;
+  }
+  export default PDFDocument;
+}
+
+declare module 'pdf-parse' {
+  export class PDFParse {
+    constructor(options?: any);
+    [key: string]: any;
+  }
+  const defaultExport: any;
+  export default defaultExport;
+}
+
+

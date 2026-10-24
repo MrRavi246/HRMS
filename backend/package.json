@@ -26,6 +26,8 @@
     "@types/jsonwebtoken": "^9.0.7",
     "@types/multer": "^2.2.0",
     "@types/node": "^22.9.0",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/pdfkit": "^0.17.7",
     "@types/pngjs": "^6.0.5",
     "bcryptjs": "^2.4.3",
     "compression": "^1.8.2",
@@ -50,8 +52,6 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/pdf-parse": "^1.1.5",
-    "@types/pdfkit": "^0.17.7",
     "tsx": "^4.23.15"
   }
 }
