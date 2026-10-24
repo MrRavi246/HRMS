@@ -39,7 +39,7 @@ import {
   MasterCertificationItem,
   MasterPreviousJobItem,
 } from '../../types/hrms';
-import { employeeMasterService, BackendEmployee, employeeService, resolveAvatarUrl } from '../../services/api';
+import { employeeMasterService, BackendEmployee, employeeService, resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
@@ -282,7 +282,9 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
       .then((res) => {
         if (res.success && res.data) {
           const serverAvatar = (res.data.master && (res.data.master as any).avatar) || (res.data.employee && res.data.employee.avatar);
-          const resolvedAvatar = resolveAvatarUrl(serverAvatar || currentUser?.avatar || '');
+          const faceUrl = (res.data.master && (res.data.master as any).facePhotoUrl) || (res.data.employee && (res.data.employee as any).facePhotoUrl);
+          const effective = getEffectiveAvatar(serverAvatar || currentUser?.avatar || '', faceUrl || (currentUser as any)?.facePhotoUrl);
+          const resolvedAvatar = resolveAvatarUrl(effective);
 
           if (res.data.employee) {
             setEmployeeHeader({
@@ -857,9 +859,9 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
             <div className="w-full h-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-bold text-lg flex items-center justify-center select-none uppercase">
               {getInitials(formData.fullName || employeeHeader?.name || currentUser?.name || 'User')}
             </div>
-            {formData.avatar || employeeHeader?.avatar || currentUser?.avatar ? (
+            {resolveAvatarUrl(getEffectiveAvatar(formData.avatar || employeeHeader?.avatar || currentUser?.avatar, (employeeHeader as any)?.facePhotoUrl || (currentUser as any)?.facePhotoUrl)) ? (
               <img
-                src={resolveAvatarUrl(formData.avatar || employeeHeader?.avatar || currentUser?.avatar)}
+                src={resolveAvatarUrl(getEffectiveAvatar(formData.avatar || employeeHeader?.avatar || currentUser?.avatar, (employeeHeader as any)?.facePhotoUrl || (currentUser as any)?.facePhotoUrl))}
                 alt={formData.fullName || employeeHeader?.name || currentUser?.name || 'User'}
                 className="absolute inset-0 block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
                 onError={(e) => {

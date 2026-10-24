@@ -1214,6 +1214,54 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     socket.on("task:deleted", handleTaskDeleted);
 
+    const handleEmployeeUpdated = (updatedEmp: any) => {
+      if (!updatedEmp) return;
+      const empId = updatedEmp.id;
+      const empUserId = updatedEmp.userId || updatedEmp.user?.id;
+      const empCode = updatedEmp.employee_code || updatedEmp.employeeCode;
+      const newAvatar = updatedEmp.avatar || updatedEmp.user?.avatar;
+
+      // 1. Update in employees state array
+      setEmployees((prev) => {
+        const index = prev.findIndex((e) => e.id === empId || (empCode && (e.employee_code === empCode || (e as any).employeeCode === empCode)));
+        if (index === -1) return prev;
+        const next = [...prev];
+        const existing = next[index];
+        next[index] = {
+          ...existing,
+          ...updatedEmp,
+          avatar: newAvatar || existing.avatar,
+          name: updatedEmp.name || updatedEmp.user?.name || existing.name,
+        };
+        return next;
+      });
+
+      // 2. If updated employee matches currentUser, immediately update currentUser in state & localStorage
+      setCurrentUser((prevUser) => {
+        if (!prevUser) return prevUser;
+        const isMatch =
+          prevUser.id === empUserId ||
+          prevUser.id === empId ||
+          (prevUser as any).employeeId === empId ||
+          (empCode && prevUser.employeeCode === empCode);
+
+        if (isMatch) {
+          const updatedUser = {
+            ...prevUser,
+            ...(newAvatar ? { avatar: newAvatar } : {}),
+            name: updatedEmp.name || updatedEmp.user?.name || prevUser.name,
+            phone: updatedEmp.phone || updatedEmp.user?.phone || prevUser.phone,
+          };
+          try {
+            localStorage.setItem('hrms_current_user', JSON.stringify(updatedUser));
+          } catch (e) {}
+          return updatedUser;
+        }
+        return prevUser;
+      });
+    };
+    socket.on("employee:updated", handleEmployeeUpdated);
+
     // Sync on window focus and visibility change (sockets handle real-time updates)
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -1231,6 +1279,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       socket.off("task:review_decided", handleTaskSync);
       socket.off("task:subtask_toggled", handleTaskSync);
       socket.off("task:deleted", handleTaskDeleted);
+      socket.off("employee:updated", handleEmployeeUpdated);
     };
   }, [isAuthenticated]);
 

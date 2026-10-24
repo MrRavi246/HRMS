@@ -1,5 +1,5 @@
 import parsedEmployees from '../data/parsed_employees.json';
-import { BackendEmployee } from '../services/api';
+import { BackendEmployee, isManualPhoto, resolveAvatarUrl, getEffectiveAvatar } from '../services/api';
 
 export interface ExtendedEmployeeDetails {
   // Core Info
@@ -11,6 +11,7 @@ export interface ExtendedEmployeeDetails {
   phone: string;
   alternatePhone: string;
   avatar: string;
+  facePhotoUrl?: string | null;
   role: string;
   department: string;
   designation: string;
@@ -351,12 +352,11 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     personalEmail: raw.email || `${name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`,
     phone,
     alternatePhone: `+91 98${String(seed * 2222222).slice(0, 8)}`,
-    avatar:
-      emp?.avatar ||
-      (emp as any)?.user?.avatar ||
-      (emp as any)?.faceEnrollment?.facePhotoUrl ||
-      (emp as any)?.photoUrl ||
-      '',
+    avatar: getEffectiveAvatar(
+      emp?.avatar || (emp as any)?.user?.avatar || (emp as any)?.photoUrl || '',
+      (emp as any)?.faceEnrollment?.facePhotoUrl || emp?.facePhotoUrl || null
+    ),
+    facePhotoUrl: (emp as any)?.faceEnrollment?.facePhotoUrl || emp?.facePhotoUrl || null,
     role,
     department,
     designation,

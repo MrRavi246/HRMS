@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { resolveAvatarUrl } from '../../services/api';
+import { resolveAvatarUrl, isManualPhoto, getEffectiveAvatar } from '../../services/api';
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   src?: string | null;
+  facePhotoUrl?: string | null;
   name?: string | null;
   alt?: string;
   className?: string;
@@ -46,6 +47,7 @@ export function getInitials(name?: string | null, fallback = 'U'): string {
 
 export const Avatar: React.FC<AvatarProps> = React.memo(({
   src,
+  facePhotoUrl,
   name,
   alt,
   className = 'w-10 h-10 rounded-full',
@@ -60,9 +62,8 @@ export const Avatar: React.FC<AvatarProps> = React.memo(({
   const [hasError, setHasError] = useState(false);
 
   const resolvedUrl = useMemo(() => {
-    if (!src || src === 'null' || src === 'undefined' || !src.trim()) return '';
-    return resolveAvatarUrl(src);
-  }, [src]);
+    return getEffectiveAvatar(src, facePhotoUrl);
+  }, [src, facePhotoUrl]);
 
   useEffect(() => {
     setHasError(false);

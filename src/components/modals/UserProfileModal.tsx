@@ -28,7 +28,7 @@ import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
 import { cn } from '@/lib/utils';
-import { resolveAvatarUrl } from '../../services/api';
+import { resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -101,7 +101,7 @@ export const UserProfileModal: React.FC = () => {
       setFormData({
         name: currentUser.name || '',
         phone: currentUser.phone || '',
-        avatar: currentUser.avatar || AVATAR_PRESETS[0],
+        avatar: getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl) || currentUser.avatar || AVATAR_PRESETS[0],
         address: currentUser.address || 'Near Plant Works, Ring Road',
         emergencyContactName: currentUser.emergencyContactName || 'Family Contact',
         emergencyContactPhone: currentUser.emergencyContactPhone || '+91 98000 12345',
@@ -141,7 +141,7 @@ export const UserProfileModal: React.FC = () => {
   };
 
   const handleOpenCropperForCurrentAvatar = () => {
-    const currentSrc = formData.avatar || currentUser.avatar || AVATAR_PRESETS[0];
+    const currentSrc = formData.avatar || getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl) || AVATAR_PRESETS[0];
     setCropImageSrc(resolveAvatarUrl(currentSrc));
     setShowCropModal(true);
   };
@@ -349,7 +349,7 @@ export const UserProfileModal: React.FC = () => {
                 title="Click to reposition & arrange your photo"
               >
                 <img
-                  src={resolveAvatarUrl(formData.avatar || currentUser.avatar)}
+                  src={resolveAvatarUrl(formData.avatar || getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl))}
                   alt={currentUser.name}
                   className="block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
                   onError={(e) => {

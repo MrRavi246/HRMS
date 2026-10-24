@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import { useTheme } from '../../context/ThemeContext';
-import { notificationService, resolveAvatarUrl } from '../../services/api';
+import { notificationService, resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
 import { socketManager } from '../../services/socket';
 import { NotificationItem } from '../../types/hrms';
 import {
@@ -50,17 +50,17 @@ LiveClockText.displayName = 'LiveClockText';
 
 const FastAvatar: React.FC<{
   src?: string | null;
+  facePhotoUrl?: string | null;
   name: string;
   sizeClasses: string;
   textSizeClasses?: string;
   className?: string;
-}> = React.memo(({ src, name, sizeClasses, textSizeClasses = 'text-xs', className = '' }) => {
+}> = React.memo(({ src, facePhotoUrl, name, sizeClasses, textSizeClasses = 'text-xs', className = '' }) => {
   const [imageError, setImageError] = useState(false);
 
   const resolvedUrl = useMemo(() => {
-    if (!src) return '';
-    return resolveAvatarUrl(src);
-  }, [src]);
+    return getEffectiveAvatar(src, facePhotoUrl);
+  }, [src, facePhotoUrl]);
 
   useEffect(() => {
     setImageError(false);
@@ -939,6 +939,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           >
             <FastAvatar
               src={currentUser.avatar}
+              facePhotoUrl={(currentUser as any)?.facePhotoUrl}
               name={currentUser.name}
               sizeClasses="w-7 h-7 ring-2 ring-slate-200 dark:ring-[var(--surface-4)]"
               textSizeClasses="text-[10px]"
@@ -970,6 +971,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           >
             <FastAvatar
               src={currentUser.avatar}
+              facePhotoUrl={(currentUser as any)?.facePhotoUrl}
               name={currentUser.name}
               sizeClasses="w-8 h-8 ring-2 ring-slate-200 dark:ring-[var(--surface-4)] shadow-2xs"
               textSizeClasses="text-[10px]"
@@ -990,6 +992,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               >
                 <FastAvatar
                   src={currentUser.avatar}
+                  facePhotoUrl={(currentUser as any)?.facePhotoUrl}
                   name={currentUser.name}
                   sizeClasses="w-10 h-10 ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform"
                   textSizeClasses="text-xs"

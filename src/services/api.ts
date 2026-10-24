@@ -42,6 +42,41 @@ export function resolveAvatarUrl(url?: string | null): string {
   return clean;
 }
 
+/**
+ * Checks whether an avatar is a manual user-uploaded photo (as opposed to default avatars, dicebear, or face kiosk photos)
+ */
+export function isManualPhoto(avatar?: string | null): boolean {
+  if (!avatar || typeof avatar !== 'string') return false;
+  const trimmed = avatar.trim();
+  if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return false;
+  if (trimmed.includes('api.dicebear.com')) return false;
+  if (trimmed.includes('photo-1534528741775-53994a69daeb')) return false;
+  if (/\/employees\/[^/]+\/photo\?source=face/i.test(trimmed)) return false;
+  return true;
+}
+
+/**
+ * Priority resolution:
+ * 1. Manual uploaded profile photo (highest priority)
+ * 2. Face kiosk photo (if no manual photo exists)
+ * 3. Fallback URL or empty string (for monogram/initials)
+ */
+export function getEffectiveAvatar(
+  avatar?: string | null,
+  facePhotoUrl?: string | null
+): string {
+  if (avatar && isManualPhoto(avatar)) {
+    return resolveAvatarUrl(avatar);
+  }
+  if (facePhotoUrl) {
+    return resolveAvatarUrl(facePhotoUrl);
+  }
+  if (avatar && avatar.trim() && avatar !== 'null' && avatar !== 'undefined') {
+    return resolveAvatarUrl(avatar);
+  }
+  return '';
+}
+
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
 const api = axios.create({
   baseURL: API_BASE_URL,
