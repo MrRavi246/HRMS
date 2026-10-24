@@ -1,4 +1,5 @@
 import { SocketService } from '../services/socket.service.js';
+import { NotificationService } from '../services/notification.service.js';
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
 import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
@@ -8,7 +9,14 @@ export class AttendanceController {
     static async index(req, res) {
         try {
             const companyId = req.user.companyId;
-            const targetEmp = req.user.role === 'employee' ? req.user.employee?.id : req.query.employeeId;
+            let targetEmp = req.query.employeeId;
+            // Handle 'me' / 'self' or default to personal employee records for employee role
+            if (targetEmp === 'me' || targetEmp === 'self') {
+                targetEmp = req.user.employee?.id || req.user.id;
+            }
+            else if (!targetEmp && req.user.role === 'employee') {
+                targetEmp = req.user.employee?.id || req.user.id;
+            }
             const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
             const startDate = req.query.startDate;
             const endDate = req.query.endDate;
@@ -146,6 +154,20 @@ export class AttendanceController {
             }
             const record = await AttendanceService.punch(companyId, employeeId, type, location);
             SocketService.emitPunch(companyId, record);
+            // Dispatch punch notification to employee (and to HR/Admin if company setting enabled)
+            try {
+                const rawDate = type === 'in' ? record.punchIn : record.punchOut;
+                const timeStr = rawDate
+                    ? new Date(rawDate).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+                    : new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+                const shiftName = record.shift || 'General Shift (9h)';
+                NotificationService.notifyPunch(companyId, record, type, timeStr, shiftName).catch((err) => {
+                    console.warn('[AttendanceController] Failed to dispatch punch notification:', err.message);
+                });
+            }
+            catch (notifErr) {
+                console.warn('[AttendanceController] Notice creating punch notification:', notifErr.message);
+            }
             return sendSuccess(res, record, `Successfully clocked ${type.toUpperCase()}`);
         }
         catch (error) {

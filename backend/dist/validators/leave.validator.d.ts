@@ -9,16 +9,16 @@ export declare const applyLeaveSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     type: string;
     days: number;
-    reason: string;
     startDate: string;
     endDate: string;
+    reason: string;
     session?: "full" | "first_half" | "second_half" | undefined;
 }, {
     type: string;
     days: number;
-    reason: string;
     startDate: string;
     endDate: string;
+    reason: string;
     session?: "full" | "first_half" | "second_half" | undefined;
 }>;
 export declare const updateLeaveStatusSchema: z.ZodObject<{
@@ -26,11 +26,11 @@ export declare const updateLeaveStatusSchema: z.ZodObject<{
     action: z.ZodOptional<z.ZodEnum<["manager_approve", "hr_approve", "reject", "approved", "cancel"]>>;
     rejectionReason: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    status: "rejected" | "pending" | "approved" | "pending_manager" | "pending_hr" | "cancelled";
+    status: "rejected" | "pending_hr" | "approved" | "cancelled" | "pending" | "pending_manager";
     rejectionReason?: string | undefined;
     action?: "approved" | "manager_approve" | "hr_approve" | "cancel" | "reject" | undefined;
 }, {
-    status: "rejected" | "pending" | "approved" | "pending_manager" | "pending_hr" | "cancelled";
+    status: "rejected" | "pending_hr" | "approved" | "cancelled" | "pending" | "pending_manager";
     rejectionReason?: string | undefined;
     action?: "approved" | "manager_approve" | "hr_approve" | "cancel" | "reject" | undefined;
 }>;

@@ -1,108 +1,467 @@
-import https from 'https';
 import { prisma } from '../config/prisma.js';
 import { SocketService } from './socket.service.js';
-// In-memory token cache for authenticated mobile devices
-const userPushTokens = new Map();
+import { PushService } from './push.service.js';
+import { CHANNELS, LEAVE_TEMPLATES, PUNCH_TEMPLATES, firstNameOf, interpolate, } from '../notifications/catalog.js';
 export class NotificationService {
     /**
      * Register or update push token for an authenticated user
      */
-    static registerPushToken(userId, token) {
-        if (token && (token.startsWith('ExponentPushToken[') || token.startsWith('ExpoPushToken['))) {
-            userPushTokens.set(userId, token);
-            console.log(`[NotificationService] Registered push token for user ${userId}`);
-            return true;
-        }
-        return false;
+    static async registerPushToken(userId, companyId, token, platform = 'android') {
+        return PushService.registerToken(userId, companyId, token, platform);
     }
     /**
-     * Retrieve push token for a user
+     * Unregister / remove push token for a user (e.g. on logout)
      */
-    static getPushToken(userId) {
-        return userPushTokens.get(userId);
+    static async unregisterPushToken(userId, token) {
+        return PushService.unregisterToken(userId, token);
     }
     /**
-     * Dispatch an Expo Push Notification to a mobile client
+     * Get user notification preferences or default
      */
-    static async sendExpoPushNotification(message) {
-        if (!message.to || (!message.to.startsWith('ExponentPushToken[') && !message.to.startsWith('ExpoPushToken['))) {
-            return false;
+    static async getPreferences(userId) {
+        let pref = await prisma.notificationPreference.findUnique({
+            where: { userId },
+        });
+        if (!pref) {
+            pref = await prisma.notificationPreference.create({
+                data: {
+                    userId,
+                    waterReminders: true,
+                    engagementMessages: true,
+                    punchConfirmations: true,
+                    leaveUpdates: true,
+                    soundEnabled: true,
+                    waterIntervalMinutes: 90,
+                },
+            });
         }
-        return new Promise((resolve) => {
-            try {
-                const payload = JSON.stringify({
-                    to: message.to,
-                    title: message.title,
-                    body: message.body,
-                    data: message.data || {},
-                    sound: message.sound || 'default',
-                    priority: message.priority || 'high',
-                    channelId: message.channelId || 'hrms_notifications',
-                });
-                const req = https.request('https://exp.host/--/api/v2/push/send', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'Accept-Encoding': 'gzip, deflate',
-                        'Content-Length': Buffer.byteLength(payload),
-                    },
-                }, (res) => {
-                    let data = '';
-                    res.on('data', (chunk) => (data += chunk));
-                    res.on('end', () => {
-                        resolve(res.statusCode === 200);
-                    });
-                });
-                req.on('error', (err) => {
-                    console.warn('[NotificationService] Push delivery error:', err.message);
-                    resolve(false);
-                });
-                req.write(payload);
-                req.end();
-            }
-            catch (err) {
-                console.warn('[NotificationService] Exception sending push:', err.message);
-                resolve(false);
-            }
+        return pref;
+    }
+    /**
+     * Update user notification preferences
+     */
+    static async updatePreferences(userId, data) {
+        return prisma.notificationPreference.upsert({
+            where: { userId },
+            create: {
+                userId,
+                waterReminders: data.waterReminders ?? true,
+                engagementMessages: data.engagementMessages ?? true,
+                punchConfirmations: data.punchConfirmations ?? true,
+                leaveUpdates: data.leaveUpdates ?? true,
+                soundEnabled: data.soundEnabled ?? true,
+                waterIntervalMinutes: data.waterIntervalMinutes ?? 90,
+            },
+            update: {
+                ...(data.waterReminders !== undefined && { waterReminders: data.waterReminders }),
+                ...(data.engagementMessages !== undefined && { engagementMessages: data.engagementMessages }),
+                ...(data.punchConfirmations !== undefined && { punchConfirmations: data.punchConfirmations }),
+                ...(data.leaveUpdates !== undefined && { leaveUpdates: data.leaveUpdates }),
+                ...(data.soundEnabled !== undefined && { soundEnabled: data.soundEnabled }),
+                ...(data.waterIntervalMinutes !== undefined && { waterIntervalMinutes: data.waterIntervalMinutes }),
+            },
         });
     }
+    // ==================== Persistent in-app notifications ====================
     /**
-     * Send notification to employee when their leave request status changes
+     * Create an in-app notification for each (unique) recipient, deliver it over
+     * Socket.io in real time, and dispatch push notification via Expo Push Service.
      */
-    static async notifyLeaveStatusChange(leaveRequest, newStatus) {
-        try {
-            const employeeId = leaveRequest?.employeeId;
-            if (!employeeId)
-                return;
-            const employee = await prisma.employee.findUnique({
-                where: { id: employeeId },
-                include: { user: true },
-            });
-            if (!employee?.user)
-                return;
-            const formattedStatus = (newStatus || '').replace('_', ' ').toUpperCase();
-            console.log(`[NotificationService] Leave status for ${employee.user.name}: ${formattedStatus}`);
-            const pushToken = this.getPushToken(employee.userId);
-            if (pushToken) {
-                const notifBody = newStatus === 'rejected' && leaveRequest.rejectionReason
-                    ? `Your leave request for ${leaveRequest.days || 1} day(s) was declined. Remarks: "${leaveRequest.rejectionReason}".`
-                    : `Your leave request for ${leaveRequest.days || 1} day(s) is now ${formattedStatus}.`;
-                await this.sendExpoPushNotification({
-                    to: pushToken,
-                    title: newStatus === 'rejected' ? 'Leave Request Declined' : 'Leave Request Update',
-                    body: notifBody,
+    static async createForUsers(companyId, userIds, options) {
+        const uniqueUserIds = Array.from(new Set(userIds.filter((u) => Boolean(u))));
+        if (uniqueUserIds.length === 0)
+            return [];
+        const createdNotifications = [];
+        const eligibleForPush = [];
+        // Check preferences for leave or punch notifications
+        const preferences = await prisma.notificationPreference.findMany({
+            where: { userId: { in: uniqueUserIds } },
+        });
+        const prefMap = new Map(preferences.map((p) => [p.userId, p]));
+        for (const userId of uniqueUserIds) {
+            try {
+                const notif = await prisma.notification.create({
                     data: {
-                        type: 'leave_status',
-                        leaveId: leaveRequest.id,
-                        status: newStatus,
+                        companyId,
+                        userId,
+                        type: options.type,
+                        title: options.title,
+                        body: options.body || null,
+                        data: options.data ? options.data : undefined,
+                        entityType: options.entityType || null,
+                        entityId: options.entityId || null,
+                        actorName: options.actorName || null,
                     },
                 });
+                // Real-time delivery via Socket.io to active web or mobile sessions
+                SocketService.emitNotification(userId, notif);
+                createdNotifications.push(notif);
+                // Check if user disabled this category of push
+                const userPref = prefMap.get(userId);
+                if (options.type.startsWith('leave_') && userPref && !userPref.leaveUpdates) {
+                    continue;
+                }
+                if (options.type.startsWith('punch_') && userPref && !userPref.punchConfirmations) {
+                    continue;
+                }
+                eligibleForPush.push(userId);
             }
+            catch (err) {
+                console.warn('[NotificationService] createForUsers individual record error:', err.message);
+            }
+        }
+        // Dispatch Push notifications via Expo
+        if (eligibleForPush.length > 0) {
+            PushService.sendToUsers({
+                userIds: eligibleForPush,
+                title: options.title,
+                body: options.body || options.title,
+                data: {
+                    type: options.type,
+                    entityType: options.entityType,
+                    entityId: options.entityId,
+                    url: options.entityType === 'leave'
+                        ? 'topcrane://leaves'
+                        : options.entityType === 'attendance'
+                            ? 'topcrane://attendance'
+                            : 'topcrane://notifications',
+                    ...options.data,
+                },
+                channelId: options.channelId || CHANNELS.leave,
+                sound: 'default',
+                priority: 'high',
+            }).catch((err) => {
+                console.warn('[NotificationService] Push delivery dispatch failed:', err.message);
+            });
+        }
+        return createdNotifications;
+    }
+    // ==================== Leave Event Notifications ====================
+    /**
+     * Leave applied: notify the approver(s) (department head / manager / HR).
+     */
+    static async notifyLeaveApplied(companyId, leave) {
+        try {
+            const applicantEmp = await prisma.employee.findUnique({
+                where: { id: leave.employeeId },
+                include: { user: true },
+            });
+            if (!applicantEmp)
+                return;
+            const applicantName = applicantEmp.user?.name || 'An employee';
+            const firstName = firstNameOf(applicantName);
+            // Resolve approvers
+            const approverUserIds = new Set();
+            // 1. Direct reporting manager
+            if (applicantEmp.reportingManagerId) {
+                const mgr = await prisma.employee.findUnique({
+                    where: { id: applicantEmp.reportingManagerId },
+                    select: { userId: true },
+                });
+                if (mgr?.userId)
+                    approverUserIds.add(mgr.userId);
+            }
+            else if (applicantEmp.reportingManagerName) {
+                const mgrUser = await prisma.user.findFirst({
+                    where: {
+                        companyId,
+                        name: { contains: applicantEmp.reportingManagerName.trim() },
+                    },
+                    select: { id: true },
+                });
+                if (mgrUser?.id)
+                    approverUserIds.add(mgrUser.id);
+            }
+            // 2. Department manager(s)
+            if (applicantEmp.department) {
+                const deptManagers = await prisma.employee.findMany({
+                    where: {
+                        companyId,
+                        department: applicantEmp.department,
+                        user: { role: { name: 'department_manager' } },
+                    },
+                    select: { userId: true },
+                });
+                deptManagers.forEach((dm) => {
+                    if (dm.userId)
+                        approverUserIds.add(dm.userId);
+                });
+            }
+            // 3. HR Managers & Super Admins (fallbacks or global approvers)
+            const hrAdmins = await prisma.user.findMany({
+                where: {
+                    companyId,
+                    role: { name: { in: ['hr_manager', 'super_admin'] } },
+                    status: 'active',
+                },
+                select: { id: true },
+            });
+            hrAdmins.forEach((u) => approverUserIds.add(u.id));
+            // Don't notify the applicant themselves
+            if (applicantEmp.userId) {
+                approverUserIds.delete(applicantEmp.userId);
+            }
+            const approverIdsArray = Array.from(approverUserIds);
+            if (approverIdsArray.length === 0)
+                return;
+            const startDateStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+            const endDateStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+            const leaveTypeFormatted = (leave.type || 'Leave').toUpperCase();
+            const title = LEAVE_TEMPLATES.appliedTitle;
+            const body = interpolate(LEAVE_TEMPLATES.appliedBody, {
+                firstName,
+                days: leave.days || 1,
+                type: leaveTypeFormatted,
+                startDate: startDateStr,
+                endDate: endDateStr,
+            });
+            await this.createForUsers(companyId, approverIdsArray, {
+                type: 'leave_applied',
+                title,
+                body,
+                entityType: 'leave',
+                entityId: leave.id,
+                actorName: applicantName,
+                channelId: CHANNELS.leave,
+                data: {
+                    leaveId: leave.id,
+                    employeeId: leave.employeeId,
+                    days: leave.days,
+                    type: leave.type,
+                },
+            });
+        }
+        catch (err) {
+            console.warn('[NotificationService] notifyLeaveApplied error:', err.message);
+        }
+    }
+    /**
+     * Leave approved, forwarded to HR, or rejected: notify the employee
+     */
+    static async notifyLeaveStatusChange(companyId, leave, newStatus, approverName = 'Management', rejectionReason) {
+        try {
+            const applicantEmp = await prisma.employee.findUnique({
+                where: { id: leave.employeeId },
+                include: { user: true },
+            });
+            if (!applicantEmp?.userId)
+                return;
+            const firstName = firstNameOf(applicantEmp.user?.name);
+            const leaveTypeFormatted = (leave.type || 'Leave').toUpperCase();
+            const startDateStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+            const endDateStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+            let title = LEAVE_TEMPLATES.approvedTitle;
+            let body = '';
+            if (newStatus === 'rejected') {
+                title = LEAVE_TEMPLATES.rejectedTitle;
+                body = interpolate(LEAVE_TEMPLATES.rejectedBody, {
+                    firstName,
+                    approverName,
+                    reason: rejectionReason || 'Operational constraints',
+                });
+            }
+            else if (newStatus === 'pending_hr') {
+                title = LEAVE_TEMPLATES.forwardedTitle;
+                body = interpolate(LEAVE_TEMPLATES.forwardedBody, {
+                    firstName,
+                    approverName,
+                });
+                // Also notify HR managers that this leave is ready for stage 2 sign-off
+                const hrUsers = await prisma.user.findMany({
+                    where: {
+                        companyId,
+                        role: { name: { in: ['hr_manager', 'super_admin'] } },
+                        status: 'active',
+                    },
+                    select: { id: true },
+                });
+                const hrUserIds = hrUsers.map((h) => h.id).filter((id) => id !== applicantEmp.userId);
+                if (hrUserIds.length > 0) {
+                    const hrTitle = LEAVE_TEMPLATES.hrPendingTitle;
+                    const hrBody = interpolate(LEAVE_TEMPLATES.hrPendingBody, {
+                        firstName: applicantEmp.user?.name || 'Employee',
+                        type: leaveTypeFormatted,
+                        days: leave.days || 1,
+                        startDate: startDateStr,
+                        endDate: endDateStr,
+                    });
+                    this.createForUsers(companyId, hrUserIds, {
+                        type: 'leave_pending_hr',
+                        title: hrTitle,
+                        body: hrBody,
+                        entityType: 'leave',
+                        entityId: leave.id,
+                        actorName: approverName,
+                        channelId: CHANNELS.leave,
+                        data: { leaveId: leave.id, employeeId: leave.employeeId },
+                    }).catch(() => { });
+                }
+            }
+            else if (newStatus === 'approved') {
+                title = LEAVE_TEMPLATES.approvedTitle;
+                body = interpolate(LEAVE_TEMPLATES.approvedBody, {
+                    firstName,
+                    approverName,
+                    type: leaveTypeFormatted,
+                    days: leave.days || 1,
+                });
+            }
+            else if (newStatus === 'cancelled') {
+                title = LEAVE_TEMPLATES.cancelledTitle;
+                body = interpolate(LEAVE_TEMPLATES.cancelledBody, {
+                    firstName: applicantEmp.user?.name || 'Employee',
+                    startDate: startDateStr,
+                    endDate: endDateStr,
+                });
+            }
+            await this.createForUsers(companyId, [applicantEmp.userId], {
+                type: `leave_${newStatus}`,
+                title,
+                body,
+                entityType: 'leave',
+                entityId: leave.id,
+                actorName: approverName,
+                channelId: CHANNELS.leave,
+                data: {
+                    leaveId: leave.id,
+                    status: newStatus,
+                    rejectionReason,
+                },
+            });
         }
         catch (err) {
             console.warn('[NotificationService] notifyLeaveStatusChange error:', err.message);
         }
+    }
+    // ==================== Attendance Event Notifications ====================
+    /**
+     * Punch in / punch out: notify the employee with confirmation, and notify HR/Admin if setting enables it.
+     */
+    static async notifyPunch(companyId, attendanceRecord, type, timeStr, shiftName = 'General Shift') {
+        try {
+            const emp = await prisma.employee.findUnique({
+                where: { id: attendanceRecord.employeeId },
+                include: { user: true, company: true },
+            });
+            if (!emp?.userId)
+                return;
+            const firstName = firstNameOf(emp.user?.name);
+            const isPunchIn = type === 'in';
+            // 1. Employee Confirmation Notification
+            const empTitle = isPunchIn ? PUNCH_TEMPLATES.inTitle : PUNCH_TEMPLATES.outTitle;
+            const empBodyTemplate = isPunchIn ? PUNCH_TEMPLATES.inBody : PUNCH_TEMPLATES.outBody;
+            const empBody = interpolate(empBodyTemplate, {
+                firstName,
+                time: timeStr,
+                shift: shiftName,
+            });
+            await this.createForUsers(companyId, [emp.userId], {
+                type: isPunchIn ? 'punch_in' : 'punch_out',
+                title: empTitle,
+                body: empBody,
+                entityType: 'attendance',
+                entityId: attendanceRecord.id,
+                channelId: CHANNELS.attendance,
+                data: {
+                    attendanceId: attendanceRecord.id,
+                    punchType: type,
+                    time: timeStr,
+                    shift: shiftName,
+                },
+            });
+            // 2. HR / Admin Copy (Only if company setting notifyHrOnPunch is enabled, default OFF)
+            if (emp.company?.notifyHrOnPunch) {
+                const hrAdmins = await prisma.user.findMany({
+                    where: {
+                        companyId,
+                        role: { name: { in: ['hr_manager', 'super_admin'] } },
+                        status: 'active',
+                    },
+                    select: { id: true },
+                });
+                const hrUserIds = hrAdmins.map((u) => u.id).filter((uid) => uid !== emp.userId);
+                if (hrUserIds.length > 0) {
+                    const hrTitle = isPunchIn ? PUNCH_TEMPLATES.hrInTitle : PUNCH_TEMPLATES.hrOutTitle;
+                    const template = emp.company.hrPunchNotificationCopy || PUNCH_TEMPLATES.hrDefaultCopy;
+                    const hrBody = interpolate(template, {
+                        firstName: emp.user?.name || 'Employee',
+                        direction: isPunchIn ? 'IN' : 'OUT',
+                        time: timeStr,
+                        shift: shiftName,
+                    });
+                    await this.createForUsers(companyId, hrUserIds, {
+                        type: isPunchIn ? 'team_punch_in' : 'team_punch_out',
+                        title: hrTitle,
+                        body: hrBody,
+                        entityType: 'attendance',
+                        entityId: attendanceRecord.id,
+                        actorName: emp.user?.name,
+                        channelId: CHANNELS.attendance,
+                        data: {
+                            employeeId: emp.id,
+                            employeeName: emp.user?.name,
+                            attendanceId: attendanceRecord.id,
+                            punchType: type,
+                        },
+                    });
+                }
+            }
+        }
+        catch (err) {
+            console.warn('[NotificationService] notifyPunch error:', err.message);
+        }
+    }
+    // ==================== Query & Status Management ====================
+    static async getForUser(companyId, userId, opts = {}) {
+        const where = { companyId, userId };
+        if (opts.unreadOnly)
+            where.isRead = false;
+        if (opts.type)
+            where.type = opts.type;
+        const limit = opts.limit ?? 30;
+        const page = Math.max(1, opts.page ?? 1);
+        const skip = (page - 1) * limit;
+        const [notifications, total] = await Promise.all([
+            prisma.notification.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                take: limit,
+                skip,
+            }),
+            prisma.notification.count({ where }),
+        ]);
+        return {
+            notifications,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+        };
+    }
+    static async getUnreadCount(companyId, userId) {
+        return prisma.notification.count({ where: { companyId, userId, isRead: false } });
+    }
+    static async markRead(companyId, userId, id) {
+        const now = new Date();
+        await prisma.notification.updateMany({
+            where: { id, companyId, userId },
+            data: { isRead: true, readAt: now },
+        });
+        return { id, isRead: true, readAt: now };
+    }
+    static async markAllRead(companyId, userId) {
+        const now = new Date();
+        await prisma.notification.updateMany({
+            where: { companyId, userId, isRead: false },
+            data: { isRead: true, readAt: now },
+        });
+        return { success: true, readAt: now };
+    }
+    static async deleteNotification(companyId, userId, id) {
+        await prisma.notification.deleteMany({
+            where: { id, companyId, userId },
+        });
+        return { id, deleted: true };
     }
     /**
      * Send notification to employee when new payslip is generated
@@ -115,117 +474,22 @@ export class NotificationService {
             });
             if (!emp?.user)
                 return;
-            console.log(`[NotificationService] Payslip generated for ${emp.user.name}: ${month} ${year} (₹${netSalary.toLocaleString('en-IN')})`);
-            const pushToken = this.getPushToken(emp.userId);
-            if (pushToken) {
-                await this.sendExpoPushNotification({
-                    to: pushToken,
-                    title: 'Payslip Available',
-                    body: `Your payslip for ${month} ${year} of ₹${netSalary.toLocaleString('en-IN')} has been generated.`,
-                    data: {
-                        type: 'payslip_generated',
-                        month,
-                        year,
-                        employeeId,
-                    },
-                });
-            }
+            await this.createForUsers(emp.companyId, [emp.userId], {
+                type: 'payslip_generated',
+                title: 'Payslip Available 💼',
+                body: `Your payslip for ${month} ${year} of ₹${netSalary.toLocaleString('en-IN')} has been generated.`,
+                entityType: 'payslip',
+                entityId: `${month}-${year}`,
+                channelId: CHANNELS.leave,
+                data: { month, year, employeeId },
+            });
         }
         catch (err) {
             console.warn('[NotificationService] notifyPayslipGenerated error:', err.message);
         }
     }
-    // ==================== Persistent in-app notifications ====================
     /**
-     * Create an in-app notification for each (unique) recipient, deliver it over
-     * Socket.io in real time, and best-effort push to any registered mobile device.
-     */
-    static async createForUsers(companyId, userIds, data) {
-        const unique = Array.from(new Set(userIds.filter((u) => !!u)));
-        if (unique.length === 0)
-            return [];
-        const created = [];
-        for (const userId of unique) {
-            try {
-                const notif = await prisma.notification.create({
-                    data: {
-                        companyId,
-                        userId,
-                        type: data.type,
-                        title: data.title,
-                        body: data.body || null,
-                        entityType: data.entityType || null,
-                        entityId: data.entityId || null,
-                        actorName: data.actorName || null,
-                    },
-                });
-                SocketService.emitNotification(userId, notif);
-                created.push(notif);
-                const token = this.getPushToken(userId);
-                if (token) {
-                    this.sendExpoPushNotification({
-                        to: token,
-                        title: data.title,
-                        body: data.body || data.title,
-                        data: { type: data.type, entityType: data.entityType, entityId: data.entityId },
-                    }).catch(() => { });
-                }
-            }
-            catch (err) {
-                console.warn('[NotificationService] createForUsers error:', err.message);
-            }
-        }
-        return created;
-    }
-    static async getForUser(companyId, userId, opts = {}) {
-        const where = { companyId, userId };
-        if (opts.unreadOnly)
-            where.isRead = false;
-        return prisma.notification.findMany({
-            where,
-            orderBy: { createdAt: 'desc' },
-            take: opts.limit ?? 30,
-        });
-    }
-    static async getUnreadCount(companyId, userId) {
-        return prisma.notification.count({ where: { companyId, userId, isRead: false } });
-    }
-    static async markRead(companyId, userId, id) {
-        await prisma.notification.updateMany({
-            where: { id, companyId, userId },
-            data: { isRead: true },
-        });
-        return { id, isRead: true };
-    }
-    static async markAllRead(companyId, userId) {
-        await prisma.notification.updateMany({
-            where: { companyId, userId, isRead: false },
-            data: { isRead: true },
-        });
-        return { success: true };
-    }
-    /**
-     * Resolve the recipient User ids for a task (lead + members + creator).
-     */
-    static async resolveTaskRecipients(task) {
-        const employeeIds = new Set();
-        if (task.assignedToId)
-            employeeIds.add(task.assignedToId);
-        (task.assignees || []).forEach((a) => employeeIds.add(a.employeeId));
-        const employees = employeeIds.size
-            ? await prisma.employee.findMany({
-                where: { id: { in: Array.from(employeeIds) } },
-                select: { userId: true },
-            })
-            : [];
-        const userIds = employees.map((e) => e.userId);
-        if (task.createdById)
-            userIds.push(task.createdById);
-        return userIds;
-    }
-    /**
-     * Scan for tasks due within 24h and create `task_due_soon` notifications
-     * (deduplicated — at most one per task per ~day). Intended to run hourly.
+     * Scan for tasks due within 24h and create task_due_soon notifications
      */
     static async runDeadlineReminders() {
         const now = new Date();
@@ -251,14 +515,27 @@ export class NotificationService {
             });
             if (existing)
                 continue;
-            const recipients = await this.resolveTaskRecipients(task);
+            const employeeIds = new Set();
+            if (task.assignedToId)
+                employeeIds.add(task.assignedToId);
+            (task.assignees || []).forEach((a) => employeeIds.add(a.employeeId));
+            const employees = employeeIds.size
+                ? await prisma.employee.findMany({
+                    where: { id: { in: Array.from(employeeIds) } },
+                    select: { userId: true },
+                })
+                : [];
+            const userIds = employees.map((e) => e.userId);
+            if (task.createdById)
+                userIds.push(task.createdById);
             const dueStr = task.deadline ? new Date(task.deadline).toLocaleDateString('en-GB') : 'soon';
-            await this.createForUsers(task.companyId, recipients, {
+            await this.createForUsers(task.companyId, userIds, {
                 type: 'task_due_soon',
-                title: 'Task due within 24 hours',
+                title: 'Task due within 24 hours ⏰',
                 body: `"${task.title}" is due ${dueStr}.`,
                 entityType: 'task',
                 entityId: task.id,
+                channelId: CHANNELS.leave,
             });
             notified += 1;
         }

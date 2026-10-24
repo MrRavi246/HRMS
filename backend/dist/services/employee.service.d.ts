@@ -313,8 +313,8 @@ export declare class EmployeeService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
-            employeeId: string | null;
             title: string;
+            employeeId: string | null;
             category: string;
             subCategory: string | null;
             filePath: string;
@@ -332,11 +332,11 @@ export declare class EmployeeService {
             companyId: string;
             createdAt: Date;
             employeeId: string;
+            reason: string | null;
             eventType: string;
             previousValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             newValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             effectiveDate: Date;
-            reason: string | null;
             approvedById: string | null;
         }[];
     }>;
@@ -386,12 +386,13 @@ export declare class EmployeeService {
             passportNumber: string | null;
             probationEndDate: Date | null;
             avatar: string | null;
+            firstName: string | null;
             employeeId: string;
+            rejectionReason: string | null;
             location: string | null;
             verificationStatus: string;
             verifiedAt: Date | null;
             verifiedBy: string | null;
-            firstName: string | null;
             middleName: string | null;
             lastName: string | null;
             fullName: string | null;
@@ -476,7 +477,6 @@ export declare class EmployeeService {
             completionPercentage: number;
             isCompleted: boolean;
             pendingItems: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            rejectionReason: string | null;
             notes: string | null;
             lastRemindedAt: Date | null;
         } | null;

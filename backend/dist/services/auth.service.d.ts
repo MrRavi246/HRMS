@@ -16,6 +16,7 @@ export declare class AuthService {
             email: string;
             role: string;
             avatar: string | null;
+            facePhotoUrl: string | null;
             phone: string | null;
             employeeCode: string;
             department: string;
@@ -41,6 +42,7 @@ export declare class AuthService {
         email: string;
         role: string;
         avatar: string | null;
+        facePhotoUrl: string | null;
         phone: string | null;
         employeeCode: string;
         department: string;
@@ -69,6 +71,7 @@ export declare class AuthService {
         email: string;
         role: string;
         avatar: string | null;
+        facePhotoUrl: string | null;
         phone: string | null;
         employeeCode: string;
         department: string;

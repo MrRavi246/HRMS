@@ -36,12 +36,13 @@ export declare class EmployeeMasterService {
             passportNumber: string | null;
             probationEndDate: Date | null;
             avatar: string | null;
+            firstName: string | null;
             employeeId: string;
+            rejectionReason: string | null;
             location: string | null;
             verificationStatus: string;
             verifiedAt: Date | null;
             verifiedBy: string | null;
-            firstName: string | null;
             middleName: string | null;
             lastName: string | null;
             fullName: string | null;
@@ -126,9 +127,12 @@ export declare class EmployeeMasterService {
             completionPercentage: number;
             isCompleted: boolean;
             pendingItems: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            rejectionReason: string | null;
             notes: string | null;
             lastRemindedAt: Date | null;
+        } | null;
+        faceEnrollment: {
+            id: string;
+            facePhotoUrl: string | null;
         } | null;
     } & {
         shift: string;
@@ -183,6 +187,7 @@ export declare class EmployeeMasterService {
             name: string;
             email: string;
             avatar: any;
+            facePhotoUrl: string | null;
             department: string;
             designation: string;
             branch: string;
@@ -193,6 +198,7 @@ export declare class EmployeeMasterService {
         };
         master: {
             avatar: any;
+            facePhotoUrl: string | null;
             id: string;
             companyId: string;
             createdAt: Date;
@@ -200,12 +206,13 @@ export declare class EmployeeMasterService {
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
+            firstName: string | null;
             employeeId: string;
+            rejectionReason: string | null;
             location: string | null;
             verificationStatus: string;
             verifiedAt: Date | null;
             verifiedBy: string | null;
-            firstName: string | null;
             middleName: string | null;
             lastName: string | null;
             fullName: string | null;
@@ -290,7 +297,6 @@ export declare class EmployeeMasterService {
             completionPercentage: number;
             isCompleted: boolean;
             pendingItems: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            rejectionReason: string | null;
             notes: string | null;
             lastRemindedAt: Date | null;
         };
@@ -311,12 +317,13 @@ export declare class EmployeeMasterService {
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;
+        firstName: string | null;
         employeeId: string;
+        rejectionReason: string | null;
         location: string | null;
         verificationStatus: string;
         verifiedAt: Date | null;
         verifiedBy: string | null;
-        firstName: string | null;
         middleName: string | null;
         lastName: string | null;
         fullName: string | null;
@@ -401,7 +408,6 @@ export declare class EmployeeMasterService {
         completionPercentage: number;
         isCompleted: boolean;
         pendingItems: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        rejectionReason: string | null;
         notes: string | null;
         lastRemindedAt: Date | null;
     }>;
@@ -502,12 +508,13 @@ export declare class EmployeeMasterService {
         passportNumber: string | null;
         probationEndDate: Date | null;
         avatar: string | null;
+        firstName: string | null;
         employeeId: string;
+        rejectionReason: string | null;
         location: string | null;
         verificationStatus: string;
         verifiedAt: Date | null;
         verifiedBy: string | null;
-        firstName: string | null;
         middleName: string | null;
         lastName: string | null;
         fullName: string | null;
@@ -592,7 +599,6 @@ export declare class EmployeeMasterService {
         completionPercentage: number;
         isCompleted: boolean;
         pendingItems: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        rejectionReason: string | null;
         notes: string | null;
         lastRemindedAt: Date | null;
     }>;

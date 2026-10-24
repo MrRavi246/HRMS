@@ -342,6 +342,13 @@ export class EmployeeService {
                     roleId: roleIdToUpdate || undefined,
                 },
             });
+            if (data.avatar) {
+                await prisma.employeeMaster.upsert({
+                    where: { employeeId: emp.id },
+                    create: { companyId, employeeId: emp.id, avatar: data.avatar },
+                    update: { avatar: data.avatar },
+                });
+            }
         }
         // Parse manager name from all accepted frontend property variations
         const newManager = data.reportingManager !== undefined

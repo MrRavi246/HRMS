@@ -11,7 +11,15 @@ export class AttendanceController {
   static async index(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const targetEmp = req.user!.role === 'employee' ? req.user!.employee?.id : (req.query.employeeId as string);
+      let targetEmp = req.query.employeeId as string | undefined;
+
+      // Handle 'me' / 'self' or default to personal employee records for employee role
+      if (targetEmp === 'me' || targetEmp === 'self') {
+        targetEmp = req.user!.employee?.id || req.user!.id;
+      } else if (!targetEmp && req.user!.role === 'employee') {
+        targetEmp = req.user!.employee?.id || req.user!.id;
+      }
+
       const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
       const startDate = req.query.startDate as string;
       const endDate = req.query.endDate as string;

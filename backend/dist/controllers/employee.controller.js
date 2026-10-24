@@ -42,8 +42,12 @@ export class EmployeeController {
         try {
             const companyId = req.user.companyId;
             const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const targetId = id === 'me' ? (req.user.employee?.id || req.user.id) : id;
             const isElevated = req.user.role === 'super_admin' || req.user.role === 'hr_manager';
-            const isSelf = req.user.employee?.id === id;
+            const isSelf = id === 'me' ||
+                req.user.employee?.id === id ||
+                req.user.id === id ||
+                req.user.employee?.employeeCode === id;
             if (!isElevated && !isSelf) {
                 return sendForbidden(res, 'Access denied: You are not authorized to edit this employee record');
             }
@@ -59,7 +63,7 @@ export class EmployeeController {
                 }
             }
             const updaterId = req.user.employee?.id || req.user.id;
-            const updated = await EmployeeService.updateEmployee(companyId, id, updatePayload, updaterId);
+            const updated = await EmployeeService.updateEmployee(companyId, targetId, updatePayload, updaterId);
             SocketService.emitEmployeeUpdated(companyId, updated);
             return sendSuccess(res, updated, 'Employee profile updated successfully');
         }

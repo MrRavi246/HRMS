@@ -59,8 +59,8 @@ export declare class RecruitmentService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        department: string;
         title: string;
+        department: string;
         location: string;
         experience: string;
         vacancies: number;
@@ -82,8 +82,8 @@ export declare class RecruitmentService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        department: string;
         title: string;
+        department: string;
         location: string;
         experience: string;
         vacancies: number;
@@ -371,8 +371,8 @@ export declare class RecruitmentService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
-            department: string;
             title: string;
+            department: string;
             location: string;
             experience: string;
             vacancies: number;

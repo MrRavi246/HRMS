@@ -1,5 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { updateMarriageDateSchema } from '../validators/employee.validator.js';
+import { isManualPhoto } from './employee.service.js';
+import { SocketService } from './socket.service.js';
 export class EmployeeMasterService {
     /**
      * Helper to recalculate completion percentage & pending checklist
@@ -78,7 +80,8 @@ export class EmployeeMasterService {
             },
             include: {
                 user: { select: { id: true, name: true, email: true, phone: true, avatar: true, role: true } },
-                master: true
+                master: true,
+                faceEnrollment: { select: { id: true, facePhotoUrl: true } },
             }
         });
     }
@@ -128,7 +131,11 @@ export class EmployeeMasterService {
                 data: initialData
             });
         }
-        const resolvedAvatar = master?.avatar || emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+        const manualAvatar = (isManualPhoto(master?.avatar) ? master?.avatar : null) || (isManualPhoto(emp.user.avatar) ? emp.user.avatar : null);
+        const facePhotoUrl = emp.faceEnrollment?.facePhotoUrl
+            ? `/api/v1/employees/${emp.id}/photo?source=face`
+            : null;
+        const resolvedAvatar = manualAvatar || facePhotoUrl || master?.avatar || emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
         return {
             employee: {
                 id: emp.id,
@@ -136,6 +143,7 @@ export class EmployeeMasterService {
                 name: emp.user.name,
                 email: emp.user.email,
                 avatar: resolvedAvatar,
+                facePhotoUrl,
                 department: emp.department,
                 designation: emp.designation,
                 branch: emp.branch,
@@ -146,7 +154,8 @@ export class EmployeeMasterService {
             },
             master: {
                 ...master,
-                avatar: resolvedAvatar
+                avatar: resolvedAvatar,
+                facePhotoUrl
             }
         };
     }
@@ -316,6 +325,37 @@ export class EmployeeMasterService {
                     avatar: finalAvatar,
                 }
             });
+        }
+        try {
+            const refreshedUser = await prisma.user.findUnique({
+                where: { id: emp.userId },
+                include: { role: true },
+            });
+            const refreshedEmp = await prisma.employee.findUnique({
+                where: { id: emp.id },
+            });
+            if (refreshedUser && refreshedEmp) {
+                SocketService.emitEmployeeUpdated(companyId, {
+                    id: refreshedEmp.id,
+                    userId: refreshedEmp.userId,
+                    employee_code: refreshedEmp.employeeCode,
+                    employeeCode: refreshedEmp.employeeCode,
+                    name: refreshedUser.name,
+                    email: refreshedUser.email,
+                    avatar: refreshedUser.avatar,
+                    phone: refreshedEmp.phone || refreshedUser.phone,
+                    department: refreshedEmp.department,
+                    designation: refreshedEmp.designation,
+                    branch: refreshedEmp.branch,
+                    shift: refreshedEmp.shift,
+                    status: refreshedEmp.status,
+                    role: refreshedUser.role.name,
+                    allowMobilePunch: Boolean(refreshedEmp.allowMobilePunch),
+                });
+            }
+        }
+        catch (e) {
+            console.warn('[EmployeeMaster] Notice: could not emit employee update socket:', e.message);
         }
         return {
             ...updatedMaster,

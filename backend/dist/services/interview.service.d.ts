@@ -97,13 +97,13 @@ export declare class InterviewService {
             employee: {
                 id: string;
                 userId: string;
-                department: string;
-                designation: string;
                 user: {
                     id: string;
                     name: string;
                     avatar: string | null;
                 };
+                department: string;
+                designation: string;
             };
         } & {
             id: string;
@@ -137,13 +137,13 @@ export declare class InterviewService {
             employee: {
                 id: string;
                 userId: string;
-                department: string;
-                designation: string;
                 user: {
                     id: string;
                     name: string;
                     avatar: string | null;
                 };
+                department: string;
+                designation: string;
             };
         } & {
             id: string;

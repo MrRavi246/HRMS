@@ -374,8 +374,8 @@ export declare class AdminService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        departmentId: string | null;
         title: string;
+        departmentId: string | null;
         level: number;
     }>;
     private static settingsStore;

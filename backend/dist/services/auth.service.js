@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { signToken } from '../utils/jwt.js';
 import { isManualPhoto } from './employee.service.js';
+import { SocketService } from './socket.service.js';
 export class AuthService {
     static async login(credentials, meta) {
         const loginIdentifier = credentials.email.toLowerCase().trim();
@@ -76,17 +77,19 @@ export class AuthService {
             companyId: user.companyId,
         });
         const hasManual = isManualPhoto(user.avatar);
+        const facePhotoUrl = user.employee?.faceEnrollment?.facePhotoUrl
+            ? `/api/v1/employees/${user.employee.id}/photo?source=face`
+            : null;
         const resolvedAvatar = hasManual
             ? user.avatar
-            : (user.employee?.faceEnrollment?.facePhotoUrl
-                ? `/api/v1/employees/${user.employee.id}/photo?source=face`
-                : user.avatar);
+            : (facePhotoUrl || user.avatar);
         const sanitizedUser = {
             id: user.id,
             name: user.name,
             email: user.email,
             role: user.role.name,
             avatar: resolvedAvatar,
+            facePhotoUrl,
             phone: user.phone || user.employee?.phone || null,
             employeeCode: user.employee?.employeeCode || 'EMP-000',
             department: user.employee?.department || 'Executive Leadership',
@@ -131,17 +134,19 @@ export class AuthService {
             throw new Error('USER_NOT_FOUND');
         }
         const hasManual = isManualPhoto(user.avatar);
+        const facePhotoUrl = user.employee?.faceEnrollment?.facePhotoUrl
+            ? `/api/v1/employees/${user.employee.id}/photo?source=face`
+            : null;
         const resolvedAvatar = hasManual
             ? user.avatar
-            : (user.employee?.faceEnrollment?.facePhotoUrl
-                ? `/api/v1/employees/${user.employee.id}/photo?source=face`
-                : user.avatar);
+            : (facePhotoUrl || user.avatar);
         return {
             id: user.id,
             name: user.name,
             email: user.email,
             role: user.role.name,
             avatar: resolvedAvatar,
+            facePhotoUrl,
             phone: user.phone || user.employee?.phone || null,
             employeeCode: user.employee?.employeeCode || 'EMP-000',
             department: user.employee?.department || 'Executive Leadership',
@@ -193,6 +198,51 @@ export class AuthService {
                         where: { id: user.employee.id },
                         data: updateEmpData,
                     });
+                }
+                if (data.avatar !== undefined && data.avatar.trim() !== '') {
+                    await prisma.employeeMaster.upsert({
+                        where: { employeeId: user.employee.id },
+                        create: {
+                            companyId: user.companyId,
+                            employeeId: user.employee.id,
+                            avatar: data.avatar,
+                        },
+                        update: {
+                            avatar: data.avatar,
+                        },
+                    });
+                }
+                try {
+                    const fullEmp = await prisma.employee.findUnique({
+                        where: { id: user.employee.id },
+                        include: {
+                            user: { include: { role: true } },
+                            master: true,
+                            faceEnrollment: { select: { id: true, facePhotoUrl: true } },
+                        },
+                    });
+                    if (fullEmp) {
+                        SocketService.emitEmployeeUpdated(user.companyId, {
+                            id: fullEmp.id,
+                            userId: fullEmp.userId,
+                            employee_code: fullEmp.employeeCode,
+                            employeeCode: fullEmp.employeeCode,
+                            name: fullEmp.user.name,
+                            email: fullEmp.user.email,
+                            avatar: fullEmp.user.avatar,
+                            phone: fullEmp.phone || fullEmp.user.phone,
+                            department: fullEmp.department,
+                            designation: fullEmp.designation,
+                            branch: fullEmp.branch,
+                            shift: fullEmp.shift,
+                            status: fullEmp.status,
+                            role: fullEmp.user.role.name,
+                            allowMobilePunch: Boolean(fullEmp.allowMobilePunch),
+                        });
+                    }
+                }
+                catch (e) {
+                    console.warn('[AuthService] Could not emit employee update socket:', e.message);
                 }
             }
         }

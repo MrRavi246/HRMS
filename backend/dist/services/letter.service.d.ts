@@ -115,8 +115,8 @@ export declare class LetterService {
                 companyId: string;
                 createdAt: Date;
                 updatedAt: Date;
-                department: string;
                 title: string;
+                department: string;
                 location: string;
                 experience: string;
                 vacancies: number;

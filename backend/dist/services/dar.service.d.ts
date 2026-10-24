@@ -83,8 +83,8 @@ export declare class DARService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         rejectionReason: string | null;
+        attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         summary: string;
         submittedAt: Date;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
@@ -161,8 +161,8 @@ export declare class DARService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         rejectionReason: string | null;
+        attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         summary: string;
         submittedAt: Date;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
