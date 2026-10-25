@@ -190,9 +190,9 @@ export declare class AttendanceService {
         }[];
     }>;
     /**
-     * On-demand attendance populator for historical and active months
+     * Deprecated: READ endpoints must never write or fabricate synthetic attendance data.
      */
-    static ensureMonthAttendance(companyId: string, year: number, monthIndex: number): Promise<void>;
+    static ensureMonthAttendance(_companyId: string, _year: number, _monthIndex: number): Promise<void>;
     /**
      * Clock In or Clock Out with Multi-Punch (Breaks/Lunch) and Half-Day evaluation (Upgrades 3 & 4)
      */
@@ -453,26 +453,17 @@ export declare class AttendanceService {
         } | null;
     }): number;
     /**
-     * Ensure today has real-time attendance seeded if unpunched
+     * Deprecated: READ endpoints must never write or fabricate synthetic attendance data.
      */
-    static ensureTodayAttendance(companyId: string): Promise<void>;
+    static ensureTodayAttendance(_companyId: string): Promise<void>;
     /**
-     * Real-time executive attendance statistics & that day's working payroll (Upgraded for Half-Day tracking)
+     * Real-time executive attendance statistics & working payroll computed from real punches and shifts.
      */
-    static getStats(companyId: string): Promise<{
-        totalEmployees: number;
-        presentCount: number;
-        lateCount: number;
-        halfDayCount: number;
-        absentCount: number;
-        onLeaveCount: number;
-        workingEmployeesCount: number;
-        dailyWorkingPayroll: number;
-        dailyWorkingPayrollFormatted: string;
-        totalDailyPayrollBudget: number;
-        totalDailyPayrollBudgetFormatted: string;
-        pendingRegularizations: number;
-    }>;
+    static getStats(companyId: string, nowClock?: Date | string): Promise<import("../utils/attendanceResolver.js").AttendanceSnapshot>;
+    /**
+     * Broadcast real-time attendance stats update across websocket connections
+     */
+    static broadcastStatsUpdate(companyId: string): Promise<void>;
     /**
      * Automated End-of-Day (EOD) Absent & Weekly-Off Cron / On-Demand Service (Upgrade 2)
      * 1. Marks unpunched active staff as 'absent', 'weekly_off' (Sundays), or 'on_leave' (approved leaves).

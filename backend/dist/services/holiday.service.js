@@ -168,7 +168,7 @@ export class HolidayService {
      * Get holidays for an employee or an admin
      */
     static async getHolidays(companyId, options = {}) {
-        await this.ensureDefaultHolidays(companyId);
+        // Read endpoints must never write to database. EnsureDefaultHolidays removed from read path.
         const year = options.year || 2026;
         const where = {
             companyId,

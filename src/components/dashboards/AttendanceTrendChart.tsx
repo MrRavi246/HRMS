@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { Calendar } from 'lucide-react';
 import { useAttendanceQuery } from '../../hooks/useHRMSQueries';
+import { getISTDateString } from '../../utils/istDate';
 
 interface AttendanceRecord {
   date?: string | Date;
@@ -74,15 +75,15 @@ export const AttendanceTrendChart: React.FC = () => {
     const start = new Date();
     start.setDate(end.getDate() - (daysCount - 1));
 
-    const sStr = start.toISOString().split('T')[0];
-    const eStr = end.toISOString().split('T')[0];
+    const sStr = getISTDateString(start);
+    const eStr = getISTDateString(end);
 
     const list: { iso: string; formatted: string }[] = [];
     const iter = new Date(start);
     while (iter <= end) {
-      const iso = iter.toISOString().split('T')[0];
+      const iso = getISTDateString(iter);
       const day = iter.getDate().toString().padStart(2, '0');
-      const month = iter.toLocaleString('en-US', { month: 'short' });
+      const month = iter.toLocaleString('en-US', { timeZone: 'Asia/Kolkata', month: 'short' });
       list.push({ iso, formatted: `${day} ${month}` });
       iter.setDate(iter.getDate() + 1);
     }
@@ -98,7 +99,6 @@ export const AttendanceTrendChart: React.FC = () => {
   const { data: attendanceData = [], isLoading } = useAttendanceQuery({
     startDate: startDateStr,
     endDate: endDateStr,
-    take: 5000,
   });
 
   // Aggregate real API records by date
@@ -115,7 +115,7 @@ export const AttendanceTrendChart: React.FC = () => {
       if (typeof record.date === 'string') {
         dateKey = record.date.split('T')[0];
       } else if (record.date instanceof Date) {
-        dateKey = record.date.toISOString().split('T')[0];
+        dateKey = getISTDateString(record.date);
       }
       if (!dateKey) continue;
 

@@ -23,6 +23,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { CompanyEvent, EventCategory, CelebrationItem } from '../../types/hrms';
+import { getISTDateString } from '../../utils/istDate';
 import { cn } from '@/lib/utils';
 import { Avatar } from '../common/Avatar';
 
@@ -220,7 +221,7 @@ export const UpcomingEventsView: React.FC = () => {
   const GROUP_LIMIT = 5;
 
   const featuredEvent = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getISTDateString();
     const upcoming = [...allEvents]
       .filter((e) => e.status !== 'cancelled' && e.eventDate >= todayStr)
       .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
@@ -610,7 +611,7 @@ export const UpcomingEventsView: React.FC = () => {
 
   // Past events held this year
   const heldEvents = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getISTDateString();
     const yearStart = `${new Date().getFullYear()}-01-01`;
     return allEvents
       .filter((e) => e.eventDate < todayStr && e.eventDate >= yearStart && e.status !== 'cancelled')

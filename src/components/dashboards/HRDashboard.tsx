@@ -21,6 +21,8 @@ import {
 import {
   useEmployeesQuery,
   useAttendanceQuery,
+  useAttendanceStatsQuery,
+  useDashboardOverviewQuery,
   useLeaveRequestsQuery,
   useExpenseClaimsQuery,
   useTasksQuery,
@@ -30,6 +32,7 @@ import {
   useProbationEmployeesQuery,
 } from '../../hooks/useHRMSQueries';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { useISTDate } from '../../utils/istDate';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { HRWorkforceAnalytics } from './HRWorkforceAnalytics';
 import { AttendanceTrendChart } from './AttendanceTrendChart';
@@ -58,16 +61,16 @@ export const HRDashboard: React.FC = () => {
     dailyActivityReports = [],
   } = useHRMS();
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useISTDate();
 
   // Queries
   const { data: dbEmployees = [] } = useEmployeesQuery();
+  const { data: overview, isLoading: isLoadingOverview, error: overviewError } = useDashboardOverviewQuery(true, todayStr);
+  const { data: dbAttendanceStats } = useAttendanceStatsQuery(todayStr);
   const { data: dbTodayAttendance = [] } = useAttendanceQuery({
     startDate: todayStr,
     endDate: todayStr,
-    take: 5000,
   });
-  const { data: dbAttendance = [] } = useAttendanceQuery({ take: 5000 });
   const { data: dbPendingRegularizations = [] } = useAttendanceQuery({
     regularizationStatus: 'pending',
   });
@@ -88,7 +91,6 @@ export const HRDashboard: React.FC = () => {
 
   // Consolidate Data
   const employeesList = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
-  const attendanceList = dbTodayAttendance.length > 0 ? dbTodayAttendance : (dbAttendance.length > 0 ? dbAttendance : contextAttendance);
   const leavesList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
   const expensesList = dbExpenses.length > 0 ? dbExpenses : contextExpenses;
   const tasksList = dbTasks.length > 0 ? dbTasks : contextTasks;
@@ -107,10 +109,11 @@ export const HRDashboard: React.FC = () => {
 
   const totalStaffCount = employeesList.length > 0 ? employeesList.length : 114;
 
-  // Calculate Today's Metrics with approved leaves taken into account
+  // Calculate Today's Metrics directly bound to backend snapshot
+  const snapshot = overview?.workforce || dbAttendanceStats;
   const dailyMetrics = useMemo(() => {
-    return calculateDailyWorkforceMetrics(employeesList, attendanceList, null, leavesList);
-  }, [employeesList, attendanceList, leavesList]);
+    return calculateDailyWorkforceMetrics(employeesList, dbTodayAttendance, snapshot, leavesList);
+  }, [employeesList, dbTodayAttendance, snapshot, leavesList]);
 
   const presentPercentage = totalStaffCount > 0
     ? Math.round((dailyMetrics.presentEmployees / totalStaffCount) * 100)
@@ -132,17 +135,12 @@ export const HRDashboard: React.FC = () => {
     );
     if (directPending.length > 0) return directPending;
 
-    // 2. Look in dbAttendance
-    const fromDb = (dbAttendance || []).filter(
+    // 2. Fallback to today's records or context
+    const fallbackList = dbTodayAttendance.length > 0 ? dbTodayAttendance : contextAttendance;
+    return fallbackList.filter(
       (a: any) => a.regularizationStatus === 'pending' || a.regularizationStatus === 'PENDING'
     );
-    if (fromDb.length > 0) return fromDb;
-
-    // 3. Fallback to attendanceList / contextAttendance
-    return (attendanceList.length > 0 ? attendanceList : contextAttendance).filter(
-      (a: any) => a.regularizationStatus === 'pending' || a.regularizationStatus === 'PENDING'
-    );
-  }, [dbPendingRegularizations, dbAttendance, attendanceList, contextAttendance]);
+  }, [dbPendingRegularizations, dbTodayAttendance, contextAttendance]);
 
   const pendingPermissions = useMemo(() => {
     return (dbPermissions || []).filter((p: any) => p.status === 'pending');
@@ -424,10 +422,16 @@ export const HRDashboard: React.FC = () => {
       <AttendanceTrendChart />
 
       {/* 3. Daily Workforce & Analytics Component Strips */}
-      <DailyWorkforcePayrollCards metrics={dailyMetrics} onNavigateTab={setActiveTab} hideTotalEmployees />
+      <DailyWorkforcePayrollCards
+        metrics={dailyMetrics}
+        isLoading={isLoadingOverview}
+        error={overviewError}
+        onNavigateTab={setActiveTab}
+        hideTotalEmployees
+      />
       <HRWorkforceAnalytics
         employees={employeesList}
-        attendanceRecords={dbAttendance.length > 0 ? dbAttendance : attendanceList}
+        attendanceRecords={dbTodayAttendance}
         leaveRequests={leavesList}
         viewEmployeeDetail={viewEmployeeDetail}
         showToast={showToast}

@@ -452,6 +452,10 @@ export class IntegrationService {
       },
     });
 
+    if (inserted > 0) {
+      AttendanceService.broadcastStatsUpdate(companyId);
+    }
+
     // Update device cumulative stats
     await prisma.attendanceIntegrationDevice.update({
       where: { id: device.id },

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useCompleteHiringMutation, useDepartmentsQuery } from '../../hooks/useHRMSQueries';
 import { useHRMS } from '../../context/HRMSContext';
+import { getISTDateString } from '../../utils/istDate';
 
 interface CompleteHiringModalProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export const CompleteHiringModal: React.FC<CompleteHiringModalProps> = ({
   const { data: departments = [] } = useDepartmentsQuery();
   const completeHiringMutation = useCompleteHiringMutation();
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = getISTDateString();
 
   // Form State
   const [joiningDate, setJoiningDate] = useState<string>(todayStr);
@@ -84,7 +85,7 @@ export const CompleteHiringModal: React.FC<CompleteHiringModalProps> = ({
     if (!joiningDate) return '';
     const d = new Date(joiningDate);
     d.setMonth(d.getMonth() + Number(probationMonths));
-    return d.toISOString().split('T')[0];
+    return getISTDateString(d);
   }, [joiningDate, probationMonths]);
 
   // Computed Salary Breakdown

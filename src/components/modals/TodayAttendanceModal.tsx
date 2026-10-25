@@ -14,6 +14,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { DailyWorkforcePayrollMetrics, DailyEmployeeStatusItem } from '../../utils/dashboardPayrollMetrics';
+import { getISTDateString } from '../../utils/istDate';
 import { BackendEmployee } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
 import { Avatar } from '../common/Avatar';
@@ -95,6 +96,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
   if (!isOpen) return null;
 
   const todayFormatted = new Date().toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     weekday: 'long',
     day: 'numeric',
     month: 'short',
@@ -137,7 +139,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
     link.href = url;
     link.setAttribute(
       'download',
-      `CMK_Attendance_${activeTab.toUpperCase()}_${new Date().toISOString().split('T')[0]}.csv`
+      `CMK_Attendance_${activeTab.toUpperCase()}_${getISTDateString()}.csv`
     );
     document.body.appendChild(link);
     link.click();

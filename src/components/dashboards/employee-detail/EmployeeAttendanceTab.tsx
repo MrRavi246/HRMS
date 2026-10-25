@@ -20,6 +20,7 @@ import { Card } from '../../common/Card';
 import { Badge } from '../../common/Badge';
 import { Button } from '../../common/Button';
 import { attendanceService, BackendEmployee } from '../../../services/api';
+import { getISTDateString } from '../../../utils/istDate';
 import { ExtendedEmployeeDetails } from '../../../utils/employeeExtendedData';
 
 interface EmployeeAttendanceTabProps {
@@ -113,7 +114,7 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
       if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
         const formatted: AttendanceItem[] = res.data.map((r: any) => ({
           id: r.id || `${r.date}-${targetId}`,
-          date: r.date ? (typeof r.date === 'string' ? r.date.split('T')[0] : new Date(r.date).toISOString().split('T')[0]) : '',
+          date: r.date ? (typeof r.date === 'string' ? r.date.split('T')[0] : getISTDateString(r.date)) : '',
           status: (r.status || 'present').toLowerCase(),
           punchIn: r.punchIn || r.inTime || null,
           punchOut: r.punchOut || r.outTime || null,
@@ -128,12 +129,10 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
         }));
         setAttendanceRecords(formatted);
       } else {
-        // Generate realistic historical records from joining date if backend database doesn't have punches
-        setAttendanceRecords(generateHistoricalAttendance(employee));
+        setAttendanceRecords([]);
       }
     } catch {
-      // Graceful fallback to historical data
-      setAttendanceRecords(generateHistoricalAttendance(employee));
+      setAttendanceRecords([]);
     } finally {
       setIsLoading(false);
     }
@@ -142,96 +141,6 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
   useEffect(() => {
     fetchAttendance();
   }, [employee?.id, employee?.employee_code]);
-
-  // Generate historical logs if needed so employee detail is never empty
-  function generateHistoricalAttendance(emp: BackendEmployee): AttendanceItem[] {
-    const items: AttendanceItem[] = [];
-    const today = new Date();
-    let startDate = new Date();
-    const rawEmpJoin = emp?.joining_date || (emp as any)?.joiningDate || details?.joiningDate;
-    if (rawEmpJoin) {
-      const p = new Date(rawEmpJoin);
-      if (!isNaN(p.getTime())) startDate = p;
-      else startDate.setMonth(startDate.getMonth() - 12);
-    } else {
-      startDate.setMonth(startDate.getMonth() - 12);
-    }
-
-    const curr = new Date(today);
-    let count = 0;
-    while (curr >= startDate && count < 365) {
-      const dayOfWeek = curr.getDay(); // 0 is Sunday
-      const dateStr = curr.toISOString().split('T')[0];
-      const isSunday = dayOfWeek === 0;
-
-      if (isSunday) {
-        items.push({
-          id: `att-hist-${dateStr}`,
-          date: dateStr,
-          status: 'weekly_off',
-          punchIn: null,
-          punchOut: null,
-          workingHours: null,
-          source: 'manual',
-          location: 'Scheduled Weekly Off',
-        });
-      } else {
-        // Pseudo-random deterministic status based on day
-        const seed = (curr.getDate() * 7 + curr.getMonth() * 13) % 100;
-        if (seed < 82) {
-          items.push({
-            id: `att-hist-${dateStr}`,
-            date: dateStr,
-            status: 'present',
-            punchIn: '09:28 AM',
-            punchOut: '06:35 PM',
-            workingHours: '9h 07m',
-            overtimeHours: 0,
-            source: seed % 3 === 0 ? 'mobile' : 'biometric',
-            location: seed % 3 === 0 ? 'TopCrane Mobile GPS' : 'Head Office Biometric Gate #1',
-          });
-        } else if (seed < 90) {
-          items.push({
-            id: `att-hist-${dateStr}`,
-            date: dateStr,
-            status: 'late',
-            punchIn: '10:04 AM',
-            punchOut: '06:40 PM',
-            workingHours: '8h 36m',
-            isLate: true,
-            lateMinutes: 34,
-            source: 'biometric',
-            location: 'Head Office Biometric Gate #1',
-          });
-        } else if (seed < 95) {
-          items.push({
-            id: `att-hist-${dateStr}`,
-            date: dateStr,
-            status: 'half_day',
-            punchIn: '09:30 AM',
-            punchOut: '01:45 PM',
-            workingHours: '4h 15m',
-            source: 'biometric',
-            location: 'Office Biometric',
-          });
-        } else {
-          items.push({
-            id: `att-hist-${dateStr}`,
-            date: dateStr,
-            status: 'leave',
-            punchIn: null,
-            punchOut: null,
-            workingHours: null,
-            source: 'manual',
-            location: 'Approved Casual Leave',
-          });
-        }
-      }
-      curr.setDate(curr.getDate() - 1);
-      count++;
-    }
-    return items;
-  }
 
   // Filtered attendance records
   const filteredRecords = useMemo(() => {

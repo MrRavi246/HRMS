@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowUpRight,
+  SunMedium,
+  CalendarCheck2,
 } from 'lucide-react';
 import { DailyWorkforcePayrollMetrics } from '../../utils/dashboardPayrollMetrics';
 import { BackendEmployee } from '../../services/api';
@@ -25,6 +27,8 @@ interface DailyWorkforcePayrollCardsProps {
   scopeTitle?: string;
   className?: string;
   hideTotalEmployees?: boolean;
+  isLoading?: boolean;
+  error?: any;
   onCardClick?: (type: 'total' | 'present' | 'late' | 'on_leave' | 'absent' | 'payroll') => void;
   onViewEmployeeDetail?: (emp: BackendEmployee) => void;
   onNavigateTab?: (tab: string) => void;
@@ -35,11 +39,77 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
   scopeTitle,
   className = '',
   hideTotalEmployees = false,
+  isLoading = false,
+  error = null,
   onCardClick,
   onViewEmployeeDetail,
   onNavigateTab,
 }) => {
   const [modalTab, setModalTab] = useState<AttendanceTabType | null>(null);
+
+  if (isLoading) {
+    return (
+      <div className={`space-y-3 ${className}`}>
+        {scopeTitle && (
+          <div className="flex items-center justify-between px-1">
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-[var(--color-text-secondary)]">
+              {scopeTitle}
+            </h4>
+            <span className="text-[11px] font-bold text-slate-400">Loading live shift attendance...</span>
+          </div>
+        )}
+        <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${hideTotalEmployees ? 'xl:grid-cols-5' : 'xl:grid-cols-6'} gap-3.5`}>
+          {Array.from({ length: hideTotalEmployees ? 5 : 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs animate-pulse min-h-[140px] flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-2xl bg-slate-200 dark:bg-slate-700/50" />
+                <div className="w-16 h-4 rounded-full bg-slate-200 dark:bg-slate-700/50" />
+              </div>
+              <div className="space-y-2 mt-3">
+                <div className="w-20 h-3 rounded bg-slate-200 dark:bg-slate-700/50" />
+                <div className="w-28 h-6 rounded bg-slate-200 dark:bg-slate-700/50" />
+              </div>
+              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex justify-between">
+                <div className="w-16 h-3 rounded bg-slate-200 dark:bg-slate-700/50" />
+                <div className="w-16 h-3 rounded bg-slate-200 dark:bg-slate-700/50" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={`space-y-3 ${className}`}>
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider">Attendance Stream Interrupted</p>
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                Failed to fetch live attendance from server. Never showing fabricated fallbacks.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const isWeeklyOffDay = Boolean(
+    metrics.isWeeklyOff ||
+    ((metrics.weeklyOffEmployees || 0) > 0 && metrics.presentEmployees === 0 && metrics.lateEmployees === 0)
+  );
+
+  const isHolidayDay = Boolean(
+    metrics.isHoliday ||
+    ((metrics.holidayEmployees || 0) > 0 && metrics.presentEmployees === 0 && metrics.lateEmployees === 0)
+  );
 
   const presentPct =
     metrics.totalEmployees > 0
@@ -73,16 +143,47 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
 
   return (
     <div className={`space-y-3 ${className}`}>
-      {scopeTitle && (
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#65A30D] animate-ping" />
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-[var(--color-text-secondary)]">
-              {scopeTitle}
-            </h4>
-          </div>
+      {/* Header bar with Scope Title & Live As-Of Timestamp */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#65A30D] animate-ping" />
+          <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-[var(--color-text-secondary)]">
+            {scopeTitle || "Today's Workforce Overview"}
+          </h4>
+          {metrics.asOf && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-[var(--color-text-muted)] border border-slate-200/80 dark:border-[var(--color-border)]">
+              As of {metrics.asOf} IST
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
           <span className="text-[11px] font-bold text-slate-400 dark:text-[var(--color-text-muted)]">
             Live Daily Attendance & Salary Accrual • Click cards to inspect staff
+          </span>
+        </div>
+      </div>
+
+      {/* OFF-DAY BANNER (Sunday / Holiday) */}
+      {isWeeklyOffDay && (
+        <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/80 text-sky-800 dark:text-sky-200 text-xs">
+          <div className="flex items-center gap-2.5 font-semibold">
+            <SunMedium className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            <span>Weekly Off (Sunday) — Scheduled rest day for all active shifts.</span>
+          </div>
+          <span className="text-[11px] font-bold bg-sky-100 dark:bg-sky-900/60 px-2.5 py-0.5 rounded-full">
+            {metrics.presentEmployees > 0 ? `${metrics.presentEmployees} worked on off day` : '0 punches recorded'}
+          </span>
+        </div>
+      )}
+
+      {isHolidayDay && (
+        <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/80 text-purple-800 dark:text-purple-200 text-xs">
+          <div className="flex items-center gap-2.5 font-semibold">
+            <CalendarCheck2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <span>Company Holiday — Scheduled holiday for employees.</span>
+          </div>
+          <span className="text-[11px] font-bold bg-purple-100 dark:bg-purple-900/60 px-2.5 py-0.5 rounded-full">
+            {metrics.presentEmployees > 0 ? `${metrics.presentEmployees} worked on holiday` : '0 punches recorded'}
           </span>
         </div>
       )}

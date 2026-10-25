@@ -567,6 +567,7 @@ export class FingerprintRecognitionService {
                 punchTime: nowDisplay,
                 source: punchSource,
             });
+            AttendanceService.broadcastStatsUpdate(companyId);
         }
         return {
             success: true,

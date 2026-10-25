@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from 'lucide-react';
+import { getISTDateString } from '../../utils/istDate';
 
 interface AdminHRMSChartsProps {
   totalEmployees: number;
@@ -72,7 +73,7 @@ export const AdminHRMSCharts: React.FC<AdminHRMSChartsProps> = ({
     if (attendanceRecords && attendanceRecords.length > 0) {
       attendanceRecords.forEach((rec) => {
         if (!rec.date) return;
-        const dStr = typeof rec.date === 'string' ? rec.date.split('T')[0] : new Date(rec.date).toISOString().split('T')[0];
+        const dStr = typeof rec.date === 'string' ? rec.date.split('T')[0] : getISTDateString(rec.date);
         const current = recordsByDate.get(dStr) || { present: 0, late: 0, absent: 0 };
         const st = (rec.status || '').toLowerCase();
         if (st.includes('present') || st === 'on_time') current.present++;
@@ -86,7 +87,7 @@ export const AdminHRMSCharts: React.FC<AdminHRMSChartsProps> = ({
       const d = new Date(now);
       d.setDate(now.getDate() - i);
       const isWeekend = d.getDay() === 0 || d.getDay() === 6;
-      const dateKey = d.toISOString().split('T')[0];
+      const dateKey = getISTDateString(d);
       const dayLabel = d.toLocaleDateString('en-US', {
         weekday: days <= 7 ? 'short' : undefined,
         day: 'numeric',

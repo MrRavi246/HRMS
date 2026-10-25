@@ -36,6 +36,7 @@ import { BackendEmployee, holidayService } from '../../services/api';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { useHRMS } from '../../context/HRMSContext';
 import { useMonthlyAttendanceSummaryQuery } from '../../hooks/useHRMSQueries';
+import { useISTDate, getISTDateString } from '../../utils/istDate';
 
 interface HRWorkforceAnalyticsProps {
   employees: BackendEmployee[];
@@ -136,7 +137,7 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
       .catch(() => {});
   }, []);
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useISTDate();
 
   const allLeaves = leaveRequests && leaveRequests.length > 0 ? leaveRequests : contextLeaves;
   const pendingLeavesList = useMemo(() => {
@@ -475,7 +476,7 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
     link.setAttribute('href', url);
     link.setAttribute(
       'download',
-      `HR_Workforce_Punctuality_Analytics_${new Date().toISOString().split('T')[0]}.csv`
+      `HR_Workforce_Punctuality_Analytics_${getISTDateString()}.csv`
     );
     document.body.appendChild(link);
     link.click();

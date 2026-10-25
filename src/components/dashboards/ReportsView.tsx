@@ -55,6 +55,7 @@ import { MetricCard } from '../common/MetricCard';
 import { reportsService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
+import { getISTDateString } from '../../utils/istDate';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Users,
@@ -147,9 +148,9 @@ export const ReportsView: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [tableSearch, setTableSearch] = useState<string>('');
 
-  // Dynamic default filter state anchored to active calendar period
+  // Dynamic default filter state anchored to active calendar period in IST
   const getDefaultReportFilters = () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getISTDateString();
     const month = new Date().toLocaleString('en-US', { month: 'long' });
     const year = new Date().getFullYear();
     const firstDay = `${year}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`;

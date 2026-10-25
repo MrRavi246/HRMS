@@ -1,5 +1,10 @@
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from './attendance.service.js';
+import {
+  computeAttendanceSnapshot,
+  resolveDayStatus,
+  isHolidayForEmployee,
+} from '../utils/attendanceResolver.js';
 
 /**
  * DashboardService
@@ -353,30 +358,33 @@ export class DashboardService {
           department ? { department } : undefined,
         ].filter(Boolean) as any[],
       },
-      select: {
-        id: true,
-        employeeCode: true,
-        department: true,
-        designation: true,
+      include: {
         user: { select: { name: true, avatar: true } },
-        attendances: { where: { date: today }, take: 1, select: { status: true, punchIn: true } },
-        salaryStructure: { select: { grossSalary: true } },
+        attendances: { where: { date: today }, take: 1 },
+        salaryStructure: true,
+        lifecycleEvents: true,
+        shiftRel: true,
       },
     });
 
     const teamIds = team.map((t) => t.id);
 
-    let present = 0, late = 0, onLeave = 0, absent = 0;
-    for (const m of team) {
-      const status = m.attendances[0]?.status || 'absent';
-      if (status === 'present') present++;
-      else if (status === 'late') late++;
-      else if (status === 'on_leave') onLeave++;
-      else if (status === 'weekly_off' || status === 'holiday') {/* off */}
-      else absent++;
-    }
-
-    const [pendingLeaves, pendingDar, pendingTasks, attendanceTrend, pendingExpenses] = await Promise.all([
+    const [teamLeaves, holidays, pendingLeaves, pendingDar, pendingTasks, attendanceTrend, pendingExpenses] = await Promise.all([
+      teamIds.length
+        ? prisma.leaveRequest.findMany({
+            where: {
+              companyId,
+              employeeId: { in: teamIds },
+              status: 'approved',
+              startDate: { lte: today },
+              endDate: { gte: today },
+            },
+            select: { id: true, employeeId: true, type: true, reason: true, status: true },
+          })
+        : [],
+      prisma.holiday.findMany({
+        where: { companyId, status: 'active', date: today },
+      }),
       teamIds.length
         ? prisma.leaveRequest.count({ where: { companyId, employeeId: { in: teamIds }, status: 'pending_manager' } })
         : 0,
@@ -392,26 +400,68 @@ export class DashboardService {
         : { _count: { _all: 0 }, _sum: { amount: 0 } },
     ]);
 
+    const teamAttendanceRows = team.flatMap((m) => m.attendances);
+    const snapshot = computeAttendanceSnapshot({
+      companyId,
+      employees: team,
+      rowsForDate: teamAttendanceRows,
+      leaves: teamLeaves,
+      holidays,
+      nowIst: today,
+    });
+
+    const leaveMap = new Map(teamLeaves.map((l) => [l.employeeId, l]));
+    const dayOfWeek = today.getUTCDay();
+    const isSunday = dayOfWeek === 0;
+
+    const members = team.map((m) => {
+      const att = m.attendances[0] || null;
+      const matchedHoliday = holidays.find((h) => isHolidayForEmployee(h, m)) || null;
+      const res = resolveDayStatus({
+        employee: m,
+        date: today,
+        realRow: att,
+        approvedLeave: leaveMap.get(m.id) || null,
+        holiday: matchedHoliday,
+        isWeeklyOff: isSunday,
+        now: today,
+      });
+
+      return {
+        id: m.id,
+        employeeCode: m.employeeCode,
+        name: m.user?.name || 'Member',
+        avatar: m.user?.avatar || null,
+        designation: m.designation,
+        department: m.department,
+        status: res.status,
+        punchIn: res.punchIn,
+        punchOut: res.punchOut,
+        workingHours: res.workingHours,
+        workedOnOffDay: res.workedOnOffDay,
+      };
+    });
+
     return {
       generatedAt: new Date().toISOString(),
       scope: 'team',
       department: department || null,
+      workforce: snapshot,
       team: {
         size: team.length,
-        present,
-        late,
-        onLeave,
-        absent,
-        members: team.map((m) => ({
-          id: m.id,
-          employeeCode: m.employeeCode,
-          name: m.user?.name || 'Member',
-          avatar: m.user?.avatar || null,
-          designation: m.designation,
-          department: m.department,
-          status: m.attendances[0]?.status || 'absent',
-          punchIn: m.attendances[0]?.punchIn || null,
-        })),
+        expected: snapshot.expected,
+        present: snapshot.present,
+        late: snapshot.late,
+        halfDay: snapshot.halfDay,
+        onLeave: snapshot.onLeave,
+        outdoorDuty: snapshot.outdoorDuty,
+        holiday: snapshot.holiday,
+        weeklyOff: snapshot.weeklyOff,
+        notPunched: snapshot.notPunched,
+        absent: snapshot.absentCount,
+        asOf: snapshot.asOf,
+        snapshot,
+        members,
       },
       approvals: {
         pendingLeaves,

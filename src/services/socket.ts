@@ -50,6 +50,8 @@ class SocketManager {
         queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
         queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-manager'] });
+        queryClient.invalidateQueries({ queryKey: ['monthly-attendance-summary'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
       });
 
@@ -58,6 +60,8 @@ class SocketManager {
         queryClient.invalidateQueries({ queryKey: ['attendance'] });
         queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-manager'] });
+        queryClient.invalidateQueries({ queryKey: ['monthly-attendance-summary'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
       });
 
@@ -66,6 +70,9 @@ class SocketManager {
         queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
         queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-manager'] });
+        queryClient.invalidateQueries({ queryKey: ['monthly-attendance-summary'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
       });
 
       this.socket.on('leave:status_changed', () => {

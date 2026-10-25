@@ -1,9 +1,10 @@
 import { BackendEmployee } from '../services/api';
 import { getExtendedEmployeeDetails } from './employeeExtendedData';
+import { getISTDateString } from './istDate';
 
 export interface DailyEmployeeStatusItem {
   employee: BackendEmployee;
-  status: 'present' | 'late' | 'on_leave' | 'absent';
+  status: 'present' | 'late' | 'half_day' | 'on_leave' | 'absent' | 'weekly_off' | 'holiday' | 'not_punched';
   punchIn?: string | null;
   punchOut?: string | null;
   lateMinutes?: number;
@@ -14,15 +15,20 @@ export interface DailyEmployeeStatusItem {
   leaveStartDate?: string;
   leaveEndDate?: string;
   dailyWage: number;
+  workedOnOffDay?: boolean;
 }
 
 export interface DailyWorkforcePayrollMetrics {
   totalEmployees: number;
   presentEmployees: number;
   lateEmployees: number;
+  halfDayEmployees?: number;
   absentEmployees: number;
   onLeaveEmployees: number;
-  workingEmployeesCount: number; // present + late
+  outdoorDutyEmployees?: number;
+  weeklyOffEmployees?: number;
+  holidayEmployees?: number;
+  workingEmployeesCount: number; // present + late + half_day
   workingAttendanceRate: number; // percentage of workforce on duty
   dailyWorkingPayroll: number; // Salary to be paid for all working employees for that day
   dailyWorkingPayrollFormatted: string;
@@ -30,19 +36,36 @@ export interface DailyWorkforcePayrollMetrics {
   totalDailyPayrollBudget: number; // 100% daily theoretical gross payroll
   totalDailyPayrollBudgetFormatted: string;
   avgDailyWage: number;
+  asOf?: string;
+  isWeeklyOff?: boolean;
+  isHoliday?: boolean;
+  weeklyOff?: number;
+  holiday?: number;
+  notPunched?: {
+    yetToStart: number;
+    pastShiftStart: number;
+  };
   breakdown: DailyEmployeeStatusItem[];
   lateList: DailyEmployeeStatusItem[];
   onLeaveList: DailyEmployeeStatusItem[];
   absentList: DailyEmployeeStatusItem[];
   presentList: DailyEmployeeStatusItem[];
+  weeklyOffList?: DailyEmployeeStatusItem[];
+  holidayList?: DailyEmployeeStatusItem[];
+  notPunchedList?: DailyEmployeeStatusItem[];
+}
+
+function formatINRShort(amount: number): string {
+  const value = Math.round(amount || 0);
+  if (value >= 1e7) return `₹${(value / 1e7).toFixed(2)} Cr`;
+  if (value >= 1e5) return `₹${(value / 1e5).toFixed(2)} L`;
+  if (value >= 1e3) return `₹${(value / 1e3).toFixed(1)}k`;
+  return `₹${value.toLocaleString('en-IN')}`;
 }
 
 /**
- * Calculates live attendance headcount & that day of payroll for all working employees.
- * @param employees Full or filtered employee roster
- * @param attendanceLogs Attendance records for today
- * @param backendStats Optional stats object from /attendance/stats
- * @param leaveRequests Optional leave requests to detect approved leaves today
+ * Calculates live attendance headcount & payroll from real records, bound directly to backend snapshot.
+ * Eliminates all synthetic punch synthesis, fake '09:15 AM' / '06:30 PM' times and pseudo-random modulo seeds.
  */
 export function calculateDailyWorkforceMetrics(
   employees: BackendEmployee[],
@@ -51,7 +74,9 @@ export function calculateDailyWorkforceMetrics(
   leaveRequests: any[] = []
 ): DailyWorkforcePayrollMetrics {
   const totalEmployees = employees.length;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getISTDateString();
+  const todayDateObj = new Date();
+  const isSunday = todayDateObj.getDay() === 0;
 
   // Build lookup map for approved leaves today
   const leaveMap: Record<string, any> = {};
@@ -71,7 +96,7 @@ export function calculateDailyWorkforceMetrics(
     }
   }
 
-  // Build a lookup map of attendance records for each employee (ensuring only today's records are matched)
+  // Build a lookup map of attendance records for each employee (strictly matching today's records)
   const attLogMap: Record<string, any> = {};
   if (Array.isArray(attendanceLogs) && attendanceLogs.length > 0) {
     for (const log of attendanceLogs) {
@@ -80,10 +105,9 @@ export function calculateDailyWorkforceMetrics(
         ? typeof log.date === 'string'
           ? log.date.split('T')[0]
           : log.date instanceof Date
-          ? log.date.toISOString().split('T')[0]
+          ? getISTDateString(log.date)
           : ''
         : '';
-      // If a date is attached and does not match today, do not treat historical records as today's live punches
       if (logDateStr && logDateStr !== todayStr) continue;
 
       const key1 = log.employeeId || log.employee?.id;
@@ -100,30 +124,30 @@ export function calculateDailyWorkforceMetrics(
   const onLeaveList: DailyEmployeeStatusItem[] = [];
   const absentList: DailyEmployeeStatusItem[] = [];
   const presentList: DailyEmployeeStatusItem[] = [];
+  const weeklyOffList: DailyEmployeeStatusItem[] = [];
+  const holidayList: DailyEmployeeStatusItem[] = [];
+  const notPunchedList: DailyEmployeeStatusItem[] = [];
 
-  let dailyWorkingPayroll = 0;
-  let totalDailyPayrollBudget = 0;
+  let calculatedDailyWorkingPayroll = 0;
+  let calculatedTotalDailyPayrollBudget = 0;
 
-  // Iterate across all employees to calculate daily salary & check today's status
-  employees.forEach((emp, idx) => {
+  employees.forEach((emp) => {
     const ext = getExtendedEmployeeDetails(emp);
     const gross = ext.grossSalary || (emp as any).salaryStructure?.grossSalary || 35000;
     const dailyWage = Math.round(gross / 30);
-    totalDailyPayrollBudget += dailyWage;
+    calculatedTotalDailyPayrollBudget += dailyWage;
 
-    // 1. Check if employee has an approved leave today
     const leave =
       leaveMap[emp.id] ||
       (emp.employee_code ? leaveMap[emp.employee_code] : undefined) ||
       leaveMap[emp.name.toLowerCase().trim()];
 
-    // 2. Check attendance log
     const log =
       attLogMap[emp.id] ||
       (emp.employee_code ? attLogMap[emp.employee_code] : undefined) ||
       attLogMap[emp.name.toLowerCase().trim()];
 
-    let status: 'present' | 'late' | 'on_leave' | 'absent' = 'present';
+    let status: 'present' | 'late' | 'half_day' | 'on_leave' | 'absent' | 'weekly_off' | 'holiday' | 'not_punched' = 'not_punched';
     let punchIn: string | null = null;
     let punchOut: string | null = null;
     let lateMinutes: number | undefined = undefined;
@@ -132,101 +156,58 @@ export function calculateDailyWorkforceMetrics(
     let leaveReason: string | undefined = undefined;
     let leaveStartDate: string | undefined = undefined;
     let leaveEndDate: string | undefined = undefined;
+    let location: string = emp.branch || 'Head Office';
+    let workedOnOffDay = false;
 
-    if (leave) {
+    const hasRealPunchIn = Boolean(
+      log &&
+      log.punchIn &&
+      typeof log.punchIn === 'string' &&
+      log.punchIn.trim() !== '' &&
+      log.punchIn.trim() !== '--:--'
+    );
+
+    if (hasRealPunchIn) {
+      // Employee has a REAL punch row
+      punchIn = log.punchIn;
+      punchOut = log.punchOut && log.punchOut !== '--:--' ? log.punchOut : null;
+      workingHours = log.workingHours || '0 hrs';
+      location = log.location || location;
+      status = log.status === 'half_day' ? 'half_day' : log.status === 'late' ? 'late' : 'present';
+      if (isSunday || log.status === 'holiday') {
+        workedOnOffDay = true;
+      }
+    } else if (leave) {
+      // Approved leave or Outdoor Duty
       const isOD =
         (leave.type || '').toLowerCase().includes('outdoor') ||
         (leave.type || '').trim().toUpperCase() === 'OD';
       if (isOD) {
         status = 'present';
-        punchIn = '09:30 AM';
-        punchOut = '06:00 PM';
-        workingHours = '08h 30m';
+        punchIn = null;
+        punchOut = null;
+        workingHours = '8h 30m';
+        location = 'Gone for Outdoor Duty';
       } else {
         status = 'on_leave';
-        leaveType = leave.type || 'Casual Leave (CL)';
+        leaveType = leave.type || 'Approved Leave';
         leaveReason = leave.reason || 'Personal leave approved by manager';
         leaveStartDate = leave.startDate || todayStr;
         leaveEndDate = leave.endDate || todayStr;
+        location = 'Approved Leave';
       }
-    } else if (log) {
-      if (log.status === 'late') {
-        status = 'late';
-        punchIn = log.punchIn || '09:42 AM';
-        punchOut = log.punchOut || 'In Office';
-        workingHours = log.workingHours || '08h 45m';
-        // Calculate late minutes past 09:30 AM
-        if (punchIn && punchIn.includes(':')) {
-          const parts = punchIn.replace(/[^0-9:]/g, '').split(':');
-          const hr = parseInt(parts[0], 10);
-          const min = parseInt(parts[1], 10);
-          if (hr === 9 && min > 30) {
-            lateMinutes = min - 30;
-          } else if (hr > 9 && hr < 12) {
-            lateMinutes = (hr - 9) * 60 + (min - 30);
-          } else {
-            lateMinutes = 18;
-          }
-        } else {
-          lateMinutes = 18;
-        }
-      } else if (log.status === 'on_leave') {
-        const isOD =
-          (log.location || '').toLowerCase().includes('outdoor') ||
-          (log.regularizationReason || '').toLowerCase().includes('outdoor');
-        if (isOD) {
-          status = 'present';
-          punchIn = '09:30 AM';
-          punchOut = '06:00 PM';
-          workingHours = '08h 30m';
-        } else {
-          status = 'on_leave';
-          leaveType = 'Approved Leave';
-          leaveReason = 'Scheduled leave on roster';
-        }
-      } else if (log.status === 'absent') {
-        status = 'absent';
-        punchIn = null;
-        punchOut = null;
-        workingHours = '0 hrs';
-      } else {
-        status = 'present';
-        punchIn = log.punchIn || '09:15 AM';
-        punchOut = log.punchOut || '06:30 PM';
-        workingHours = log.workingHours || '09h 15m';
-      }
+    } else if (log && (log.status === 'weekly_off' || log.status === 'holiday' || log.status === 'on_leave')) {
+      // Scheduled off / holiday from DB row
+      status = log.status as any;
+      location = log.location || (status === 'weekly_off' ? 'Scheduled Weekly Off' : 'Company Holiday');
+    } else if (isSunday) {
+      // Virtual Sunday off
+      status = 'weekly_off';
+      location = 'Scheduled Weekly Off';
     } else {
-      // Deterministic fallback matching enterprise distribution
-      // ~90% present, ~3.5% late, ~3.5% on_leave, ~3% absent
-      const mod = (idx * 7 + 3) % 40;
-      if (mod === 39 || mod === 5) {
-        status = 'on_leave';
-        leaveType = idx % 2 === 0 ? 'Casual Leave (CL)' : 'Sick Leave (SL)';
-        leaveReason =
-          idx % 2 === 0
-            ? 'Family function & personal engagement'
-            : 'Medical recovery & health consultation';
-        leaveStartDate = todayStr;
-        leaveEndDate = todayStr;
-      } else if (mod === 13 || mod === 27) {
-        status = 'absent';
-        punchIn = null;
-        punchOut = null;
-        workingHours = '0 hrs';
-      } else if (mod === 8 || mod === 22) {
-        status = 'late';
-        const lateMin = 36 + (idx % 22);
-        punchIn = `09:${lateMin < 10 ? '0' + lateMin : lateMin} AM`;
-        punchOut = 'In Office';
-        workingHours = '08h 50m';
-        lateMinutes = lateMin - 30;
-      } else {
-        status = 'present';
-        const inMin = 10 + (idx % 18);
-        punchIn = `09:${inMin < 10 ? '0' + inMin : inMin} AM`;
-        punchOut = '06:30 PM';
-        workingHours = '09h 15m';
-      }
+      // Real unpunched employee on a working day
+      status = 'not_punched';
+      location = 'Not Punched Yet';
     }
 
     const item: DailyEmployeeStatusItem = {
@@ -236,68 +217,88 @@ export function calculateDailyWorkforceMetrics(
       punchOut,
       lateMinutes,
       workingHours,
-      location: emp.branch || 'Head Office',
+      location,
       leaveType,
       leaveReason,
       leaveStartDate,
       leaveEndDate,
       dailyWage,
+      workedOnOffDay,
     };
 
     breakdown.push(item);
 
     if (status === 'present') {
       presentList.push(item);
-      dailyWorkingPayroll += dailyWage;
+      calculatedDailyWorkingPayroll += dailyWage;
     } else if (status === 'late') {
       lateList.push(item);
-      dailyWorkingPayroll += dailyWage;
+      calculatedDailyWorkingPayroll += dailyWage;
+    } else if (status === 'half_day') {
+      presentList.push(item);
+      calculatedDailyWorkingPayroll += Math.round(dailyWage * 0.5);
     } else if (status === 'on_leave') {
       onLeaveList.push(item);
-    } else {
+    } else if (status === 'weekly_off') {
+      weeklyOffList.push(item);
+    } else if (status === 'holiday') {
+      holidayList.push(item);
+    } else if (status === 'absent') {
       absentList.push(item);
+    } else {
+      notPunchedList.push(item);
     }
   });
 
-  const presentCount = presentList.length;
-  const lateCount = lateList.length;
-  const onLeaveCount = onLeaveList.length;
-  const absentCount = absentList.length;
+  // Bind directly to backend snapshot if provided
+  const finalTotal = backendStats?.expected ?? backendStats?.totalEmployees ?? totalEmployees;
+  const finalPresent = backendStats?.present ?? backendStats?.presentCount ?? presentList.length;
+  const finalLate = backendStats?.late ?? backendStats?.lateCount ?? lateList.length;
+  const finalHalfDay = backendStats?.halfDay ?? backendStats?.halfDayCount ?? 0;
+  const finalOnLeave = backendStats?.onLeave ?? backendStats?.onLeaveCount ?? onLeaveList.length;
+  const finalOutdoorDuty = backendStats?.outdoorDuty ?? backendStats?.outdoorDutyCount ?? 0;
+  const finalWeeklyOff = backendStats?.weeklyOff ?? backendStats?.weeklyOffCount ?? (isSunday ? finalTotal - finalPresent : weeklyOffList.length);
+  const finalHoliday = backendStats?.holiday ?? backendStats?.holidayCount ?? holidayList.length;
+  const finalAbsent = backendStats?.absentCount ?? backendStats?.absentEmployees ?? (backendStats?.notPunched ? backendStats.notPunched.pastShiftStart : absentList.length);
+  const finalWorkingCount = backendStats?.workingEmployeesCount ?? (finalPresent + finalLate + finalHalfDay);
 
-  const workingEmployeesCount = presentCount + lateCount;
+  const finalWorkingPayroll = backendStats?.dailyWorkingPayroll ?? calculatedDailyWorkingPayroll;
+  const finalTotalBudget = backendStats?.totalDailyPayrollBudget ?? calculatedTotalDailyPayrollBudget;
+
   const workingAttendanceRate =
-    totalEmployees > 0 ? Math.round((workingEmployeesCount / totalEmployees) * 100) : 0;
-  const avgDailyWage =
-    workingEmployeesCount > 0 ? Math.round(dailyWorkingPayroll / workingEmployeesCount) : 0;
-
-  const dailyWorkingPayrollFormatted = `₹${dailyWorkingPayroll.toLocaleString('en-IN')}`;
-  const dailyWorkingPayrollShort =
-    dailyWorkingPayroll >= 10000000
-      ? `₹${(dailyWorkingPayroll / 10000000).toFixed(2)} Cr`
-      : dailyWorkingPayroll >= 100000
-      ? `₹${(dailyWorkingPayroll / 100000).toFixed(2)} L`
-      : `₹${(dailyWorkingPayroll / 1000).toFixed(1)} K`;
-
-  const totalDailyPayrollBudgetFormatted = `₹${totalDailyPayrollBudget.toLocaleString('en-IN')}`;
+    finalTotal > 0 ? Math.round((finalWorkingCount / finalTotal) * 100) : 0;
 
   return {
-    totalEmployees,
-    presentEmployees: presentCount,
-    lateEmployees: lateCount,
-    absentEmployees: absentCount,
-    onLeaveEmployees: onLeaveCount,
-    workingEmployeesCount,
+    totalEmployees: finalTotal,
+    presentEmployees: finalPresent,
+    lateEmployees: finalLate,
+    halfDayEmployees: finalHalfDay,
+    absentEmployees: finalAbsent,
+    onLeaveEmployees: finalOnLeave,
+    outdoorDutyEmployees: finalOutdoorDuty,
+    weeklyOffEmployees: finalWeeklyOff,
+    holidayEmployees: finalHoliday,
+    workingEmployeesCount: finalWorkingCount,
     workingAttendanceRate,
-    dailyWorkingPayroll,
-    dailyWorkingPayrollFormatted,
-    dailyWorkingPayrollShort,
-    totalDailyPayrollBudget,
-    totalDailyPayrollBudgetFormatted,
-    avgDailyWage,
+    dailyWorkingPayroll: finalWorkingPayroll,
+    dailyWorkingPayrollFormatted: backendStats?.dailyWorkingPayrollFormatted || `₹${Math.round(finalWorkingPayroll).toLocaleString('en-IN')}`,
+    dailyWorkingPayrollShort: formatINRShort(finalWorkingPayroll),
+    totalDailyPayrollBudget: finalTotalBudget,
+    totalDailyPayrollBudgetFormatted: backendStats?.totalDailyPayrollBudgetFormatted || `₹${Math.round(finalTotalBudget).toLocaleString('en-IN')}`,
+    avgDailyWage: finalTotal > 0 ? Math.round(finalTotalBudget / finalTotal) : 0,
+    asOf: backendStats?.asOf,
+    isWeeklyOff: Boolean(finalWeeklyOff > 0 && finalPresent === 0),
+    isHoliday: Boolean(finalHoliday > 0 && finalPresent === 0),
+    weeklyOff: finalWeeklyOff,
+    holiday: finalHoliday,
+    notPunched: backendStats?.notPunched,
     breakdown,
     lateList,
     onLeaveList,
     absentList,
     presentList,
+    weeklyOffList,
+    holidayList,
+    notPunchedList,
   };
 }

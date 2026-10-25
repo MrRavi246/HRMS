@@ -13,6 +13,7 @@ import { holidayService, adminService } from '../../services/api';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
+import { useISTDate } from '../../utils/istDate';
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
@@ -234,8 +235,8 @@ export const LeaveView: React.FC = () => {
     }, {});
   }, [allLeaveRequests]);
 
-  // Today string for calculations
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  // Today string for calculations in IST
+  const todayStr = useISTDate();
   const onLeaveTodayList = useMemo(() => {
     return allLeaveRequests.filter((r) => {
       if (r.status !== 'approved') return false;

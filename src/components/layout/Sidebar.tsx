@@ -12,6 +12,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { getEmployeesUnderManager } from '../../utils/employeeScoping';
+import { useISTDate } from '../../utils/istDate';
 import {
   SIDEBAR_GROUPS,
   ALL_MENU_ITEMS,
@@ -191,7 +192,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
   }, [leaveRequests, currentUser, employees]);
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useISTDate();
   const pendingDARCount = useMemo(() => {
     const submittedEmployeeCodes = new Set(
       (dailyActivityReports || [])

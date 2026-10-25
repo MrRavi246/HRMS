@@ -23,6 +23,7 @@ import {
   ThumbsDown,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { useISTDate } from '../../utils/istDate';
 import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
@@ -63,7 +64,7 @@ export const DARView: React.FC = () => {
   } = useHRMS();
 
   const isHRorAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager';
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useISTDate();
 
   // Selected date for HR inspection (defaults to today)
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);

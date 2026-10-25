@@ -53,15 +53,16 @@ export const WorkforceOverview: React.FC<WorkforceOverviewProps> = React.memo(({
       ? ((metrics.absentEmployees / metrics.totalEmployees) * 100).toFixed(1)
       : '0';
 
-  // Format header date nicely (e.g. "Sun, 11 Oct 2026")
+  // Format header date nicely (e.g. "Sun, 11 Oct 2026") in IST
   const today = new Date();
   const dateFormatted = today.toLocaleDateString('en-GB', {
+    timeZone: 'Asia/Kolkata',
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   });
-  const monthName = today.toLocaleDateString('en-US', { month: 'long' });
+  const monthName = today.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', month: 'long' });
 
   const handleCardClick = (type: 'total' | 'present' | 'late' | 'on_leave' | 'absent' | 'payroll') => {
     if (type === 'payroll') {

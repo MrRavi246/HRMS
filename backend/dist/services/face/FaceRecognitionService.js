@@ -1787,6 +1787,7 @@ export class FaceRecognitionService {
                     punchType: txResult.decision.punchType,
                     punchNumber: txResult.decision.punchNumber,
                 });
+                AttendanceService.broadcastStatsUpdate(companyId);
             }
             catch (sockErr) {
                 logger.warn('[FaceRecognition] SocketService.emitPunch failed (non-fatal):', sockErr);
@@ -2462,6 +2463,7 @@ export class FaceRecognitionService {
                 punchTime: nowDisplay,
                 source: 'face_kiosk_pin',
             });
+            AttendanceService.broadcastStatsUpdate(companyId);
         }
         return {
             success: true,

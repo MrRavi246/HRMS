@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getISTDateString } from '../utils/istDate';
 import {
   employeeService,
   adminService,
@@ -148,25 +149,31 @@ export const useMonthlyAttendanceSummaryQuery = (filters?: {
   });
 };
 
-export const useAttendanceStatsQuery = () => {
+export const useAttendanceStatsQuery = (istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
   return useQuery({
-    queryKey: ['attendance-stats'],
+    queryKey: ['attendance-stats', dateKey],
     queryFn: async () => {
       const res = await attendanceService.getStats();
       return res.data;
     },
     staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchInterval: () => (typeof document !== 'undefined' && !document.hidden ? 60 * 1000 : false),
   });
 };
 
-export const useTodayAttendanceQuery = (employeeId?: string) => {
+export const useTodayAttendanceQuery = (employeeId?: string, istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
   return useQuery({
-    queryKey: ['today-attendance', employeeId],
+    queryKey: ['today-attendance', employeeId ?? 'all', dateKey],
     queryFn: async () => {
       const res = await attendanceService.getToday(employeeId);
       return res.data;
     },
     staleTime: 15 * 1000,
+    refetchOnWindowFocus: true,
+    refetchInterval: () => (typeof document !== 'undefined' && !document.hidden ? 60 * 1000 : false),
   });
 };
 
@@ -434,41 +441,50 @@ export const useFaceEnrolledQuery = () => {
 
 // ==================== DASHBOARD AGGREGATION ====================
 // Company-wide overview for Super Admin / HR Manager / Admin dashboards.
-export const useDashboardOverviewQuery = (enabled: boolean = true) => {
+export const useDashboardOverviewQuery = (enabled: boolean = true, istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
   return useQuery({
-    queryKey: ['dashboard-overview'],
+    queryKey: ['dashboard-overview', dateKey],
     queryFn: async () => {
       const res = await dashboardService.getOverview();
       return res.data;
     },
     enabled,
-    staleTime: 60 * 1000,
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchInterval: () => (typeof document !== 'undefined' && !document.hidden ? 60 * 1000 : false),
   });
 };
 
 // Department / team scoped overview for the Department Manager dashboard.
-export const useManagerDashboardQuery = (department?: string, enabled: boolean = true) => {
+export const useManagerDashboardQuery = (department?: string, enabled: boolean = true, istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
   return useQuery({
-    queryKey: ['dashboard-manager', department ?? null],
+    queryKey: ['dashboard-manager', department ?? null, dateKey],
     queryFn: async () => {
       const res = await dashboardService.getManagerOverview(department);
       return res.data;
     },
     enabled,
-    staleTime: 60 * 1000,
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchInterval: () => (typeof document !== 'undefined' && !document.hidden ? 60 * 1000 : false),
   });
 };
 
 // Self-scoped overview for the Employee dashboard.
-export const useEmployeeDashboardQuery = (enabled: boolean = true) => {
+export const useEmployeeDashboardQuery = (enabled: boolean = true, istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
   return useQuery({
-    queryKey: ['dashboard-me'],
+    queryKey: ['dashboard-me', dateKey],
     queryFn: async () => {
       const res = await dashboardService.getMyOverview();
       return res.data;
     },
     enabled,
-    staleTime: 60 * 1000,
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: true,
+    refetchInterval: () => (typeof document !== 'undefined' && !document.hidden ? 60 * 1000 : false),
   });
 };
 

@@ -6,6 +6,7 @@ import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { Receipt, Upload, Calendar } from 'lucide-react';
 import { documentService } from '../../services/api';
+import { getISTDateString } from '../../utils/istDate';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -44,7 +45,7 @@ export const ClaimExpenseModal: React.FC = () => {
       title: '',
       category: 'Travel',
       amount: 1500,
-      date: new Date().toISOString().split('T')[0],
+      date: getISTDateString(),
     },
   });
 

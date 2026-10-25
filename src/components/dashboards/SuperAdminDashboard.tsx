@@ -42,6 +42,7 @@ import {
 import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { useISTDate } from '../../utils/istDate';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { WorkforceOverview } from './WorkforceOverview';
 import { MyInterviewsCard } from './MyInterviewsCard';
@@ -67,16 +68,15 @@ export const SuperAdminDashboard: React.FC = () => {
     leaveRequests: contextLeaves = [],
   } = useHRMS();
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useISTDate();
   const { data: dbDepartments = [] } = useDepartmentsQuery();
   const { data: dbEmployees = [] } = useEmployeesQuery();
   const { data: dbAdminUsers = [] } = useAdminUsersQuery();
   const { data: dbTodayAttendance = [] } = useAttendanceQuery({ startDate: todayStr, endDate: todayStr });
-  const { data: dbRecentAttendance = [] } = useAttendanceQuery({ take: 100 });
-  const { data: dbAttendanceStats } = useAttendanceStatsQuery();
+  const { data: dbAttendanceStats } = useAttendanceStatsQuery(todayStr);
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: faceSummary } = useFaceSummaryQuery();
-  const { data: overview } = useDashboardOverviewQuery();
+  const { data: overview, isLoading: isLoadingOverview, error: overviewError } = useDashboardOverviewQuery(true, todayStr);
 
   const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
 
@@ -137,6 +137,7 @@ export const SuperAdminDashboard: React.FC = () => {
     );
   };
 
+  const snapshot = overview?.workforce || dbAttendanceStats;
   const dailyWorkforceMetrics = useMemo(() => {
     const roster =
       dbEmployees.length > 0
@@ -146,9 +147,8 @@ export const SuperAdminDashboard: React.FC = () => {
         : employees.length > 0
         ? employees
         : MASTER_EMPLOYEES;
-    const attData = dbTodayAttendance.length > 0 ? dbTodayAttendance : dbRecentAttendance;
-    return calculateDailyWorkforceMetrics(roster as any, attData, dbAttendanceStats, leaveList);
-  }, [dbEmployees, dbAdminUsers, employees, dbTodayAttendance, dbRecentAttendance, dbAttendanceStats, leaveList]);
+    return calculateDailyWorkforceMetrics(roster as any, dbTodayAttendance, snapshot, leaveList);
+  }, [dbEmployees, dbAdminUsers, employees, dbTodayAttendance, snapshot, leaveList]);
 
   // Download Pre-written CSV Template
   const handleDownloadTemplate = () => {
@@ -471,7 +471,7 @@ export const SuperAdminDashboard: React.FC = () => {
             absentCount={absentEmployeesCount}
             onLeaveCount={onLeaveEmployeesCount}
             departments={departmentsList}
-            attendanceRecords={dbTodayAttendance.length > 0 ? dbTodayAttendance : dbRecentAttendance}
+            attendanceRecords={dbTodayAttendance}
             leaveRequests={leaveList}
             onNavigateTab={(tab) => {
               if (tab === 'employees') setActiveViewTab('employees');

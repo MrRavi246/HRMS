@@ -23,6 +23,7 @@ import {
 } from '../../hooks/useHRMSQueries';
 import { InterviewDetailModal } from '../modals/InterviewDetailModal';
 import { ScheduleInterviewModal } from '../modals/ScheduleInterviewModal';
+import { getISTDateString } from '../../utils/istDate';
 import { useHRMS } from '../../context/HRMSContext';
 
 interface InterviewsTabProps {
@@ -58,7 +59,7 @@ export const InterviewsTab: React.FC<InterviewsTabProps> = ({ jobOpenings, showT
   // Filtered interviews
   const filteredInterviews = useMemo(() => {
     const now = new Date();
-    const todayStr = now.toISOString().slice(0, 10);
+    const todayStr = getISTDateString(now);
 
     return interviews.filter((item) => {
       // Search
@@ -73,7 +74,7 @@ export const InterviewsTab: React.FC<InterviewsTabProps> = ({ jobOpenings, showT
       }
 
       // Date Filter
-      const interviewDate = new Date(item.scheduledAt).toISOString().slice(0, 10);
+      const interviewDate = getISTDateString(item.scheduledAt);
       if (dateFilter === 'today') {
         return interviewDate === todayStr;
       }
@@ -92,14 +93,14 @@ export const InterviewsTab: React.FC<InterviewsTabProps> = ({ jobOpenings, showT
   const groupedByDay = useMemo(() => {
     const groups: { [dateStr: string]: { label: string; date: Date; items: Interview[] } } = {};
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getISTDateString();
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowStr = tomorrow.toISOString().slice(0, 10);
+    const tomorrowStr = getISTDateString(tomorrow);
 
     for (const item of filteredInterviews) {
       const d = new Date(item.scheduledAt);
-      const dateKey = d.toISOString().slice(0, 10);
+      const dateKey = getISTDateString(d);
 
       if (!groups[dateKey]) {
         let label = d.toLocaleDateString('en-IN', {

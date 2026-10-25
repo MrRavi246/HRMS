@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { useISTDate, getISTDateString } from '../../utils/istDate';
 import { MyInterviewsCard } from './MyInterviewsCard';
 import {
   Clock,
@@ -166,7 +167,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     return () => clearInterval(interval);
   }, []);
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useISTDate();
 
   // Today's DAR report
   const myTodayDAR = useMemo(() => {
@@ -857,7 +858,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => {
-                    const today = new Date().toISOString().split('T')[0];
+                    const today = getISTDateString();
                     const targetRecord: AttendanceRecord = {
                       id: `att-${today}`,
                       date: today,
@@ -991,7 +992,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                               onClick={() => {
                                 const targetRecord: AttendanceRecord = {
                                   id: row.id || `att-${row.date || 'unknown'}`,
-                                  date: row.date || new Date().toISOString().split('T')[0],
+                                  date: row.date || getISTDateString(),
                                   punchIn: row.inTime && row.inTime !== '--:--' ? row.inTime : '09:30 AM',
                                   punchOut: row.outTime && row.outTime !== '--:--' ? row.outTime : '06:30 PM',
                                   workingHours: String(row.hours || '0'),
@@ -1666,7 +1667,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
               <button
                 onClick={() => {
-                  const today = new Date().toISOString().split('T')[0];
+                  const today = getISTDateString();
                   const targetRecord: AttendanceRecord = {
                     id: `att-${today}`,
                     date: today,

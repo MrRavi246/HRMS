@@ -160,6 +160,7 @@ export class AttendanceController {
             }
             const record = await AttendanceService.punch(companyId, employeeId, type, location);
             SocketService.emitPunch(companyId, record);
+            AttendanceService.broadcastStatsUpdate(companyId);
             // Dispatch punch notification to employee (and to HR/Admin if company setting enabled)
             try {
                 const rawDate = type === 'in' ? record.punchIn : record.punchOut;
@@ -213,6 +214,7 @@ export class AttendanceController {
             try {
                 SocketService.emitToCompany(companyId, 'attendance_regularization_updated', updated);
                 SocketService.emitToCompany(companyId, 'attendance_updated', updated);
+                AttendanceService.broadcastStatsUpdate(companyId);
             }
             catch (_) { }
             return sendSuccess(res, updated, `Regularization marked as ${status}`);
@@ -249,6 +251,7 @@ export class AttendanceController {
                 remarks: remarks.trim(),
                 location,
             });
+            AttendanceService.broadcastStatsUpdate(companyId);
             return sendSuccess(res, updated, 'Attendance record modified and audit trail updated successfully');
         }
         catch (error) {

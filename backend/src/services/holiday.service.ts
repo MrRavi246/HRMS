@@ -206,7 +206,7 @@ export class HolidayService {
       userBranchName?: string;
     } = {}
   ): Promise<HolidayItem[]> {
-    await this.ensureDefaultHolidays(companyId);
+    // Read endpoints must never write to database. EnsureDefaultHolidays removed from read path.
 
     const year = options.year || 2026;
     const where: any = {

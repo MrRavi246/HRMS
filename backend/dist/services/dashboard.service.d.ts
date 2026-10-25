@@ -62,20 +62,7 @@ export declare class DashboardService {
     static getCompanyOverview(companyId: string): Promise<{
         generatedAt: string;
         scope: string;
-        workforce: {
-            totalEmployees: number;
-            presentCount: number;
-            lateCount: number;
-            halfDayCount: number;
-            absentCount: number;
-            onLeaveCount: number;
-            workingEmployeesCount: number;
-            dailyWorkingPayroll: number;
-            dailyWorkingPayrollFormatted: string;
-            totalDailyPayrollBudget: number;
-            totalDailyPayrollBudgetFormatted: string;
-            pendingRegularizations: number;
-        };
+        workforce: import("../utils/attendanceResolver.js").AttendanceSnapshot;
         headcount: {
             total: number;
             active: number;
@@ -210,12 +197,24 @@ export declare class DashboardService {
         generatedAt: string;
         scope: string;
         department: string | null;
+        workforce: import("../utils/attendanceResolver.js").AttendanceSnapshot;
         team: {
             size: number;
+            expected: number;
             present: number;
             late: number;
+            halfDay: number;
             onLeave: number;
+            outdoorDuty: number;
+            holiday: number;
+            weeklyOff: number;
+            notPunched: {
+                yetToStart: number;
+                pastShiftStart: number;
+            };
             absent: number;
+            asOf: string;
+            snapshot: import("../utils/attendanceResolver.js").AttendanceSnapshot;
             members: {
                 id: string;
                 employeeCode: string;
@@ -223,8 +222,11 @@ export declare class DashboardService {
                 avatar: string | null;
                 designation: string;
                 department: string;
-                status: string;
+                status: import("../utils/attendanceResolver.js").ResolvedAttendanceStatus;
                 punchIn: string | null;
+                punchOut: string | null;
+                workingHours: string;
+                workedOnOffDay: boolean;
             }[];
         };
         approvals: {

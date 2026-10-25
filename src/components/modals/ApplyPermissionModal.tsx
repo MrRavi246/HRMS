@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Clock, Calendar, ArrowRight, AlertCircle, CheckCircle2, ShieldCheck, Info, X } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { usePermissionBalanceQuery, useApplyPermissionMutation } from '../../hooks/useHRMSQueries';
+import { getISTDateString } from '../../utils/istDate';
 import { MasterModal } from '../common/MasterModal';
 
 const REASON_TEMPLATES = [
@@ -16,7 +17,7 @@ export const ApplyPermissionModal: React.FC = () => {
   const { modalState, setModalState, showToast } = useHRMS();
   const isOpen = modalState.applyPermission;
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = getISTDateString();
   const [type, setType] = useState<'late_coming' | 'early_going'>('late_coming');
   const [date, setDate] = useState<string>(todayStr);
   const [durationMinutes, setDurationMinutes] = useState<number>(60);

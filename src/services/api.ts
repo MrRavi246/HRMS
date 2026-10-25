@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem, AttendancePermissionItem, PermissionBalanceResponse, MissedPunchOutRecord } from '../types/hrms';
+import { getISTDateString } from '../utils/istDate';
 
 // Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
 export const API_BASE_URL =
@@ -1540,7 +1541,7 @@ export const exportService = {
 
   downloadTallyXml(records: any[], month?: string, year?: number): void {
     const cycle = `${month || 'Current'}_${year || new Date().getFullYear()}`;
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = getISTDateString();
 
     let totalGross = 0;
     let totalNet = 0;
@@ -1624,7 +1625,7 @@ export const exportService = {
 
   downloadZohoBooksCsv(records: any[], month?: string, year?: number): void {
     const cycle = `${month || 'Current'}_${year || new Date().getFullYear()}`;
-    const today = new Date().toISOString().split('T')[0];
+    const today = getISTDateString();
     
     let totalGross = 0;
     let totalNet = 0;
@@ -2148,6 +2149,7 @@ export interface ManagerDashboardOverview {
   generatedAt: string;
   scope: 'team';
   department: string | null;
+  workforce?: any;
   team: {
     size: number;
     present: number;

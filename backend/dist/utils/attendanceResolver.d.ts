@@ -1,0 +1,167 @@
+export declare const LATE_GRACE_MINUTES: number;
+export interface ShiftInfoResolved {
+    name: string;
+    inTime: string;
+    outTime: string;
+    inMinutes: number;
+    outMinutes: number;
+    isResolved: boolean;
+}
+/**
+ * Formats a Date or string into YYYY-MM-DD in Asia/Kolkata timezone
+ */
+export declare function getISTDateString(date?: Date | string): string;
+/**
+ * Formats a Date or string into 12-hour "hh:mm AM/PM" in Asia/Kolkata timezone
+ */
+export declare function getISTTimeString(date?: Date | string): string;
+/**
+ * Returns total minutes from midnight in Asia/Kolkata timezone
+ */
+export declare function getISTMinutes(date?: Date | string): number;
+/**
+ * Normalizes any Date or string to UTC midnight representing the IST calendar day
+ */
+export declare function getISTDate(date?: Date | string): Date;
+/**
+ * Parses tolerant time formats ("09:30 AM", "9:30 am", "18:30", "9:30") to minutes from midnight
+ */
+export declare function parseTimeToMinutes(timeStr?: string | null): number | null;
+/**
+ * Resolves shift details from shift relation or legacy shift string.
+ * Handles both time-range strings like "General Shift (09:30 AM - 06:30 PM)"
+ * and name-only references.
+ */
+export declare function resolveEmployeeShift(shiftEntity?: {
+    name?: string | null;
+    inTime?: string | null;
+    outTime?: string | null;
+    workingHours?: string | null;
+} | null, legacyShiftString?: string | null): ShiftInfoResolved;
+/**
+ * Checks whether a holiday applies to a specific employee.
+ * Accepts branchId null, branchName in (All, All Branches, empty) and branch name matches (trim, case-insensitive).
+ */
+export declare function isHolidayForEmployee(holiday: {
+    branchId?: string | null;
+    branchName?: string | null;
+} | null | undefined, employee: {
+    branch?: string | null;
+    branchId?: string | null;
+}): boolean;
+/**
+ * Computes an employee's daily wage for payroll projections (grossSalary / 30)
+ */
+export declare function getEmployeeDailyWage(emp: {
+    designation?: string | null;
+    salaryStructure?: {
+        grossSalary?: number | null;
+    } | null;
+}): number;
+export type ResolvedAttendanceStatus = 'present' | 'late' | 'half_day' | 'on_leave' | 'outdoor_duty' | 'holiday' | 'weekly_off' | 'absent' | 'not_punched' | 'upcoming' | 'not_employed';
+export interface ResolveDayStatusInput {
+    employee: any;
+    date: Date | string;
+    realRow?: {
+        id?: string;
+        punchIn?: string | null;
+        punchOut?: string | null;
+        status?: string | null;
+        location?: string | null;
+        regularizationStatus?: string | null;
+        regularizationReason?: string | null;
+        workingHours?: string | null;
+        [key: string]: any;
+    } | null;
+    approvedLeave?: {
+        id?: string;
+        type?: string;
+        reason?: string | null;
+        status?: string;
+        [key: string]: any;
+    } | null;
+    outdoorDuty?: {
+        id?: string;
+        type?: string;
+        reason?: string | null;
+        [key: string]: any;
+    } | null;
+    holiday?: {
+        id?: string;
+        name?: string;
+        branchId?: string | null;
+        branchName?: string | null;
+        [key: string]: any;
+    } | null;
+    isWeeklyOff?: boolean;
+    now?: Date | string;
+}
+export interface DayStatusResult {
+    status: ResolvedAttendanceStatus;
+    punchIn: string | null;
+    punchOut: string | null;
+    workingHours: string;
+    workedOnOffDay: boolean;
+    rowId?: string;
+    source?: string;
+    location?: string | null;
+    leaveType?: string;
+    leaveReason?: string;
+    holidayName?: string;
+    isEmployed: boolean;
+    missedPunchOut?: boolean;
+}
+/**
+ * Shared pure resolver with precedence:
+ * real punch row > approved leave / Outdoor Duty > holiday > weekly off > (past date: absent; today: not punched yet).
+ * Weekly off and holidays for days without a stored row are computed VIRTUALLY at read time, not written.
+ */
+export declare function resolveDayStatus(input: ResolveDayStatusInput): DayStatusResult;
+export interface AttendanceSnapshot {
+    date: string;
+    asOf: string;
+    expected: number;
+    present: number;
+    late: number;
+    halfDay: number;
+    onLeave: number;
+    outdoorDuty: number;
+    holiday: number;
+    weeklyOff: number;
+    notPunched: {
+        yetToStart: number;
+        pastShiftStart: number;
+    };
+    noShiftAssigned: number;
+    dailyWorkingPayroll: number;
+    dailyWorkingPayrollFormatted: string;
+    totalDailyPayrollBudget: number;
+    totalDailyPayrollBudgetFormatted: string;
+    totalEmployees: number;
+    presentCount: number;
+    lateCount: number;
+    halfDayCount: number;
+    absentCount: number;
+    onLeaveCount: number;
+    outdoorDutyCount: number;
+    holidayCount: number;
+    weeklyOffCount: number;
+    workingEmployeesCount: number;
+    pendingRegularizations?: number;
+}
+export interface ComputeSnapshotInput {
+    companyId?: string;
+    employees: any[];
+    rowsForDate: any[];
+    leaves?: any[];
+    outdoorDuty?: any[];
+    holidays?: any[];
+    weeklyOff?: boolean | ((emp: any, dateStr: string) => boolean);
+    nowIst?: Date | string;
+    pendingRegularizations?: number;
+}
+/**
+ * Shared shift-aware snapshot generator with an injectable clock.
+ * Used by GET /attendance/stats, /dashboard/overview, /dashboard/manager and socket broadcast.
+ */
+export declare function computeAttendanceSnapshot(input: ComputeSnapshotInput): AttendanceSnapshot;

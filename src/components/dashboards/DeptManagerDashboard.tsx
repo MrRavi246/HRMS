@@ -33,12 +33,14 @@ import {
 import {
   useEmployeesQuery,
   useAttendanceQuery,
+  useManagerDashboardQuery,
   useLeaveRequestsQuery,
   useTasksQuery,
   useExpenseClaimsQuery,
 } from '../../hooks/useHRMSQueries';
 import { getEmployeesUnderManager, normalizeDeptName } from '../../utils/employeeScoping';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { useISTDate } from '../../utils/istDate';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { Avatar } from '../common/Avatar';
 
@@ -79,16 +81,23 @@ export const DeptManagerDashboard: React.FC = () => {
     viewEmployeeDetail,
   } = useHRMS();
 
-  // Dynamic Backend Queries
+  const todayStr = useISTDate();
+  const department = currentUser?.department;
+
+  // Dynamic Backend Queries (Scoped to Department / Today)
   const { data: dbEmployees = [] } = useEmployeesQuery();
-  const { data: dbAttendance = [] } = useAttendanceQuery();
+  const { data: managerData, isLoading: isLoadingManager, error: managerError } = useManagerDashboardQuery(department, true, todayStr);
+  const { data: dbTodayAttendance = [] } = useAttendanceQuery({
+    startDate: todayStr,
+    endDate: todayStr,
+    department,
+  });
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbTasks = [] } = useTasksQuery();
   const { data: dbExpenses = [] } = useExpenseClaimsQuery();
 
   // Consolidate with Context
   const employeesList = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
-  const attendanceList = dbAttendance.length > 0 ? dbAttendance : contextAttendance;
   const leavesList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
   const tasksList = dbTasks.length > 0 ? dbTasks : contextTasks;
   const expensesList = dbExpenses.length > 0 ? dbExpenses : contextExpenses;
@@ -101,10 +110,10 @@ export const DeptManagerDashboard: React.FC = () => {
     return getEmployeesUnderManager(employeesList, currentUser);
   }, [employeesList, currentUser]);
 
-  // Squad Metrics dynamically calculated from backend attendance logs and approved leaves
+  // Squad Metrics dynamically calculated from backend snapshot and approved leaves
   const squadMetrics = useMemo(() => {
-    return calculateDailyWorkforceMetrics(squadEmployees, attendanceList, null, leavesList);
-  }, [squadEmployees, attendanceList, leavesList]);
+    return calculateDailyWorkforceMetrics(squadEmployees, dbTodayAttendance, managerData?.workforce, leavesList);
+  }, [squadEmployees, dbTodayAttendance, managerData?.workforce, leavesList]);
 
   // Map squad attendance dynamically from real backend logs & approved leaves
   const squadAttendance = useMemo(() => {
@@ -129,7 +138,7 @@ export const DeptManagerDashboard: React.FC = () => {
       if (bItem) {
         const isOD =
           Boolean((bItem.location || '').toLowerCase().includes('outdoor') ||
-          (bItem.regularizationReason || '').toLowerCase().includes('outdoor duty'));
+          (bItem.leaveReason || '').toLowerCase().includes('outdoor duty'));
 
         if (isOD) {
           status = 'In Office';
@@ -141,14 +150,14 @@ export const DeptManagerDashboard: React.FC = () => {
           statusKey = 'leave';
         } else if (bItem.status === 'late') {
           status = 'Late Arrival';
-          checkIn = bItem.punchIn || '09:45 AM';
+          checkIn = bItem.punchIn || '--:--';
           statusKey = 'late';
-        } else if (bItem.status === 'present') {
+        } else if (bItem.status === 'present' || bItem.status === 'half_day') {
           const isRemote =
             bItem.location?.toLowerCase().includes('remote') ||
             bItem.location?.toLowerCase().includes('wfh');
           status = isRemote ? 'Remote WFH' : 'In Office';
-          checkIn = bItem.punchIn || '09:30 AM';
+          checkIn = bItem.punchIn || '--:--';
           statusKey = isRemote ? 'remote' : 'present';
         } else {
           status = 'Absent';
@@ -440,6 +449,8 @@ export const DeptManagerDashboard: React.FC = () => {
       {/* SQUAD LIVE DAILY ATTENDANCE & THAT DAY PAYROLL (100% Dynamic) */}
       <DailyWorkforcePayrollCards
         metrics={squadMetrics}
+        isLoading={isLoadingManager}
+        error={managerError}
         scopeTitle={`${currentUser.department || 'Department'} Squad Daily Attendance & That Day Payroll`}
         onViewEmployeeDetail={viewEmployeeDetail}
         onNavigateTab={setActiveTab}

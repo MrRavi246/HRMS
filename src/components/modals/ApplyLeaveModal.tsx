@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Calendar, ShieldCheck, Briefcase, Clock, AlertTriangle } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
+import { getISTDateString } from '../../utils/istDate';
 import { MasterModal } from '../common/MasterModal';
 import {
   Select,
@@ -60,8 +61,8 @@ export const ApplyLeaveModal: React.FC = () => {
     resolver: zodResolver(applyLeaveSchema),
     defaultValues: {
       type: isEmployeeOnProbation ? 'Outdoor Duty' : 'Monthly Leave (1.5 Days/Mo)',
-      startDate: new Date().toISOString().split('T')[0],
-      endDate: new Date().toISOString().split('T')[0],
+      startDate: getISTDateString(),
+      endDate: getISTDateString(),
       days: 1,
       reason: '',
     },
