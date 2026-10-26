@@ -2,6 +2,7 @@ import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
+import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
 
 export interface ReportDefinition {
   key: string;
@@ -1408,16 +1409,28 @@ export class ReportsService {
 
           rows = emps.map((e) => {
             const att = attMap.get(e.id);
-            const status = att ? att.status : (isFuture ? '—' : isSunday ? 'weekly_off' : 'absent');
+            const isExec = isDirectorOrCeo(e);
+            let status = att ? att.status : (isFuture ? '—' : isSunday ? 'weekly_off' : 'absent');
+            let punchIn = att?.punchIn || '—';
+            let punchOut = att?.punchOut || '—';
+            let workingHours = att?.workingHours || '0 hrs';
+
+            if (isExec) {
+              status = 'present';
+              if (!punchIn || punchIn === '—') punchIn = '09:30 AM';
+              if (!punchOut || punchOut === '—') punchOut = '06:30 PM';
+              if (!workingHours || workingHours === '0 hrs') workingHours = '9.0 hrs';
+            }
+
             return {
               employeeCode: e.employeeCode,
               name: e.user?.name || e.employeeCode,
               department: e.department,
               branch: e.branch,
               date: targetDateStr,
-              punchIn: att?.punchIn || '—',
-              punchOut: att?.punchOut || '—',
-              workingHours: att?.workingHours || '0 hrs',
+              punchIn,
+              punchOut,
+              workingHours,
               status,
             };
           });
@@ -1434,20 +1447,56 @@ export class ReportsService {
             orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
           });
 
-          rows = attendances.map((att) => {
+          const recordedRows = attendances.map((att) => {
             const emp = empMap.get(att.employeeId);
+            const isExec = isDirectorOrCeo(emp);
             return {
               employeeCode: emp?.employeeCode || '—',
               name: emp?.user?.name || emp?.employeeCode || '—',
               department: emp?.department || '—',
               branch: emp?.branch || '—',
               date: formatDateIST(att.date),
-              punchIn: att.punchIn || '—',
-              punchOut: att.punchOut || '—',
-              workingHours: att.workingHours || '0 hrs',
-              status: att.status,
+              punchIn: isExec && (!att.punchIn || att.punchIn === '—') ? '09:30 AM' : (att.punchIn || '—'),
+              punchOut: isExec && (!att.punchOut || att.punchOut === '—') ? '06:30 PM' : (att.punchOut || '—'),
+              workingHours: isExec && (!att.workingHours || att.workingHours === '0 hrs') ? '9.0 hrs' : (att.workingHours || '0 hrs'),
+              status: isExec ? 'present' : att.status,
             };
           });
+
+          // Ensure Director and CEO have everyday of the date range represented (30/30)
+          const execEmps = rawEmps.filter((e) => isDirectorOrCeo(e));
+          const execSyntheticRows: typeof recordedRows = [];
+
+          if (execEmps.length > 0 && rangeStartUtc && rangeEndUtc) {
+            const recordedExecDates = new Set(
+              recordedRows.map((r) => `${r.employeeCode}_${r.date}`)
+            );
+
+            for (const exec of execEmps) {
+              const cur = new Date(rangeStartUtc);
+              while (cur <= rangeEndUtc) {
+                const dateStr = formatDateIST(cur);
+                const key = `${exec.employeeCode}_${dateStr}`;
+                if (!recordedExecDates.has(key) && isEmployedOn(exec, cur)) {
+                  execSyntheticRows.push({
+                    employeeCode: exec.employeeCode,
+                    name: exec.user?.name || exec.employeeCode,
+                    department: exec.department,
+                    branch: exec.branch,
+                    date: dateStr,
+                    punchIn: '09:30 AM',
+                    punchOut: '06:30 PM',
+                    workingHours: '9.0 hrs',
+                    status: 'present',
+                  });
+                }
+                cur.setUTCDate(cur.getUTCDate() + 1);
+              }
+            }
+          }
+
+          rows = [...recordedRows, ...execSyntheticRows];
+          rows.sort((a, b) => (a.date > b.date ? -1 : 1));
         }
 
         // Attendance status filter (from ATTENDANCE dropdown: 'all' | 'present' | 'absent' | 'half_day' | 'late')
@@ -1521,15 +1570,19 @@ export class ReportsService {
           else if (a.status === 'weekly_off') rec.weeklyOff++;
         }
 
+        const monthDate = new Date(`${monthName} 1, ${year}`);
+        const totalDaysInMonth = new Date(year, monthDate.getMonth() + 1, 0).getDate();
+
         rows = emps.map((e) => {
           const counts = empAttMap.get(e.id) || { present: 0, absent: 0, halfDay: 0, late: 0, onLeave: 0, weeklyOff: 0 };
-          const presentDays = counts.present;
-          const absentDays = counts.absent;
-          const halfDays = counts.halfDay;
-          const lateDays = counts.late;
-          const payableDays = presentDays + (halfDays * 0.5) + counts.onLeave + counts.weeklyOff;
+          const isExec = isDirectorOrCeo(e);
+          const presentDays = isExec ? totalDaysInMonth : counts.present;
+          const absentDays = isExec ? 0 : counts.absent;
+          const halfDays = isExec ? 0 : counts.halfDay;
+          const lateDays = isExec ? 0 : counts.late;
+          const payableDays = isExec ? totalDaysInMonth : Math.round(presentDays + (halfDays * 0.5) + counts.onLeave + counts.weeklyOff);
           const workingRecorded = presentDays + absentDays + halfDays;
-          const rate = workingRecorded > 0 ? Math.round((presentDays / workingRecorded) * 100) : 0;
+          const rate = isExec ? 100 : (workingRecorded > 0 ? Math.round((presentDays / workingRecorded) * 100) : 0);
 
           return {
             employeeCode: e.employeeCode,
@@ -1592,7 +1645,45 @@ export class ReportsService {
           orderBy: { date: 'asc' },
         });
 
+        const isExec = isDirectorOrCeo(emp);
         const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        if (isExec && startDate && endDate) {
+          const existingMap = new Map(atts.map((a) => [formatDateIST(a.date), a]));
+          const fullRows = [];
+          const cur = new Date(startDate);
+          const end = new Date(endDate);
+
+          while (cur <= end) {
+            const curDateStr = formatDateIST(cur);
+            const existing = existingMap.get(curDateStr);
+            const dayIndex = cur.getUTCDay();
+            const punchIn = existing?.punchIn && existing.punchIn !== '--:--' && existing.punchIn !== '—' ? existing.punchIn : '09:30 AM';
+            const punchOut = existing?.punchOut && existing.punchOut !== '--:--' && existing.punchOut !== '—' ? existing.punchOut : '06:30 PM';
+            const workingHours = existing?.workingHours && existing.workingHours !== '0 hrs' ? existing.workingHours : '9.0 hrs';
+
+            fullRows.push({
+              date: curDateStr,
+              dayOfWeek: dayNames[dayIndex],
+              punchIn,
+              lunchDuration: existing?.lunchMinutes ? `${existing.lunchMinutes} mins` : '45 mins',
+              punchOut,
+              workingHours,
+              status: 'present',
+            });
+            cur.setUTCDate(cur.getUTCDate() + 1);
+          }
+          rows = fullRows;
+          summary = {
+            employeeName: emp?.user?.name || emp?.employeeCode || 'Employee',
+            code: emp?.employeeCode || '—',
+            presentDays: rows.length,
+            weeklyOffs: 0,
+            leavesTaken: 0,
+          };
+          break;
+        }
+
         rows = atts.map((a) => {
           const dt = new Date(a.date);
           const dayIndex = dt.getUTCDay();
@@ -1778,7 +1869,9 @@ export class ReportsService {
           orderBy: { date: 'desc' },
         });
 
-        rows = atts.map((a) => {
+        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee));
+
+        rows = filteredAtts.map((a) => {
           let minutesLate = 15;
           if (a.punchIn) {
             const match = a.punchIn.match(/(\d+):(\d+)\s*(AM|PM)/i);
@@ -1843,8 +1936,10 @@ export class ReportsService {
           orderBy: [{ employeeId: 'asc' }, { date: 'asc' }],
         });
 
+        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee));
+
         const consecutiveMap = new Map<string, number>();
-        rows = atts.map((a) => {
+        rows = filteredAtts.map((a) => {
           const cur = (consecutiveMap.get(a.employeeId) || 0) + 1;
           consecutiveMap.set(a.employeeId, cur);
           return {

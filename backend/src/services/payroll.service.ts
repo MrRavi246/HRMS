@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { LoanService } from './loan.service.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
+import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
 
 export interface GeneratePayrollParams {
   month: string; // e.g. "September" or "September 2026"
@@ -202,7 +203,7 @@ export class PayrollService {
         ],
       },
       include: {
-        user: { select: { name: true, email: true } },
+        user: { select: { name: true, email: true, role: true } },
         lifecycleEvents: true,
       },
     });
@@ -474,10 +475,17 @@ export class PayrollService {
         let payableDays = totalDaysInMonth;
         let unpaidDays = 0;
 
+        const isExec = isDirectorOrCeo(emp);
         const isFutureCycle = (year > new Date().getFullYear()) ||
           (year === new Date().getFullYear() && monthIdx > new Date().getMonth());
 
-        if (monthAttendances.length > 0 && !isFutureCycle) {
+        if (isExec) {
+          payableDays = totalDaysInMonth;
+          unpaidDays = 0;
+          presentDays = totalDaysInMonth;
+          lateDays = 0;
+          halfDays = 0;
+        } else if (monthAttendances.length > 0 && !isFutureCycle) {
           const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableSundays - latePenaltyDays;
           payableDays = Math.max(0, Math.min(scheduledEmploymentDays, Math.round(dutyCredits * 10) / 10));
           unpaidDays = Math.max(0, Math.round((scheduledEmploymentDays - payableDays) * 10) / 10);
@@ -491,11 +499,11 @@ export class PayrollService {
 
         const perDayWage = structure.grossSalary / totalDaysInMonth;
         // Non-employment unworked days proration for mid-month joiners & exits
-        const unworkedNonEmployedDays = totalDaysInMonth - scheduledEmploymentDays;
-        const nonEmploymentDeduction = Math.round(perDayWage * unworkedNonEmployedDays);
-        const absenceLopDeduction = Math.round(perDayWage * unpaidDays);
-        const totalLopDeduction = absenceLopDeduction + nonEmploymentDeduction;
-        const totalUnpaidDays = Math.round((unpaidDays + unworkedNonEmployedDays) * 10) / 10;
+        const unworkedNonEmployedDays = isExec ? 0 : totalDaysInMonth - scheduledEmploymentDays;
+        const nonEmploymentDeduction = isExec ? 0 : Math.round(perDayWage * unworkedNonEmployedDays);
+        const absenceLopDeduction = isExec ? 0 : Math.round(perDayWage * unpaidDays);
+        const totalLopDeduction = isExec ? 0 : (absenceLopDeduction + nonEmploymentDeduction);
+        const totalUnpaidDays = isExec ? 0 : Math.round((unpaidDays + unworkedNonEmployedDays) * 10) / 10;
 
         // Earnings
         const basicSalary = structure.basicSalary;
@@ -583,7 +591,9 @@ export class PayrollService {
         const formatISTDate = (d: Date) =>
           d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
-        if (empWindow.isExitMonth && empWindow.isJoinMonth && exitDateObj && joinDateObj) {
+        if (isExec) {
+          remarks = `Executive Leadership Full Attendance (${totalDaysInMonth}/${totalDaysInMonth} Days Verified).`;
+        } else if (empWindow.isExitMonth && empWindow.isJoinMonth && exitDateObj && joinDateObj) {
           remarks = `Joined on ${formatISTDate(joinDateObj)}, exited on ${formatISTDate(exitDateObj)}: salary prorated for ${payableDays} of ${totalDaysInMonth} days.`;
         } else if (empWindow.isExitMonth && exitDateObj) {
           remarks = `Exited on ${formatISTDate(exitDateObj)}: salary prorated for ${payableDays} of ${totalDaysInMonth} days.`;

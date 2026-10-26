@@ -58,6 +58,22 @@ export declare function getEmployeeDailyWage(emp: {
         grossSalary?: number | null;
     } | null;
 }): number;
+/**
+ * Checks if employee holds an Executive leadership role (Director, Managing Director, CEO, Management HOD, Super Admin)
+ * who must be marked Present by default everyday of the month (30/30).
+ */
+export declare function isDirectorOrCeo(emp?: {
+    designation?: string | null;
+    department?: string | null;
+    employeeCode?: string | null;
+    code?: string | null;
+    role?: string | null;
+    user?: {
+        role?: string | null;
+        name?: string | null;
+    } | null;
+    [key: string]: any;
+} | null): boolean;
 export type ResolvedAttendanceStatus = 'present' | 'late' | 'half_day' | 'on_leave' | 'outdoor_duty' | 'holiday' | 'weekly_off' | 'absent' | 'not_punched' | 'upcoming' | 'not_employed';
 export interface ResolveDayStatusInput {
     employee: any;

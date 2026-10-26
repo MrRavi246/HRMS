@@ -9,6 +9,7 @@ import {
   resolveDayStatus,
   computeAttendanceSnapshot,
   isHolidayForEmployee,
+  isDirectorOrCeo,
 } from '../utils/attendanceResolver.js';
 
 export interface AttendancePunchSession {
@@ -857,22 +858,37 @@ export class AttendanceService {
       companyTotalWeb += webCount;
       companyTotalMinutes += empMinutes;
 
+      const isExec = isDirectorOrCeo(emp);
+      if (isExec) {
+        presentCount = totalDaysInMonth;
+        absentCount = 0;
+        lateCount = 0;
+        halfDayCount = 0;
+        if (empMinutes === 0) {
+          empMinutes = totalDaysInMonth * 9 * 60;
+        }
+      }
+
       const workingHoursStr = `${Math.floor(empMinutes / 60)}h ${(empMinutes % 60).toString().padStart(2, '0')}m`;
-      const workingDays = presentCount + lateCount + (halfDayCount * 0.5);
+      const workingDays = isExec ? totalDaysInMonth : presentCount + lateCount + (halfDayCount * 0.5);
 
       // Statutory Indian payroll duty credits
       const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount;
       const isPastCycle = targetYear < new Date().getFullYear() ||
         (targetYear === new Date().getFullYear() && monthIdx < new Date().getMonth());
 
-      const payableDays = isPastCycle || !exitInfo.isActive
+      const payableDays = isExec
+        ? totalDaysInMonth
+        : isPastCycle || !exitInfo.isActive
         ? Math.max(0, Math.min(30, Math.round(dutyCredits)))
         : Math.max(0, Math.min(30, 30 - absentCount));
 
       const pastWorkdaysInMonth = calendarDays.filter(
         (c) => !c.isWeeklyOff && c.date <= todayISTStr && isEmployedOn(exitInfo, c.date)
       ).length;
-      const attendanceRate = pastWorkdaysInMonth > 0
+      const attendanceRate = isExec
+        ? 100
+        : pastWorkdaysInMonth > 0
         ? Math.min(100, Math.round(((workingDays + leaveDaysCount) / pastWorkdaysInMonth) * 100))
         : 100;
 

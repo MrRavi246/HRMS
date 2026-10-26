@@ -220,6 +220,38 @@ export function getEmployeeDailyWage(emp: { designation?: string | null; salaryS
   return Math.round(gross / 30);
 }
 
+/**
+ * Checks if employee holds an Executive leadership role (Director, Managing Director, CEO, Management HOD, Super Admin)
+ * who must be marked Present by default everyday of the month (30/30).
+ */
+export function isDirectorOrCeo(emp?: {
+  designation?: string | null;
+  department?: string | null;
+  employeeCode?: string | null;
+  code?: string | null;
+  role?: string | null;
+  user?: { role?: string | null; name?: string | null } | null;
+  [key: string]: any;
+} | null): boolean {
+  if (!emp) return false;
+  const des = (emp.designation || '').toUpperCase();
+  const dept = (emp.department || '').toUpperCase();
+  const code = (emp.employeeCode || emp.code || '').toUpperCase();
+  const role = (emp.role || emp.user?.role || '').toLowerCase();
+
+  return (
+    des.includes('DIRECTOR') ||
+    des.includes('CEO') ||
+    des.includes('CHIEF EXECUTIVE') ||
+    des.includes('MANAGING DIRECTOR') ||
+    des.includes('EXECUTIVE DIRECTOR') ||
+    code.startsWith('DIR-') ||
+    code === '1001' ||
+    dept === 'MANAGEMENT' ||
+    role === 'super_admin'
+  );
+}
+
 export type ResolvedAttendanceStatus =
   | 'present'
   | 'late'
@@ -308,6 +340,33 @@ export function resolveDayStatus(input: ResolveDayStatusInput): DayStatusResult 
       workingHours: '0 hrs',
       workedOnOffDay: false,
       isEmployed: false,
+    };
+  }
+
+  // Executive Leadership (Director & CEO): must be present by default everyday of the month 30/30
+  if (isDirectorOrCeo(employee)) {
+    const hasRealPunchIn = Boolean(
+      realRow &&
+      realRow.punchIn &&
+      typeof realRow.punchIn === 'string' &&
+      realRow.punchIn.trim() !== '' &&
+      realRow.punchIn.trim() !== '--:--'
+    );
+    const punchIn = hasRealPunchIn && realRow?.punchIn ? realRow.punchIn : '09:30 AM';
+    const punchOut = realRow?.punchOut && realRow.punchOut !== '--:--' ? realRow.punchOut : '06:30 PM';
+    const workingHours = realRow?.workingHours && realRow.workingHours !== '0 hrs' ? realRow.workingHours : '9.0 hrs';
+
+    return {
+      status: 'present',
+      punchIn,
+      punchOut,
+      workingHours,
+      workedOnOffDay: false,
+      rowId: realRow?.id,
+      source: realRow?.source || 'web',
+      location: realRow?.location || 'Corporate HQ',
+      isEmployed: true,
+      missedPunchOut: false,
     };
   }
 

@@ -89,7 +89,7 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
-        source: "biometric" | "mobile" | "web";
+        source: "web" | "biometric" | "mobile";
         sourceLabel: string;
         sourceDetails: {
             deviceId: string | null;
