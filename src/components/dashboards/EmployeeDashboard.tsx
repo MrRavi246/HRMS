@@ -1369,7 +1369,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                           <span className="font-bold">{loan.loanType || 'Loan'}</span>
                           <span className="font-mono font-bold">₹{Number(loan.amount).toLocaleString('en-IN')}</span>
                         </div>
-                        <p className="text-[11px] text-slate-500">EMI: ₹{Number(loan.emiAmount || 5000).toLocaleString('en-IN')} / mo</p>
+                        <p className="text-[11px] text-slate-500">EMI: ₹{Number(loan.monthlyEmi || loan.emiAmount || 0).toLocaleString('en-IN')} / mo</p>
                       </div>
                     ))}
                   </div>

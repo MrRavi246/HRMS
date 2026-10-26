@@ -10,11 +10,34 @@ export class LoanController {
       const targetEmp = req.user?.role === 'employee' ? req.user?.employee?.id : (req.query.employeeId as string);
       const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
       const status = req.query.status as string;
+      const loanType = req.query.loanType as string;
+      const search = req.query.search as string;
 
-      const loans = await LoanService.getLoans(companyId, { employeeId, status });
+      const loans = await LoanService.getLoans(companyId, { employeeId, status, loanType, search });
       return sendSuccess(res, loans, 'Loans and advances retrieved successfully');
     } catch (error: any) {
       return sendSuccess(res, [], 'No loans available');
+    }
+  }
+
+  static async getLoanById(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const loanId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const loan = await LoanService.getLoanById(companyId, loanId);
+
+      if (!loan) {
+        return sendError(res, 'Loan record not found', 404);
+      }
+
+      // Employees can only view their own loans
+      if (req.user!.role === 'employee' && loan.employeeId !== req.user!.employee?.id) {
+        return sendError(res, 'Access denied', 403);
+      }
+
+      return sendSuccess(res, loan, 'Loan details retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch loan details', 500, error.message);
     }
   }
 
@@ -24,14 +47,16 @@ export class LoanController {
 
       // Requirement: Employee cannot apply for loan directly, only HR/Admin can issue loans to employees
       if (req.user!.role === 'employee') {
-        return sendError(res, 'Employees are not authorized to apply for loans. Loans can only be sanctioned and issued by HR / Administrators.', 403);
+        return sendError(res, 'Employees are not authorized to apply for loans directly. Loans must be sanctioned and issued by HR / Administrators.', 403);
       }
 
-      const employeeId = req.body.employeeId || req.user!.employee?.id;
+      const rawEmp = req.body.employeeId || req.user!.employee?.id;
 
-      if (!employeeId) {
+      if (!rawEmp) {
         return sendError(res, 'Employee ID is required to issue a loan', 400);
       }
+
+      const employeeId = (await resolveEmployeeId(companyId, rawEmp)) || rawEmp;
 
       const loan = await LoanService.applyLoan(companyId, {
         employeeId,
@@ -41,12 +66,16 @@ export class LoanController {
         monthlyEmi: req.body.monthlyEmi !== undefined ? Number(req.body.monthlyEmi) : undefined,
         status: req.body.status || 'active',
         reason: req.body.reason,
+        disbursedDate: req.body.disbursedDate,
       });
 
       return sendSuccess(res, loan, 'Loan issued and activated successfully for employee', 201);
     } catch (error: any) {
       if (error.message === 'ACTIVE_LOAN_EXISTS') {
         return sendError(res, 'Employee already has an active running loan with outstanding balance', 400);
+      }
+      if (error.message === 'EMPLOYEE_NOT_FOUND') {
+        return sendError(res, 'Selected employee could not be found in current organization', 404);
       }
       return sendError(res, 'Failed to issue loan', 500, error.message);
     }
@@ -75,7 +104,7 @@ export class LoanController {
       const loanId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const { status } = req.body;
 
-      if (!['active', 'rejected', 'completed'].includes(status)) {
+      if (!['active', 'rejected', 'completed', 'pending'].includes(status)) {
         return sendError(res, 'Invalid loan status', 400);
       }
 
@@ -83,6 +112,35 @@ export class LoanController {
       return sendSuccess(res, loan, `Loan marked as ${status}`);
     } catch (error: any) {
       return sendError(res, 'Failed to update loan status', 500, error.message);
+    }
+  }
+
+  static async deleteLoan(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const loanId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      await LoanService.deleteLoan(companyId, loanId);
+      return sendSuccess(res, { deleted: true }, 'Loan record cancelled and deleted successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to delete loan', 500, error.message);
+    }
+  }
+
+  static async manualRepayment(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const loanId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { amount, note } = req.body;
+
+      if (!amount || Number(amount) <= 0) {
+        return sendError(res, 'A valid repayment amount greater than 0 is required', 400);
+      }
+
+      const result = await LoanService.recordManualRepayment(companyId, loanId, Number(amount), note);
+      return sendSuccess(res, result, 'Repayment recorded and balance updated successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to record loan repayment', 500, error.message);
     }
   }
 

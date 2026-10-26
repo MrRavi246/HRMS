@@ -311,7 +311,12 @@ export class PayrollService {
             }
         }
         const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
-        const loanMap = new Map(activeLoans.map((l) => [l.employeeId, l]));
+        const loansByEmp = new Map();
+        for (const l of activeLoans) {
+            if (!loansByEmp.has(l.employeeId))
+                loansByEmp.set(l.employeeId, []);
+            loansByEmp.get(l.employeeId).push(l);
+        }
         const loanRepaymentMap = new Map(monthRepayments.map((r) => [r.loanId, r]));
         const payslipMap = new Map(existingPayslips.map((p) => [p.employeeId, p]));
         // Group attendances and leaves by employeeId
@@ -512,18 +517,26 @@ export class PayrollService {
                         gratuity = Math.round(basicSalary * gratuityRate);
                     }
                 }
-                // Active Loan EMI (capped at available disposable earnings)
+                // Active Loan & Advance EMI Deductions (capped at available disposable earnings)
                 let loanEmi = 0;
-                const activeLoan = loanMap.get(emp.id);
-                const existingRepayment = activeLoan ? loanRepaymentMap.get(activeLoan.id) : null;
+                const empActiveLoans = loansByEmp.get(emp.id) || [];
                 const statutoryDeductionsTotal = pf + esic + pt + tds + totalLopDeduction;
-                const maxAvailableForLoan = Math.max(0, totalEarnings - statutoryDeductionsTotal);
-                if (existingRepayment) {
-                    // If a repayment was already recorded in this month, preserve the exact recorded EMI amount
-                    loanEmi = existingRepayment.amount;
-                }
-                else if (activeLoan && activeLoan.balanceAmount > 0) {
-                    loanEmi = Math.min(activeLoan.monthlyEmi, activeLoan.balanceAmount, maxAvailableForLoan);
+                let remainingDisposable = Math.max(0, totalEarnings - statutoryDeductionsTotal);
+                const plannedLoanDeductions = [];
+                for (const l of empActiveLoans) {
+                    const existingRepayment = loanRepaymentMap.get(l.id);
+                    if (existingRepayment) {
+                        // If repayment was already recorded in this cycle, preserve it
+                        loanEmi += existingRepayment.amount;
+                        remainingDisposable = Math.max(0, remainingDisposable - existingRepayment.amount);
+                        plannedLoanDeductions.push({ loan: l, emi: existingRepayment.amount });
+                    }
+                    else if (l.balanceAmount > 0 && remainingDisposable > 0) {
+                        const emiToCut = Math.min(l.monthlyEmi, l.balanceAmount, remainingDisposable);
+                        loanEmi += emiToCut;
+                        remainingDisposable = Math.max(0, remainingDisposable - emiToCut);
+                        plannedLoanDeductions.push({ loan: l, emi: emiToCut });
+                    }
                 }
                 // Festive Bonus / Voluntary Savings Fund
                 let diwaliBonusDeduction = 0;
@@ -603,31 +616,34 @@ export class PayrollService {
                         data: payslipData,
                     });
                 }
-                // Idempotent Loan Repayment deduction (prevent duplicate deductions on re-run)
-                if (loanEmi > 0 && activeLoan) {
+                // Idempotent Loan Repayment deductions (prevent duplicate deductions on re-run)
+                for (const plan of plannedLoanDeductions) {
+                    if (plan.emi <= 0)
+                        continue;
+                    const l = plan.loan;
                     const existingRepayment = await tx.loanRepayment.findFirst({
                         where: {
-                            loanId: activeLoan.id,
+                            loanId: l.id,
                             deductedMonth: formattedMonth,
                         },
                     });
                     if (!existingRepayment) {
                         await tx.loanRepayment.create({
                             data: {
-                                loanId: activeLoan.id,
+                                loanId: l.id,
                                 payslipId: payslip.id,
-                                amount: loanEmi,
+                                amount: plan.emi,
                                 deductedMonth: formattedMonth,
                             },
                         });
-                        const newBalance = Math.max(0, activeLoan.balanceAmount - loanEmi);
-                        const newPaidMonths = activeLoan.paidMonths + 1;
+                        const newBalance = Math.max(0, l.balanceAmount - plan.emi);
+                        const newPaidMonths = l.paidMonths + 1;
                         const newStatus = newBalance === 0 ? 'completed' : 'active';
                         await tx.loan.update({
-                            where: { id: activeLoan.id },
+                            where: { id: l.id },
                             data: {
                                 balanceAmount: newBalance,
-                                totalPaid: activeLoan.totalPaid + loanEmi,
+                                totalPaid: l.totalPaid + plan.emi,
                                 paidMonths: newPaidMonths,
                                 status: newStatus,
                             },
@@ -635,8 +651,8 @@ export class PayrollService {
                         loanDeductionsProcessed.push({
                             employeeName: emp.user.name,
                             employeeCode: emp.employeeCode,
-                            loanId: activeLoan.id,
-                            deductedEmi: loanEmi,
+                            loanId: l.id,
+                            deductedEmi: plan.emi,
                             remainingBalance: newBalance,
                         });
                     }

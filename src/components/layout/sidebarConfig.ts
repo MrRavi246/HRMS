@@ -23,6 +23,7 @@ import {
   ScanFace,
   BarChart3,
   ScrollText,
+  Coins,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -169,6 +170,13 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         shortLabel: 'Salary Processing',
         icon: CreditCard,
         roles: ['super_admin', 'hr_manager', 'employee'],
+      },
+      {
+        id: 'loans',
+        label: 'Loans & Advances',
+        shortLabel: 'Loans & Advances',
+        icon: Coins,
+        roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
       },
       {
         id: 'employer_pf',

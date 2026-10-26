@@ -43,6 +43,15 @@ import {
   ArchiveRestore,
   History,
   ChevronDown,
+  ChevronLeft,
+  ChevronsLeft,
+  ChevronsRight,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Copy,
+  Check,
+  TableProperties,
   Grid,
   List,
   ShieldCheck,
@@ -51,6 +60,7 @@ import {
 import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
+import { Avatar } from '../common/Avatar';
 import { MetricCard } from '../common/MetricCard';
 import { reportsService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
@@ -148,6 +158,13 @@ export const ReportsView: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [tableSearch, setTableSearch] = useState<string>('');
 
+  // Table Grid Enhancements State
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(25);
+  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  const [copiedCell, setCopiedCell] = useState<string | null>(null);
+
   // Dynamic default filter state anchored to active calendar period in IST
   const getDefaultReportFilters = () => {
     const today = getISTDateString();
@@ -225,6 +242,8 @@ export const ReportsView: React.FC = () => {
     setActiveReportData(null);
     setReportError(null);
     setTableSearch('');
+    setSortConfig(null);
+    setCurrentPage(1);
   };
 
   const handleExport = async (format: 'xlsx' | 'csv' = 'xlsx', reportKey = activeReportKey) => {
@@ -322,6 +341,91 @@ export const ReportsView: React.FC = () => {
       Object.values(row).some((val) => String(val).toLowerCase().includes(query))
     );
   }, [activeReportData, tableSearch]);
+
+  // Sorted table rows by active column
+  const sortedTableRows = useMemo(() => {
+    if (!sortConfig) return filteredTableRows;
+    return [...filteredTableRows].sort((a, b) => {
+      const aVal = a[sortConfig.key];
+      const bVal = b[sortConfig.key];
+      if (aVal === bVal) return 0;
+      if (aVal === null || aVal === undefined) return 1;
+      if (bVal === null || bVal === undefined) return -1;
+
+      if (typeof aVal === 'number' && typeof bVal === 'number') {
+        return sortConfig.direction === 'asc' ? aVal - bVal : bVal - aVal;
+      }
+
+      const aNum = Number(String(aVal).replace(/[^0-9.-]+/g, ''));
+      const bNum = Number(String(bVal).replace(/[^0-9.-]+/g, ''));
+      if (!isNaN(aNum) && !isNaN(bNum) && String(aVal).match(/\d/) && String(bVal).match(/\d/)) {
+        return sortConfig.direction === 'asc' ? aNum - bNum : bNum - aNum;
+      }
+
+      const aStr = String(aVal).toLowerCase();
+      const bStr = String(bVal).toLowerCase();
+      return sortConfig.direction === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
+    });
+  }, [filteredTableRows, sortConfig]);
+
+  // Paginated table rows
+  const paginatedRows = useMemo(() => {
+    if (pageSize === -1) return sortedTableRows;
+    const start = (currentPage - 1) * pageSize;
+    return sortedTableRows.slice(start, start + pageSize);
+  }, [sortedTableRows, currentPage, pageSize]);
+
+  const totalPages = useMemo(() => {
+    if (pageSize === -1 || pageSize === 0) return 1;
+    return Math.ceil(sortedTableRows.length / pageSize) || 1;
+  }, [sortedTableRows.length, pageSize]);
+
+  // Reset page index on search/filter/report change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tableSearch, sortConfig, pageSize, activeReportKey]);
+
+  // Handle column header click for sorting
+  const handleSort = (key: string) => {
+    setSortConfig((prev) => {
+      if (!prev || prev.key !== key) {
+        return { key, direction: 'asc' };
+      }
+      if (prev.direction === 'asc') {
+        return { key, direction: 'desc' };
+      }
+      return null;
+    });
+  };
+
+  // 1-Click Copy Cell content
+  const handleCopyCell = (text: string, cellId: string) => {
+    if (!text || text === '—') return;
+    navigator.clipboard.writeText(text);
+    setCopiedCell(cellId);
+    showToast(`Copied "${text}" to clipboard`);
+    setTimeout(() => setCopiedCell(null), 2000);
+  };
+
+  // Computed column totals for currency & numeric columns
+  const columnTotals = useMemo(() => {
+    const cols = activeReportData?.definition?.columns;
+    if (!cols || !filteredTableRows.length) return null;
+    const totals: Record<string, number> = {};
+    let hasAnyTotal = false;
+
+    for (const col of cols) {
+      if (col.type === 'currency' || col.type === 'number') {
+        const sum = filteredTableRows.reduce((acc: number, row: any) => {
+          const val = Number(row[col.key]);
+          return acc + (isNaN(val) ? 0 : val);
+        }, 0);
+        totals[col.key] = sum;
+        hasAnyTotal = true;
+      }
+    }
+    return hasAnyTotal ? totals : null;
+  }, [activeReportData, filteredTableRows]);
 
   const activeDef = activeReportData?.definition;
 
@@ -725,67 +829,148 @@ export const ReportsView: React.FC = () => {
           )}
 
           {/* Report Dataset Table Card */}
-          <Card className="overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)]">
-            <div className="p-4 border-b border-slate-100 dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[var(--surface-2)]">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                  Report Dataset
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50 font-mono">
-                  {filteredTableRows.length} {filteredTableRows.length === 1 ? 'Row' : 'Rows'}
-                </span>
-                {tableSearch.trim() && (
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    (filtered from {activeReportData?.data?.length || 0})
-                  </span>
-                )}
+          <Card className="overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs rounded-2xl">
+            {/* Table Toolbar */}
+            <div className="p-4 border-b border-slate-200/80 dark:border-[var(--color-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-gradient-to-r from-slate-50/80 via-white to-slate-50/80 dark:from-[var(--surface-2)]/80 dark:via-[var(--surface-1)] dark:to-[var(--surface-2)]/80">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold border border-indigo-100/60 dark:border-indigo-900/50">
+                  <TableProperties className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {activeDef.title} Data Grid
+                    </h3>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 font-mono">
+                      {filteredTableRows.length} {filteredTableRows.length === 1 ? 'Record' : 'Records'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Click column headers to sort • Interactive enterprise ledger
+                  </p>
+                </div>
               </div>
 
-              <div className="relative w-full sm:w-72">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Filter records within dataset..."
-                  value={tableSearch}
-                  onChange={(e) => setTableSearch(e.target.value)}
-                  className="w-full pl-8.5 pr-8 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
-                />
-                {tableSearch && (
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {/* Instant Dataset Search */}
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Filter records in grid..."
+                    value={tableSearch}
+                    onChange={(e) => setTableSearch(e.target.value)}
+                    className="w-full pl-8.5 pr-8 py-1.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                  />
+                  {tableSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setTableSearch('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                {/* Density Toggle (Normal vs Compact) */}
+                <div className="flex items-center p-0.5 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)]">
                   <button
                     type="button"
-                    onClick={() => setTableSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer"
+                    onClick={() => setDensity('comfortable')}
+                    title="Comfortable Density"
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                      density === 'comfortable'
+                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    }`}
                   >
-                    ✕
+                    Normal
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setDensity('compact')}
+                    title="Compact Dense View"
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                      density === 'compact'
+                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Compact
+                  </button>
+                </div>
+
+                {/* Export Action */}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleExport('xlsx')}
+                  disabled={isExporting}
+                  icon={<Download className="w-3.5 h-3.5 text-emerald-600" />}
+                  className="text-xs h-8 rounded-xl font-semibold px-3"
+                  title="Export to Excel"
+                >
+                  Excel
+                </Button>
               </div>
             </div>
 
-            <div className="overflow-x-auto max-h-[620px] overflow-y-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/90 dark:bg-[var(--surface-2)]/90 backdrop-blur-md sticky top-0 z-10 border-b border-slate-200/80 dark:border-[var(--color-border)] text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+            {/* Scrollable Table Container */}
+            <div className="overflow-x-auto max-h-[620px] overflow-y-auto scrollbar-thin">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-slate-50/95 dark:bg-[var(--surface-2)]/95 backdrop-blur-md sticky top-0 z-20 border-b border-slate-200 dark:border-[var(--color-border)] shadow-2xs">
                   <tr>
-                    <th className="py-3 px-4 w-14 text-center whitespace-nowrap">#</th>
-                    {activeDef.columns.map((col: any) => (
-                      <th key={col.key} className="py-3 px-4 whitespace-nowrap font-bold">
-                        {col.label}
-                      </th>
-                    ))}
+                    <th className="py-3 px-3.5 w-12 text-center whitespace-nowrap font-mono text-[10px] uppercase font-bold text-slate-400">
+                      #
+                    </th>
+                    {activeDef.columns.map((col: any) => {
+                      const isSorted = sortConfig?.key === col.key;
+                      const isNumeric = col.type === 'currency' || col.type === 'number';
+                      return (
+                        <th
+                          key={col.key}
+                          onClick={() => handleSort(col.key)}
+                          className={`py-3 px-4 whitespace-nowrap font-bold text-[10px] uppercase tracking-wider cursor-pointer select-none transition-colors group/th ${
+                            isNumeric ? 'text-right' : 'text-left'
+                          } ${
+                            isSorted
+                              ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30'
+                              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-white/5'
+                          }`}
+                        >
+                          <div className={`inline-flex items-center gap-1.5 ${isNumeric ? 'justify-end w-full' : ''}`}>
+                            <span>{col.label}</span>
+                            <span className="shrink-0">
+                              {isSorted && sortConfig ? (
+                                sortConfig.direction === 'asc' ? (
+                                  <ArrowUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                                ) : (
+                                  <ArrowDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                                )
+                              ) : (
+                                <ArrowUpDown className="w-3 h-3 text-slate-300 dark:text-slate-600 group-hover/th:text-slate-500 transition-colors" />
+                              )}
+                            </span>
+                          </div>
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
+
                 <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                   {isLoadingReport ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-16 text-center text-slate-400">
-                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2.5 text-indigo-600" />
+                      <td colSpan={activeDef.columns.length + 1} className="py-20 text-center text-slate-400">
+                        <RefreshCw className="w-7 h-7 animate-spin mx-auto mb-2.5 text-indigo-600" />
                         <span className="text-xs font-semibold">Querying database and computing report analytics...</span>
                       </td>
                     </tr>
                   ) : reportError ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-14 text-center">
-                        <div className="max-w-md mx-auto p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50">
+                      <td colSpan={activeDef.columns.length + 1} className="py-16 text-center">
+                        <div className="max-w-md mx-auto p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 shadow-sm">
                           <AlertCircle className="w-8 h-8 mx-auto mb-2 text-rose-600 dark:text-rose-400" />
                           <p className="text-xs font-bold text-rose-900 dark:text-rose-200">Failed to load report data</p>
                           <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-1 mb-3">{reportError}</p>
@@ -801,9 +986,9 @@ export const ReportsView: React.FC = () => {
                         </div>
                       </td>
                     </tr>
-                  ) : filteredTableRows.length === 0 ? (
+                  ) : paginatedRows.length === 0 ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-16 text-center text-slate-400">
+                      <td colSpan={activeDef.columns.length + 1} className="py-20 text-center text-slate-400">
                         <HelpCircle className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
                         <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                           {tableSearch.trim()
@@ -812,62 +997,241 @@ export const ReportsView: React.FC = () => {
                         </p>
                         <p className="text-[11px] text-slate-400 mt-0.5">
                           {tableSearch.trim()
-                            ? 'Clear the dataset search filter to show all rows.'
-                            : 'Try adjusting the date range, month/year, department, or status filters.'}
+                            ? 'Clear the search query above to view all records in this dataset.'
+                            : 'Try adjusting the date range, cycle month/year, department, or status filters.'}
                         </p>
                       </td>
                     </tr>
                   ) : (
-                    filteredTableRows.map((row: any, rIdx: number) => (
-                      <tr key={rIdx} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/50 transition-colors">
-                        <td className="py-3 px-4 text-center font-mono text-slate-400 font-medium">
-                          {rIdx + 1}
-                        </td>
-                        {activeDef.columns.map((col: any) => {
-                          const val = row[col.key];
-                          const strVal = String(val ?? '').toLowerCase();
+                    paginatedRows.map((row: any, rIdx: number) => {
+                      const absoluteIdx = (currentPage - 1) * (pageSize === -1 ? paginatedRows.length : pageSize) + rIdx + 1;
+                      const cellPadding = density === 'compact' ? 'py-2 px-3.5' : 'py-3.5 px-4';
+
+                      return (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-indigo-50/40 dark:hover:bg-[var(--surface-2)]/60 even:bg-slate-50/30 dark:even:bg-[var(--surface-2)]/20 transition-colors duration-150"
+                        >
+                          <td className={`${cellPadding} text-center font-mono text-slate-400 font-medium text-[11px]`}>
+                            {absoluteIdx}
+                          </td>
+
+                          {activeDef.columns.map((col: any) => {
+                            const val = row[col.key];
+                            const strVal = String(val ?? '').toLowerCase();
+                            const isEmployeeCol = col.key === 'employeeName' || col.key === 'name' || col.key === 'employee';
+                            const isCodeCol = col.key.toLowerCase().includes('code') || col.key.toLowerCase().includes('id');
+                            const isNumericCol = col.type === 'currency' || col.type === 'number';
+
+                            return (
+                              <td
+                                key={col.key}
+                                className={`${cellPadding} whitespace-nowrap ${isNumericCol ? 'text-right' : 'text-left'}`}
+                              >
+                                {isEmployeeCol ? (
+                                  <div className="flex items-center gap-2.5">
+                                    <Avatar
+                                      name={String(val || 'Employee')}
+                                      className="w-7 h-7 rounded-xl text-[10px] font-bold shadow-2xs shrink-0 ring-1 ring-slate-200/80 dark:ring-white/10"
+                                    />
+                                    <div className="min-w-0">
+                                      <span className="font-bold text-slate-900 dark:text-white truncate block hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                        {String(val || '—')}
+                                      </span>
+                                      {row.employeeCode && (
+                                        <span className="text-[10px] text-slate-400 font-mono">
+                                          #{row.employeeCode}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                ) : col.type === 'currency' ? (
+                                  <div className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal mr-0.5">₹</span>
+                                    <span>{Number(val || 0).toLocaleString('en-IN')}</span>
+                                  </div>
+                                ) : col.type === 'badge' ? (
+                                  <span
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold capitalize tabular-nums border ${
+                                      strVal === 'active' || strVal === 'approved' || strVal === 'paid' || strVal === 'present' || strVal === 'settled' || strVal === 'completed'
+                                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60'
+                                        : strVal === 'pending' || strVal === 'submitted' || strVal === 'on_leave' || strVal === 'probation' || strVal === 'late'
+                                        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60'
+                                        : strVal === 'half_day'
+                                        ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 border-purple-200/60 dark:border-purple-800/60'
+                                        : strVal === 'absent' || strVal === 'rejected' || strVal === 'terminated' || strVal === 'resigned' || strVal === 'inactive'
+                                        ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/60'
+                                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200/60 dark:border-slate-700/60'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                        strVal === 'active' || strVal === 'approved' || strVal === 'paid' || strVal === 'present' || strVal === 'settled' || strVal === 'completed'
+                                          ? 'bg-emerald-500'
+                                          : strVal === 'pending' || strVal === 'submitted' || strVal === 'on_leave' || strVal === 'probation' || strVal === 'late'
+                                          ? 'bg-amber-500'
+                                          : strVal === 'half_day'
+                                          ? 'bg-purple-500'
+                                          : strVal === 'absent' || strVal === 'rejected' || strVal === 'terminated' || strVal === 'resigned' || strVal === 'inactive'
+                                          ? 'bg-rose-500'
+                                          : 'bg-slate-400'
+                                      }`}
+                                    />
+                                    <span>{strVal === 'late' ? 'Late Coming' : strVal === 'half_day' ? 'Half Day' : String(val || '—').replace(/_/g, ' ')}</span>
+                                  </span>
+                                ) : col.type === 'number' ? (
+                                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                                    {Number(val || 0).toLocaleString('en-IN')}
+                                  </span>
+                                ) : isCodeCol ? (
+                                  <div className="group/code inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[var(--surface-3)] text-slate-800 dark:text-slate-200 font-mono text-[11px] font-bold border border-slate-200/60 dark:border-white/5">
+                                    <span>{String(val ?? '—')}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyCell(String(val), `c-${rIdx}-${col.key}`)}
+                                      className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 opacity-0 group-hover/code:opacity-100 transition-opacity cursor-pointer"
+                                      title="Copy code"
+                                    >
+                                      {copiedCell === `c-${rIdx}-${col.key}` ? (
+                                        <Check className="w-3 h-3 text-emerald-500" />
+                                      ) : (
+                                        <Copy className="w-3 h-3" />
+                                      )}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-800 dark:text-slate-200 font-medium">
+                                    {String(val ?? '—')}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+
+                {/* Sticky Summary Totals Row */}
+                {columnTotals && paginatedRows.length > 0 && (
+                  <tfoot className="sticky bottom-0 z-10 bg-slate-100/95 dark:bg-[var(--surface-3)]/95 backdrop-blur-md border-t-2 border-slate-300 dark:border-slate-700 shadow-sm">
+                    <tr>
+                      <td className="py-3 px-3.5 text-center font-mono text-[10px] uppercase font-bold text-slate-500">
+                        TOTAL
+                      </td>
+                      {activeDef.columns.map((col: any, cIdx: number) => {
+                        const total = columnTotals[col.key];
+                        if (total !== undefined) {
                           return (
-                            <td key={col.key} className="py-3 px-4 whitespace-nowrap">
+                            <td key={col.key} className="py-3 px-4 whitespace-nowrap text-right font-mono font-bold text-slate-900 dark:text-white">
                               {col.type === 'currency' ? (
-                                <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                                  ₹{Number(val || 0).toLocaleString('en-IN')}
-                                </span>
-                              ) : col.type === 'badge' ? (
-                                <span
-                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold capitalize tabular-nums ${
-                                    strVal === 'active' || strVal === 'approved' || strVal === 'paid' || strVal === 'present' || strVal === 'settled'
-                                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60'
-                                      : strVal === 'pending' || strVal === 'submitted' || strVal === 'on_leave' || strVal === 'probation' || strVal === 'late'
-                                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60'
-                                      : strVal === 'half_day'
-                                      ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60'
-                                      : strVal === 'absent' || strVal === 'rejected' || strVal === 'terminated' || strVal === 'resigned' || strVal === 'inactive'
-                                      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60'
-                                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60'
-                                  }`}
-                                >
-                                  {strVal === 'late' ? 'Late Coming' : strVal === 'half_day' ? 'Half Day' : String(val || '—').replace(/_/g, ' ')}
-                                </span>
-                              ) : col.type === 'number' ? (
-                                <span className="font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">
-                                  {Number(val || 0).toLocaleString('en-IN')}
-                                </span>
-                              ) : col.key.toLowerCase().includes('code') || col.key.toLowerCase().includes('id') ? (
-                                <span className="font-mono font-bold text-slate-900 dark:text-white">
-                                  {String(val ?? '—')}
-                                </span>
+                                <>
+                                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal mr-0.5">₹</span>
+                                  <span>{total.toLocaleString('en-IN')}</span>
+                                </>
                               ) : (
-                                <span className="text-slate-800 dark:text-slate-200">{String(val ?? '—')}</span>
+                                <span>{total.toLocaleString('en-IN')}</span>
                               )}
                             </td>
                           );
-                        })}
-                      </tr>
-                    ))
-                  )}
-                </tbody>
+                        }
+                        if (cIdx === 0) {
+                          return (
+                            <td key={col.key} className="py-3 px-4 whitespace-nowrap text-slate-600 dark:text-slate-300 font-semibold text-[11px]">
+                              Summary ({filteredTableRows.length} Rows)
+                            </td>
+                          );
+                        }
+                        return <td key={col.key} className="py-3 px-4"></td>;
+                      })}
+                    </tr>
+                  </tfoot>
+                )}
               </table>
             </div>
+
+            {/* Pagination Controls Bar */}
+            {sortedTableRows.length > 0 && (
+              <div className="p-3.5 border-t border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50/80 dark:bg-[var(--surface-2)]/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                {/* Entries Info */}
+                <div className="text-slate-500 dark:text-slate-400 text-xs">
+                  <span>
+                    Showing <strong className="text-slate-900 dark:text-white font-mono">{sortedTableRows.length > 0 ? (currentPage - 1) * (pageSize === -1 ? sortedTableRows.length : pageSize) + 1 : 0}</strong> to{' '}
+                    <strong className="text-slate-900 dark:text-white font-mono">{pageSize === -1 ? sortedTableRows.length : Math.min(currentPage * pageSize, sortedTableRows.length)}</strong> of{' '}
+                    <strong className="text-slate-900 dark:text-white font-mono">{sortedTableRows.length}</strong> records
+                  </span>
+                </div>
+
+                {/* Page Size & Page Controls */}
+                <div className="flex items-center gap-4 flex-wrap">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] text-slate-400 font-medium">Rows per page:</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setCurrentPage(1);
+                      }}
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                    >
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                      <option value={100}>100</option>
+                      <option value={-1}>All ({sortedTableRows.length})</option>
+                    </select>
+                  </div>
+
+                  {totalPages > 1 && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(1)}
+                        disabled={currentPage === 1}
+                        className="p-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
+                        title="First page"
+                      >
+                        <ChevronsLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                        disabled={currentPage === 1}
+                        className="px-2 py-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] font-medium text-xs flex items-center gap-0.5 transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>Prev</span>
+                      </button>
+
+                      {/* Page display pill */}
+                      <span className="px-2.5 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 rounded-lg border border-indigo-200/60 dark:border-indigo-800/60 font-mono">
+                        Page {currentPage} of {totalPages}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                        disabled={currentPage === totalPages}
+                        className="px-2 py-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] font-medium text-xs flex items-center gap-0.5 transition-colors cursor-pointer"
+                      >
+                        <span>Next</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(totalPages)}
+                        disabled={currentPage === totalPages}
+                        className="p-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
+                        title="Last page"
+                      >
+                        <ChevronsRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </Card>
         </div>
       ) : (
@@ -1048,16 +1412,16 @@ export const ReportsView: React.FC = () => {
               </div>
             ) : (
               /* Table Register View (TasksView List Style) */
-              <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-[var(--color-border)]">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200/80 dark:border-[var(--color-border)] text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+              <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs overflow-hidden">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-slate-50/95 dark:bg-[var(--surface-2)]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[var(--color-border)] text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                     <tr>
-                      <th className="py-3 px-4 w-12 text-center">#</th>
-                      <th className="py-3 px-4">Report Title</th>
-                      <th className="py-3 px-4">Category</th>
-                      <th className="py-3 px-4">Description</th>
-                      <th className="py-3 px-4 text-center">Columns</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                      <th className="py-3 px-3.5 w-12 text-center font-mono">#</th>
+                      <th className="py-3 px-4">Report Specification</th>
+                      <th className="py-3 px-4">Domain</th>
+                      <th className="py-3 px-4">Scope & Description</th>
+                      <th className="py-3 px-4 text-center">Dataset Columns</th>
+                      <th className="py-3 px-4 text-right">Instant Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
@@ -1065,65 +1429,86 @@ export const ReportsView: React.FC = () => {
                       const IconComponent = ICON_MAP[report.icon] || BarChart3;
                       const catMeta = CATEGORY_META[report.category] || { label: report.category, color: 'blue' };
 
+                      const categoryBadgeColor =
+                        report.category === 'employee'
+                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200/60 dark:border-blue-800/60'
+                          : report.category === 'attendance'
+                          ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200/60 dark:border-purple-800/60'
+                          : report.category === 'leave'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60'
+                          : report.category === 'payroll'
+                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60'
+                          : report.category === 'expense'
+                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/60'
+                          : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-200/60 dark:border-indigo-800/60';
+
                       return (
                         <tr
                           key={report.key}
-                          className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/50 transition-colors"
+                          className="hover:bg-indigo-50/40 dark:hover:bg-[var(--surface-2)]/60 even:bg-slate-50/30 dark:even:bg-[var(--surface-2)]/20 transition-colors duration-150 group"
                         >
-                          <td className="py-3 px-4 text-center font-mono text-slate-400">
+                          <td className="py-3.5 px-3.5 text-center font-mono text-slate-400 text-[11px]">
                             {idx + 1}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100/60 dark:border-indigo-900/50 shrink-0">
-                                <IconComponent className="w-3.5 h-3.5" />
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100/60 dark:border-indigo-900/50 shrink-0 group-hover:scale-105 transition-transform">
+                                <IconComponent className="w-4 h-4" />
                               </div>
                               <div>
-                                <span className="font-bold text-slate-900 dark:text-white hover:text-indigo-600 cursor-pointer" onClick={() => handleOpenReport(report.key)}>
+                                <span
+                                  className="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 cursor-pointer text-xs block transition-colors"
+                                  onClick={() => handleOpenReport(report.key)}
+                                >
                                   {report.title}
                                 </span>
-                                <p className="text-[10px] text-slate-400 font-mono">{report.key}</p>
+                                <span className="text-[10px] text-slate-400 font-mono">
+                                  {report.key}
+                                </span>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <span className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${categoryBadgeColor}`}>
                               {catMeta.label.replace(' Reports', '')}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-slate-500 dark:text-slate-400 max-w-xs truncate text-[11px]">
+                          <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 max-w-sm text-[11px] leading-relaxed">
                             {report.description}
                           </td>
-                          <td className="py-3 px-4 text-center font-mono text-slate-600 dark:text-slate-300 text-[11px]">
-                            {report.columns.length}
+                          <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[var(--surface-3)] font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-white/5">
+                              <Layers className="w-3 h-3 text-slate-400" />
+                              <span>{report.columns.length} Cols</span>
+                            </span>
                           </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleOpenReport(report.key)}
-                                className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer tap-spring shadow-2xs"
                               >
                                 <span>Run</span>
-                                <ChevronRight className="w-3 h-3" />
+                                <ChevronRight className="w-3.5 h-3.5" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleExport('xlsx', report.key)}
                                 disabled={isExporting}
-                                className="p-1 rounded-lg border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-                                title="Download Excel"
+                                className="h-7 w-7 rounded-lg border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                                title="Download Excel (.xlsx)"
                               >
-                                <Download className="w-3.5 h-3.5" />
+                                <Download className="w-3.5 h-3.5 text-emerald-600" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleExport('csv', report.key)}
                                 disabled={isExporting}
-                                className="p-1 rounded-lg border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-                                title="Download CSV"
+                                className="h-7 w-7 rounded-lg border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                                title="Download CSV (.csv)"
                               >
-                                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
                               </button>
                             </div>
                           </td>

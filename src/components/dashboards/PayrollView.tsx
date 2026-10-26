@@ -42,6 +42,7 @@ import { Avatar } from '../common/Avatar';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
 import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
 import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
+import { LoansAdvancesView } from './LoansAdvancesView';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -2327,105 +2328,7 @@ export const PayrollView: React.FC = () => {
           </Card>
         ) : (
           /* LOANS & ADVANCES REGISTER */
-          <Card>
-            <div className="space-y-4 mb-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                    Loans & Salary Advances
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Active staff loans, monthly EMI payroll deductions & recovery balances
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => setShowApplyLoanModal(true)}
-                  icon={<Plus className="w-3.5 h-3.5" />}
-                  className="text-xs rounded-xl"
-                >
-                  Issue New Loan
-                </Button>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                    <th className="py-3 px-4">Employee</th>
-                    <th className="py-3 px-4">Loan Type</th>
-                    <th className="py-3 px-4">Principal</th>
-                    <th className="py-3 px-4">Monthly EMI</th>
-                    <th className="py-3 px-4">Progress</th>
-                    <th className="py-3 px-4">Recovered</th>
-                    <th className="py-3 px-4">Balance</th>
-                    <th className="py-3 px-4 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
-                  {loansList.map((l) => (
-                    <tr key={l.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <Avatar
-                            src={l.avatar}
-                            name={l.employeeName}
-                            className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
-                          />
-                          <div>
-                            <p className="font-semibold text-slate-900 dark:text-white leading-tight">{l.employeeName}</p>
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">#{l.employeeCode}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 capitalize font-medium text-slate-700 dark:text-slate-300">
-                        {l.loanType?.replace('_', ' ')}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-white">
-                        ₹{l.amount?.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-semibold text-purple-700 dark:text-purple-400">
-                        ₹{l.monthlyEmi?.toLocaleString('en-IN')}/mo
-                      </td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                        {l.paidMonths}/{l.tenureMonths} mos ({Math.round(((l.paidMonths || 0) / l.tenureMonths) * 100)}%)
-                      </td>
-                      <td className="py-3 px-4 font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
-                        ₹{l.totalPaid?.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-bold text-rose-700 dark:text-rose-400">
-                        ₹{l.balanceAmount?.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <Badge
-                          variant={l.status === 'active' ? 'brand' : l.status === 'completed' ? 'success' : 'warning'}
-                          dot
-                        >
-                          {l.status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {loansList.length === 0 && (
-                <div className="py-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center mx-auto text-slate-400">
-                    <Coins className="w-6 h-6" />
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                    No active employee loans
-                  </h4>
-                  <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                    Issue a new loan or festive advance to track monthly EMI recoveries.
-                  </p>
-                </div>
-              )}
-            </div>
-          </Card>
+          <LoansAdvancesView />
         )
       ) : (
         /* EMPLOYEE PERSONAL PAYSLIPS & EARNINGS BREAKDOWN */

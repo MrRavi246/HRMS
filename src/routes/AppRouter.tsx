@@ -43,6 +43,11 @@ const PayrollView = lazy(() =>
     default: m.PayrollView,
   })),
 );
+const LoansAdvancesView = lazy(() =>
+  import("../components/dashboards/LoansAdvancesView").then((m) => ({
+    default: m.LoansAdvancesView,
+  })),
+);
 const MyMasterProfileView = lazy(() =>
   import("../components/dashboards/MyMasterProfileView").then((m) => ({
     default: m.MyMasterProfileView,
@@ -165,6 +170,7 @@ export const TAB_ROUTES: Record<string, string> = {
   attendance: "/attendance",
   leaves: "/leaves",
   payroll: "/payroll",
+  loans: "/loans",
   employer_pf: "/employer-pf",
   recruitment: "/recruitment",
   expenses: "/expenses",
@@ -197,6 +203,7 @@ export const PATH_TO_TAB: Record<string, string> = {
   "/attendance": "attendance",
   "/leaves": "leaves",
   "/payroll": "payroll",
+  "/loans": "loans",
   "/employer-pf": "employer_pf",
   "/recruitment": "recruitment",
   "/expenses": "expenses",
@@ -263,6 +270,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/attendance" element={<AttendanceView />} />
         <Route path="/leaves" element={<LeaveView />} />
         <Route path="/payroll" element={<PayrollView />} />
+        <Route path="/loans" element={<LoansAdvancesView />} />
         <Route path="/employer-pf" element={<EmployerPFView />} />
         <Route path="/recruitment" element={<RecruitmentView />} />
         <Route path="/expenses" element={<ExpensesView />} />

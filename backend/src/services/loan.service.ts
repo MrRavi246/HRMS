@@ -1,30 +1,52 @@
 import { prisma } from '../config/prisma.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 
 export interface ApplyLoanInput {
   employeeId: string;
-  loanType?: string; // personal, festival_advance, emergency, medical
+  loanType?: string; // personal, festival_advance, emergency, medical, salary_advance
   amount: number;
   tenureMonths: number;
   monthlyEmi?: number;
   status?: string;
   reason?: string;
+  disbursedDate?: string | Date;
 }
 
 export class LoanService {
   /**
-   * Get all loans with filtering
+   * Get all loans with robust filtering and search
    */
-  static async getLoans(companyId: string, filters?: { employeeId?: string; status?: string }) {
+  static async getLoans(
+    companyId: string,
+    filters?: { employeeId?: string; status?: string; search?: string; loanType?: string }
+  ) {
     try {
       const where: any = {};
       if (companyId) {
         where.companyId = companyId;
       }
-      if (filters?.employeeId && filters.employeeId !== 'undefined') {
-        where.employeeId = filters.employeeId;
+
+      if (filters?.employeeId && filters.employeeId !== 'undefined' && filters.employeeId !== 'all') {
+        const resolved = await resolveEmployeeId(companyId, filters.employeeId);
+        where.employeeId = resolved || filters.employeeId;
       }
-      if (filters?.status && filters.status !== 'undefined') {
+
+      if (filters?.status && filters.status !== 'undefined' && filters.status !== 'all') {
         where.status = filters.status;
+      }
+
+      if (filters?.loanType && filters.loanType !== 'undefined' && filters.loanType !== 'all') {
+        where.loanType = filters.loanType;
+      }
+
+      if (filters?.search && filters.search.trim()) {
+        const q = filters.search.trim();
+        where.OR = [
+          { employee: { employeeCode: { contains: q } } },
+          { employee: { user: { name: { contains: q } } } },
+          { reason: { contains: q } },
+          { loanType: { contains: q } },
+        ];
       }
 
       const loans = await prisma.loan.findMany({
@@ -39,7 +61,7 @@ export class LoanService {
           },
           repayments: {
             orderBy: { createdAt: 'desc' },
-            take: 12,
+            take: 24,
           },
         },
         orderBy: { createdAt: 'desc' },
@@ -48,9 +70,10 @@ export class LoanService {
       return loans.map((l) => ({
         id: l.id,
         employeeId: l.employeeId,
-        employeeName: l.employee?.user?.name || 'Unknown Employee',
+        employeeName: l.employee?.user?.name || 'Staff Member',
         employeeCode: l.employee?.employeeCode || 'N/A',
         department: l.employee?.department || 'Operations',
+        designation: l.employee?.designation || 'Staff',
         avatar: l.employee?.user?.avatar || null,
         loanType: l.loanType || 'personal',
         amount: Number(l.amount || 0),
@@ -67,37 +90,93 @@ export class LoanService {
         recentRepayments: Array.isArray(l.repayments) ? l.repayments : [],
       }));
     } catch (err: any) {
-      console.error('[LoanService.getLoans] Fallback empty list:', err?.message || err);
+      console.error('[LoanService.getLoans] Error fetching loans:', err?.message || err);
       return [];
     }
   }
 
   /**
-   * Apply for a new loan or salary advance (Issued by HR)
+   * Get single loan details with complete repayment schedule
+   */
+  static async getLoanById(companyId: string, loanId: string) {
+    const loan = await prisma.loan.findFirst({
+      where: { id: loanId, companyId },
+      include: {
+        employee: {
+          include: {
+            user: { select: { name: true, email: true, avatar: true } },
+          },
+        },
+        repayments: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!loan) return null;
+
+    return {
+      id: loan.id,
+      employeeId: loan.employeeId,
+      employeeName: loan.employee?.user?.name || 'Staff Member',
+      employeeCode: loan.employee?.employeeCode || 'N/A',
+      department: loan.employee?.department || 'Operations',
+      avatar: loan.employee?.user?.avatar || null,
+      loanType: loan.loanType,
+      amount: Number(loan.amount),
+      monthlyEmi: Number(loan.monthlyEmi),
+      tenureMonths: Number(loan.tenureMonths),
+      paidMonths: Number(loan.paidMonths),
+      totalPaid: Number(loan.totalPaid),
+      balanceAmount: Number(loan.balanceAmount),
+      status: loan.status,
+      disbursedDate: loan.disbursedDate ? new Date(loan.disbursedDate).toISOString().split('T')[0] : null,
+      reason: loan.reason,
+      createdAt: loan.createdAt.toISOString(),
+      repayments: loan.repayments.map((r) => ({
+        id: r.id,
+        amount: Number(r.amount),
+        deductedMonth: r.deductedMonth,
+        payslipId: r.payslipId,
+        createdAt: r.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  /**
+   * Apply for a new loan or salary advance (Issued by HR / Admin)
    */
   static async applyLoan(companyId: string, input: ApplyLoanInput) {
-    const { employeeId, loanType = 'personal', amount, tenureMonths, monthlyEmi: customEmi, status: requestedStatus = 'active', reason } = input;
+    const {
+      employeeId: rawEmpId,
+      loanType = 'personal',
+      amount,
+      tenureMonths,
+      monthlyEmi: customEmi,
+      status: requestedStatus = 'active',
+      reason,
+      disbursedDate,
+    } = input;
 
     if (amount <= 0 || tenureMonths <= 0) {
       throw new Error('INVALID_LOAN_TERMS');
     }
 
-    // Check if employee already has an active loan
-    const existingActive = await prisma.loan.findFirst({
-      where: {
-        companyId,
-        employeeId,
-        status: 'active',
-        balanceAmount: { gt: 0 },
-      },
+    const employeeId = (await resolveEmployeeId(companyId, rawEmpId)) || rawEmpId;
+
+    // Verify employee exists in company
+    const employee = await prisma.employee.findFirst({
+      where: { id: employeeId, companyId },
+      include: { user: { select: { name: true, email: true } } },
     });
 
-    if (existingActive) {
-      throw new Error('ACTIVE_LOAN_EXISTS');
+    if (!employee) {
+      throw new Error('EMPLOYEE_NOT_FOUND');
     }
 
     const monthlyEmi = customEmi && customEmi > 0 ? customEmi : Math.round((amount / tenureMonths) * 100) / 100;
     const finalStatus = requestedStatus === 'pending' ? 'pending' : 'active';
+    const finalDisbursedDate = finalStatus === 'active' ? (disbursedDate ? new Date(disbursedDate) : new Date()) : null;
 
     const loan = await prisma.loan.create({
       data: {
@@ -111,7 +190,7 @@ export class LoanService {
         totalPaid: 0,
         balanceAmount: amount,
         status: finalStatus,
-        disbursedDate: finalStatus === 'active' ? new Date() : null,
+        disbursedDate: finalDisbursedDate,
         reason,
       },
       include: {
@@ -151,7 +230,7 @@ export class LoanService {
   /**
    * Approve or reject a loan application (HR / Admin)
    */
-  static async updateLoanStatus(companyId: string, loanId: string, status: 'active' | 'rejected' | 'completed') {
+  static async updateLoanStatus(companyId: string, loanId: string, status: 'active' | 'rejected' | 'completed' | 'pending') {
     const loan = await prisma.loan.findFirst({
       where: { id: loanId, companyId },
     });
@@ -174,13 +253,83 @@ export class LoanService {
   }
 
   /**
-   * Get active loan for an employee to deduct in monthly payroll
+   * Delete / Cancel a loan record
    */
-  static async getActiveLoanForEmployee(companyId: string, employeeId: string) {
-    return await prisma.loan.findFirst({
+  static async deleteLoan(companyId: string, loanId: string) {
+    const loan = await prisma.loan.findFirst({
+      where: { id: loanId, companyId },
+    });
+
+    if (!loan) {
+      throw new Error('LOAN_NOT_FOUND');
+    }
+
+    // Cascade delete any recorded repayments
+    await prisma.loanRepayment.deleteMany({
+      where: { loanId },
+    });
+
+    await prisma.loan.delete({
+      where: { id: loanId },
+    });
+
+    return { success: true };
+  }
+
+  /**
+   * Record manual repayment / lump sum settlement outside payroll
+   */
+  static async recordManualRepayment(companyId: string, loanId: string, amount: number, note?: string) {
+    const loan = await prisma.loan.findFirst({
+      where: { id: loanId, companyId },
+    });
+
+    if (!loan) {
+      throw new Error('LOAN_NOT_FOUND');
+    }
+
+    if (amount <= 0) {
+      throw new Error('INVALID_AMOUNT');
+    }
+
+    const actualPayment = Math.min(amount, loan.balanceAmount);
+    const newBalance = Math.max(0, loan.balanceAmount - actualPayment);
+    const newTotalPaid = loan.totalPaid + actualPayment;
+    const newPaidMonths = loan.paidMonths + 1;
+    const newStatus = newBalance <= 0 ? 'completed' : loan.status;
+
+    const repaymentMonth = note || `Manual Settlement (${new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })})`;
+
+    const repayment = await prisma.loanRepayment.create({
+      data: {
+        loanId,
+        amount: actualPayment,
+        deductedMonth: repaymentMonth,
+      },
+    });
+
+    const updatedLoan = await prisma.loan.update({
+      where: { id: loanId },
+      data: {
+        balanceAmount: newBalance,
+        totalPaid: newTotalPaid,
+        paidMonths: newPaidMonths,
+        status: newStatus,
+      },
+    });
+
+    return { repayment, loan: updatedLoan };
+  }
+
+  /**
+   * Get active loans for an employee
+   */
+  static async getActiveLoansForEmployee(companyId: string, employeeId: string) {
+    const resolvedId = (await resolveEmployeeId(companyId, employeeId)) || employeeId;
+    return await prisma.loan.findMany({
       where: {
         companyId,
-        employeeId,
+        employeeId: resolvedId,
         status: 'active',
         balanceAmount: { gt: 0 },
       },
@@ -226,7 +375,7 @@ export class LoanService {
   }
 
   /**
-   * Get employee loans summary
+   * Get overall loans summary and recovery health
    */
   static async getSummary(companyId: string) {
     const loans = await prisma.loan.findMany({
@@ -236,15 +385,20 @@ export class LoanService {
     const totalDisbursed = loans.reduce((sum, l) => sum + (l.status !== 'rejected' ? l.amount : 0), 0);
     const totalRecovered = loans.reduce((sum, l) => sum + l.totalPaid, 0);
     const activeBalance = loans.reduce((sum, l) => sum + (l.status === 'active' ? l.balanceAmount : 0), 0);
-    const activeLoansCount = loans.filter((l) => l.status === 'active').length;
+    const activeMonthlyRun = loans.reduce((sum, l) => sum + (l.status === 'active' && l.balanceAmount > 0 ? l.monthlyEmi : 0), 0);
+    const activeLoansCount = loans.filter((l) => l.status === 'active' && l.balanceAmount > 0).length;
     const pendingLoansCount = loans.filter((l) => l.status === 'pending').length;
+    const completedLoansCount = loans.filter((l) => l.status === 'completed' || (l.status === 'active' && l.balanceAmount <= 0)).length;
 
     return {
       totalDisbursed,
       totalRecovered,
       activeBalance,
+      activeMonthlyRun,
       activeLoansCount,
       pendingLoansCount,
+      completedLoansCount,
+      recoveryRate: totalDisbursed > 0 ? Math.round((totalRecovered / totalDisbursed) * 100) : 100,
     };
   }
 }

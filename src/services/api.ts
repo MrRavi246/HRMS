@@ -851,8 +851,13 @@ export const reportsService = {
 };
 
 export const loanService = {
-  async getLoans(params?: { employeeId?: string; status?: string }): Promise<ApiResponse<any[]>> {
+  async getLoans(params?: { employeeId?: string; status?: string; search?: string; loanType?: string }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/loans', { params });
+    return response.data;
+  },
+
+  async getLoanById(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/loans/${id}`);
     return response.data;
   },
 
@@ -864,6 +869,7 @@ export const loanService = {
     status?: string;
     reason?: string;
     employeeId?: string;
+    disbursedDate?: string;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/loans/apply', payload);
     return response.data;
@@ -874,8 +880,26 @@ export const loanService = {
     return response.data;
   },
 
-  async updateStatus(id: string, status: 'active' | 'rejected' | 'completed'): Promise<ApiResponse<any>> {
+  async updateStatus(id: string, status: 'active' | 'rejected' | 'completed' | 'pending'): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/loans/${id}/status`, { status });
+    return response.data;
+  },
+
+  async repay(
+    id: string,
+    amountOrPayload: number | { amount: number; note?: string; notes?: string },
+    maybeNote?: string
+  ): Promise<ApiResponse<any>> {
+    const payload =
+      typeof amountOrPayload === 'number'
+        ? { amount: amountOrPayload, note: maybeNote }
+        : { amount: amountOrPayload.amount, note: amountOrPayload.note || amountOrPayload.notes };
+    const response = await api.post<ApiResponse<any>>(`/loans/${id}/repay`, payload);
+    return response.data;
+  },
+
+  async deleteLoan(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/loans/${id}`);
     return response.data;
   },
 

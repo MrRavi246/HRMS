@@ -6,20 +6,24 @@ export interface ApplyLoanInput {
     monthlyEmi?: number;
     status?: string;
     reason?: string;
+    disbursedDate?: string | Date;
 }
 export declare class LoanService {
     /**
-     * Get all loans with filtering
+     * Get all loans with robust filtering and search
      */
     static getLoans(companyId: string, filters?: {
         employeeId?: string;
         status?: string;
+        search?: string;
+        loanType?: string;
     }): Promise<{
         id: string;
         employeeId: string;
         employeeName: string;
         employeeCode: string;
         department: string;
+        designation: string;
         avatar: string | null;
         loanType: string;
         amount: number;
@@ -43,7 +47,36 @@ export declare class LoanService {
         }[];
     }[]>;
     /**
-     * Apply for a new loan or salary advance (Issued by HR)
+     * Get single loan details with complete repayment schedule
+     */
+    static getLoanById(companyId: string, loanId: string): Promise<{
+        id: string;
+        employeeId: string;
+        employeeName: string;
+        employeeCode: string;
+        department: string;
+        avatar: string | null;
+        loanType: string;
+        amount: number;
+        monthlyEmi: number;
+        tenureMonths: number;
+        paidMonths: number;
+        totalPaid: number;
+        balanceAmount: number;
+        status: string;
+        disbursedDate: string | null;
+        reason: string | null;
+        createdAt: string;
+        repayments: {
+            id: string;
+            amount: number;
+            deductedMonth: string;
+            payslipId: string | null;
+            createdAt: string;
+        }[];
+    } | null>;
+    /**
+     * Apply for a new loan or salary advance (Issued by HR / Admin)
      */
     static applyLoan(companyId: string, input: ApplyLoanInput): Promise<{
         employee: {
@@ -131,7 +164,7 @@ export declare class LoanService {
     /**
      * Approve or reject a loan application (HR / Admin)
      */
-    static updateLoanStatus(companyId: string, loanId: string, status: 'active' | 'rejected' | 'completed'): Promise<{
+    static updateLoanStatus(companyId: string, loanId: string, status: 'active' | 'rejected' | 'completed' | 'pending'): Promise<{
         status: string;
         id: string;
         companyId: string;
@@ -149,9 +182,45 @@ export declare class LoanService {
         disbursedDate: Date | null;
     }>;
     /**
-     * Get active loan for an employee to deduct in monthly payroll
+     * Delete / Cancel a loan record
      */
-    static getActiveLoanForEmployee(companyId: string, employeeId: string): Promise<{
+    static deleteLoan(companyId: string, loanId: string): Promise<{
+        success: boolean;
+    }>;
+    /**
+     * Record manual repayment / lump sum settlement outside payroll
+     */
+    static recordManualRepayment(companyId: string, loanId: string, amount: number, note?: string): Promise<{
+        repayment: {
+            id: string;
+            createdAt: Date;
+            amount: number;
+            loanId: string;
+            payslipId: string | null;
+            deductedMonth: string;
+        };
+        loan: {
+            status: string;
+            id: string;
+            companyId: string;
+            createdAt: Date;
+            updatedAt: Date;
+            employeeId: string;
+            reason: string | null;
+            amount: number;
+            loanType: string;
+            monthlyEmi: number;
+            tenureMonths: number;
+            paidMonths: number;
+            totalPaid: number;
+            balanceAmount: number;
+            disbursedDate: Date | null;
+        };
+    }>;
+    /**
+     * Get active loans for an employee
+     */
+    static getActiveLoansForEmployee(companyId: string, employeeId: string): Promise<{
         status: string;
         id: string;
         companyId: string;
@@ -167,7 +236,7 @@ export declare class LoanService {
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
-    } | null>;
+    }[]>;
     /**
      * Record monthly EMI repayment from payroll execution
      */
@@ -180,13 +249,16 @@ export declare class LoanService {
         deductedMonth: string;
     } | null>;
     /**
-     * Get employee loans summary
+     * Get overall loans summary and recovery health
      */
     static getSummary(companyId: string): Promise<{
         totalDisbursed: number;
         totalRecovered: number;
         activeBalance: number;
+        activeMonthlyRun: number;
         activeLoansCount: number;
         pendingLoansCount: number;
+        completedLoansCount: number;
+        recoveryRate: number;
     }>;
 }
