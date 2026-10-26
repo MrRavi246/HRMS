@@ -15,15 +15,22 @@ model Company {
   slug        String       @unique @db.VarChar(191)
   domain      String?      @db.VarChar(191)
   status      String       @default("active") @db.VarChar(50)
+  notifyHrOnPunch Boolean @default(false)
+  hrPunchNotificationCopy String? @db.Text
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
   users       User[]
+  notifications Notification[]
+  pushDevices   PushDevice[]
   employees   Employee[]
   departments Department[]
   attendances Attendance[]
   leaves      LeaveRequest[]
   leaveBalances LeaveBalance[]
+  leaveAccrualLogs LeaveAccrualLog[]
+  leaveAdjustments LeaveAdjustment[]
+  bulkLeaveUploads BulkLeaveUpload[]
   payslips    Payslip[]
   jobs        JobOpening[]
   candidates  Candidate[]
@@ -32,7 +39,11 @@ model Company {
   tasks       Task[]
   auditLogs   AuditLog[]
   loans       Loan[]
+  projects    Project[]
   salaryStructures SalaryStructure[]
+  salaryRevisions  SalaryRevision[]
+  bulkCtcUploads   BulkCtcUpload[]
+  ctcChangeHistory CtcChangeHistory[]
   branches    Branch[]
   workingSites WorkingSite[]
   designations Designation[]
@@ -49,6 +60,17 @@ model Company {
   syncErrors           AttendanceSyncError[]
   punchLogs            AttendancePunchLog[]
   faceEnrollments      FaceEnrollment[]
+  fingerprintEnrollments FingerprintEnrollment[]
+  biometricAuditLogs   BiometricAuditLog[]
+  attendancePermissions AttendancePermission[]
+  bonusRecords         BonusRecord[]
+  jobApplications      JobApplication[]
+  candidateActivities  CandidateActivity[]
+  interviews           Interview[]
+  interviewPanelists   InterviewPanelist[]
+  interviewFeedbacks   InterviewFeedback[]
+  generatedLetters     GeneratedLetter[]
+  letterSequences      LetterSequence[]
 
   @@map("companies")
 }
@@ -75,7 +97,7 @@ model User {
   email       String    @unique @db.VarChar(150)
   password    String    @db.VarChar(255)
   phone       String?   @db.VarChar(30)
-  avatar      String?   @db.Text
+  avatar      String?   @db.MediumText
   status      String    @default("active") @db.VarChar(50) // active, suspended, pending
   customPermissions Json? // Granular permissions override
   lastLoginAt DateTime?
@@ -88,6 +110,9 @@ model User {
   auditLogs     AuditLog[]
   preference    UserPreference?
   personalTodos PersonalTodo[]
+  notifications Notification[]
+  pushDevices   PushDevice[]
+  notificationPreference NotificationPreference?
 
   @@index([companyId])
   @@index([roleId])
@@ -147,6 +172,12 @@ model Employee {
   kycStatus           String         @default("pending") @db.VarChar(30) // pending, verified, rejected
   kycVerifiedAt       DateTime?
   kycVerifiedBy       String?        @db.VarChar(100)
+  probationMonths     Int            @default(0)
+  probationStartDate  DateTime?      @db.Date
+  probationEndDate    DateTime?      @db.Date
+  confirmationStatus  String         @default("confirmed") @db.VarChar(20) // probation, confirmed
+  confirmedAt         DateTime?      @db.Date
+  sourceCandidateId   String?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -160,12 +191,16 @@ model Employee {
   attendances         Attendance[]
   leaveRequests       LeaveRequest[]
   leaveBalances       LeaveBalance[]
+  leaveAccrualLogs    LeaveAccrualLog[]
+  leaveAdjustments    LeaveAdjustment[]
   payslips            Payslip[]
   expenses            ExpenseClaim[]
   assets              Asset[]
   assignedTasks       Task[]         @relation("AssignedTasks")
   loans               Loan[]
   salaryStructure     SalaryStructure?
+  salaryRevisions     SalaryRevision[]
+  ctcChangeHistory    CtcChangeHistory[]
   documents           Document[]
   lifecycleEvents     EmployeeLifecycleEvent[]
   master              EmployeeMaster?
@@ -173,6 +208,15 @@ model Employee {
   achievements         EmployeeAchievement[]
   punchLogs            AttendancePunchLog[]
   faceEnrollment       FaceEnrollment?
+  fingerprintEnrollments FingerprintEnrollment[]
+  biometricAuditLogs   BiometricAuditLog[]
+  taskAssignments      TaskAssignee[]   @relation("TaskAssignees")
+  projectMemberships   ProjectMember[]  @relation("ProjectMemberships")
+  attendancePermissions AttendancePermission[]
+  bonusRecords         BonusRecord[]
+  interviewPanelists   InterviewPanelist[]
+  interviewFeedbacks   InterviewFeedback[]
+  generatedLetters     GeneratedLetter[]
 
   @@index([companyId])
   @@index([department])
@@ -197,6 +241,11 @@ model Attendance {
   geofenceValid         Boolean   @default(true)
   regularizationStatus  String    @default("none") @db.VarChar(50) // none, pending, approved, rejected
   regularizationReason  String?   @db.Text
+  // Missed punch-out tracking: set by midnight cron when employee punched in but never punched out.
+  // Cleared by HR via modifyAttendance or updateRegularizationStatus when a valid punchOut is provided.
+  missedPunchOut        Boolean   @default(false)
+  missedPunchOutAt      DateTime? // UTC timestamp when the flag was set
+  approvedById          String?   @db.VarChar(100) // HR who resolved the missed punch-out
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
@@ -208,7 +257,34 @@ model Attendance {
   @@index([date])
   @@index([status])
   @@index([companyId, date, status])
+  @@index([companyId, missedPunchOut, date])
   @@map("attendances")
+}
+
+model AttendancePermission {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  type            String    @db.VarChar(30) // 'late_coming' | 'early_going'
+  date            DateTime  @db.Date
+  durationMinutes Int       @default(60) // up to 60 minutes (1 hr)
+  expectedTime    String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
+  shiftTiming     String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
+  reason          String    @db.Text
+  status          String    @default("pending") @db.VarChar(30) // 'pending' | 'approved' | 'rejected'
+  approvedById    String?   @db.VarChar(100)
+  approvedAt      DateTime?
+  rejectionReason String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId, date])
+  @@index([companyId, status])
+  @@map("attendance_permissions")
 }
 
 model LeaveBalance {
@@ -228,6 +304,7 @@ model LeaveBalance {
 
   company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  adjustments    LeaveAdjustment[]
 
   @@unique([employeeId, type, year])
   @@index([companyId])
@@ -242,8 +319,9 @@ model LeaveRequest {
   startDate             DateTime  @db.Date
   endDate               DateTime  @db.Date
   days                  Float     @default(1.0)
+  session               String?   @db.VarChar(20) // full, first_half, second_half
   reason                String    @db.Text
-  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected
+  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected, cancelled
   appliedOn             DateTime  @default(now())
   managerApprovalStatus String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
   managerApprovedAt     DateTime?
@@ -263,6 +341,85 @@ model LeaveRequest {
   @@index([employeeId])
   @@index([status])
   @@map("leave_requests")
+}
+
+model LeaveAccrualLog {
+  id          String    @id @default(uuid())
+  companyId   String
+  employeeId  String
+  periodKey   String    @db.VarChar(20) // 'YYYY-MM'
+  days        Float     @default(1.5)
+  source      String    @default("monthly_job") @db.VarChar(50) // 'monthly_job', 'manual', 'catch_up'
+  createdAt   DateTime  @default(now())
+
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, periodKey])
+  @@index([companyId])
+  @@index([companyId, periodKey])
+  @@map("leave_accrual_logs")
+}
+
+model BulkLeaveUpload {
+  id             String    @id @default(uuid())
+  companyId      String
+  token          String    @unique @db.VarChar(191)
+  fileName       String    @db.VarChar(255)
+  uploadedBy     String    @db.VarChar(191)
+  status         String    @default("scanned") @db.VarChar(50) // 'scanned', 'applied', 'expired', 'rejected'
+  mode           String    @default("set_balance") @db.VarChar(50) // 'set_balance', 'adjust'
+  asOfDate       DateTime  @db.Date
+  rowsJson       String    @db.LongText
+  totalRows      Int       @default(0)
+  matchedCount   Int       @default(0)
+  unmatchedCount Int       @default(0)
+  warningCount   Int       @default(0)
+  expiresAt      DateTime
+  appliedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  adjustments    LeaveAdjustment[]
+
+  @@index([companyId])
+  @@index([status])
+  @@map("bulk_leave_uploads")
+}
+
+model LeaveAdjustment {
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  leaveBalanceId String
+  type           String    @db.VarChar(50) // 'bulk_upload', 'manual', 'migration_baseline', 'carry_forward'
+  mode           String    @db.VarChar(50) // 'set_balance', 'adjust'
+  beforeAllocated Float
+  beforeUsed      Float
+  beforePending   Float
+  beforeRemaining Float
+  afterAllocated  Float
+  afterUsed       Float
+  afterPending    Float
+  afterRemaining  Float
+  delta          Float     @default(0)
+  reason         String    @db.Text
+  asOfDate       DateTime  @db.Date
+  bulkUploadId   String?   @db.VarChar(191)
+  createdById    String    @db.VarChar(191)
+  createdAt      DateTime  @default(now())
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveBalance   LeaveBalance @relation(fields: [leaveBalanceId], references: [id], onDelete: Cascade)
+  bulkUpload     BulkLeaveUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([leaveBalanceId])
+  @@index([bulkUploadId])
+  @@index([type])
+  @@map("leave_adjustments")
 }
 
 model Payslip {
@@ -348,6 +505,87 @@ model SalaryStructure {
   @@map("salary_structures")
 }
 
+model SalaryRevision {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  ctc             Float     @default(0)
+  basicSalary     Float     @default(0)
+  hra             Float     @default(0)
+  otherAllowance  Float     @default(0)
+  pfEmployee      Float     @default(0)
+  pfEmployer      Float     @default(0)
+  pt              Float     @default(0)
+  tds             Float     @default(0)
+  bonus           Float     @default(0)
+  employeeType    String?   @db.VarChar(50) // Staff, Worker
+  effectiveFrom   DateTime? @db.Date
+  effectiveTo     DateTime? @db.Date
+  status          String    @default("active") @db.VarChar(30) // active, superseded, closed
+  remarks         String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([effectiveFrom, effectiveTo])
+  @@map("salary_revisions")
+}
+
+model BulkCtcUpload {
+  id               String             @id @default(uuid())
+  companyId        String
+  token            String             @unique @db.VarChar(100)
+  uploadedById     String?            @db.VarChar(100)
+  fileName         String             @db.VarChar(255)
+  mode             String             @db.VarChar(50) // next_month, current_month, all_time
+  status           String             @default("scanned") @db.VarChar(30) // scanned, applied, expired, failed
+  rowsInFile       Int                @default(0)
+  matchedCount     Int                @default(0)
+  missingCount     Int                @default(0)
+  notInSystemCount Int                @default(0)
+  errorCount       Int                @default(0)
+  payloadJson      String?            @db.LongText
+  expiresAt        DateTime
+  appliedAt        DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  changeHistories  CtcChangeHistory[]
+
+  @@index([companyId])
+  @@index([token])
+  @@map("bulk_ctc_uploads")
+}
+
+model CtcChangeHistory {
+  id             String         @id @default(uuid())
+  companyId      String
+  employeeId     String
+  bulkUploadId   String?
+  previousCtc    Float?
+  newCtc         Float
+  previousBasic  Float?
+  newBasic       Float
+  effectiveFrom  DateTime?      @db.Date
+  reason         String?        @db.VarChar(255)
+  changedById    String?        @db.VarChar(100)
+  createdAt      DateTime       @default(now())
+
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  bulkUpload     BulkCtcUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([bulkUploadId])
+  @@map("ctc_change_histories")
+}
+
 model Loan {
   id            String          @id @default(uuid())
   companyId     String
@@ -392,50 +630,238 @@ model LoanRepayment {
 }
 
 model JobOpening {
-  id              String      @id @default(uuid())
-  companyId       String
-  title           String      @db.VarChar(150)
-  department      String      @db.VarChar(100)
-  location        String      @db.VarChar(100)
-  experience      String      @db.VarChar(50)
-  vacancies       Int         @default(1)
-  applicantsCount Int         @default(0)
-  status          String      @default("active") @db.VarChar(50) // active, draft, closed
-  salaryRange     String      @db.VarChar(100)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id                 String           @id @default(uuid())
+  companyId          String
+  title              String           @db.VarChar(150)
+  department         String           @db.VarChar(100)
+  location           String           @db.VarChar(100)
+  experience         String           @db.VarChar(50)
+  vacancies          Int              @default(1)
+  applicantsCount    Int              @default(0)
+  status             String           @default("active") @db.VarChar(50) // active, draft, closed
+  salaryRange        String           @db.VarChar(100)
+  requiredSkills     Json?
+  preferredSkills    Json?
+  minExperienceYears Float?
+  maxExperienceYears Float?
+  educationRequired  String?          @db.VarChar(191)
+  description        String?          @db.Text
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
-  company         Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  candidates      Candidate[]
+  company            Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidates         Candidate[]
+  applications       JobApplication[]
 
   @@index([companyId])
   @@map("job_openings")
 }
 
 model Candidate {
-  id               String      @id @default(uuid())
-  companyId        String
-  jobOpeningId     String?
-  name             String      @db.VarChar(100)
-  role             String      @db.VarChar(100)
-  email            String      @db.VarChar(150)
-  phone            String      @db.VarChar(30)
-  experience       String      @db.VarChar(50)
-  source           String      @default("LinkedIn") @db.VarChar(50)
-  matchScore       Int         @default(85)
-  skills           Json?       // Array of skill strings
-  status           String      @default("recommended") @db.VarChar(50) // recommended, shortlisted, in_interview, offered, rejected
-  aiRecommendation String?     @db.Text
-  avatar           String?     @db.Text
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  id                   String              @id @default(uuid())
+  companyId            String
+  jobOpeningId         String?
+  name                 String              @db.VarChar(100)
+  role                 String              @db.VarChar(100)
+  email                String              @db.VarChar(150)
+  phone                String              @db.VarChar(30)
+  phoneNormalized      String?             @db.VarChar(15)
+  experience           String              @db.VarChar(50)
+  totalExperienceYears Float?
+  currentDesignation   String?             @db.VarChar(191)
+  currentLocation      String?             @db.VarChar(191)
+  skills               Json?               // Array of skill strings
+  education            Json?               // Array of {degree, institute, year}
+  currentCtc           Float?
+  expectedCtc          Float?
+  noticePeriodDays     Int?
+  resumeFileName       String?             @db.VarChar(255)
+  resumeFileHash       String?             @db.VarChar(64)
+  resumeText           String?             @db.LongText
+  parseStatus          String              @default("manual") @db.VarChar(20) // parsed | partial | failed | manual
+  parseConfidence      Float?
+  parseNotes           String?             @db.Text
+  needsReview          Boolean             @default(false)
+  source               String              @default("manual") @db.VarChar(30)
+  createdById          String?
+  employeeId           String?
+  matchScore           Int                 @default(85)
+  status               String              @default("recommended") @db.VarChar(50) // recommended, shortlisted, in_interview, offered, rejected
+  aiRecommendation     String?             @db.Text
+  avatar               String?             @db.Text
+  isArchived           Boolean             @default(false)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 
-  company          Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  jobOpening       JobOpening? @relation(fields: [jobOpeningId], references: [id], onDelete: SetNull)
+  company              Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobOpening           JobOpening?         @relation(fields: [jobOpeningId], references: [id], onDelete: SetNull)
+  applications         JobApplication[]
+  activities           CandidateActivity[]
 
   @@index([companyId])
   @@index([status])
+  @@index([companyId, resumeFileHash])
+  @@index([companyId, phoneNormalized])
+  @@index([isArchived])
   @@map("candidates")
+}
+
+model JobApplication {
+  id              String              @id @default(uuid())
+  companyId       String
+  candidateId     String
+  jobOpeningId    String
+  stage           String              @default("new") @db.VarChar(30) // new, shortlisted, interview_scheduled, interviewed, selected, rejected, offer_sent, offer_accepted, offer_declined, hired, withdrawn
+  shortlistedAt   DateTime?
+  shortlistedById String?
+  callStatus      String              @default("pending") @db.VarChar(30) // pending | called | not_reachable | callback_requested
+  calledAt        DateTime?
+  calledById      String?
+  callNotes       String?             @db.Text
+  rejectionReason String?             @db.Text
+  matchScore      Float?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidate       Candidate           @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobOpening      JobOpening          @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
+  interviews      Interview[]
+  activities      CandidateActivity[]
+  letters         GeneratedLetter[]
+
+  @@unique([candidateId, jobOpeningId])
+  @@index([companyId])
+  @@index([companyId, jobOpeningId, stage])
+  @@map("job_applications")
+}
+
+model CandidateActivity {
+  id            String          @id @default(uuid())
+  companyId     String
+  candidateId   String
+  applicationId String?
+  type          String          @db.VarChar(40)
+  fromStage     String?         @db.VarChar(30)
+  toStage       String?         @db.VarChar(30)
+  note          String?         @db.Text
+  performedById String?
+  createdAt     DateTime        @default(now())
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidate     Candidate       @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  application   JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([candidateId])
+  @@index([applicationId])
+  @@map("candidate_activities")
+}
+
+model Interview {
+  id              String              @id @default(uuid())
+  companyId       String
+  applicationId   String
+  round           Int                 @default(1)
+  roundName       String?             @db.VarChar(100)
+  scheduledAt     DateTime
+  durationMinutes Int                 @default(45)
+  mode            String              @db.VarChar(20) // in_person | phone | video
+  location        String?             @db.VarChar(255)
+  meetingLink     String?             @db.VarChar(500)
+  status          String              @default("scheduled") @db.VarChar(20) // scheduled | completed | cancelled | no_show
+  notes           String?             @db.Text
+  createdById     String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  application     JobApplication      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  panelists       InterviewPanelist[]
+  feedback        InterviewFeedback[]
+
+  @@index([companyId])
+  @@index([applicationId])
+  @@map("interviews")
+}
+
+model InterviewPanelist {
+  id          String    @id @default(uuid())
+  companyId   String
+  interviewId String
+  employeeId  String
+  createdAt   DateTime  @default(now())
+
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, employeeId])
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("interview_panelists")
+}
+
+model InterviewFeedback {
+  id                    String    @id @default(uuid())
+  companyId             String
+  interviewId           String
+  interviewerEmployeeId String
+  rating                Int
+  recommendation        String    @db.VarChar(20) // select | reject | hold
+  strengths             String?   @db.Text
+  concerns              String?   @db.Text
+  comments              String?   @db.Text
+  submittedAt           DateTime  @default(now())
+
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interview             Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  interviewer           Employee  @relation(fields: [interviewerEmployeeId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, interviewerEmployeeId])
+  @@index([companyId])
+  @@index([interviewerEmployeeId])
+  @@map("interview_feedbacks")
+}
+
+model GeneratedLetter {
+  id            String          @id @default(uuid())
+  companyId     String
+  letterType    String          @db.VarChar(20) // offer | appointment | confirmation | termination
+  refNo         String          @db.VarChar(100)
+  applicationId String?
+  employeeId    String?
+  payload       Json
+  fileUrl       String          @db.Text
+  fileName      String          @db.VarChar(255)
+  version       Int             @default(1)
+  generatedById String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  application   JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  employee      Employee?       @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([applicationId])
+  @@index([employeeId])
+  @@index([letterType])
+  @@map("generated_letters")
+}
+
+model LetterSequence {
+  id         String   @id @default(uuid())
+  companyId  String
+  letterType String   @db.VarChar(20)
+  lastNumber Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, letterType])
+  @@map("letter_sequences")
 }
 
 model ExpenseClaim {
@@ -502,18 +928,82 @@ model Task {
   taskType     String    @default("task") @db.VarChar(50) // task, review_request, approval_request, delegation
   reviewerId   String?
   reviewStatus String    @default("none") @db.VarChar(50) // none, pending_review, approved, changes_requested
+  projectId    String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
   company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   assignedTo   Employee  @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: Cascade)
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
   subtasks     Subtask[]
+  assignees    TaskAssignee[]
 
   @@index([companyId])
   @@index([assignedToId])
   @@index([status])
   @@index([isDeleted])
+  @@index([projectId])
   @@map("tasks")
+}
+
+/// A Project groups related tasks and has a team (owner / lead / members).
+model Project {
+  id          String   @id @default(uuid())
+  companyId   String
+  name        String   @db.VarChar(200)
+  description String?  @db.Text
+  status      String   @default("active") @db.VarChar(30) // active, on_hold, completed, archived
+  color       String?  @db.VarChar(20)
+  department  String?  @db.VarChar(100)
+  ownerId     String?  // Employee id of the project owner
+  ownerName   String?  @db.VarChar(100)
+  startDate   DateTime?
+  deadline    DateTime?
+  isDeleted   Boolean  @default(false)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+  members     ProjectMember[]
+
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([isDeleted])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id         String   @id @default(uuid())
+  projectId  String
+  employeeId String
+  role       String   @default("member") @db.VarChar(20) // owner, lead, member
+  createdAt  DateTime @default(now())
+
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee   Employee @relation("ProjectMemberships", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, employeeId])
+  @@index([projectId])
+  @@map("project_members")
+}
+
+/// Membership of a task's working group. The "lead" (also Task.assignedToId) drives
+/// status; "member" assignees collaborate (comments, attachments, subtasks).
+model TaskAssignee {
+  id         String   @id @default(uuid())
+  taskId     String
+  employeeId String
+  role       String   @default("member") @db.VarChar(20) // lead, member
+  createdAt  DateTime @default(now())
+
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  employee   Employee @relation("TaskAssignees", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, employeeId])
+  @@index([taskId])
+  @@map("task_assignees")
 }
 
 model Subtask {
@@ -547,6 +1037,78 @@ model AuditLog {
   @@index([userId])
   @@index([event])
   @@map("audit_logs")
+}
+
+/// Persistent in-app notification for the web bell (complements Expo push).
+model Notification {
+  id         String    @id @default(uuid())
+  companyId  String
+  userId     String    // recipient User id
+  type       String    @db.VarChar(50) // task_assigned, leave_applied, punch_in, ...
+  title      String    @db.VarChar(200)
+  body       String?   @db.Text
+  data       Json?
+  entityType String?   @db.VarChar(50) // task, project, leave, attendance
+  entityId   String?   @db.VarChar(100)
+  actorName  String?   @db.VarChar(100)
+  isRead     Boolean   @default(false)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, userId, isRead])
+  @@index([userId, createdAt])
+  @@index([entityId])
+  @@map("notifications")
+}
+
+model PushDevice {
+  id        String   @id @default(uuid())
+  userId    String
+  companyId String
+  token     String   @unique @db.VarChar(255)
+  platform  String   @default("android") @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([companyId])
+  @@map("push_devices")
+}
+
+model NotificationPreference {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  waterReminders       Boolean  @default(true)
+  engagementMessages   Boolean  @default(true)
+  punchConfirmations   Boolean  @default(true)
+  leaveUpdates         Boolean  @default(true)
+  soundEnabled         Boolean  @default(true)
+  waterIntervalMinutes Int      @default(90)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model AppReleaseConfig {
+  id                  String   @id @default(uuid())
+  platform            String   @unique @db.VarChar(20)
+  latestVersion       String   @db.VarChar(20)
+  minSupportedVersion String   @db.VarChar(20)
+  storeUrl            String   @db.VarChar(500)
+  message             String?  @db.Text
+  updatedAt           DateTime @updatedAt
+  createdAt           DateTime @default(now())
+
+  @@map("app_release_configs")
 }
 
 model Branch {
@@ -709,6 +1271,7 @@ model EmployeeMaster {
   employeeId                  String    @unique
   
   // 1. Employee Identity & Basic Information
+  avatar                      String?   @db.MediumText
   firstName                   String?   @db.VarChar(100)
   middleName                  String?   @db.VarChar(100)
   lastName                    String?   @db.VarChar(100)
@@ -718,7 +1281,7 @@ model EmployeeMaster {
   age                         Int?
   bloodGroup                  String?   @db.VarChar(10)
   maritalStatus               String?   @db.VarChar(30)
-  // marriageAnniversaryDate     DateTime? @db.Date // TODO: uncomment after running hostinger_quick_patch_v4.sql
+  marriageDate                DateTime? @db.Date
   nationality                 String?   @default("Indian") @db.VarChar(50)
   personalMobile              String?   @db.VarChar(30)
   personalEmail               String?   @db.VarChar(150)
@@ -867,12 +1430,14 @@ model DailyActivityReport {
   challenges       String?   @db.Text
   nextDayPlan      String?   @db.Text
   attachments      Json?
-  status           String    @default("submitted") @db.VarChar(50) // submitted, pending, reviewed, late
+  status           String    @default("submitted") @db.VarChar(50) // draft, submitted, late, reviewed, approved, rejected
   submittedAt      DateTime  @default(now())
   reviewedById     String?   @db.VarChar(100)
   reviewedByName   String?   @db.VarChar(100)
   reviewedAt       DateTime?
   reviewRemarks    String?   @db.Text
+  rejectionReason  String?   @db.Text
+  revisionCount    Int       @default(0)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -1107,6 +1672,74 @@ model FaceEnrollment {
 
   @@index([companyId])
   @@map("face_enrollments")
+}
+
+model FingerprintEnrollment {
+  id                String    @id @default(uuid())
+  companyId         String
+  employeeId        String
+  fingerIndex       Int       // 1 = Right Thumb, 2 = Right Index, 3 = Right Middle, 4 = Right Ring, 5 = Right Little, 6 = Left Thumb, etc.
+  fingerName        String    @db.VarChar(50) // 'RIGHT_THUMB', 'RIGHT_INDEX', etc.
+  encryptedTemplate String    @db.LongText   // AES-256-GCM encrypted ISO-19794-2 minutiae
+  templateFormat    String    @default("ISO_19794_2") @db.VarChar(30)
+  qualityScore      Float     @default(0.75)
+  totalPunches      Int       @default(0)
+  lastPunchAt       DateTime?
+  enrolledAt        DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  enrolledBy        String?   @db.VarChar(100)
+
+  company           Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee          Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, fingerIndex])
+  @@index([companyId, employeeId])
+  @@map("fingerprint_enrollments")
+}
+
+model BiometricAuditLog {
+  id          String    @id @default(uuid())
+  companyId   String
+  employeeId  String?
+  action      String    @db.VarChar(50) // ENROLL, MATCH_SUCCESS, MATCH_FAIL, DELETE, CONSENT_GRANTED
+  modality    String    @db.VarChar(30) // FACE, FINGERPRINT_USB, FINGERPRINT_PHONE
+  deviceId    String?   @db.VarChar(100)
+  performedBy String?   @db.VarChar(100)
+  status      String    @db.VarChar(30) // SUCCESS, FAILED
+  details     String?   @db.Text
+  createdAt   DateTime  @default(now())
+
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee    Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, employeeId])
+  @@index([createdAt])
+  @@map("biometric_audit_logs")
+}
+
+model BonusRecord {
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  employeeName   String    @db.VarChar(150)
+  employeeCode   String?   @db.VarChar(50)
+  year           Int       @default(2026)
+  cycleName      String    @default("Bonus - 2026") @db.VarChar(100)
+  monthlyAmounts Json      // Array/object of monthly bonus allocations
+  totalAmount    Float     @default(0)
+  status         String    @default("active") @db.VarChar(50)
+  remarks        String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, year])
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([year])
+  @@map("bonus_records")
 }
 
 
