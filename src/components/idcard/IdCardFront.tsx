@@ -30,6 +30,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
             fontSize: '13px',
             letterSpacing: '0.4px',
             display: 'inline-block',
+            lineHeight: '1.3',
           }}
         >
           <span style={{ color: '#31849B' }}>C</span>
@@ -45,6 +46,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
           fontWeight: 'bold',
           fontSize: '13px',
           color: '#31849B',
+          lineHeight: '1.3',
         }}
       >
         {upper}
@@ -70,7 +72,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
         padding: '3px',
         boxSizing: 'border-box',
         position: 'relative',
-        fontFamily: "Calibri, 'Segoe UI', Arial, sans-serif",
+        fontFamily: "Calibri, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
         color: '#000000',
         overflow: 'hidden',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
@@ -96,26 +98,26 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: '12px 14px 8px 14px',
-            overflow: 'hidden',
+            padding: '14px 14px 10px 14px',
+            overflow: 'visible',
           }}
         >
           {/* 1. Centered Company Logo */}
           <div
             style={{
-              height: '72px',
+              height: '70px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
+              marginBottom: '4px',
             }}
           >
             <img
               src={data.company?.logoUrl || '/cmk-card-logo.png'}
               alt={companyName}
               style={{
-                maxHeight: '72px',
+                maxHeight: '68px',
                 maxWidth: '175px',
                 objectFit: 'contain',
               }}
@@ -133,7 +135,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
             style={{
               display: 'flex',
               justifyContent: 'center',
-              margin: '2px 0',
+              margin: '2px 0 6px 0',
               flexShrink: 0,
             }}
           >
@@ -193,39 +195,43 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
             </div>
           </div>
 
-          {/* 3. Centered Bold Employee Name */}
+          {/* 3. Centered Bold Employee Name - With generous lineHeight & padding so text is NEVER cut off */}
           <div
             style={{
               textAlign: 'center',
-              padding: '0 8px',
-              margin: '2px 0 4px 0',
+              padding: '2px 8px 4px 8px',
+              minHeight: '26px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
-            <h3
+            <div
               style={{
                 fontWeight: 'bold',
-                fontSize: '14.5px',
-                lineHeight: 1.25,
+                fontSize: '15px',
+                lineHeight: '1.4',
                 color: '#000000',
-                margin: 0,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
+                textAlign: 'center',
+                overflow: 'visible',
+                wordBreak: 'break-word',
               }}
               title={displayName}
             >
               {displayName || 'Test Employee'}
-            </h3>
+            </div>
           </div>
 
-          {/* 4. Aligned Label/Value Rows using Rock-Solid HTML Table */}
+          {/* 4. Aligned Label/Value Rows using Fixed HTML Table */}
           <div
             style={{
               width: '100%',
               maxWidth: '272px',
-              margin: '0 auto',
+              margin: '6px auto 0 auto',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
             <table
@@ -234,19 +240,21 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                 borderCollapse: 'collapse',
                 tableLayout: 'fixed',
                 fontSize: '12px',
-                lineHeight: '1.4',
+                lineHeight: '1.5',
                 color: '#000000',
+                overflow: 'visible',
               }}
             >
               <tbody>
                 <tr>
                   <td
                     style={{
-                      width: '104px',
+                      width: '106px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
+                      overflow: 'visible',
                     }}
                   >
                     Employee Code
@@ -256,7 +264,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
                     }}
                   >
@@ -265,12 +273,11 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
+                      overflow: 'visible',
                     }}
                   >
                     {data.employeeCode || '-'}
@@ -279,11 +286,12 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                 <tr>
                   <td
                     style={{
-                      width: '104px',
+                      width: '106px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
+                      overflow: 'visible',
                     }}
                   >
                     Designation
@@ -293,7 +301,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
                     }}
                   >
@@ -302,12 +310,11 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
+                      overflow: 'visible',
                     }}
                     title={data.designation}
                   >
@@ -317,11 +324,12 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                 <tr>
                   <td
                     style={{
-                      width: '104px',
+                      width: '106px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
+                      overflow: 'visible',
                     }}
                   >
                     Mobile No.
@@ -331,7 +339,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
                     }}
                   >
@@ -340,12 +348,11 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1.5px 0',
+                      padding: '3px 0',
                       fontWeight: 'normal',
+                      overflow: 'visible',
                     }}
                   >
                     {data.mobile || '-'}
@@ -360,24 +367,30 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
             style={{
               width: '100%',
               maxWidth: '272px',
-              margin: '3px auto 0 auto',
+              margin: '10px auto 0 auto',
               fontSize: '12px',
+              lineHeight: '1.4',
               color: '#000000',
               textAlign: 'left',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
             <span>Authorized Signatory: ____________</span>
           </div>
+
+          {/* Flexible vertical spacer to push footer cleanly to bottom without tearing gaps */}
+          <div style={{ flex: 1 }} />
 
           {/* 6. Styled Footer: Serif Bold Teal with Black 'M' */}
           <div
             style={{
               width: '100%',
               textAlign: 'center',
-              paddingTop: '6px',
+              paddingTop: '4px',
               paddingBottom: '2px',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
             {renderStyledFooter()}

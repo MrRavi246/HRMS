@@ -1,9 +1,22 @@
 import React, { useRef, useState } from 'react';
-import { CreditCard, Download, Printer, AlertTriangle, RefreshCw, FileText } from 'lucide-react';
+import {
+  CreditCard,
+  Download,
+  Printer,
+  AlertTriangle,
+  RefreshCw,
+  FileDown,
+  Layout,
+} from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { useIdCardQuery } from '../../hooks/useIdCardQuery';
 import { IdCard } from '../idcard/IdCard';
+import {
+  downloadTwoSidedCardPdf,
+  downloadA4SheetPdf,
+  downloadCardPng,
+} from '../../utils/idCardExport';
 
 export const EmployeeIdCardModal: React.FC = () => {
   const { modalState, setModalState, showToast } = useHRMS();
@@ -31,55 +44,90 @@ export const EmployeeIdCardModal: React.FC = () => {
     }));
   };
 
-  // High-resolution PNG download via html2canvas (3x scale ensures razor-sharp 1044x1473 print quality)
-  const handleDownload = async (side: 'front' | 'back') => {
-    const targetElement =
-      side === 'front'
-        ? frontCardRef.current || document.getElementById('cmk-id-card-front')
-        : backCardRef.current || document.getElementById('cmk-id-card-back');
+  const getCardElements = () => {
+    const front =
+      document.getElementById('cmk-export-card-front') ||
+      frontCardRef.current ||
+      document.getElementById('cmk-id-card-front');
+    const back =
+      document.getElementById('cmk-export-card-back') ||
+      backCardRef.current ||
+      document.getElementById('cmk-id-card-back');
+    return { front, back };
+  };
 
+  // Single 2-page PDF download containing both Front and Back at exact 92x130mm
+  const handleDownloadPdf = async () => {
+    const { front, back } = getCardElements();
+    if (!front || !back) {
+      showToast('Error: Card elements not ready for export');
+      return;
+    }
+
+    try {
+      setIsExporting(true);
+      showToast('Generating 2-sided printable ID card PDF (92×130mm)...');
+      const filename = await downloadTwoSidedCardPdf(front, back, {
+        employeeCode: data?.employeeCode || employeeId || 'Employee',
+        employeeName: data?.fullName || 'Employee',
+      });
+      showToast(`Downloaded ${filename} successfully!`);
+    } catch (err) {
+      console.error('PDF export error:', err);
+      showToast('PDF export error: Unable to generate PDF document.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // A4 Printable Sheet with both Front and Back side-by-side with cut guidelines
+  const handleDownloadA4Pdf = async () => {
+    const { front, back } = getCardElements();
+    if (!front || !back) {
+      showToast('Error: Card elements not ready for export');
+      return;
+    }
+
+    try {
+      setIsExporting(true);
+      showToast('Generating A4 printable ID card sheet with cut guides...');
+      const filename = await downloadA4SheetPdf(front, back, {
+        employeeCode: data?.employeeCode || employeeId || 'Employee',
+        employeeName: data?.fullName || 'Employee',
+      });
+      showToast(`Downloaded ${filename} successfully!`);
+    } catch (err) {
+      console.error('A4 PDF export error:', err);
+      showToast('A4 PDF export error: Unable to generate A4 sheet.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // High-resolution PNG download via html2canvas (3x scale)
+  const handleDownloadPng = async (side: 'front' | 'back') => {
+    const { front, back } = getCardElements();
+    const targetElement = side === 'front' ? front : back;
     if (!targetElement) {
-      showToast('Error: Card element not ready for export');
+      showToast(`Error: ${side.toUpperCase()} card element not ready`);
       return;
     }
 
     try {
       setIsExporting(true);
       showToast(`Generating high-resolution ${side.toUpperCase()} card...`);
-
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(targetElement, {
-        scale: 3, // 3x scale for crisp print resolution
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: null,
-        logging: false,
-      } as any);
-
-      const image = canvas.toDataURL('image/png');
-      const downloadLink = document.createElement('a');
-      const code = data?.employeeCode || employeeId;
-      const filename = `CMK_ID_Card_${code}_${side.toUpperCase()}_92x130mm.png`;
-
-      downloadLink.download = filename;
-      downloadLink.href = image;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
+      const filename = await downloadCardPng(
+        targetElement,
+        side,
+        data?.employeeCode || employeeId || 'Employee'
+      );
       showToast(`Downloaded ${filename} successfully!`);
-    } catch {
+    } catch (err) {
+      console.error('Image export error:', err);
       showToast('Export error: Unable to generate card image.');
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const handleDownloadBoth = async () => {
-    await handleDownload('front');
-    setTimeout(() => {
-      handleDownload('back');
-    }, 800);
   };
 
   const handlePrint = () => {
@@ -123,44 +171,62 @@ export const EmployeeIdCardModal: React.FC = () => {
           : 'Official Personnel Credential'
       }
       footerRight={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {data && (
             <>
+              {/* Primary Download: Single 2-Sided PDF */}
               <button
                 type="button"
-                onClick={() => handleDownload('front')}
+                onClick={handleDownloadPdf}
                 disabled={isExporting}
-                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] bg-[#31849B] text-white hover:bg-[#286d80] transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                title="Download single PDF containing both Front (Page 1) and Back (Page 2) at exact 92x130mm"
               >
-                <Download className="w-3.5 h-3.5 text-[#31849B]" />
+                <FileDown className="w-3.5 h-3.5 text-white" />
+                Download PDF (Both Sides)
+              </button>
+
+              {/* A4 Sheet PDF */}
+              <button
+                type="button"
+                onClick={handleDownloadA4Pdf}
+                disabled={isExporting}
+                className="h-9 px-3 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                title="Download single A4 sheet containing both sides with cutting guides"
+              >
+                <Layout className="w-3.5 h-3.5 text-[#31849B]" />
+                A4 Sheet PDF
+              </button>
+
+              {/* Individual High-res PNGs */}
+              <button
+                type="button"
+                onClick={() => handleDownloadPng('front')}
+                disabled={isExporting}
+                className="h-9 px-2.5 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              >
+                <Download className="w-3 h-3 text-slate-500" />
                 Front (PNG)
               </button>
               <button
                 type="button"
-                onClick={() => handleDownload('back')}
+                onClick={() => handleDownloadPng('back')}
                 disabled={isExporting}
-                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-2.5 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
-                <Download className="w-3.5 h-3.5 text-[#31849B]" />
+                <Download className="w-3 h-3 text-slate-500" />
                 Back (PNG)
               </button>
-              <button
-                type="button"
-                onClick={handleDownloadBoth}
-                disabled={isExporting}
-                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Download className="w-3.5 h-3.5 text-emerald-600" />
-                Both Sides
-              </button>
+
+              {/* Browser Print */}
               <button
                 type="button"
                 onClick={handlePrint}
-                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] bg-[#111214] text-white hover:bg-neutral-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="h-9 px-2.5 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors inline-flex items-center gap-1 cursor-pointer"
                 title="Print or Save as PDF at 92mm x 130mm card size"
               >
                 <Printer className="w-3.5 h-3.5" />
-                Print / PDF
+                Print
               </button>
             </>
           )}
@@ -178,28 +244,29 @@ export const EmployeeIdCardModal: React.FC = () => {
         {isLoading && (
           <div className="py-20 flex flex-col items-center justify-center text-center">
             <RefreshCw className="w-8 h-8 text-[#31849B] animate-spin mb-3" />
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              Loading verified ID card data...
+            <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+              Generating official ID credential...
             </p>
-            <p className="text-xs text-slate-400 mt-1">Fetching latest employee records from server</p>
+            <p className="text-xs text-neutral-500 mt-1">Retrieving employee biometric record</p>
           </div>
         )}
 
         {isError && (
-          <div className="py-12 flex flex-col items-center justify-center text-center max-w-md mx-auto">
-            <AlertTriangle className="w-10 h-10 text-amber-500 mb-3" />
-            <h4 className="text-base font-bold text-slate-900 dark:text-white">
-              Unable to load ID card
+          <div className="py-16 flex flex-col items-center justify-center text-center max-w-sm mx-auto">
+            <AlertTriangle className="w-10 h-10 text-rose-500 mb-3" />
+            <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
+              Unable to load ID Card
             </h4>
-            <p className="text-xs text-slate-500 mt-1 mb-4">
-              {error?.message || 'A network error or permission issue occurred while retrieving the card.'}
+            <p className="text-xs text-neutral-500 mt-1">
+              {(error as any)?.response?.data?.message ||
+                error?.message ||
+                'Record not found or access denied.'}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111214] text-white hover:bg-slate-800 inline-flex items-center gap-2 cursor-pointer"
+              className="mt-4 px-3.5 py-1.5 text-xs font-semibold rounded-[8px] bg-[#31849B] text-white hover:bg-[#286d80]"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
               Retry
             </button>
           </div>
@@ -209,33 +276,25 @@ export const EmployeeIdCardModal: React.FC = () => {
           <div className="space-y-4">
             {/* Missing Fields Banner */}
             {data.missingFields && data.missingFields.length > 0 && (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-2.5">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs">
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div className="text-xs text-amber-800 dark:text-amber-200 flex-1">
-                  <span className="font-bold">Profile Incomplete: </span>
-                  The following required card fields have no data:
-                  <span className="font-semibold text-amber-900 dark:text-amber-100 ml-1">
-                    {data.missingFields.map(formatMissingLabel).join(', ')}
+                <div>
+                  <span className="font-bold">Missing Details: </span>
+                  <span>
+                    {data.missingFields.map(formatMissingLabel).join(', ')}. Default values are
+                    displayed.
                   </span>
-                  . Please ask the employee or HR to complete the profile in Employee Master.
                 </div>
               </div>
             )}
 
-            {/* Note banner if fallback address was used */}
-            {data.notes && data.notes.length > 0 && (
-              <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-[11px] text-sky-800 dark:text-sky-200 flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-                <span>Notice: {data.notes.join('; ')}</span>
-              </div>
-            )}
-
-            {/* Card Render Component */}
-            <div className="py-2">
+            {/* Render 2-Sided ID Card Component */}
+            <div className="flex justify-center py-2 overflow-x-auto">
               <IdCard
                 data={data}
                 frontRef={frontCardRef}
                 backRef={backCardRef}
+                mode="both"
                 allowToggleMode={true}
               />
             </div>
