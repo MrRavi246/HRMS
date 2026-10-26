@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem, AttendancePermissionItem, PermissionBalanceResponse, MissedPunchOutRecord } from '../types/hrms';
+import { IdCardData } from '../types/idCard';
 import { getISTDateString } from '../utils/istDate';
 
 // Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
@@ -295,6 +296,11 @@ export const employeeService = {
         facePhotoUrl: response.data.data.facePhotoUrl ? resolveAvatarUrl(response.data.data.facePhotoUrl) : null,
       };
     }
+    return response.data;
+  },
+
+  async getIdCardData(id: string): Promise<ApiResponse<IdCardData>> {
+    const response = await api.get<ApiResponse<IdCardData>>(`/employees/${id}/id-card`);
     return response.data;
   },
 

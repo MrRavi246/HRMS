@@ -13,6 +13,7 @@ router.get('/:id', EmployeeController.show);
 router.put('/:id', EmployeeController.update);
 router.get('/:id/master', EmployeeMasterController.show);
 router.put('/:id/master', EmployeeMasterController.update);
+router.get('/:id/id-card', EmployeeController.getIdCard);
 router.put('/:id/compensation', authorize(['super_admin', 'hr_manager']), EmployeeController.updateCompensation);
 router.put('/:id/workplace', authorize(['super_admin', 'hr_manager']), EmployeeController.updateWorkingSite);
 router.post('/:id/confirm', authorize(['super_admin', 'hr_manager']), EmployeeController.confirm);

@@ -65,7 +65,7 @@ import { MetricCard } from '../common/MetricCard';
 import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { BackendEmployee, employeeService, assetService, documentService, resolveAvatarUrl } from '../../services/api';
-import { IdCardStudio } from '../idcard/IdCardStudio';
+import { EmployeeIdCardTabView } from '../idcard/EmployeeIdCardTabView';
 import { canViewEmployeeProfile } from '../../utils/employeeScoping';
 import { ShiftItem, KycDocumentItem } from '../../types/hrms';
 import { MasterModal } from '../common/MasterModal';
@@ -2834,9 +2834,9 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         </Card>
       )}
 
-      {/* TAB 7: ID CARD GENERATOR (9:16 Aspect Ratio) */}
+      {/* TAB 7: ID CARD GENERATOR (92x130mm Reference Design) */}
       {activeTab === 'idcard' && (
-        <IdCardStudio
+        <EmployeeIdCardTabView
           employee={employee}
           onClose={() => setActiveDetailTab('salary')}
         />

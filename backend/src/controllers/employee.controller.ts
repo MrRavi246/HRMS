@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { EmployeeService } from '../services/employee.service.js';
+import { IdCardService } from '../services/idCard.service.js';
 import { SocketService } from '../services/socket.service.js';
 import { sendSuccess, sendNotFound, sendError, sendForbidden } from '../utils/response.js';
 import { updateCompensationSchema, updateWorkingSiteSchema } from '../validators/compensation.validator.js';
@@ -274,6 +275,38 @@ export class EmployeeController {
     } catch (error: any) {
       const status = error.message === 'EMPLOYEE_NOT_FOUND' ? 404 : 400;
       return sendError(res, error.message || 'Failed to extend probation', status);
+    }
+  }
+
+  static async getIdCard(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+      const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
+      const apiBase = `${proto}://${host}/api/v1`;
+
+      const caller = {
+        userId: req.user!.id,
+        role: req.user!.role,
+        employeeId: req.user!.employee?.id,
+        ipAddress: req.ip || req.socket.remoteAddress,
+        userAgent: req.headers['user-agent'] as string | undefined,
+      };
+
+      const cardData = await IdCardService.getIdCardData(companyId, id, caller, apiBase);
+      return sendSuccess(res, cardData, 'Employee ID card details retrieved successfully');
+    } catch (error: any) {
+      if (error.message === 'EMPLOYEE_NOT_FOUND') {
+        return sendNotFound(res, 'Employee not found');
+      }
+      if (error.message === 'FORBIDDEN') {
+        return sendForbidden(res, 'Access denied: You are not authorized to view this employee ID card');
+      }
+      if (error.message === 'INACTIVE_EMPLOYEE_FORBIDDEN') {
+        return sendForbidden(res, 'Access denied: Inactive or terminated employee cards cannot be accessed via self-service');
+      }
+      return sendError(res, 'Failed to fetch ID card data', 500, error.message);
     }
   }
 }
