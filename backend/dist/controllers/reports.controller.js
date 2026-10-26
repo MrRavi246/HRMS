@@ -31,6 +31,7 @@ export class ReportsController {
                 department: req.query.department,
                 branch: req.query.branch,
                 status: req.query.status,
+                attendance: req.query.attendance,
                 employeeId: req.query.employeeId,
                 search: req.query.search,
             };
@@ -58,6 +59,7 @@ export class ReportsController {
                 department: req.query.department,
                 branch: req.query.branch,
                 status: req.query.status,
+                attendance: req.query.attendance,
                 employeeId: req.query.employeeId,
                 search: req.query.search,
             };

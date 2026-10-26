@@ -9,7 +9,7 @@ export interface ReportDefinition {
         label: string;
         type?: 'text' | 'number' | 'currency' | 'date' | 'badge';
     }[];
-    filters: ('dateRange' | 'monthYear' | 'department' | 'branch' | 'status' | 'employee')[];
+    filters: ('dateRange' | 'monthYear' | 'department' | 'branch' | 'status' | 'attendance' | 'employee')[];
 }
 export declare const REPORT_CATALOG: ReportDefinition[];
 export interface ReportFilterParams {
@@ -20,6 +20,7 @@ export interface ReportFilterParams {
     department?: string;
     branch?: string;
     status?: string;
+    attendance?: string;
     employeeId?: string;
     search?: string;
 }

@@ -153,15 +153,15 @@ export const ReportsView: React.FC = () => {
     const today = getISTDateString();
     const month = new Date().toLocaleString('en-US', { month: 'long' });
     const year = new Date().getFullYear();
-    const firstDay = `${year}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`;
     return {
       month,
       year,
-      startDate: firstDay,
+      startDate: today,
       endDate: today,
       department: 'all',
       branch: 'all',
       status: 'all',
+      attendance: 'all',
     };
   };
 
@@ -528,7 +528,7 @@ export const ReportsView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 pt-1 text-xs items-end">
                 {/* Month/Year Filter */}
                 {activeDef.filters.includes('monthYear') && (
                   <>
@@ -540,7 +540,7 @@ export const ReportsView: React.FC = () => {
                         <select
                           value={filters.month}
                           onChange={(e) => setFilters({ ...filters, month: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer appearance-none"
+                          className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer appearance-none"
                         >
                           {MONTHS.map((m) => (
                             <option key={m} value={m}>{m}</option>
@@ -557,7 +557,7 @@ export const ReportsView: React.FC = () => {
                         <select
                           value={filters.year}
                           onChange={(e) => setFilters({ ...filters, year: parseInt(e.target.value, 10) })}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer appearance-none"
+                          className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer appearance-none"
                         >
                           <option value={2026}>2026</option>
                           <option value={2025}>2025</option>
@@ -579,7 +579,7 @@ export const ReportsView: React.FC = () => {
                         type="date"
                         value={filters.startDate}
                         onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none transition-colors"
+                        className="w-full h-[38px] px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none transition-colors cursor-pointer"
                       />
                     </div>
                     <div>
@@ -590,7 +590,7 @@ export const ReportsView: React.FC = () => {
                         type="date"
                         value={filters.endDate}
                         onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none transition-colors"
+                        className="w-full h-[38px] px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none transition-colors cursor-pointer"
                       />
                     </div>
                   </>
@@ -606,7 +606,7 @@ export const ReportsView: React.FC = () => {
                       <select
                         value={filters.department}
                         onChange={(e) => setFilters({ ...filters, department: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
+                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
                       >
                         <option value="all">All Departments</option>
                         {departmentOptions.map((d) => (
@@ -628,7 +628,7 @@ export const ReportsView: React.FC = () => {
                       <select
                         value={filters.branch}
                         onChange={(e) => setFilters({ ...filters, branch: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
+                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
                       >
                         <option value="all">All Branches</option>
                         {branchOptions.map((b) => (
@@ -650,16 +650,39 @@ export const ReportsView: React.FC = () => {
                       <select
                         value={filters.status}
                         onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
+                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
                       >
                         <option value="all">All Statuses</option>
                         <option value="active">Active</option>
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="terminated">Terminated</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="probation">Probation</option>
+                        <option value="notice_period">Notice Period</option>
                         <option value="resigned">Resigned</option>
+                        <option value="terminated">Terminated</option>
                         <option value="on_leave">On Leave</option>
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Attendance Filter */}
+                {(activeDef.filters.includes('attendance') || activeDef.key === 'daily-attendance' || activeDef.category === 'attendance') && (
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                      Attendance
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={filters.attendance || 'all'}
+                        onChange={(e) => setFilters({ ...filters, attendance: e.target.value })}
+                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
+                      >
+                        <option value="all">All Attendance</option>
+                        <option value="present">Present</option>
+                        <option value="absent">Absent</option>
+                        <option value="half_day">Half Day</option>
+                        <option value="late">Late Coming</option>
                       </select>
                       <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -668,15 +691,15 @@ export const ReportsView: React.FC = () => {
 
                 {/* Apply Button */}
                 <div className="flex items-end">
-                  <Button
-                    variant="primary"
+                  <button
+                    type="button"
                     onClick={() => loadReportData(activeReportKey)}
                     disabled={isLoadingReport}
-                    icon={<Filter className="w-3.5 h-3.5" />}
-                    className="w-full text-xs rounded-xl"
+                    className="w-full h-[38px] px-5 rounded-full bg-slate-900 hover:bg-black dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:opacity-50"
                   >
-                    Apply Filters
-                  </Button>
+                    <Filter className="w-3.5 h-3.5" />
+                    <span>Apply Filters</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -814,14 +837,16 @@ export const ReportsView: React.FC = () => {
                                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold capitalize tabular-nums ${
                                     strVal === 'active' || strVal === 'approved' || strVal === 'paid' || strVal === 'present' || strVal === 'settled'
                                       ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60'
-                                      : strVal === 'pending' || strVal === 'submitted' || strVal === 'on_leave' || strVal === 'probation'
+                                      : strVal === 'pending' || strVal === 'submitted' || strVal === 'on_leave' || strVal === 'probation' || strVal === 'late'
                                       ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60'
+                                      : strVal === 'half_day'
+                                      ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60'
                                       : strVal === 'absent' || strVal === 'rejected' || strVal === 'terminated' || strVal === 'resigned' || strVal === 'inactive'
                                       ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60'
                                       : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60'
                                   }`}
                                 >
-                                  {String(val || '—').replace(/_/g, ' ')}
+                                  {strVal === 'late' ? 'Late Coming' : strVal === 'half_day' ? 'Half Day' : String(val || '—').replace(/_/g, ' ')}
                                 </span>
                               ) : col.type === 'number' ? (
                                 <span className="font-mono font-medium text-slate-800 dark:text-slate-200 tabular-nums">

@@ -10,7 +10,7 @@ export interface ReportDefinition {
   description: string;
   icon: string;
   columns: { key: string; label: string; type?: 'text' | 'number' | 'currency' | 'date' | 'badge' }[];
-  filters: ('dateRange' | 'monthYear' | 'department' | 'branch' | 'status' | 'employee')[];
+  filters: ('dateRange' | 'monthYear' | 'department' | 'branch' | 'status' | 'attendance' | 'employee')[];
 }
 
 export const REPORT_CATALOG: ReportDefinition[] = [
@@ -169,13 +169,14 @@ export const REPORT_CATALOG: ReportDefinition[] = [
       { key: 'employeeCode', label: 'Emp Code' },
       { key: 'name', label: 'Employee Name' },
       { key: 'department', label: 'Department' },
+      { key: 'branch', label: 'Branch' },
       { key: 'date', label: 'Date', type: 'date' },
       { key: 'punchIn', label: 'Check In' },
       { key: 'punchOut', label: 'Check Out' },
       { key: 'workingHours', label: 'Logged Hours' },
       { key: 'status', label: 'Attendance Status', type: 'badge' },
     ],
-    filters: ['dateRange', 'department', 'branch', 'status'],
+    filters: ['dateRange', 'department', 'branch', 'status', 'attendance'],
   },
   {
     key: 'monthly-attendance',
@@ -760,6 +761,7 @@ export interface ReportFilterParams {
   department?: string;
   branch?: string;
   status?: string;
+  attendance?: string;
   employeeId?: string;
   search?: string;
 }
@@ -1346,12 +1348,23 @@ export class ReportsService {
       // ==========================================
       case 'daily-attendance': {
         const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate: rangeStartUtc, endDate: rangeEndUtc } = parseISTDateRange(filters.startDate, filters.endDate);
         const targetDateStr = filters.startDate || formatDateIST(new Date());
         const targetDateUtc = parseISTDate(targetDateStr);
 
         const whereEmp: any = { companyId };
         if (dept) whereEmp.department = dept;
         if (filters.branch && filters.branch !== 'all') whereEmp.branch = filters.branch;
+        if (filters.status && filters.status !== 'all') {
+          const empStatus = filters.status.toLowerCase();
+          if (['active', 'inactive', 'probation', 'terminated', 'resigned', 'on_leave', 'notice_period'].includes(empStatus)) {
+            if (empStatus === 'inactive') {
+              whereEmp.status = { not: 'active' };
+            } else {
+              whereEmp.status = empStatus;
+            }
+          }
+        }
         if (filters.search && filters.search.trim()) {
           const q = filters.search.trim();
           whereEmp.OR = [
@@ -1366,48 +1379,97 @@ export class ReportsService {
           orderBy: { employeeCode: 'asc' },
         });
 
-        const emps = rawEmps.filter((e) => isEmployedOn(e, targetDateUtc));
+        // Determine if single day or date range
+        const isRange = Boolean(
+          filters.startDate &&
+          filters.endDate &&
+          filters.startDate !== filters.endDate &&
+          rangeStartUtc &&
+          rangeEndUtc
+        );
 
-        const empIds = emps.map((e) => e.id);
-        const attendances = await prisma.attendance.findMany({
-          where: {
-            companyId,
-            employeeId: { in: empIds },
-            date: targetDateUtc,
-          },
-        });
+        if (!isRange) {
+          // Single day (by default: today)
+          const emps = rawEmps.filter((e) => isEmployedOn(e, targetDateUtc));
+          const empIds = emps.map((e) => e.id);
+          const attendances = await prisma.attendance.findMany({
+            where: {
+              companyId,
+              employeeId: { in: empIds },
+              date: targetDateUtc,
+            },
+          });
 
-        const attMap = new Map(attendances.map((a) => [a.employeeId, a]));
-        const todayISTStr = formatDateIST(new Date());
-        const isFuture = targetDateStr > todayISTStr;
-        const dayOfWeek = targetDateUtc.getUTCDay();
-        const isSunday = dayOfWeek === 0;
+          const attMap = new Map(attendances.map((a) => [a.employeeId, a]));
+          const todayISTStr = formatDateIST(new Date());
+          const isFuture = targetDateStr > todayISTStr;
+          const dayOfWeek = targetDateUtc.getUTCDay();
+          const isSunday = dayOfWeek === 0;
 
-        rows = emps.map((e) => {
-          const att = attMap.get(e.id);
-          const status = att ? att.status : (isFuture ? '—' : isSunday ? 'weekly_off' : 'absent');
-          return {
-            employeeCode: e.employeeCode,
-            name: e.user?.name || e.employeeCode,
-            department: e.department,
-            date: targetDateStr,
-            punchIn: att?.punchIn || '—',
-            punchOut: att?.punchOut || '—',
-            workingHours: att?.workingHours || '0 hrs',
-            status,
-          };
-        });
+          rows = emps.map((e) => {
+            const att = attMap.get(e.id);
+            const status = att ? att.status : (isFuture ? '—' : isSunday ? 'weekly_off' : 'absent');
+            return {
+              employeeCode: e.employeeCode,
+              name: e.user?.name || e.employeeCode,
+              department: e.department,
+              branch: e.branch,
+              date: targetDateStr,
+              punchIn: att?.punchIn || '—',
+              punchOut: att?.punchOut || '—',
+              workingHours: att?.workingHours || '0 hrs',
+              status,
+            };
+          });
+        } else {
+          // Multiple days date range
+          const empIds = rawEmps.map((e) => e.id);
+          const empMap = new Map(rawEmps.map((e) => [e.id, e]));
+          const attendances = await prisma.attendance.findMany({
+            where: {
+              companyId,
+              employeeId: { in: empIds },
+              date: { gte: rangeStartUtc!, lte: rangeEndUtc! },
+            },
+            orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+          });
 
-        if (filters.status && filters.status !== 'all') {
-          rows = rows.filter((r) => r.status === filters.status);
+          rows = attendances.map((att) => {
+            const emp = empMap.get(att.employeeId);
+            return {
+              employeeCode: emp?.employeeCode || '—',
+              name: emp?.user?.name || emp?.employeeCode || '—',
+              department: emp?.department || '—',
+              branch: emp?.branch || '—',
+              date: formatDateIST(att.date),
+              punchIn: att.punchIn || '—',
+              punchOut: att.punchOut || '—',
+              workingHours: att.workingHours || '0 hrs',
+              status: att.status,
+            };
+          });
+        }
+
+        // Attendance status filter (from ATTENDANCE dropdown: 'all' | 'present' | 'absent' | 'half_day' | 'late')
+        const fallbackStatus = (filters.status && ['present', 'absent', 'late', 'half_day'].includes(filters.status.toLowerCase())) ? filters.status : 'all';
+        const attFilter = (filters.attendance || fallbackStatus || 'all').toLowerCase();
+        if (attFilter && attFilter !== 'all') {
+          rows = rows.filter((r) => {
+            if (attFilter === 'present') return r.status === 'present';
+            if (attFilter === 'absent') return r.status === 'absent';
+            if (attFilter === 'half_day' || attFilter === 'half day') return r.status === 'half_day';
+            if (attFilter === 'late' || attFilter === 'late_coming' || attFilter === 'late coming') return r.status === 'late';
+            return r.status.toLowerCase() === attFilter;
+          });
         }
 
         summary = {
-          date: targetDateStr,
+          dateRange: isRange ? `${filters.startDate} to ${filters.endDate}` : targetDateStr,
           totalHeadcount: rows.length,
           presentCount: rows.filter((r) => r.status === 'present' || r.status === 'late' || r.status === 'half_day').length,
           absentCount: rows.filter((r) => r.status === 'absent').length,
           lateCount: rows.filter((r) => r.status === 'late').length,
+          halfDayCount: rows.filter((r) => r.status === 'half_day').length,
         };
         break;
       }
