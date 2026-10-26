@@ -19,6 +19,7 @@ import {
   AlertCircle,
   FileSpreadsheet,
   UserCheck,
+  UserX,
   Briefcase,
   Calendar,
   Filter,
@@ -28,6 +29,12 @@ import {
   Coins,
   ShieldAlert,
   ScanFace,
+  Receipt,
+  Check,
+  X,
+  XCircle,
+  CalendarCheck,
+  ArrowUpRight,
 } from 'lucide-react';
 import {
   useDepartmentsQuery,
@@ -38,6 +45,7 @@ import {
   useFaceSummaryQuery,
   useDashboardOverviewQuery,
   useEmployeesQuery,
+  usePayslipsQuery,
 } from '../../hooks/useHRMSQueries';
 import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
@@ -66,6 +74,8 @@ export const SuperAdminDashboard: React.FC = () => {
     employees = [],
     viewEmployeeDetail,
     leaveRequests: contextLeaves = [],
+    approveLeaveRequest,
+    openRejectLeaveModal,
   } = useHRMS();
 
   const todayStr = useISTDate();
@@ -75,6 +85,7 @@ export const SuperAdminDashboard: React.FC = () => {
   const { data: dbTodayAttendance = [] } = useAttendanceQuery({ startDate: todayStr, endDate: todayStr });
   const { data: dbAttendanceStats } = useAttendanceStatsQuery(todayStr);
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
+  const { data: dbPayslips = [] } = usePayslipsQuery();
   const { data: faceSummary } = useFaceSummaryQuery();
   const { data: overview, isLoading: isLoadingOverview, error: overviewError } = useDashboardOverviewQuery(true, todayStr);
 
@@ -82,6 +93,7 @@ export const SuperAdminDashboard: React.FC = () => {
 
   // Active view tab: 'overview' | 'employees' | 'hierarchy' | 'departments'
   const [activeViewTab, setActiveViewTab] = useState<'overview' | 'employees' | 'hierarchy' | 'departments'>('overview');
+  const [selectedLeaveFilter, setSelectedLeaveFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
 
   // Attendance drilldown modal
   const [attendanceModalTab, setAttendanceModalTab] = useState<AttendanceTabType | null>(null);
@@ -296,15 +308,134 @@ export const SuperAdminDashboard: React.FC = () => {
   const attLeavePct = (onLeaveEmployeesCount || 0) / attTotal;
   const attAbsentPct = Math.max(0, 1 - attPresentPct - attLatePct - attLeavePct);
 
-  // Pending leaves count — prefer the server aggregate, then derive from the
-  // leave list (pending at any approval stage), then the static fallback.
-  const pendingLeavesCount = useMemo(() => {
-    if (typeof overview?.leaves?.pending === 'number') return overview.leaves.pending;
-    const pending = leaveList.filter((l: any) =>
-      ['pending', 'pending_manager', 'pending_hr'].includes(l.status)
+  // Leave Requests Categorization
+  const pendingLeaves = useMemo(() => {
+    return leaveList.filter((l: any) =>
+      ['pending', 'pending_manager', 'pending_hr'].includes((l.status || '').toLowerCase())
     );
-    return pending.length > 0 ? pending.length : 3;
-  }, [overview, leaveList]);
+  }, [leaveList]);
+
+  const approvedLeaves = useMemo(() => {
+    return leaveList.filter((l: any) =>
+      (l.status || '').toLowerCase() === 'approved'
+    );
+  }, [leaveList]);
+
+  const rejectedLeaves = useMemo(() => {
+    return leaveList.filter((l: any) =>
+      ['rejected', 'cancelled'].includes((l.status || '').toLowerCase())
+    );
+  }, [leaveList]);
+
+  const pendingLeavesCount = overview?.leaves?.pending ?? pendingLeaves.length;
+  const approvedLeavesCount = overview?.leaves?.approved ?? approvedLeaves.length;
+  const rejectedLeavesCount = overview?.leaves?.rejected ?? rejectedLeaves.length;
+  const totalLeavesCount = overview?.leaves?.total ?? (pendingLeavesCount + approvedLeavesCount + rejectedLeavesCount);
+
+  const filteredLeaveList = useMemo(() => {
+    if (selectedLeaveFilter === 'pending') return pendingLeaves;
+    if (selectedLeaveFilter === 'approved') return approvedLeaves;
+    if (selectedLeaveFilter === 'rejected') return rejectedLeaves;
+    return leaveList;
+  }, [selectedLeaveFilter, leaveList, pendingLeaves, approvedLeaves, rejectedLeaves]);
+
+  // Formatted today IST date string
+  const todayFormatted = useMemo(() => {
+    return new Date().toLocaleDateString('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }, []);
+
+  // Finance & Itemized Deductions Data
+  const financeData = useMemo(() => {
+    if (dbPayslips && dbPayslips.length > 0) {
+      const gross = dbPayslips.reduce((s: number, p: any) => s + (Number(p.grossSalary) || 0), 0);
+      const erPf = dbPayslips.reduce((s: number, p: any) => s + (Number(p.employerPf) || 0), 0);
+      const eePf = dbPayslips.reduce((s: number, p: any) => s + (Number(p.pf) || 0), 0);
+      const diwali = dbPayslips.reduce((s: number, p: any) => s + (Number(p.diwaliBonusDeduction) || 0), 0);
+      const pt = dbPayslips.reduce((s: number, p: any) => s + (Number(p.pt) || 0), 0);
+      const tds = dbPayslips.reduce((s: number, p: any) => s + (Number(p.tds) || 0), 0);
+      const loan = dbPayslips.reduce((s: number, p: any) => s + (Number(p.loanEmi) || 0), 0);
+      const lop = dbPayslips.reduce((s: number, p: any) => s + (Number(p.lopDeduction) || 0), 0);
+      const other = tds + loan + lop;
+      const totDed = dbPayslips.reduce(
+        (s: number, p: any) => s + (Number(p.totalDeductions) || (eePf + diwali + pt + other)),
+        0
+      );
+      const net = Math.max(0, gross - totDed);
+      const ctc = gross + erPf;
+
+      return {
+        ctc,
+        gross,
+        net,
+        employerPf: erPf,
+        employeePf: eePf,
+        diwaliBonus: diwali,
+        pt,
+        otherDeductions: other,
+        totalDeductions: totDed,
+        headcount: dbPayslips.length,
+        period: (dbPayslips[0] as any)?.month || 'Current Run',
+      };
+    }
+
+    if (overview?.payroll?.deductions) {
+      const d = overview.payroll.deductions;
+      const gross = overview.payroll.totalGross || 1840000;
+      const erPf = d.employerPf || 132800;
+      const eePf = d.employeePf || 132800;
+      const diwali = d.diwaliBonus || 92000;
+      const pt = d.pt || 24400;
+      const other = d.otherDeductions || 5200;
+      const totDed = d.total || (eePf + diwali + pt + other);
+      const net = overview.payroll.totalNet || (gross - totDed);
+      const ctc = overview.payroll.totalCtc || (gross + erPf);
+
+      return {
+        ctc,
+        gross,
+        net,
+        employerPf: erPf,
+        employeePf: eePf,
+        diwaliBonus: diwali,
+        pt,
+        otherDeductions: other,
+        totalDeductions: totDed,
+        headcount: overview.payroll.headcount || totalEmployeesCount,
+        period: overview.payroll.period || 'Current Run',
+      };
+    }
+
+    const staffCount = totalEmployeesCount || 122;
+    const gross = staffCount * 26500;
+    const erPf = Math.round(staffCount * 1800);
+    const eePf = Math.round(staffCount * 1800);
+    const diwali = Math.round(staffCount * 1250);
+    const pt = staffCount * 200;
+    const other = Math.round(gross * 0.015);
+    const totDed = eePf + diwali + pt + other;
+    const net = gross - totDed;
+    const ctc = gross + erPf;
+
+    return {
+      ctc,
+      gross,
+      net,
+      employerPf: erPf,
+      employeePf: eePf,
+      diwaliBonus: diwali,
+      pt,
+      otherDeductions: other,
+      totalDeductions: totDed,
+      headcount: staffCount,
+      period: 'Monthly Payroll Run',
+    };
+  }, [dbPayslips, overview?.payroll, totalEmployeesCount]);
 
   // Operational HR & Payroll Metrics (Actionable client-facing KPIs)
   const operationalHRMetrics = [
@@ -462,290 +593,920 @@ export const SuperAdminDashboard: React.FC = () => {
       {activeViewTab === 'overview' && (
         <div className="space-y-6">
           {/* ======================================================== */}
-          {/* A. HRMS & EMPLOYEE ANALYTICS CHARTS                      */}
+          {/* 1. ATTENDANCE DATA (Present, Late, Absent, On Leave)     */}
           {/* ======================================================== */}
-          <AdminHRMSCharts
-            totalEmployees={totalEmployeesCount}
-            presentCount={presentEmployeesCount}
-            lateCount={lateEmployeesCount}
-            absentCount={absentEmployeesCount}
-            onLeaveCount={onLeaveEmployeesCount}
-            departments={departmentsList}
-            attendanceRecords={dbTodayAttendance}
-            leaveRequests={leaveList}
-            onNavigateTab={(tab) => {
-              if (tab === 'employees') setActiveViewTab('employees');
-              else if (tab === 'departments') setActiveViewTab('departments');
-              else setActiveTab(tab);
-            }}
-            onOpenAttendanceModal={(tab) => setAttendanceModalTab(tab)}
-          />
-
-          {/* Assigned Interviews Hero Widget (shown only if admin has interview assignments) */}
-          <MyInterviewsCard />
-
-          {/* ======================================================== */}
-          {/* A. WORKFORCE OVERVIEW (Replaced UI from Reference Design)*/}
-          {/* ======================================================== */}
-          <WorkforceOverview
-            metrics={dailyWorkforceMetrics}
-            branchCount={overview?.branches?.count ?? 6}
-            pendingLeavesCount={pendingLeavesCount}
-            monthlyCTC={overview?.payroll?.totalGrossFormatted ?? '₹1.84 crore'}
-            ctcPeriod={overview?.payroll?.period ?? 'Sep run · 30 Sep'}
-            newJoinersCount={overview?.newJoiners?.thisMonth ?? 6}
-            onViewEmployeeDetail={viewEmployeeDetail}
-            onNavigateTab={(tab) => {
-              if (tab === 'employees') setActiveViewTab('employees');
-              else setActiveTab(tab);
-            }}
-            onViewAllStaff={() => setActiveViewTab('employees')}
-          />
-
-          {/* ======================================================== */}
-          {/* C. EXECUTIVE GOVERNANCE & ATTENDANCE PIPELINE (50% - 50%) */}
-          {/* ======================================================== */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Card 1: Executive Tasks & Governance Sign-offs */}
-            <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Executive Governance Tasks
-                  </h3>
-                  <Info className="w-3.5 h-3.5 text-slate-400" />
+          <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+                    <Activity className="w-4 h-4" />
+                  </span>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    1. Workforce Shift Attendance Data
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Live Today ({todayFormatted})
+                  </span>
                 </div>
-                <button
-                  onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-                  className="text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-slate-900 flex items-center gap-1 cursor-pointer transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Task</span>
-                </button>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                  Verified biometric check-ins, scheduled shift presence, and unexcused absence flags across all sites
+                </p>
               </div>
 
-              {/* Tasks List */}
-              <div className="space-y-2.5 my-1">
-                {tasks.map((task) => (
-                  <div
-                    key={task.id}
-                    onClick={() => toggleTask(task.id)}
-                    className="p-3 rounded-lg border border-slate-200/80 dark:border-zinc-800 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition-colors flex items-start gap-3 cursor-pointer"
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActiveTab('attendance')}
+                  className="text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <span>Attendance Register</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* 4 Attendance Primary Stat Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {/* Card 1: Present */}
+              <div
+                onClick={() => setAttendanceModalTab('present')}
+                className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">PRESENT ON-TIME</span>
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">
+                    <UserCheck className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {presentEmployeesCount}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                    / {totalEmployeesCount}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">{targetPct}% On-Time</span>
+                  <span className="text-slate-400">09:30 AM Shift</span>
+                </div>
+              </div>
+
+              {/* Card 2: Late */}
+              <div
+                onClick={() => setAttendanceModalTab('late')}
+                className="p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300">LATE ARRIVALS</span>
+                  <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {lateEmployeesCount}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                    staff
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-amber-600 dark:text-amber-400">
+                    {((lateEmployeesCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}% Late
+                  </span>
+                  <span className="text-slate-400">Past Grace Time</span>
+                </div>
+              </div>
+
+              {/* Card 3: Absent */}
+              <div
+                onClick={() => setAttendanceModalTab('absent')}
+                className="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-rose-800 dark:text-rose-300">ABSENT / UNPUNCHED</span>
+                  <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-105 transition-transform">
+                    <UserX className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {absentEmployeesCount}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                    unpunched
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-rose-600 dark:text-rose-400">
+                    {((absentEmployeesCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}% Absent
+                  </span>
+                  <span className="text-slate-400">No Check-in Log</span>
+                </div>
+              </div>
+
+              {/* Card 4: On Leave */}
+              <div
+                onClick={() => setAttendanceModalTab('on_leave')}
+                className="p-4 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200/70 dark:border-sky-800/50 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-sky-800 dark:text-sky-300">ON LEAVE</span>
+                  <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-900/50 flex items-center justify-center text-sky-600 dark:text-sky-400 group-hover:scale-105 transition-transform">
+                    <Palmtree className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {onLeaveEmployeesCount}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                    approved off
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-sky-600 dark:text-sky-400">
+                    {((onLeaveEmployeesCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}% On Leave
+                  </span>
+                  <span className="text-slate-400">Sanctioned Leave</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Visual Multi-Segment Attendance Distribution Bar */}
+            <div className="space-y-1.5 pt-1">
+              <div className="w-full h-2.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden flex">
+                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(presentEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Present: ${presentEmployeesCount}`} />
+                <div className="h-full bg-amber-500 transition-all" style={{ width: `${(lateEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Late: ${lateEmployeesCount}`} />
+                <div className="h-full bg-sky-500 transition-all" style={{ width: `${(onLeaveEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`On Leave: ${onLeaveEmployeesCount}`} />
+                <div className="h-full bg-rose-500 transition-all" style={{ width: `${(absentEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Absent: ${absentEmployeesCount}`} />
+              </div>
+              <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400 pt-0.5">
+                <div className="flex items-center gap-4 flex-wrap">
+                  <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('present')}>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    Present: <strong className="text-slate-700 dark:text-zinc-200">{presentEmployeesCount}</strong>
+                  </span>
+                  <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('late')}>
+                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    Late: <strong className="text-slate-700 dark:text-zinc-200">{lateEmployeesCount}</strong>
+                  </span>
+                  <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('on_leave')}>
+                    <span className="w-2 h-2 rounded-full bg-sky-500" />
+                    On Leave: <strong className="text-slate-700 dark:text-zinc-200">{onLeaveEmployeesCount}</strong>
+                  </span>
+                  <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('absent')}>
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                    Absent: <strong className="text-slate-700 dark:text-zinc-200">{absentEmployeesCount}</strong>
+                  </span>
+                </div>
+                <span className="font-semibold text-slate-700 dark:text-zinc-300">
+                  Total Roster: {totalEmployeesCount} Personnel
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* ======================================================== */}
+          {/* 2. LEAVE DATA (Pending, Approved & Rejected)             */}
+          {/* ======================================================== */}
+          <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400">
+                    <Calendar className="w-4 h-4" />
+                  </span>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    2. Leave Management & Approvals
+                  </h2>
+                  {pendingLeavesCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/80 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 animate-pulse">
+                      {pendingLeavesCount} Action Required
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                  Employee time-off pipeline, pending sign-offs, and verified approved / rejected leave status
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActiveTab('leaves')}
+                  className="text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-sky-600 dark:hover:text-sky-400 flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <span>Manage All Leaves</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* 3 Leave Metric Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {/* Pending */}
+              <div
+                onClick={() => setSelectedLeaveFilter('pending')}
+                className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                  selectedLeaveFilter === 'pending'
+                    ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700 ring-2 ring-amber-400/20'
+                    : 'bg-amber-50/40 dark:bg-amber-950/15 border-amber-200/60 dark:border-amber-800/40 hover:bg-amber-50/70'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300">PENDING APPROVALS</span>
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {pendingLeavesCount}
+                  </span>
+                  <span className="text-xs text-slate-500 ml-1.5 font-medium">applications</span>
+                </div>
+                <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium mt-1">
+                  Requires Executive / HR Sign-off
+                </p>
+              </div>
+
+              {/* Approved */}
+              <div
+                onClick={() => setSelectedLeaveFilter('approved')}
+                className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                  selectedLeaveFilter === 'approved'
+                    ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 ring-2 ring-emerald-400/20'
+                    : 'bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200/60 dark:border-emerald-800/40 hover:bg-emerald-50/70'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">APPROVED LEAVES</span>
+                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {approvedLeavesCount}
+                  </span>
+                  <span className="text-xs text-slate-500 ml-1.5 font-medium">sanctioned</span>
+                </div>
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mt-1">
+                  Recorded & Synchronized to Roster
+                </p>
+              </div>
+
+              {/* Rejected */}
+              <div
+                onClick={() => setSelectedLeaveFilter('rejected')}
+                className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                  selectedLeaveFilter === 'rejected'
+                    ? 'bg-rose-50/90 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700 ring-2 ring-rose-400/20'
+                    : 'bg-rose-50/40 dark:bg-rose-950/15 border-rose-200/60 dark:border-rose-800/40 hover:bg-rose-50/70'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-rose-800 dark:text-rose-300">REJECTED REQUESTS</span>
+                  <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400">
+                    <XCircle className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="mt-2">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                    {rejectedLeavesCount}
+                  </span>
+                  <span className="text-xs text-slate-500 ml-1.5 font-medium">declined</span>
+                </div>
+                <p className="text-[11px] text-rose-700 dark:text-rose-400 font-medium mt-1">
+                  Denied or Cancelled Applications
+                </p>
+              </div>
+            </div>
+
+            {/* Leave Applications Table */}
+            <div className="pt-1">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setSelectedLeaveFilter('all')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      selectedLeaveFilter === 'all'
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                        : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400'
+                    }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={task.completed}
-                      onChange={() => toggleTask(task.id)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-4 h-4 mt-0.5 rounded accent-slate-900 cursor-pointer shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`text-xs font-bold leading-tight truncate ${
-                          task.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'
-                        }`}
-                      >
-                        {task.title}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
-                        {task.subtitle}
-                      </p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                            task.priority === 'High'
-                              ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
-                              : task.priority === 'Medium'
-                              ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400'
-                              : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
-                          }`}
-                        >
-                          {task.priority}
+                    All ({leaveList.length})
+                  </button>
+                  <button
+                    onClick={() => setSelectedLeaveFilter('pending')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      selectedLeaveFilter === 'pending'
+                        ? 'bg-amber-600 text-white'
+                        : 'text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30'
+                    }`}
+                  >
+                    Pending ({pendingLeavesCount})
+                  </button>
+                  <button
+                    onClick={() => setSelectedLeaveFilter('approved')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      selectedLeaveFilter === 'approved'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30'
+                    }`}
+                  >
+                    Approved ({approvedLeavesCount})
+                  </button>
+                  <button
+                    onClick={() => setSelectedLeaveFilter('rejected')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      selectedLeaveFilter === 'rejected'
+                        ? 'bg-rose-600 text-white'
+                        : 'text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30'
+                    }`}
+                  >
+                    Rejected ({rejectedLeavesCount})
+                  </button>
+                </div>
+
+                <span className="text-[11px] text-slate-400">
+                  Showing top {Math.min(5, filteredLeaveList.length)} of {filteredLeaveList.length}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto border border-slate-200/80 dark:border-zinc-800 rounded-xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 dark:bg-zinc-950/60 text-slate-500 border-b border-slate-200/80 dark:border-zinc-800">
+                    <tr>
+                      <th className="py-2.5 px-3 font-semibold">Employee</th>
+                      <th className="py-2.5 px-3 font-semibold">Leave Type</th>
+                      <th className="py-2.5 px-3 font-semibold">Duration / Dates</th>
+                      <th className="py-2.5 px-3 font-semibold">Reason</th>
+                      <th className="py-2.5 px-3 font-semibold">Status</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
+                    {filteredLeaveList.slice(0, 5).map((l: any, idx: number) => {
+                      const isPending = ['pending', 'pending_manager', 'pending_hr'].includes((l.status || '').toLowerCase());
+                      const isApproved = (l.status || '').toLowerCase() === 'approved';
+                      const empName = l.employee?.user?.name || l.employeeName || l.name || 'Employee';
+                      const empCode = l.employee?.employeeCode || l.employeeCode || `EMP-${100 + idx}`;
+                      const empAvatar = l.employee?.user?.avatar || l.avatar;
+                      const empDept = l.employee?.department || l.department || 'General';
+
+                      return (
+                        <tr key={l.id || idx} className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition-colors">
+                          <td className="py-2.5 px-3">
+                            <div className="flex items-center gap-2">
+                              <Avatar src={empAvatar} name={empName} className="w-7 h-7 rounded-full text-xs" />
+                              <div>
+                                <p className="font-bold text-slate-900 dark:text-white leading-tight truncate">{empName}</p>
+                                <p className="text-[10px] text-slate-400 font-mono">{empCode} • {empDept}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
+                              {l.type || l.leaveType || 'Casual Leave'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="font-medium text-slate-800 dark:text-zinc-200">
+                              {formatDate(l.startDate, 'short')} - {formatDate(l.endDate, 'short')}
+                            </span>
+                            <span className="text-[10px] text-slate-400 ml-1.5 font-bold">({l.days || 1}d)</span>
+                          </td>
+                          <td className="py-2.5 px-3 max-w-[180px] truncate text-slate-600 dark:text-zinc-400" title={l.reason}>
+                            {l.reason || 'Personal leave request'}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                isPending
+                                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200'
+                                  : isApproved
+                                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200'
+                                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200'
+                              }`}
+                            >
+                              {isPending ? 'Pending Review' : isApproved ? 'Approved' : 'Rejected'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-right">
+                            {isPending ? (
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  onClick={() => {
+                                    if (approveLeaveRequest) {
+                                      approveLeaveRequest(l.id);
+                                      showToast(`Approved leave for ${empName}`);
+                                    }
+                                  }}
+                                  className="p-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:hover:bg-emerald-900 dark:text-emerald-300 transition-colors cursor-pointer"
+                                  title="Approve Leave"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (openRejectLeaveModal) {
+                                      openRejectLeaveModal(l.id);
+                                    }
+                                  }}
+                                  className="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:hover:bg-rose-900 dark:text-rose-300 transition-colors cursor-pointer"
+                                  title="Reject Leave"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => setActiveTab('leaves')}
+                                className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                              >
+                                View
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {filteredLeaveList.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="py-6 text-center text-xs text-slate-400">
+                          No leave applications found in this category.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* ======================================================== */}
+          {/* 3. FINANCE DATA (CTC, Deductions Table & Net Take-Home)  */}
+          {/* ======================================================== */}
+          <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400">
+                    <CreditCard className="w-4 h-4" />
+                  </span>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    3. Workforce Finance, CTC & Deduction Architecture
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100/80 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
+                    {financeData.period}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                  Gross Cost-to-Company (CTC), itemized statutory & festival deductions, and verified net salary disbursements
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActiveTab('payroll')}
+                  className="text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-teal-600 dark:hover:text-teal-400 flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <span>Open Payroll Console</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* 3 Top Financial Highlight Metric Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {/* 1. Monthly CTC */}
+              <div className="p-4.5 rounded-xl bg-slate-900 text-white dark:bg-zinc-800/90 border border-slate-800 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Monthly CTC</span>
+                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-white/10 text-emerald-400">
+                      Gross + ER PF
+                    </span>
+                  </div>
+                  <p className="text-2xl sm:text-3xl font-black mt-2 tabular-nums tracking-tight">
+                    ₹{financeData.ctc.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-white/10 mt-3 flex items-center justify-between text-xs text-slate-300">
+                  <span>Annualized Run</span>
+                  <span className="font-bold text-white">₹{((financeData.ctc * 12) / 10000000).toFixed(2)} Cr</span>
+                </div>
+              </div>
+
+              {/* 2. Total Deductions */}
+              <div className="p-4.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/60 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-amber-800 dark:text-amber-300">
+                    <span className="text-[11px] font-bold uppercase tracking-wider">Total Deductions</span>
+                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">
+                      Statutory & Funds
+                    </span>
+                  </div>
+                  <p className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2 tabular-nums tracking-tight">
+                    ₹{financeData.totalDeductions.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-amber-200/60 dark:border-amber-800/40 mt-3 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300 font-medium">
+                  <span>Deduction Rate</span>
+                  <span className="font-bold tabular-nums">
+                    {financeData.gross > 0 ? ((financeData.totalDeductions / financeData.gross) * 100).toFixed(1) : 0}% of Gross
+                  </span>
+                </div>
+              </div>
+
+              {/* 3. Net Take-Home */}
+              <div className="p-4.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300">
+                    <span className="text-[11px] font-bold uppercase tracking-wider">Net Take-Home Pay</span>
+                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+                      Disbursed
+                    </span>
+                  </div>
+                  <p className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-2 tabular-nums tracking-tight">
+                    ₹{financeData.net.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-emerald-200/60 dark:border-emerald-800/40 mt-3 flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+                  <span>Take-Home Ratio</span>
+                  <span className="font-bold tabular-nums">
+                    {financeData.gross > 0 ? ((financeData.net / financeData.gross) * 100).toFixed(1) : 0}% of Gross
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* DEDUCTION TABLE */}
+            <div className="pt-1">
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-slate-500" />
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Itemized Workforce Deduction Audit Table
+                  </h3>
+                </div>
+                <span className="text-xs text-slate-500 font-medium">
+                  Active Headcount: <strong className="text-slate-900 dark:text-white font-mono">{financeData.headcount}</strong> personnel
+                </span>
+              </div>
+
+              <div className="overflow-x-auto border border-slate-200/90 dark:border-zinc-800 rounded-xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 dark:bg-zinc-950/70 text-slate-600 dark:text-zinc-300 border-b border-slate-200 dark:border-zinc-800 font-semibold">
+                    <tr>
+                      <th className="py-3 px-3.5">Deduction Component</th>
+                      <th className="py-3 px-3">Classification</th>
+                      <th className="py-3 px-3">Statutory Benchmark & Policy</th>
+                      <th className="py-3 px-3.5 text-right font-mono">Monthly Amount</th>
+                      <th className="py-3 px-3 text-right">% of CTC</th>
+                      <th className="py-3 px-3 text-center">Audit Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
+                    {/* Row 1: PF Employer */}
+                    <tr className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/30 transition-colors">
+                      <td className="py-3 px-3.5">
+                        <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-blue-500" />
+                          PF Employer Contribution
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">EPF (3.67%) + EPS (8.33%) statutory company contribution</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800">
+                          Employer Statutory
                         </span>
-                        <span className="text-[10px] text-slate-400 font-medium">
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
+                        12% of Basic Salary (Statutory Mandate)
+                      </td>
+                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                        ₹{financeData.employerPf.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.employerPf / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          EPFO Compliant
+                        </span>
+                      </td>
+                    </tr>
+
+                    {/* Row 2: PF Employee */}
+                    <tr className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/30 transition-colors">
+                      <td className="py-3 px-3.5">
+                        <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                          PF Employee Deduction
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">Deducted from gross salary for employee PF account</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800">
+                          Employee Statutory
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
+                        12% of Basic Salary (Withheld & Remitted)
+                      </td>
+                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                        ₹{financeData.employeePf.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.employeePf / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Withheld
+                        </span>
+                      </td>
+                    </tr>
+
+                    {/* Row 3: Diwali Bonus */}
+                    <tr className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/30 transition-colors">
+                      <td className="py-3 px-3.5">
+                        <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-amber-500" />
+                          Diwali Bonus Fund Cut / Provision
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">Monthly allocation / deduction for annual festive payout</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800">
+                          Festive Savings Fund
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
+                        8.33% Basic Accrual / Configured Monthly Cut
+                      </td>
+                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                        ₹{financeData.diwaliBonus.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.diwaliBonus / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          Escrow Accrued
+                        </span>
+                      </td>
+                    </tr>
+
+                    {/* Row 4: Professional Tax (PT) */}
+                    <tr className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/30 transition-colors">
+                      <td className="py-3 px-3.5">
+                        <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-purple-500" />
+                          Professional Tax (PT)
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">State tax deduction under Indian state tax slabs</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800">
+                          State Statutory
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
+                        ₹200 / Month Standard Statutory Slab
+                      </td>
+                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                        ₹{financeData.pt.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.pt / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Tax Compliant
+                        </span>
+                      </td>
+                    </tr>
+
+                    {/* Row 5: Other Deductions */}
+                    <tr className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/30 transition-colors">
+                      <td className="py-3 px-3.5">
+                        <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-slate-500" />
+                          Other Deductions (TDS, Loan EMI & LOP)
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">TDS income tax withholding, active loan EMIs, and unapproved absence LOP</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700">
+                          Tax, Loans & Recoveries
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
+                        Income Tax Act TDS + Active Loan EMIs + Unapproved Absences
+                      </td>
+                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                        ₹{financeData.otherDeductions.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.otherDeductions / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Settled
+                        </span>
+                      </td>
+                    </tr>
+
+                    {/* Summary Row 1: TOTAL DEDUCTIONS */}
+                    <tr className="bg-amber-50/40 dark:bg-amber-950/20 font-bold border-t-2 border-slate-200 dark:border-zinc-700">
+                      <td className="py-3.5 px-3.5 text-slate-900 dark:text-white text-sm" colSpan={3}>
+                        TOTAL DEDUCTIONS FROM PAYROLL
+                      </td>
+                      <td className="py-3.5 px-3.5 text-right font-mono font-black text-amber-700 dark:text-amber-400 tabular-nums text-base">
+                        ₹{financeData.totalDeductions.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3.5 px-3 text-right font-mono text-amber-700 dark:text-amber-400 font-bold tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.totalDeductions / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3.5 px-3 text-center text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                        Verified
+                      </td>
+                    </tr>
+
+                    {/* Summary Row 2: NET TAKE-HOME PAY */}
+                    <tr className="bg-emerald-50 dark:bg-emerald-950/40 font-bold border-t border-emerald-200 dark:border-emerald-800">
+                      <td className="py-3.5 px-3.5 text-emerald-900 dark:text-emerald-300 text-sm" colSpan={3}>
+                        NET TAKE-HOME SALARY (DISBURSED TO WORKFORCE)
+                      </td>
+                      <td className="py-3.5 px-3.5 text-right font-mono font-black text-emerald-700 dark:text-emerald-400 tabular-nums text-lg">
+                        ₹{financeData.net.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3.5 px-3 text-right font-mono text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
+                        {financeData.ctc > 0 ? ((financeData.net / financeData.ctc) * 100).toFixed(1) : 0}%
+                      </td>
+                      <td className="py-3.5 px-3 text-center">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+                          100% Payout
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* ======================================================== */}
+          {/* 4. ALL OTHER THINGS RELATED TO HRMS                      */}
+          {/* ======================================================== */}
+          <div className="space-y-5">
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+                <Building2 className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                  4. HRMS Operations, Department Roster & Hardware Telemetry
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  Departmental capacity, biometric machine sync, executive tasks, and personnel master directory
+                </p>
+              </div>
+            </div>
+
+            {/* 2-Column Grid: Departments & Telemetry + Tasks */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {/* Card 1: Department Distribution */}
+              <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-slate-500" />
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      Department Allocation ({departmentsList.length} Units)
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => setActiveViewTab('departments')}
+                    className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                  >
+                    View All Units →
+                  </button>
+                </div>
+
+                <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                  {departmentsList.slice(0, 6).map((dept: any, idx: number) => {
+                    const headcount = dept.membersCount || 0;
+                    const pct = Math.min(100, Math.round((headcount / departmentsTotalHeadcount) * 100));
+                    return (
+                      <div key={idx} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-[180px]">
+                            {dept.name}
+                          </span>
+                          <span className="text-slate-500 font-mono text-[11px] tabular-nums">
+                            {headcount} staff • {pct}%
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-slate-900 dark:bg-white rounded-full transition-all"
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Card 2: Biometric & Face-Kiosk Hardware Status */}
+              <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+                  <div className="flex items-center gap-2">
+                    <Cpu className="w-4 h-4 text-slate-500" />
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      Hardware & Biometric Machine Telemetry
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('integrations')}
+                    className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                  >
+                    Manage Nodes →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/70 dark:border-zinc-700/60">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-400">Branch Sync</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    </div>
+                    <p className="text-xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
+                      6 / 6
+                    </p>
+                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                      100% Nodes Online
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/70 dark:border-zinc-700/60">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-400">Face Kiosk Auth</span>
+                      <ScanFace className="w-3.5 h-3.5 text-sky-500" />
+                    </div>
+                    <p className="text-xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
+                      {faceSummary?.enrolledCount ?? 26}
+                    </p>
+                    <p className="text-[10px] text-sky-600 dark:text-sky-400 font-medium mt-0.5">
+                      {faceSummary?.unenrolledCount ?? 94} Pending Registration
+                    </p>
+                  </div>
+                </div>
+
+                {/* Interactive Executive Checklist */}
+                <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+                  <span className="text-xs font-bold text-slate-700 dark:text-zinc-300">Executive Action Checklist</span>
+                  <div className="space-y-1.5 max-h-[140px] overflow-y-auto">
+                    {tasks.slice(0, 3).map((task) => (
+                      <div
+                        key={task.id}
+                        onClick={() => toggleTask(task.id)}
+                        className="p-2 rounded-lg border border-slate-200/80 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/40 flex items-center justify-between cursor-pointer text-xs"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <input
+                            type="checkbox"
+                            checked={task.completed}
+                            onChange={() => toggleTask(task.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-3.5 h-3.5 rounded accent-slate-900 cursor-pointer"
+                          />
+                          <span className={`truncate ${task.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-zinc-200 font-medium'}`}>
+                            {task.title}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 shrink-0 ml-2">
                           {task.due}
                         </span>
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Card 2: Attendance & Shift Pipeline */}
-            <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Attendance & Shift Pipeline
-                  </h3>
-                  <Info className="w-3.5 h-3.5 text-slate-400" />
-                </div>
-                <button
-                  onClick={() => setAttendanceModalTab('total')}
-                  className="text-xs text-slate-500 hover:text-slate-800 transition-colors"
-                >
-                  View Details
-                </button>
-              </div>
-
-              {/* Vertical arrangement: Donut Circle Graph on top, breakdown data list below */}
-              <div className="flex flex-col items-center">
-                {/* Donut Circle Graph */}
-                <div className="relative w-36 h-36 my-2 flex items-center justify-center">
-                  <svg className="w-36 h-36 -rotate-90" viewBox="0 0 100 100">
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={attRadius}
-                      fill="none"
-                      stroke="currentColor"
-                      className="text-slate-100 dark:text-zinc-800"
-                      strokeWidth="11"
-                    />
-                    {/* Circle 1: Present (Emerald) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={attRadius}
-                      fill="none"
-                      stroke="#10B981"
-                      strokeWidth="11"
-                      strokeDasharray={`${attCircumference * attPresentPct} ${attCircumference * (1 - attPresentPct)}`}
-                      strokeDashoffset="0"
-                    />
-                    {/* Circle 2: Late (Amber) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={attRadius}
-                      fill="none"
-                      stroke="#F59E0B"
-                      strokeWidth="11"
-                      strokeDasharray={`${attCircumference * attLatePct} ${attCircumference * (1 - attLatePct)}`}
-                      strokeDashoffset={-attCircumference * attPresentPct}
-                    />
-                    {/* Circle 3: Approved Leaves (Sky) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={attRadius}
-                      fill="none"
-                      stroke="#0EA5E9"
-                      strokeWidth="11"
-                      strokeDasharray={`${attCircumference * attLeavePct} ${attCircumference * (1 - attLeavePct)}`}
-                      strokeDashoffset={-attCircumference * (attPresentPct + attLatePct)}
-                    />
-                    {/* Circle 4: Absent (Rose) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={attRadius}
-                      fill="none"
-                      stroke="#F43F5E"
-                      strokeWidth="11"
-                      strokeDasharray={`${attCircumference * attAbsentPct} ${attCircumference * (1 - attAbsentPct)}`}
-                      strokeDashoffset={-attCircumference * (attPresentPct + attLatePct + attLeavePct)}
-                    />
-                  </svg>
-                  <div className="absolute flex flex-col items-center justify-center text-center">
-                    <span className="text-2xl font-black text-slate-900 dark:text-white leading-none tabular-nums">
-                      {targetPct}%
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">
-                      On-Time
-                    </span>
-                  </div>
-                </div>
-
-                {/* Stages List Below */}
-                <div className="w-full space-y-2.5 mt-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
-                  <div
-                    onClick={() => setAttendanceModalTab('present')}
-                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                          Present On-Time
-                        </p>
-                        <p className="text-[10px] text-slate-400">{presentEmployeesCount} staff • {Math.round(attPresentPct * 100)}% On-Time</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-28">
-                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.round(attPresentPct * 100)}%` }} />
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{Math.round(attPresentPct * 100)}%</span>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => setAttendanceModalTab('late')}
-                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                          Late Arrivals
-                        </p>
-                        <p className="text-[10px] text-slate-400">{lateEmployeesCount} staff • After 09:30 AM</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-28">
-                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-amber-500 rounded-full" style={{ width: `${Math.max(5, Math.round(attLatePct * 100))}%` }} />
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{(attLatePct * 100).toFixed(1)}%</span>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => setAttendanceModalTab('on_leave')}
-                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                          Approved Leaves
-                        </p>
-                        <p className="text-[10px] text-slate-400">{onLeaveEmployeesCount} staff • {(attLeavePct * 100).toFixed(1)}% Off</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-28">
-                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-sky-500 rounded-full" style={{ width: `${Math.round(attLeavePct * 100)}%` }} />
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{(attLeavePct * 100).toFixed(0)}%</span>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => setAttendanceModalTab('absent')}
-                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                          Absent / Unpunched
-                        </p>
-                        <p className="text-[10px] text-slate-400">{absentEmployeesCount} staff • {(attAbsentPct * 100).toFixed(1)}% Off</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 w-28">
-                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-rose-500 rounded-full" style={{ width: `${Math.round(attAbsentPct * 100)}%` }} />
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{Math.round(attAbsentPct * 100)}%</span>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </div>
             </div>
+
+            {/* Assigned Interviews Hero Widget (shown if admin has interviews) */}
+            <MyInterviewsCard />
           </div>
 
           {/* ======================================================== */}

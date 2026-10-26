@@ -2121,7 +2121,12 @@ export interface CompanyDashboardOverview {
     thisMonth: number;
     list: Array<{ id: string; employeeCode: string; name: string; avatar: string | null; department: string; designation: string; branch: string; joiningDate: string }>;
   };
-  leaves: { pending: number };
+  leaves: {
+    pending: number;
+    approved?: number;
+    rejected?: number;
+    total?: number;
+  };
   payroll: {
     month: string | null;
     year: number | null;
@@ -2133,6 +2138,24 @@ export interface CompanyDashboardOverview {
     totalNetFormatted: string;
     status: string;
     source: 'payslips' | 'projected';
+    totalCtc?: number;
+    totalCtcFormatted?: string;
+    totalDeductions?: number;
+    totalDeductionsFormatted?: string;
+    deductions?: {
+      employerPf: number;
+      employerPfFormatted?: string;
+      employeePf: number;
+      employeePfFormatted?: string;
+      diwaliBonus: number;
+      diwaliBonusFormatted?: string;
+      pt: number;
+      ptFormatted?: string;
+      otherDeductions: number;
+      otherDeductionsFormatted?: string;
+      total: number;
+      totalFormatted?: string;
+    };
   };
   attendanceTrend: AttendanceTrendPoint[];
   recruitment: { openings: number; totalCandidates: number; funnel: Array<{ stage: string; count: number }> };

@@ -28,10 +28,28 @@ export declare class DashboardService {
         year: number;
         period: string;
         headcount: number;
+        totalCtc: number;
+        totalCtcFormatted: string;
         totalGross: number;
-        totalNet: number;
         totalGrossFormatted: string;
+        totalNet: number;
         totalNetFormatted: string;
+        totalDeductions: number;
+        totalDeductionsFormatted: string;
+        deductions: {
+            employerPf: number;
+            employerPfFormatted: string;
+            employeePf: number;
+            employeePfFormatted: string;
+            diwaliBonus: number;
+            diwaliBonusFormatted: string;
+            pt: number;
+            ptFormatted: string;
+            otherDeductions: number;
+            otherDeductionsFormatted: string;
+            total: number;
+            totalFormatted: string;
+        };
         status: string;
         source: "payslips";
     } | {
@@ -39,10 +57,28 @@ export declare class DashboardService {
         year: null;
         period: string;
         headcount: number;
+        totalCtc: number;
+        totalCtcFormatted: string;
         totalGross: number;
-        totalNet: number;
         totalGrossFormatted: string;
+        totalNet: number;
         totalNetFormatted: string;
+        totalDeductions: number;
+        totalDeductionsFormatted: string;
+        deductions: {
+            employerPf: number;
+            employerPfFormatted: string;
+            employeePf: number;
+            employeePfFormatted: string;
+            diwaliBonus: number;
+            diwaliBonusFormatted: string;
+            pt: number;
+            ptFormatted: string;
+            otherDeductions: number;
+            otherDeductionsFormatted: string;
+            total: number;
+            totalFormatted: string;
+        };
         status: string;
         source: "projected";
     }>;
@@ -110,16 +146,37 @@ export declare class DashboardService {
         };
         leaves: {
             pending: number;
+            approved: number;
+            rejected: number;
+            total: number;
         };
         payroll: {
             month: string;
             year: number;
             period: string;
             headcount: number;
+            totalCtc: number;
+            totalCtcFormatted: string;
             totalGross: number;
-            totalNet: number;
             totalGrossFormatted: string;
+            totalNet: number;
             totalNetFormatted: string;
+            totalDeductions: number;
+            totalDeductionsFormatted: string;
+            deductions: {
+                employerPf: number;
+                employerPfFormatted: string;
+                employeePf: number;
+                employeePfFormatted: string;
+                diwaliBonus: number;
+                diwaliBonusFormatted: string;
+                pt: number;
+                ptFormatted: string;
+                otherDeductions: number;
+                otherDeductionsFormatted: string;
+                total: number;
+                totalFormatted: string;
+            };
             status: string;
             source: "payslips";
         } | {
@@ -127,10 +184,28 @@ export declare class DashboardService {
             year: null;
             period: string;
             headcount: number;
+            totalCtc: number;
+            totalCtcFormatted: string;
             totalGross: number;
-            totalNet: number;
             totalGrossFormatted: string;
+            totalNet: number;
             totalNetFormatted: string;
+            totalDeductions: number;
+            totalDeductionsFormatted: string;
+            deductions: {
+                employerPf: number;
+                employerPfFormatted: string;
+                employeePf: number;
+                employeePfFormatted: string;
+                diwaliBonus: number;
+                diwaliBonusFormatted: string;
+                pt: number;
+                ptFormatted: string;
+                otherDeductions: number;
+                otherDeductionsFormatted: string;
+                total: number;
+                totalFormatted: string;
+            };
             status: string;
             source: "projected";
         };

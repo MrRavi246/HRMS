@@ -103,20 +103,61 @@ export class DashboardService {
     if (latest) {
       const slips = await prisma.payslip.findMany({
         where: { companyId, month: latest.month, year: latest.year },
-        select: { grossSalary: true, netSalary: true, status: true },
+        select: {
+          grossSalary: true,
+          netSalary: true,
+          pf: true,
+          employerPf: true,
+          diwaliBonusDeduction: true,
+          pt: true,
+          tds: true,
+          loanEmi: true,
+          lopDeduction: true,
+          totalDeductions: true,
+          status: true,
+        },
       });
       const totalGross = slips.reduce((s, p) => s + (p.grossSalary || 0), 0);
+      const totalEmployerPf = slips.reduce((s, p) => s + (p.employerPf || 0), 0);
+      const totalEmployeePf = slips.reduce((s, p) => s + (p.pf || 0), 0);
+      const totalDiwaliBonus = slips.reduce((s, p) => s + (p.diwaliBonusDeduction || 0), 0);
+      const totalPt = slips.reduce((s, p) => s + (p.pt || 0), 0);
+      const totalOtherDeductions = slips.reduce((s, p) => s + (p.tds || 0) + (p.loanEmi || 0) + (p.lopDeduction || 0), 0);
+      const totalDeductions = slips.reduce(
+        (s, p) => s + (p.totalDeductions || (p.pf + p.pt + p.diwaliBonusDeduction + (p.tds || 0) + (p.loanEmi || 0) + (p.lopDeduction || 0))),
+        0
+      );
       const totalNet = slips.reduce((s, p) => s + (p.netSalary || 0), 0);
+      const totalCtc = totalGross + totalEmployerPf;
       const allPaid = slips.length > 0 && slips.every((p) => p.status === 'paid');
+
       return {
         month: latest.month,
         year: latest.year,
         period: `${String(latest.month).split(' ')[0].slice(0, 3)} run · ${latest.month}`,
         headcount: slips.length,
+        totalCtc,
+        totalCtcFormatted: this.formatINR(totalCtc),
         totalGross,
+        totalGrossFormatted: this.formatINR(totalGross),
         totalNet,
-        totalGrossFormatted: this.formatINRShort(totalGross),
-        totalNetFormatted: this.formatINRShort(totalNet),
+        totalNetFormatted: this.formatINR(totalNet),
+        totalDeductions,
+        totalDeductionsFormatted: this.formatINR(totalDeductions),
+        deductions: {
+          employerPf: totalEmployerPf,
+          employerPfFormatted: this.formatINR(totalEmployerPf),
+          employeePf: totalEmployeePf,
+          employeePfFormatted: this.formatINR(totalEmployeePf),
+          diwaliBonus: totalDiwaliBonus,
+          diwaliBonusFormatted: this.formatINR(totalDiwaliBonus),
+          pt: totalPt,
+          ptFormatted: this.formatINR(totalPt),
+          otherDeductions: totalOtherDeductions,
+          otherDeductionsFormatted: this.formatINR(totalOtherDeductions),
+          total: totalDeductions,
+          totalFormatted: this.formatINR(totalDeductions),
+        },
         status: allPaid ? 'Disbursed on schedule' : 'Pending disbursement',
         source: 'payslips' as const,
       };
@@ -125,18 +166,54 @@ export class DashboardService {
     // Fallback: no payslips yet — project from salary structures (monthly gross)
     const structures = await prisma.salaryStructure.findMany({
       where: { companyId, employee: { status: 'active' } },
-      select: { grossSalary: true, ctc: true },
+      select: { grossSalary: true, basicSalary: true, ctc: true, pfApplicable: true, pfValue: true },
     });
-    const projectedMonthly = structures.reduce((s, x) => s + (x.grossSalary || (x.ctc || 0) / 12), 0);
+    const totalGross = structures.reduce((s, x) => s + (x.grossSalary || (x.ctc || 0) / 12), 0);
+    const totalEmployerPf = structures.reduce((s, x) => {
+      const basic = x.basicSalary || (x.grossSalary * 0.5) || 0;
+      return s + (x.pfApplicable !== false ? Math.round(basic >= 25000 ? 3000 : basic * 0.12) : 0);
+    }, 0);
+    const totalEmployeePf = structures.reduce((s, x) => {
+      const basic = x.basicSalary || (x.grossSalary * 0.5) || 0;
+      return s + (x.pfApplicable !== false ? Math.round(basic >= 25000 ? 3000 : basic * 0.12) : 0);
+    }, 0);
+    const totalDiwaliBonus = structures.reduce((s, x) => {
+      const basic = x.basicSalary || (x.grossSalary * 0.5) || 0;
+      return s + Math.round(basic * 0.0833);
+    }, 0);
+    const totalPt = structures.length * 200;
+    const totalOtherDeductions = Math.round(totalGross * 0.02);
+    const totalDeductions = totalEmployeePf + totalDiwaliBonus + totalPt + totalOtherDeductions;
+    const totalNet = Math.max(0, totalGross - totalDeductions);
+    const totalCtc = totalGross + totalEmployerPf;
+
     return {
       month: null,
       year: null,
       period: 'Projected monthly',
       headcount: structures.length,
-      totalGross: projectedMonthly,
-      totalNet: projectedMonthly,
-      totalGrossFormatted: this.formatINRShort(projectedMonthly),
-      totalNetFormatted: this.formatINRShort(projectedMonthly),
+      totalCtc,
+      totalCtcFormatted: this.formatINR(totalCtc),
+      totalGross,
+      totalGrossFormatted: this.formatINR(totalGross),
+      totalNet,
+      totalNetFormatted: this.formatINR(totalNet),
+      totalDeductions,
+      totalDeductionsFormatted: this.formatINR(totalDeductions),
+      deductions: {
+        employerPf: totalEmployerPf,
+        employerPfFormatted: this.formatINR(totalEmployerPf),
+        employeePf: totalEmployeePf,
+        employeePfFormatted: this.formatINR(totalEmployeePf),
+        diwaliBonus: totalDiwaliBonus,
+        diwaliBonusFormatted: this.formatINR(totalDiwaliBonus),
+        pt: totalPt,
+        ptFormatted: this.formatINR(totalPt),
+        otherDeductions: totalOtherDeductions,
+        otherDeductionsFormatted: this.formatINR(totalOtherDeductions),
+        total: totalDeductions,
+        totalFormatted: this.formatINR(totalDeductions),
+      },
       status: 'Projected from salary structures',
       source: 'projected' as const,
     };
@@ -209,7 +286,7 @@ export class DashboardService {
       departmentBreakdown,
       branches,
       newJoinersThisMonth,
-      pendingLeaves,
+      leavesByStatus,
       payrollRun,
       attendanceTrend,
       jobOpenings,
@@ -235,7 +312,7 @@ export class DashboardService {
         orderBy: { joiningDate: 'desc' },
         select: { id: true, employeeCode: true, department: true, designation: true, branch: true, joiningDate: true, user: { select: { name: true, avatar: true } } },
       }),
-      prisma.leaveRequest.count({ where: { companyId, status: { in: ['pending_manager', 'pending_hr'] } } }),
+      prisma.leaveRequest.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
       this.getLatestPayrollRun(companyId),
       this.getAttendanceTrend(companyId, 7),
       prisma.jobOpening.count({ where: { companyId, status: 'active' } }),
@@ -275,6 +352,13 @@ export class DashboardService {
     const statusCounts: Record<string, number> = {};
     for (const s of headcountByStatus) statusCounts[s.status] = s._count._all;
 
+    const leaveStatusMap: Record<string, number> = {};
+    for (const lg of leavesByStatus) leaveStatusMap[lg.status] = lg._count._all;
+    const pendingLeaves = (leaveStatusMap['pending'] || 0) + (leaveStatusMap['pending_manager'] || 0) + (leaveStatusMap['pending_hr'] || 0);
+    const approvedLeaves = leaveStatusMap['approved'] || 0;
+    const rejectedLeaves = (leaveStatusMap['rejected'] || 0) + (leaveStatusMap['cancelled'] || 0);
+    const totalLeaves = pendingLeaves + approvedLeaves + rejectedLeaves;
+
     return {
       generatedAt: new Date().toISOString(),
       scope: 'company',
@@ -305,7 +389,12 @@ export class DashboardService {
           joiningDate: e.joiningDate,
         })),
       },
-      leaves: { pending: pendingLeaves },
+      leaves: {
+        pending: pendingLeaves,
+        approved: approvedLeaves,
+        rejected: rejectedLeaves,
+        total: totalLeaves,
+      },
       payroll: payrollRun,
       attendanceTrend,
       recruitment: {
