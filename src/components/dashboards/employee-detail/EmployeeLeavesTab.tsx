@@ -97,7 +97,7 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
 
     list.push({
       id: `leave-req-1-${emp.id}`,
-      type: 'Casual Leave (CL)',
+      type: 'Paid Leave (PL)',
       startDate: '2026-09-18',
       endDate: '2026-09-19',
       days: 2,
@@ -113,7 +113,7 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
 
     list.push({
       id: `leave-req-2-${emp.id}`,
-      type: 'Sick / Medical Leave (SL)',
+      type: 'Paid Leave (PL)',
       startDate: '2026-07-22',
       endDate: '2026-07-22',
       days: 1,
@@ -129,7 +129,7 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
 
     list.push({
       id: `leave-req-3-${emp.id}`,
-      type: 'Privilege / Paid Leave (PL)',
+      type: 'Paid Leave (PL)',
       startDate: '2026-05-04',
       endDate: '2026-05-06',
       days: 3,
@@ -145,7 +145,7 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
 
     list.push({
       id: `leave-req-4-${emp.id}`,
-      type: 'Casual Leave (CL)',
+      type: 'Paid Leave (PL)',
       startDate: '2026-03-12',
       endDate: '2026-03-13',
       days: 2,
@@ -160,7 +160,7 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
 
     list.push({
       id: `leave-req-5-${emp.id}`,
-      type: 'Casual Leave (CL)',
+      type: 'Paid Leave (PL)',
       startDate: '2025-11-14',
       endDate: '2025-11-15',
       days: 2,

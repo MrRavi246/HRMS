@@ -49,7 +49,7 @@ export const ApplyLeaveModal: React.FC = () => {
   } = useForm<ApplyLeaveFormValues>({
     resolver: zodResolver(applyLeaveSchema),
     defaultValues: {
-      type: isEmployeeOnProbation ? 'Outdoor Duty' : 'Monthly Leave (1.5 Days/Mo)',
+      type: isEmployeeOnProbation ? 'Outdoor Duty' : 'Paid Leave (PL)',
       startDate: getISTDateString(),
       endDate: getISTDateString(),
       days: 1,
@@ -243,19 +243,10 @@ export const ApplyLeaveModal: React.FC = () => {
               <SelectValue placeholder="Select type" />
             </SelectTrigger>
             <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
+              <SelectItem value="Paid Leave (PL)" disabled={isEmployeeOnProbation}>
+                Paid Leave (PL) {isEmployeeOnProbation ? '(Disabled on Probation)' : '(1.5 Days/Mo Accrual)'}
+              </SelectItem>
               <SelectItem value="Outdoor Duty">Outdoor Duty (OD - Counts as Present)</SelectItem>
-              <SelectItem value="Monthly Leave (1.5 Days/Mo)" disabled={isEmployeeOnProbation}>
-                Monthly Accrued Leave {isEmployeeOnProbation ? '(Disabled on Probation)' : '(1.5 Days/Mo)'}
-              </SelectItem>
-              <SelectItem value="Casual Leave" disabled={isEmployeeOnProbation}>
-                Casual Leave {isEmployeeOnProbation ? '(Disabled on Probation)' : ''}
-              </SelectItem>
-              <SelectItem value="Sick Leave" disabled={isEmployeeOnProbation}>
-                Sick / Medical Leave {isEmployeeOnProbation ? '(Disabled on Probation)' : ''}
-              </SelectItem>
-              <SelectItem value="Compensatory Off" disabled={isEmployeeOnProbation}>
-                Compensatory Off {isEmployeeOnProbation ? '(Disabled on Probation)' : ''}
-              </SelectItem>
             </SelectContent>
           </Select>
           {errors.type && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.type.message}</p>}

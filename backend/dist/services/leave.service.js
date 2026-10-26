@@ -301,7 +301,7 @@ export class LeaveService {
                 data: {
                     companyId,
                     employeeId: employee.id,
-                    type: payload.type || 'Monthly Leave (1.5 Days/Mo)',
+                    type: payload.type || 'Paid Leave (PL)',
                     startDate: new Date(payload.startDate),
                     endDate: new Date(payload.endDate),
                     days: chargedDays,
