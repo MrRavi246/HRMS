@@ -15,7 +15,10 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
   className = '',
   id = 'cmk-id-card-front',
 }) => {
-  const companyName = data.company?.name || 'CMK ELECTRO POWER PVT LTD';
+  const rawCompanyName = data.company?.name;
+  const companyName = (rawCompanyName && rawCompanyName !== 'CMK Enterprise HQ')
+    ? rawCompanyName
+    : 'CMK ELECTRO POWER PVT LTD';
 
   // Render stylized footer with "C" in brand blue (#004882), "M" in black, and rest in brand blue
   const renderStyledFooter = () => {

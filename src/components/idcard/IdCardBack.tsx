@@ -392,8 +392,9 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                 overflow: 'visible',
               }}
             >
-              {data.company?.address ||
-                'Survey No. 150, Plot no. 11, J K Industrial, Lothda, Kotda Sangani State Highway, Rajkot, Gujarat – 360002'}
+              {(!data.company?.address || data.company.address.includes('CMK Enterprise HQ'))
+                ? 'Survey No. 150, Plot no. 11, J K Industrial, Lothda, Kotda Sangani State Highway, Rajkot, Gujarat - 360002'
+                : data.company.address}
             </div>
             <div style={{ textAlign: 'center', fontSize: '9.5px', color: '#000000', marginTop: '2px', lineHeight: '1.3' }}>
               Contact No. : {data.company?.contactNo || '9512700227'}

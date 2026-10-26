@@ -47,10 +47,11 @@ END $$
 DELIMITER ;
 
 -- ------------------------------------------------------------------------------------
--- 2. Safe Column Additions
+-- 2. Safe Column Additions & Company Name Standardization
 -- ------------------------------------------------------------------------------------
 CALL cmk_add_col_safe('leave_balances', 'nextCarryForwardAt', 'DATETIME(3) NULL');
 CALL cmk_add_col_safe('leave_requests', 'session', 'VARCHAR(20) NOT NULL DEFAULT \'full_day\'');
+UPDATE `companies` SET `name` = 'CMK ELECTRO POWER PVT LTD' WHERE `name` = 'CMK Enterprise HQ' OR `id` = 'comp-cmk-01';
 
 -- ------------------------------------------------------------------------------------
 -- 3. Table: leave_accrual_logs

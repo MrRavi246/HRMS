@@ -980,7 +980,7 @@ export class AdminService {
     const company = await prisma.company.findUnique({ where: { id: companyId } });
     const defaults = {
       generalConfig: {
-        companyName: company?.name || 'CMK Enterprise HQ',
+        companyName: (company?.name && company.name !== 'CMK Enterprise HQ') ? company.name : 'CMK ELECTRO POWER PVT LTD',
         cinNumber: 'U72200GJ2022PTC158921',
         gstinNumber: '24AABCP1234F1Z5',
         defaultCurrency: 'INR (₹)',
@@ -988,7 +988,10 @@ export class AdminService {
         workWeek: '6_days',
         shiftStart: '09:30 AM',
         shiftEnd: '06:30 PM',
-        hqAddress: 'CMK Enterprise HQ, Industrial Area, Rajkot, Gujarat',
+        hqAddress: 'Survey No. 150, Plot no. 11, J K Industrial, Lothda, Kotda Sangani State Highway, Rajkot, Gujarat - 360002',
+        contactNo: '9512700227',
+        email: 'hr@cmkindia.com',
+        website: 'www.cmkelectropower.com',
       },
       securityConfig: {
         enforce2FA: true,

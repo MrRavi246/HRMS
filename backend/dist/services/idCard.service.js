@@ -169,10 +169,21 @@ export class IdCardService {
         try {
             const settings = await AdminService.getSettings(companyId);
             if (settings?.generalConfig) {
-                if (settings.generalConfig.companyName)
+                if (settings.generalConfig.companyName && settings.generalConfig.companyName !== 'CMK Enterprise HQ') {
                     companyConfig.name = settings.generalConfig.companyName;
-                if (settings.generalConfig.hqAddress)
+                }
+                if (settings.generalConfig.hqAddress && !settings.generalConfig.hqAddress.includes('CMK Enterprise HQ')) {
                     companyConfig.address = settings.generalConfig.hqAddress;
+                }
+                if (settings.generalConfig.contactNo) {
+                    companyConfig.contactNo = settings.generalConfig.contactNo;
+                }
+                if (settings.generalConfig.email) {
+                    companyConfig.email = settings.generalConfig.email;
+                }
+                if (settings.generalConfig.website) {
+                    companyConfig.website = settings.generalConfig.website;
+                }
             }
         }
         catch {
