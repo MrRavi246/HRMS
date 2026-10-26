@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { SocketService } from '../services/socket.service.js';
 import { NotificationService } from '../services/notification.service.js';
 import { LeaveService } from '../services/leave.service.js';
+import { BulkLeaveUploadService } from '../services/bulkLeaveUpload.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 export class LeaveController {
@@ -73,6 +74,27 @@ export class LeaveController {
             return sendError(res, 'Failed to fetch leave requests', 500, error.message);
         }
     }
+    static async validate(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const target = req.body.employeeId || req.user.employee?.id || req.user.id;
+            const employeeId = (await resolveEmployeeId(companyId, target)) || req.user.employee?.id || '';
+            if (!employeeId) {
+                return sendError(res, 'No employee record linked to account', 400);
+            }
+            const result = await LeaveService.validateLeave(companyId, employeeId, {
+                type: req.body.type,
+                startDate: req.body.startDate,
+                endDate: req.body.endDate,
+                session: req.body.session,
+                reason: req.body.reason,
+            });
+            return sendSuccess(res, result, 'Leave validation completed');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Validation failed', 400, error.message);
+        }
+    }
     static async apply(req, res) {
         try {
             const companyId = req.user.companyId;
@@ -95,7 +117,10 @@ export class LeaveController {
         }
         catch (error) {
             const isClientError = error.message?.includes('PROBATION_NO_LEAVE') ||
-                error.message?.includes('MAX_LEAVE_LIMIT_EXCEEDED') ||
+                error.message?.includes('MONTHLY_LEAVE_LIMIT_EXCEEDED') ||
+                error.message?.includes('SANDWICH_LEAVE_NOT_ALLOWED') ||
+                error.message?.includes('INSUFFICIENT_LEAVE_BALANCE') ||
+                error.message?.includes('NO_WORKING_DAYS_IN_RANGE') ||
                 error.message?.includes('OVERLAPPING_LEAVE');
             return sendError(res, error.message || 'Failed to submit leave request', isClientError ? 400 : 500, error.message);
         }
@@ -198,6 +223,104 @@ export class LeaveController {
         }
         catch (error) {
             return sendError(res, 'Failed to update leave status', 500, error.message);
+        }
+    }
+    static async downloadTemplate(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const buffer = await BulkLeaveUploadService.generateTemplate(companyId);
+            res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.setHeader('Content-Disposition', 'attachment; filename="Leave_Balance_Upload_Template.xlsx"');
+            return res.send(buffer);
+        }
+        catch (error) {
+            return sendError(res, 'Failed to generate template', 500, error.message);
+        }
+    }
+    static async scanBulkUpload(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const uploadedById = req.user.id;
+            const file = req.file;
+            if (!file || !file.buffer) {
+                return sendError(res, 'Please provide an Excel (.xlsx, .xls) or CSV file to upload', 400);
+            }
+            const mode = req.body.mode || 'set_balance';
+            const defaultReason = req.body.reason;
+            const scanResult = await BulkLeaveUploadService.scanFile({
+                companyId,
+                fileBuffer: file.buffer,
+                fileName: file.originalname || 'leave_upload.xlsx',
+                mode,
+                uploadedById,
+                defaultReason,
+            });
+            return sendSuccess(res, scanResult, 'File scanned and validated successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to scan uploaded file', 400, error.message);
+        }
+    }
+    static async applyBulkUpload(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const appliedById = req.user.id;
+            const { token } = req.body;
+            if (!token) {
+                return sendError(res, 'Staging token is required to apply changes', 400);
+            }
+            const result = await BulkLeaveUploadService.applyUpload({
+                companyId,
+                token,
+                appliedById,
+            });
+            return sendSuccess(res, result, `Successfully applied balance updates for ${result.appliedCount} employee(s)`);
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to apply bulk leave upload', 400, error.message);
+        }
+    }
+    static async adjustSingle(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const createdById = req.user.id;
+            const { employeeId, mode, newAllocated, newUsed, newRemaining, delta, reason } = req.body;
+            if (!employeeId) {
+                return sendError(res, 'employeeId is required', 400);
+            }
+            if (!reason || String(reason).trim().length < 3) {
+                return sendError(res, 'A mandatory reason (at least 3 characters) is required', 400);
+            }
+            const adjustment = await BulkLeaveUploadService.adjustSingleEmployee({
+                companyId,
+                employeeId,
+                mode: mode || 'set_balance',
+                newAllocated: newAllocated !== undefined ? Number(newAllocated) : undefined,
+                newUsed: newUsed !== undefined ? Number(newUsed) : undefined,
+                newRemaining: newRemaining !== undefined ? Number(newRemaining) : undefined,
+                delta: delta !== undefined ? Number(delta) : undefined,
+                reason: String(reason).trim(),
+                createdById,
+            });
+            return sendSuccess(res, adjustment, 'Leave balance adjusted successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to adjust leave balance', 400, error.message);
+        }
+    }
+    static async getAdjustments(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const employeeId = req.query.employeeId;
+            const type = req.query.type;
+            const adjustments = await BulkLeaveUploadService.getAdjustments(companyId, {
+                employeeId,
+                type,
+            });
+            return sendSuccess(res, adjustments, 'Leave adjustments retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to fetch leave adjustments', 500, error.message);
         }
     }
 }

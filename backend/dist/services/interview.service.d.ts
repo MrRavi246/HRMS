@@ -123,10 +123,10 @@ export declare class InterviewService {
         createdById: string | null;
         notes: string | null;
         applicationId: string;
+        mode: string;
         round: number;
         roundName: string | null;
         scheduledAt: Date;
-        mode: string;
         meetingLink: string | null;
     }>;
     /**
@@ -163,10 +163,10 @@ export declare class InterviewService {
         createdById: string | null;
         notes: string | null;
         applicationId: string;
+        mode: string;
         round: number;
         roundName: string | null;
         scheduledAt: Date;
-        mode: string;
         meetingLink: string | null;
     }>;
     /**
@@ -183,10 +183,10 @@ export declare class InterviewService {
         createdById: string | null;
         notes: string | null;
         applicationId: string;
+        mode: string;
         round: number;
         roundName: string | null;
         scheduledAt: Date;
-        mode: string;
         meetingLink: string | null;
     }>;
     /**

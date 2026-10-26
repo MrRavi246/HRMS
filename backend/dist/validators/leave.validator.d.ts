@@ -1,24 +1,49 @@
 import { z } from 'zod';
+export declare const validateLeaveSchema: z.ZodObject<{
+    type: z.ZodString;
+    startDate: z.ZodString;
+    endDate: z.ZodString;
+    session: z.ZodOptional<z.ZodEnum<["full", "first_half", "second_half"]>>;
+    reason: z.ZodOptional<z.ZodString>;
+    employeeId: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    type: string;
+    startDate: string;
+    endDate: string;
+    employeeId?: string | undefined;
+    reason?: string | undefined;
+    session?: "full" | "first_half" | "second_half" | undefined;
+}, {
+    type: string;
+    startDate: string;
+    endDate: string;
+    employeeId?: string | undefined;
+    reason?: string | undefined;
+    session?: "full" | "first_half" | "second_half" | undefined;
+}>;
 export declare const applyLeaveSchema: z.ZodObject<{
     type: z.ZodString;
     startDate: z.ZodString;
     endDate: z.ZodString;
-    days: z.ZodNumber;
+    days: z.ZodOptional<z.ZodNumber>;
     session: z.ZodOptional<z.ZodEnum<["full", "first_half", "second_half"]>>;
     reason: z.ZodString;
+    employeeId: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     type: string;
-    days: number;
     startDate: string;
     endDate: string;
     reason: string;
+    days?: number | undefined;
+    employeeId?: string | undefined;
     session?: "full" | "first_half" | "second_half" | undefined;
 }, {
     type: string;
-    days: number;
     startDate: string;
     endDate: string;
     reason: string;
+    days?: number | undefined;
+    employeeId?: string | undefined;
     session?: "full" | "first_half" | "second_half" | undefined;
 }>;
 export declare const updateLeaveStatusSchema: z.ZodObject<{

@@ -1,8 +1,8 @@
 export declare class LeaveService {
     /**
-     * Calculate leave balance with 1.5 days/month accrual for confirmed employees.
-     * Probation employees receive 0 leave until confirmation.
-     * If confirmed, accrual begins from the confirmedAt month in the current calendar year.
+     * Get leave balance using stored counters as the single source of truth.
+     * Invariant: remaining = allocated - used - pending.
+     * Also computes usedThisMonth (limit: 3) and nextCredit info.
      */
     static getBalances(companyId: string, employeeId: string): Promise<{
         type: string;
@@ -15,6 +15,11 @@ export declare class LeaveService {
         remaining: number;
         isProbation: boolean;
         probationEndDate: string | null;
+        usedThisMonth: number;
+        pendingThisMonth: number;
+        monthlyLimit: number;
+        nextCreditDate: string;
+        nextCreditAmount: number;
         rolloverNotice: string;
     }[] | {
         type: string;
@@ -27,8 +32,23 @@ export declare class LeaveService {
         remaining: number;
         isProbation: boolean;
         confirmedAt: string | null;
+        usedThisMonth: number;
+        pendingThisMonth: number;
+        monthlyLimit: number;
+        nextCreditDate: string;
+        nextCreditAmount: number;
         rolloverNotice: string;
     }[]>;
+    /**
+     * Dry-run validate leave request without persisting anything.
+     */
+    static validateLeave(companyId: string, employeeId: string, payload: {
+        type: string;
+        startDate: string;
+        endDate: string;
+        session?: string;
+        reason?: string;
+    }): Promise<import("../utils/leaveValidator.js").ValidateLeaveResult>;
     static getRequests(companyId: string, employeeIds?: string[]): Promise<{
         id: string;
         employeeId: string;
@@ -57,11 +77,15 @@ export declare class LeaveService {
         appliedOn: string;
         rejectionReason: string | null;
     }[]>;
+    /**
+     * Apply leave with complete server-side validation against client policy.
+     * Atomic deduction from remaining balance to pending balance.
+     */
     static applyLeave(companyId: string, employeeId: string, payload: {
         type: string;
         startDate: string;
         endDate: string;
-        days: number;
+        days?: number;
         session?: string;
         reason: string;
     }): Promise<{
@@ -90,8 +114,9 @@ export declare class LeaveService {
     /**
      * Two-stage workflow:
      * 1. Manager approval: status -> 'pending_hr', managerApprovalStatus -> 'approved'
-     * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted (unless Outdoor Duty)
-     * 3. Rejection at any stage: status -> 'rejected'
+     * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted
+     * 3. Rejection / Cancellation: pending released back to remaining
+     * 4. Revocation of approved leave: used restored to remaining
      */
     static updateStatus(companyId: string, leaveId: string, status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending' | 'cancelled', approverId: string, approverRole?: string, rejectionReason?: string): Promise<{
         type: string;

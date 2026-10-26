@@ -1,0 +1,316 @@
+import { isHolidayForEmployee } from './attendanceResolver.js';
+/**
+ * Format a Date or date string to 'YYYY-MM-DD'
+ */
+export function toISODateStr(d) {
+    if (typeof d === 'string') {
+        return d.split('T')[0];
+    }
+    return d.toISOString().split('T')[0];
+}
+/**
+ * Add or subtract days from a 'YYYY-MM-DD' string
+ */
+export function addDaysStr(dateStr, days) {
+    const d = new Date(`${dateStr}T00:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().split('T')[0];
+}
+/**
+ * Returns true if date is Sunday
+ */
+export function isSundayStr(dateStr) {
+    const d = new Date(`${dateStr}T00:00:00.000Z`);
+    return d.getUTCDay() === 0;
+}
+/**
+ * Pure function: validate a leave request against CMK policy.
+ */
+export function validateLeaveRequest(input) {
+    const { employee, type, startDate, endDate, session = 'full', existingLeaves = [], holidays = [], balance, sandwichPolicy = 'block', excludeRequestId, } = input;
+    const isOutdoorDuty = (type || '').toLowerCase().includes('outdoor') ||
+        (type || '').trim().toUpperCase() === 'OD';
+    const defaultResult = {
+        valid: true,
+        isOutdoorDuty,
+        computedDays: 0,
+        sandwichedOffDaysCount: 0,
+        sandwichedOffDays: [],
+        workingDates: [],
+        offDates: [],
+        monthBreakdown: {},
+    };
+    // 1. Date range check
+    if (!startDate || !endDate || endDate < startDate) {
+        return {
+            ...defaultResult,
+            valid: false,
+            errorCode: 'INVALID_DATE_RANGE',
+            errorMessage: 'End date cannot be earlier than start date.',
+        };
+    }
+    // 2. Probation rule: probationary employees cannot take paid leaves
+    const isProbation = employee.confirmationStatus === 'probation';
+    if (isProbation && !isOutdoorDuty) {
+        const hasConfirmed = employee.confirmedAt && new Date(employee.confirmedAt) <= new Date();
+        if (!hasConfirmed) {
+            const endDateStr = employee.probationEndDate
+                ? toISODateStr(employee.probationEndDate)
+                : 'probation period completion';
+            return {
+                ...defaultResult,
+                valid: false,
+                errorCode: 'PROBATION_NO_LEAVE',
+                errorMessage: `Employees on probation are not eligible for paid leave until confirmation (${endDateStr}). Outdoor Duty (OD) is permitted.`,
+            };
+        }
+    }
+    // Build helper sets for holidays and weekly offs
+    const holidayDateMap = new Map();
+    for (const h of holidays) {
+        if (isHolidayForEmployee(h, employee)) {
+            holidayDateMap.set(toISODateStr(h.date), h);
+        }
+    }
+    // Helper function to check if a specific date is an off-day (Sunday or holiday)
+    const isOffDay = (dateStr) => {
+        if (isSundayStr(dateStr)) {
+            return { isOff: true, reason: 'weekly_off', name: 'Sunday Weekly Off' };
+        }
+        const hol = holidayDateMap.get(dateStr);
+        if (hol) {
+            return { isOff: true, reason: 'holiday', name: hol.name || 'Public Holiday' };
+        }
+        return { isOff: false };
+    };
+    // 3. Classify all dates in the requested range
+    const workingDates = [];
+    const offDates = [];
+    let curStr = startDate;
+    while (curStr <= endDate) {
+        const offCheck = isOffDay(curStr);
+        if (offCheck.isOff) {
+            offDates.push({ date: curStr, reason: offCheck.reason, name: offCheck.name });
+        }
+        else {
+            workingDates.push(curStr);
+        }
+        curStr = addDaysStr(curStr, 1);
+    }
+    // If no working days in range
+    if (workingDates.length === 0) {
+        return {
+            ...defaultResult,
+            valid: false,
+            workingDates,
+            offDates,
+            errorCode: 'NO_WORKING_DAYS_IN_RANGE',
+            errorMessage: 'The selected date range contains only Sundays or public holidays. No leave deduction is required.',
+        };
+    }
+    // 4. Overlap check against existing active leaves (pending or approved)
+    const activeExistingLeaves = existingLeaves.filter((l) => {
+        if (excludeRequestId && l.id === excludeRequestId)
+            return false;
+        return ['pending_manager', 'pending_hr', 'approved'].includes(l.status);
+    });
+    // Map of existing leave days: dateStr -> LeaveRequestRecord
+    const existingLeaveDayMap = new Map();
+    for (const el of activeExistingLeaves) {
+        let dStr = toISODateStr(el.startDate);
+        const elEnd = toISODateStr(el.endDate);
+        while (dStr <= elEnd) {
+            existingLeaveDayMap.set(dStr, el);
+            dStr = addDaysStr(dStr, 1);
+        }
+    }
+    for (const wDate of workingDates) {
+        const overlap = existingLeaveDayMap.get(wDate);
+        if (overlap) {
+            const oStart = toISODateStr(overlap.startDate);
+            const oEnd = toISODateStr(overlap.endDate);
+            const st = overlap.status.replace('_', ' ');
+            return {
+                ...defaultResult,
+                valid: false,
+                workingDates,
+                offDates,
+                errorCode: 'OVERLAPPING_LEAVE',
+                errorMessage: `You already have an active leave request (${st}) from ${oStart} to ${oEnd} overlapping ${wDate}.`,
+            };
+        }
+    }
+    // 5. Sandwich Leave Detection (Applies only to regular leaves, not Outdoor Duty)
+    const sandwichedOffDays = [];
+    if (!isOutdoorDuty) {
+        // Helper to check if a working day is on leave (either in current request OR in existing active leave)
+        const isDayOnLeave = (dateStr) => {
+            if (workingDates.includes(dateStr))
+                return true;
+            const el = existingLeaveDayMap.get(dateStr);
+            if (el) {
+                // Exclude OD existing leaves from regular leave sandwich
+                const isElOd = (el.type || '').toLowerCase().includes('outdoor') || (el.type || '').trim().toUpperCase() === 'OD';
+                return !isElOd;
+            }
+            return false;
+        };
+        // Find all contiguous off-day blocks that touch or are contained in the range
+        // Look from 7 days before startDate to 7 days after endDate
+        const searchStart = addDaysStr(startDate, -7);
+        const searchEnd = addDaysStr(endDate, 7);
+        let inspectDate = searchStart;
+        while (inspectDate <= searchEnd) {
+            if (isOffDay(inspectDate).isOff) {
+                // Start of an off-day block
+                const offBlock = [];
+                while (inspectDate <= searchEnd && isOffDay(inspectDate).isOff) {
+                    offBlock.push(inspectDate);
+                    inspectDate = addDaysStr(inspectDate, 1);
+                }
+                // Now inspect the immediate working day before offBlock
+                let prevWorkingDate = addDaysStr(offBlock[0], -1);
+                while (isOffDay(prevWorkingDate).isOff && prevWorkingDate >= searchStart) {
+                    prevWorkingDate = addDaysStr(prevWorkingDate, -1);
+                }
+                // And the immediate working day after offBlock
+                let nextWorkingDate = offBlock[offBlock.length - 1];
+                nextWorkingDate = addDaysStr(nextWorkingDate, 1);
+                while (isOffDay(nextWorkingDate).isOff && nextWorkingDate <= searchEnd) {
+                    nextWorkingDate = addDaysStr(nextWorkingDate, 1);
+                }
+                const prevIsLeave = isDayOnLeave(prevWorkingDate);
+                const nextIsLeave = isDayOnLeave(nextWorkingDate);
+                // A sandwich occurs if BOTH border working days are leave AND at least one border working day is part of THIS request
+                const currentReqTouches = workingDates.includes(prevWorkingDate) || workingDates.includes(nextWorkingDate);
+                if (prevIsLeave && nextIsLeave && currentReqTouches) {
+                    for (const d of offBlock) {
+                        if (!sandwichedOffDays.includes(d)) {
+                            sandwichedOffDays.push(d);
+                        }
+                    }
+                }
+            }
+            else {
+                inspectDate = addDaysStr(inspectDate, 1);
+            }
+        }
+        if (sandwichedOffDays.length > 0) {
+            if (sandwichPolicy === 'block') {
+                const offListStr = sandwichedOffDays.join(', ');
+                return {
+                    ...defaultResult,
+                    valid: false,
+                    workingDates,
+                    offDates,
+                    sandwichedOffDays,
+                    errorCode: 'SANDWICH_LEAVE_NOT_ALLOWED',
+                    errorMessage: `Sandwich leave is not permitted by company policy. Your request surrounds non-working day(s) (${offListStr}) with leave days. Please adjust your dates or apply for separate leaves.`,
+                };
+            }
+        }
+    }
+    // 6. Compute total leave days
+    let baseWorkingDays = workingDates.length;
+    // If single-day half day session
+    if (workingDates.length === 1 && (session === 'first_half' || session === 'second_half')) {
+        baseWorkingDays = 0.5;
+    }
+    const sandwichedOffDaysCount = sandwichPolicy === 'count_off_days' ? sandwichedOffDays.length : 0;
+    const computedDays = Math.round((baseWorkingDays + sandwichedOffDaysCount) * 10) / 10;
+    // 7. Monthly 3-Day Cap Check (Calendar Month)
+    // Outdoor Duty is exempt from the 3-day monthly cap
+    const monthBreakdown = {};
+    if (!isOutdoorDuty) {
+        // Map requested days to their calendar months (YYYY-MM)
+        const requestDaysPerMonth = {};
+        for (const wDate of workingDates) {
+            const mKey = wDate.substring(0, 7);
+            const dayFactor = workingDates.length === 1 && (session === 'first_half' || session === 'second_half') ? 0.5 : 1.0;
+            requestDaysPerMonth[mKey] = (requestDaysPerMonth[mKey] || 0) + dayFactor;
+        }
+        if (sandwichPolicy === 'count_off_days') {
+            for (const sDate of sandwichedOffDays) {
+                const mKey = sDate.substring(0, 7);
+                requestDaysPerMonth[mKey] = (requestDaysPerMonth[mKey] || 0) + 1.0;
+            }
+        }
+        // Now calculate existing leaves in these months
+        for (const mKey of Object.keys(requestDaysPerMonth)) {
+            const reqDays = requestDaysPerMonth[mKey];
+            let existingUsed = 0;
+            let existingPending = 0;
+            for (const el of activeExistingLeaves) {
+                // Skip OD
+                const isElOd = (el.type || '').toLowerCase().includes('outdoor') || (el.type || '').trim().toUpperCase() === 'OD';
+                if (isElOd)
+                    continue;
+                // Iterate working days of this existing leave in this month
+                let d = toISODateStr(el.startDate);
+                const elEnd = toISODateStr(el.endDate);
+                const elDayFactor = el.days === 0.5 || el.session === 'first_half' || el.session === 'second_half' ? 0.5 : 1.0;
+                while (d <= elEnd) {
+                    if (d.startsWith(mKey) && !isOffDay(d).isOff) {
+                        if (el.status === 'approved') {
+                            existingUsed += elDayFactor;
+                        }
+                        else {
+                            existingPending += elDayFactor;
+                        }
+                    }
+                    d = addDaysStr(d, 1);
+                }
+            }
+            const totalAfterRequest = Math.round((existingUsed + existingPending + reqDays) * 10) / 10;
+            const exceedsLimit = totalAfterRequest > 3.0;
+            monthBreakdown[mKey] = {
+                workingDays: reqDays,
+                existingUsed,
+                existingPending,
+                totalAfterRequest,
+                exceedsLimit,
+            };
+            if (exceedsLimit) {
+                return {
+                    ...defaultResult,
+                    valid: false,
+                    computedDays,
+                    sandwichedOffDaysCount,
+                    sandwichedOffDays,
+                    workingDates,
+                    offDates,
+                    monthBreakdown,
+                    errorCode: 'MONTHLY_LEAVE_LIMIT_EXCEEDED',
+                    errorMessage: `Monthly leave limit exceeded for ${mKey}. Employees can take at most 3 leave days in any calendar month (Used: ${existingUsed}, Pending: ${existingPending}, Requested: ${reqDays}, Total: ${totalAfterRequest} > 3.0).`,
+                };
+            }
+        }
+    }
+    // 8. Balance Sufficiency Check (Outdoor Duty does not consume balance)
+    if (!isOutdoorDuty && balance) {
+        if (computedDays > balance.remaining) {
+            return {
+                ...defaultResult,
+                valid: false,
+                computedDays,
+                sandwichedOffDaysCount,
+                sandwichedOffDays,
+                workingDates,
+                offDates,
+                monthBreakdown,
+                errorCode: 'INSUFFICIENT_LEAVE_BALANCE',
+                errorMessage: `Insufficient leave balance. You are requesting ${computedDays} day(s), but only have ${balance.remaining} day(s) remaining.`,
+            };
+        }
+    }
+    return {
+        valid: true,
+        isOutdoorDuty,
+        computedDays,
+        sandwichedOffDaysCount,
+        sandwichedOffDays,
+        workingDates,
+        offDates,
+        monthBreakdown,
+    };
+}
