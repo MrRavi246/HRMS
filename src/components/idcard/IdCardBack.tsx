@@ -26,11 +26,11 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
         minHeight: '491px',
         maxWidth: '348px',
         maxHeight: '491px',
-        backgroundColor: '#4BACBE',
+        backgroundColor: '#004882',
         padding: '3px',
         boxSizing: 'border-box',
         position: 'relative',
-        fontFamily: "Calibri, 'Segoe UI', Arial, sans-serif",
+        fontFamily: "Calibri, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
         color: '#000000',
         overflow: 'hidden',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
@@ -46,19 +46,18 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
           boxSizing: 'border-box',
         }}
       >
-        {/* Inner thin teal border layer matching the PDF's 1.0 pt inner border */}
+        {/* Inner thin border layer matching brand blue (#004882) */}
         <div
           style={{
             width: '100%',
             height: '100%',
-            border: '1px solid #4BACBE',
+            border: '1px solid #004882',
             backgroundColor: '#ffffff',
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
             padding: '14px 14px 10px 14px',
-            overflow: 'hidden',
+            overflow: 'visible',
           }}
         >
           {/* Top Block: Aligned Medical & Emergency rows via HTML Table */}
@@ -68,6 +67,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
               maxWidth: '280px',
               margin: '0 auto',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
             <table
@@ -76,8 +76,9 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                 borderCollapse: 'collapse',
                 tableLayout: 'fixed',
                 fontSize: '11.5px',
-                lineHeight: '1.4',
+                lineHeight: '1.5',
                 color: '#000000',
+                overflow: 'visible',
               }}
             >
               <tbody>
@@ -87,7 +88,8 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '118px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     Blood Group
@@ -97,7 +99,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
                     }}
                   >
                     :
@@ -105,11 +107,10 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     {data.bloodGroup || '-'}
@@ -121,7 +122,8 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '118px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     Date Of Birth
@@ -131,7 +133,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
                     }}
                   >
                     :
@@ -139,11 +141,10 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     {data.dateOfBirth || '-'}
@@ -155,7 +156,8 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '118px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     Date Of Joining
@@ -165,7 +167,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
                     }}
                   >
                     :
@@ -173,11 +175,10 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     {data.dateOfJoining || '-'}
@@ -186,7 +187,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
 
                 {/* Spacer between basic info and emergency contact */}
                 <tr>
-                  <td colSpan={3} style={{ height: '5px' }}></td>
+                  <td colSpan={3} style={{ height: '6px' }}></td>
                 </tr>
 
                 <tr>
@@ -195,7 +196,8 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '118px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     Emergency Contact
@@ -205,7 +207,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
                     }}
                   >
                     :
@@ -213,11 +215,10 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                     title={data.emergencyContact?.name}
                   >
@@ -230,7 +231,8 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '118px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     Relation
@@ -240,7 +242,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
                     }}
                   >
                     :
@@ -248,11 +250,10 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     {data.emergencyContact?.relation || '-'}
@@ -264,7 +265,8 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '118px',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     Contact No.
@@ -274,7 +276,7 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                       width: '14px',
                       textAlign: 'center',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
                     }}
                   >
                     :
@@ -282,11 +284,10 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
                   <td
                     style={{
                       textAlign: 'left',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       verticalAlign: 'middle',
-                      padding: '1px 0',
+                      padding: '2.5px 0',
+                      overflow: 'visible',
                     }}
                   >
                     {data.emergencyContact?.phone || '-'}
@@ -296,14 +297,14 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
             </table>
           </div>
 
-          {/* Divider 1 */}
+          {/* Divider 1 - CMK Brand Blue #004882 */}
           <div
             style={{
               width: '85%',
               height: '2px',
-              backgroundColor: '#4BACBE',
+              backgroundColor: '#004882',
               borderRadius: '2px',
-              margin: '6px auto',
+              margin: '8px auto',
               flexShrink: 0,
             }}
           />
@@ -314,43 +315,47 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
               textAlign: 'center',
               padding: '0 8px',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
             <h4
               style={{
                 fontWeight: 'bold',
                 fontSize: '13px',
-                color: '#31849B',
+                color: '#004882',
                 margin: '0 0 3px 0',
                 letterSpacing: '0.3px',
+                lineHeight: '1.3',
               }}
             >
               Resident Address
             </h4>
-            <p
+            <div
               style={{
                 textAlign: 'center',
-                fontSize: '10px',
-                lineHeight: '1.3',
+                fontSize: '10.5px',
+                lineHeight: '1.4',
                 color: '#000000',
                 maxWidth: '270px',
                 margin: '0 auto',
+                minHeight: '22px',
                 wordBreak: 'break-word',
+                overflow: 'visible',
               }}
               title={data.residentAddress}
             >
               {data.residentAddress || '-'}
-            </p>
+            </div>
           </div>
 
-          {/* Divider 2 */}
+          {/* Divider 2 - CMK Brand Blue #004882 */}
           <div
             style={{
               width: '85%',
               height: '2px',
-              backgroundColor: '#4BACBE',
+              backgroundColor: '#004882',
               borderRadius: '2px',
-              margin: '6px auto',
+              margin: '8px auto',
               flexShrink: 0,
             }}
           />
@@ -361,42 +366,48 @@ export const IdCardBack: React.FC<IdCardBackProps> = ({
               textAlign: 'center',
               padding: '0 4px',
               flexShrink: 0,
+              overflow: 'visible',
             }}
           >
             <h4
               style={{
                 fontWeight: 'bold',
                 fontSize: '13px',
-                color: '#31849B',
+                color: '#004882',
                 margin: '0 0 3px 0',
                 letterSpacing: '0.3px',
+                lineHeight: '1.3',
               }}
             >
               Company Address
             </h4>
-            <p
+            <div
               style={{
                 textAlign: 'center',
-                fontSize: '9px',
-                lineHeight: '1.25',
+                fontSize: '9.5px',
+                lineHeight: '1.3',
                 color: '#000000',
                 maxWidth: '280px',
                 margin: '0 auto',
+                overflow: 'visible',
               }}
             >
               {data.company?.address ||
                 'Survey No. 150, Plot no. 11, J K Industrial, Lothda, Kotda Sangani State Highway, Rajkot, Gujarat – 360002'}
-            </p>
-            <p style={{ textAlign: 'center', fontSize: '9px', color: '#000000', margin: '2px 0 0 0' }}>
+            </div>
+            <div style={{ textAlign: 'center', fontSize: '9.5px', color: '#000000', marginTop: '2px', lineHeight: '1.3' }}>
               Contact No. : {data.company?.contactNo || '9512700227'}
-            </p>
-            <p style={{ textAlign: 'center', fontSize: '9px', color: '#000000', margin: '1px 0 0 0' }}>
+            </div>
+            <div style={{ textAlign: 'center', fontSize: '9.5px', color: '#000000', marginTop: '1px', lineHeight: '1.3' }}>
               E-Mail : {data.company?.email || 'hr@cmkindia.com'},
-            </p>
-            <p style={{ textAlign: 'center', fontSize: '9px', color: '#000000', margin: '1px 0 0 0' }}>
+            </div>
+            <div style={{ textAlign: 'center', fontSize: '9.5px', color: '#000000', marginTop: '1px', lineHeight: '1.3' }}>
               Web: {data.company?.website || 'www.cmkelectropower.com'}
-            </p>
+            </div>
           </div>
+
+          {/* Flexible bottom spacer */}
+          <div style={{ flex: 1 }} />
         </div>
       </div>
     </div>

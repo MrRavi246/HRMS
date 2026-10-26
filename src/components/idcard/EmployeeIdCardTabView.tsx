@@ -35,13 +35,13 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
 
   const getCardElements = () => {
     const front =
+      document.getElementById('cmk-id-card-front') ||
       document.getElementById('cmk-export-card-front') ||
-      frontCardRef.current ||
-      document.getElementById('cmk-id-card-front');
+      frontCardRef.current;
     const back =
+      document.getElementById('cmk-id-card-back') ||
       document.getElementById('cmk-export-card-back') ||
-      backCardRef.current ||
-      document.getElementById('cmk-id-card-back');
+      backCardRef.current;
     return { front, back };
   };
 
@@ -145,11 +145,11 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xs">
         <div>
           <div className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-[#31849B]" />
+            <CreditCard className="w-5 h-5 text-[#004882]" />
             <h2 className="text-base font-bold text-neutral-900 dark:text-white">
               Official 2-Sided ID Card
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#31849B]/10 text-[#31849B]">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#004882]/10 text-[#004882]">
               Standard 92×130mm
             </span>
           </div>
@@ -165,7 +165,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
               type="button"
               onClick={handleDownloadPdf}
               disabled={isExporting}
-              className="h-9 px-4 text-xs font-semibold rounded-lg bg-[#31849B] text-white hover:bg-[#286d80] transition-colors inline-flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+              className="h-9 px-4 text-xs font-semibold rounded-lg bg-[#004882] text-white hover:bg-[#003b6b] transition-colors inline-flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
               title="Download single PDF containing both Front (Page 1) and Back (Page 2) at exact 92x130mm"
             >
               <FileDown className="w-4 h-4 text-white" />
@@ -180,7 +180,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
               className="h-9 px-3.5 text-xs font-semibold rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               title="Download single A4 sheet with both Front and Back side-by-side with cut guidelines"
             >
-              <Layout className="w-3.5 h-3.5 text-[#31849B]" />
+              <Layout className="w-3.5 h-3.5 text-[#004882]" />
               A4 Sheet PDF
             </button>
 
@@ -238,7 +238,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
       <div className="bg-slate-50 dark:bg-neutral-950 p-6 sm:p-10 rounded-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col items-center justify-center min-h-[580px]">
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-20 text-neutral-500">
-            <RefreshCw className="w-8 h-8 animate-spin text-[#31849B] mb-3" />
+            <RefreshCw className="w-8 h-8 animate-spin text-[#004882] mb-3" />
             <p className="text-sm font-semibold">Generating verified ID credential...</p>
             <p className="text-xs text-neutral-400 mt-1">Fetching employee biometric and statutory data</p>
           </div>
@@ -258,7 +258,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-[#31849B] text-white hover:bg-[#286d80] transition-colors"
+              className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-[#004882] text-white hover:bg-[#003b6b] transition-colors"
             >
               Retry
             </button>
@@ -279,7 +279,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
       {/* Card Specifications & Printing Guide Footnote */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-neutral-500 dark:text-neutral-400">
         <div className="p-4 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-start gap-3">
-          <CreditCard className="w-4 h-4 text-[#31849B] shrink-0 mt-0.5" />
+          <CreditCard className="w-4 h-4 text-[#004882] shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold text-neutral-800 dark:text-neutral-200">
               Standard CR-80 Dimension
@@ -291,7 +291,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
         </div>
 
         <div className="p-4 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-start gap-3">
-          <FileText className="w-4 h-4 text-[#31849B] shrink-0 mt-0.5" />
+          <FileText className="w-4 h-4 text-[#004882] shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold text-neutral-800 dark:text-neutral-200">
               Dual-Sided Vector PDF
@@ -303,7 +303,7 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
         </div>
 
         <div className="p-4 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-start gap-3">
-          <Printer className="w-4 h-4 text-[#31849B] shrink-0 mt-0.5" />
+          <Printer className="w-4 h-4 text-[#004882] shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold text-neutral-800 dark:text-neutral-200">
               Print Scale Notice

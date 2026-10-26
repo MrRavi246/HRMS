@@ -14,13 +14,22 @@ export async function captureCardCanvas(element: HTMLElement): Promise<HTMLCanva
   const images = Array.from(element.querySelectorAll('img'));
   await Promise.all(
     images.map((img) => {
-      if (img.complete) return Promise.resolve();
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
       return new Promise<void>((resolve) => {
         img.onload = () => resolve();
         img.onerror = () => resolve();
       });
     })
   );
+
+  // Wait for document fonts to be ready
+  if (document.fonts) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Ignore font readiness errors
+    }
+  }
 
   return html2canvas(element, {
     scale: 3,
@@ -29,6 +38,12 @@ export async function captureCardCanvas(element: HTMLElement): Promise<HTMLCanva
     backgroundColor: '#ffffff',
     logging: false,
     imageTimeout: 15000,
+    width: 348,
+    height: 491,
+    windowWidth: 348,
+    windowHeight: 491,
+    scrollX: 0,
+    scrollY: 0,
   } as any);
 }
 
@@ -92,7 +107,7 @@ export async function downloadA4SheetPdf(
   // Header Title
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(14);
-  pdf.setTextColor(49, 132, 155); // #31849B
+  pdf.setTextColor(0, 72, 130); // #004882
   pdf.text('CMK ELECTRO POWER PVT. LTD.', 105, 18, { align: 'center' });
 
   pdf.setFont('helvetica', 'normal');

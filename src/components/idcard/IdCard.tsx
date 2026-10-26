@@ -79,7 +79,7 @@ export const IdCard: React.FC<IdCardProps> = ({
               onClick={() => setActiveSide((s) => (s === 'front' ? 'back' : 'front'))}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111214] text-white hover:bg-slate-800 transition-colors cursor-pointer shadow-sm"
             >
-              <RotateCw className="w-3.5 h-3.5 text-[#4BACBE]" />
+              <RotateCw className="w-3.5 h-3.5 text-[#004882]" />
               Flip to {activeSide === 'front' ? 'Back Side' : 'Front Side'}
             </button>
           </div>
@@ -95,13 +95,13 @@ export const IdCard: React.FC<IdCardProps> = ({
       <div
         style={{
           position: 'fixed',
-          left: '-9999px',
-          top: '-9999px',
-          width: '348px',
-          height: '491px',
-          overflow: 'hidden',
-          opacity: 0,
+          top: '0px',
+          left: '-99999px',
+          display: 'flex',
+          flexDirection: 'row',
+          gap: '50px',
           pointerEvents: 'none',
+          visibility: 'visible',
           zIndex: -9999,
         }}
         aria-hidden="true"

@@ -46,13 +46,13 @@ export const EmployeeIdCardModal: React.FC = () => {
 
   const getCardElements = () => {
     const front =
+      document.getElementById('cmk-id-card-front') ||
       document.getElementById('cmk-export-card-front') ||
-      frontCardRef.current ||
-      document.getElementById('cmk-id-card-front');
+      frontCardRef.current;
     const back =
+      document.getElementById('cmk-id-card-back') ||
       document.getElementById('cmk-export-card-back') ||
-      backCardRef.current ||
-      document.getElementById('cmk-id-card-back');
+      backCardRef.current;
     return { front, back };
   };
 
@@ -179,7 +179,7 @@ export const EmployeeIdCardModal: React.FC = () => {
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={isExporting}
-                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] bg-[#31849B] text-white hover:bg-[#286d80] transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                className="h-9 px-3.5 text-xs font-semibold rounded-[8px] bg-[#004882] text-white hover:bg-[#003b6b] transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
                 title="Download single PDF containing both Front (Page 1) and Back (Page 2) at exact 92x130mm"
               >
                 <FileDown className="w-3.5 h-3.5 text-white" />
@@ -194,7 +194,7 @@ export const EmployeeIdCardModal: React.FC = () => {
                 className="h-9 px-3 text-xs font-semibold rounded-[8px] border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 title="Download single A4 sheet containing both sides with cutting guides"
               >
-                <Layout className="w-3.5 h-3.5 text-[#31849B]" />
+                <Layout className="w-3.5 h-3.5 text-[#004882]" />
                 A4 Sheet PDF
               </button>
 
@@ -243,7 +243,7 @@ export const EmployeeIdCardModal: React.FC = () => {
       <div className="p-3 sm:p-5">
         {isLoading && (
           <div className="py-20 flex flex-col items-center justify-center text-center">
-            <RefreshCw className="w-8 h-8 text-[#31849B] animate-spin mb-3" />
+            <RefreshCw className="w-8 h-8 text-[#004882] animate-spin mb-3" />
             <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
               Generating official ID credential...
             </p>
@@ -265,7 +265,7 @@ export const EmployeeIdCardModal: React.FC = () => {
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 px-3.5 py-1.5 text-xs font-semibold rounded-[8px] bg-[#31849B] text-white hover:bg-[#286d80]"
+              className="mt-4 px-3.5 py-1.5 text-xs font-semibold rounded-[8px] bg-[#004882] text-white hover:bg-[#003b6b]"
             >
               Retry
             </button>

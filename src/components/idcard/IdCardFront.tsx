@@ -17,7 +17,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
 }) => {
   const companyName = data.company?.name || 'CMK ELECTRO POWER PVT LTD';
 
-  // Render stylized footer with "C" in teal, "M" in black, and rest in teal
+  // Render stylized footer with "C" in brand blue (#004882), "M" in black, and rest in brand blue
   const renderStyledFooter = () => {
     const upper = companyName.toUpperCase();
     if (upper.startsWith('CMK')) {
@@ -33,9 +33,9 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
             lineHeight: '1.3',
           }}
         >
-          <span style={{ color: '#31849B' }}>C</span>
+          <span style={{ color: '#004882' }}>C</span>
           <span style={{ color: '#000000' }}>M</span>
-          <span style={{ color: '#31849B' }}>{rest}</span>
+          <span style={{ color: '#004882' }}>{rest}</span>
         </span>
       );
     }
@@ -45,7 +45,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
           fontFamily: "'Times New Roman', Times, serif",
           fontWeight: 'bold',
           fontSize: '13px',
-          color: '#31849B',
+          color: '#004882',
           lineHeight: '1.3',
         }}
       >
@@ -68,7 +68,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
         minHeight: '491px',
         maxWidth: '348px',
         maxHeight: '491px',
-        backgroundColor: '#4BACBE',
+        backgroundColor: '#004882',
         padding: '3px',
         boxSizing: 'border-box',
         position: 'relative',
@@ -88,37 +88,37 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
           boxSizing: 'border-box',
         }}
       >
-        {/* Inner thin teal border layer matching the PDF's 1.0 pt inner border */}
+        {/* Inner thin border layer matching brand blue (#004882) */}
         <div
           style={{
             width: '100%',
             height: '100%',
-            border: '1px solid #4BACBE',
+            border: '1px solid #004882',
             backgroundColor: '#ffffff',
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
-            padding: '14px 14px 10px 14px',
+            padding: '12px 14px 10px 14px',
             overflow: 'visible',
           }}
         >
-          {/* 1. Centered Company Logo */}
+          {/* 1. Centered Official CMK Company Logo (from uploads/CMK LOGO (1).png) */}
           <div
             style={{
-              height: '70px',
+              height: '74px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              marginBottom: '4px',
+              marginBottom: '2px',
             }}
           >
             <img
-              src={data.company?.logoUrl || '/cmk-card-logo.png'}
+              src="/cmk-card-logo.png"
               alt={companyName}
               style={{
-                maxHeight: '68px',
-                maxWidth: '175px',
+                maxHeight: '74px',
+                maxWidth: '185px',
                 objectFit: 'contain',
               }}
               crossOrigin="anonymous"
@@ -382,7 +382,7 @@ export const IdCardFront: React.FC<IdCardFrontProps> = ({
           {/* Flexible vertical spacer to push footer cleanly to bottom without tearing gaps */}
           <div style={{ flex: 1 }} />
 
-          {/* 6. Styled Footer: Serif Bold Teal with Black 'M' */}
+          {/* 6. Styled Footer: Serif Bold Brand Blue with Black 'M' */}
           <div
             style={{
               width: '100%',
