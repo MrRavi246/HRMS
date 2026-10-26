@@ -321,25 +321,21 @@ export class BulkLeaveUploadService {
             let appliedCount = 0;
             for (const row of rows) {
                 let balId = row.leaveBalanceId;
-                if (!balId) {
-                    const createdBal = await tx.leaveBalance.create({
-                        data: {
-                            companyId,
+                let existingBal = null;
+                if (balId) {
+                    existingBal = await tx.leaveBalance.findUnique({ where: { id: balId } });
+                }
+                if (!existingBal) {
+                    existingBal = await tx.leaveBalance.findFirst({
+                        where: {
                             employeeId: row.employeeId,
-                            type: 'PL',
-                            name: 'Paid Leave (1.5 Days/Mo)',
-                            allocated: row.afterAllocated,
-                            used: row.afterUsed,
-                            pending: row.afterPending,
-                            remaining: row.afterRemaining,
-                            monthlyAccrual: 1.5,
                             year: currentYear,
                         },
+                        orderBy: { createdAt: 'desc' },
                     });
-                    balId = createdBal.id;
-                    assertBalanceInvariant(createdBal, `Bulk Upload New Balance ${row.employeeCode}`);
                 }
-                else {
+                if (existingBal) {
+                    balId = existingBal.id;
                     const updatedBal = await tx.leaveBalance.update({
                         where: { id: balId },
                         data: {
@@ -351,6 +347,24 @@ export class BulkLeaveUploadService {
                         },
                     });
                     assertBalanceInvariant(updatedBal, `Bulk Upload Update Balance ${row.employeeCode}`);
+                }
+                else {
+                    const createdBal = await tx.leaveBalance.create({
+                        data: {
+                            companyId,
+                            employeeId: row.employeeId,
+                            type: 'LEAVE',
+                            name: 'Monthly Leave (1.5 Days/Mo)',
+                            allocated: row.afterAllocated,
+                            used: row.afterUsed,
+                            pending: row.afterPending,
+                            remaining: row.afterRemaining,
+                            monthlyAccrual: 1.5,
+                            year: currentYear,
+                        },
+                    });
+                    balId = createdBal.id;
+                    assertBalanceInvariant(createdBal, `Bulk Upload New Balance ${row.employeeCode}`);
                 }
                 // Create LeaveAdjustment record
                 await tx.leaveAdjustment.create({
@@ -440,25 +454,15 @@ export class BulkLeaveUploadService {
         }
         const result = await prisma.$transaction(async (tx) => {
             let balId = balance?.id;
-            if (!balId) {
-                const createdBal = await tx.leaveBalance.create({
-                    data: {
-                        companyId,
-                        employeeId,
-                        type: 'PL',
-                        name: 'Paid Leave (1.5 Days/Mo)',
-                        allocated: afterAllocated,
-                        used: afterUsed,
-                        pending: afterPending,
-                        remaining: afterRemaining,
-                        monthlyAccrual: 1.5,
-                        year: currentYear,
-                    },
+            let existingBal = balance;
+            if (!existingBal) {
+                existingBal = await tx.leaveBalance.findFirst({
+                    where: { employeeId, year: currentYear },
+                    orderBy: { createdAt: 'desc' },
                 });
-                balId = createdBal.id;
-                assertBalanceInvariant(createdBal, `Manual Adjust New Balance ${employeeId}`);
             }
-            else {
+            if (existingBal) {
+                balId = existingBal.id;
                 const updatedBal = await tx.leaveBalance.update({
                     where: { id: balId },
                     data: {
@@ -470,6 +474,24 @@ export class BulkLeaveUploadService {
                     },
                 });
                 assertBalanceInvariant(updatedBal, `Manual Adjust Update Balance ${employeeId}`);
+            }
+            else {
+                const createdBal = await tx.leaveBalance.create({
+                    data: {
+                        companyId,
+                        employeeId,
+                        type: 'LEAVE',
+                        name: 'Monthly Leave (1.5 Days/Mo)',
+                        allocated: afterAllocated,
+                        used: afterUsed,
+                        pending: afterPending,
+                        remaining: afterRemaining,
+                        monthlyAccrual: 1.5,
+                        year: currentYear,
+                    },
+                });
+                balId = createdBal.id;
+                assertBalanceInvariant(createdBal, `Manual Adjust New Balance ${employeeId}`);
             }
             // Record adjustment log
             const adjustment = await tx.leaveAdjustment.create({
