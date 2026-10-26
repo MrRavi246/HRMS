@@ -1,10 +1,13 @@
 import { prisma } from '../config/prisma.js';
+import { assertBalanceInvariant } from '../utils/balanceInvariant.js';
+import { validateLeaveRequest, toISODateStr, addDaysStr, isSundayStr } from '../utils/leaveValidator.js';
+import { isHolidayForEmployee, getISTDateString } from '../utils/attendanceResolver.js';
 
 export class LeaveService {
   /**
-   * Calculate leave balance with 1.5 days/month accrual for confirmed employees.
-   * Probation employees receive 0 leave until confirmation.
-   * If confirmed, accrual begins from the confirmedAt month in the current calendar year.
+   * Get leave balance using stored counters as the single source of truth.
+   * Invariant: remaining = allocated - used - pending.
+   * Also computes usedThisMonth (limit: 3) and nextCredit info.
    */
   static async getBalances(companyId: string, employeeId: string) {
     const employee = await prisma.employee.findFirst({
@@ -12,18 +15,96 @@ export class LeaveService {
         companyId,
         OR: [{ id: employeeId }, { employeeCode: employeeId }],
       },
-      select: { id: true, confirmationStatus: true, confirmedAt: true, probationEndDate: true },
+      select: {
+        id: true,
+        employeeCode: true,
+        confirmationStatus: true,
+        confirmedAt: true,
+        probationEndDate: true,
+        branchId: true,
+        branch: true,
+      },
     });
 
     const isProbation = employee?.confirmationStatus === 'probation';
     const targetEmpId = employee?.id || employeeId;
+    const currentYear = new Date().getFullYear();
 
     const balance = await prisma.leaveBalance.findFirst({
-      where: { companyId, employeeId: targetEmpId },
+      where: { companyId, employeeId: targetEmpId, year: currentYear },
+      orderBy: { createdAt: 'desc' },
     });
 
+    const allocated = balance?.allocated ?? 0;
     const used = balance?.used ?? 0;
     const pending = balance?.pending ?? 0;
+    const remaining = balance?.remaining ?? Math.max(0, allocated - used - pending);
+
+    // Compute used and pending leaves in the current calendar month
+    const nowIST = getISTDateString();
+    const currentMonthKey = nowIST.substring(0, 7); // 'YYYY-MM'
+
+    // Get next credit date info (1st of next month, +1.5)
+    const [yNum, mNum] = currentMonthKey.split('-').map(Number);
+    const nextMonthDate = new Date(yNum, mNum, 1);
+    const nextMonthAbbr = nextMonthDate.toLocaleString('en-US', { month: 'short' });
+    const nextCreditDate = `1 ${nextMonthAbbr}`;
+    const nextCreditAmount = isProbation ? 0 : 1.5;
+
+    // Calculate leaves in current calendar month
+    const activeLeaves = await prisma.leaveRequest.findMany({
+      where: {
+        companyId,
+        employeeId: targetEmpId,
+        status: { in: ['pending_manager', 'pending_hr', 'approved'] },
+      },
+      select: {
+        startDate: true,
+        endDate: true,
+        days: true,
+        session: true,
+        status: true,
+        type: true,
+      },
+    });
+
+    const holidays = await prisma.holiday.findMany({ where: { companyId } });
+    const isOffDay = (dateStr: string): boolean => {
+      if (isSundayStr(dateStr)) return true;
+      return holidays.some(
+        (h) =>
+          toISODateStr(h.date) === dateStr &&
+          isHolidayForEmployee(h, employee || { branchId: null, branch: null })
+      );
+    };
+
+    let usedThisMonth = 0;
+    let pendingThisMonth = 0;
+
+    for (const req of activeLeaves) {
+      const isOd =
+        (req.type || '').toLowerCase().includes('outdoor') ||
+        (req.type || '').trim().toUpperCase() === 'OD';
+      if (isOd) continue;
+
+      let d = toISODateStr(req.startDate);
+      const reqEnd = toISODateStr(req.endDate);
+      const dayFactor = req.days === 0.5 || req.session === 'first_half' || req.session === 'second_half' ? 0.5 : 1.0;
+
+      while (d <= reqEnd) {
+        if (d.startsWith(currentMonthKey) && !isOffDay(d)) {
+          if (req.status === 'approved') {
+            usedThisMonth += dayFactor;
+          } else {
+            pendingThisMonth += dayFactor;
+          }
+        }
+        d = addDaysStr(d, 1);
+      }
+    }
+
+    usedThisMonth = Math.round(usedThisMonth * 10) / 10;
+    pendingThisMonth = Math.round(pendingThisMonth * 10) / 10;
 
     if (isProbation) {
       return [
@@ -38,44 +119,107 @@ export class LeaveService {
           remaining: 0,
           isProbation: true,
           probationEndDate: employee?.probationEndDate?.toISOString().split('T')[0] || null,
+          usedThisMonth: 0,
+          pendingThisMonth: 0,
+          monthlyLimit: 3,
+          nextCreditDate,
+          nextCreditAmount: 0,
           rolloverNotice: 'Employees on probation are not eligible for paid leave. Accrual begins upon confirmation.',
         },
       ];
     }
 
-    const now = new Date();
-    const currentMonth = now.getMonth() + 1; // 1-12
-    const currentYear = now.getFullYear();
-
-    let startMonth = 1;
-    if (employee?.confirmedAt) {
-      const confDate = new Date(employee.confirmedAt);
-      if (confDate.getFullYear() === currentYear) {
-        startMonth = confDate.getMonth() + 1;
-      } else if (confDate.getFullYear() > currentYear) {
-        startMonth = currentMonth + 1; // Future confirmation
-      }
-    }
-
-    const eligibleMonths = Math.max(0, currentMonth - startMonth + 1);
-    const earnedYTD = Math.round(eligibleMonths * 1.5 * 10) / 10;
-    const remaining = Math.max(0, earnedYTD - used - pending);
-
     return [
       {
         type: 'LEAVE',
         name: 'Monthly Leave (1.5 Days/Mo)',
-        allocated: 18,
-        accruedYTD: earnedYTD,
+        allocated,
+        accruedYTD: allocated,
         monthlyAccrual: 1.5,
         used,
         pending,
         remaining,
         isProbation: false,
         confirmedAt: employee?.confirmedAt?.toISOString().split('T')[0] || null,
-        rolloverNotice: '1.5 days accrued monthly. Unused quota accumulates and rolls over.',
+        usedThisMonth,
+        pendingThisMonth,
+        monthlyLimit: 3,
+        nextCreditDate,
+        nextCreditAmount,
+        rolloverNotice: '1.5 days accrued monthly on the 1st. Max 3 days per calendar month.',
       },
     ];
+  }
+
+  /**
+   * Dry-run validate leave request without persisting anything.
+   */
+  static async validateLeave(
+    companyId: string,
+    employeeId: string,
+    payload: {
+      type: string;
+      startDate: string;
+      endDate: string;
+      session?: string;
+      reason?: string;
+    }
+  ) {
+    const employee = await prisma.employee.findFirst({
+      where: {
+        companyId,
+        OR: [{ id: employeeId }, { employeeCode: employeeId }],
+      },
+      select: {
+        id: true,
+        employeeCode: true,
+        confirmationStatus: true,
+        probationEndDate: true,
+        confirmedAt: true,
+        branchId: true,
+        branch: true,
+      },
+    });
+
+    if (!employee) {
+      throw new Error('EMPLOYEE_NOT_FOUND: Employee record not found');
+    }
+
+    const currentYear = new Date().getFullYear();
+    const balance = await prisma.leaveBalance.findFirst({
+      where: { companyId, employeeId: employee.id, year: currentYear },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const holidays = await prisma.holiday.findMany({ where: { companyId } });
+    const existingLeaves = await prisma.leaveRequest.findMany({
+      where: {
+        companyId,
+        employeeId: employee.id,
+        status: { in: ['pending_manager', 'pending_hr', 'approved'] },
+      },
+    });
+
+    return validateLeaveRequest({
+      companyId,
+      employee,
+      type: payload.type,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      session: payload.session,
+      reason: payload.reason,
+      existingLeaves,
+      holidays,
+      balance: balance
+        ? {
+            allocated: balance.allocated,
+            used: balance.used,
+            pending: balance.pending,
+            remaining: balance.remaining,
+          }
+        : null,
+      sandwichPolicy: (process.env.SANDWICH_POLICY as any) || 'block',
+    });
   }
 
   static async getRequests(companyId: string, employeeIds?: string[]) {
@@ -124,89 +268,121 @@ export class LeaveService {
     }));
   }
 
+  /**
+   * Apply leave with complete server-side validation against client policy.
+   * Atomic deduction from remaining balance to pending balance.
+   */
   static async applyLeave(
     companyId: string,
     employeeId: string,
-    payload: { type: string; startDate: string; endDate: string; days: number; session?: string; reason: string }
+    payload: { type: string; startDate: string; endDate: string; days?: number; session?: string; reason: string }
   ) {
-    const isOutdoorDuty =
-      (payload.type || '').toLowerCase().includes('outdoor') ||
-      (payload.type || '').trim().toUpperCase() === 'OD';
-
     const employee = await prisma.employee.findFirst({
       where: {
         companyId,
         OR: [{ id: employeeId }, { employeeCode: employeeId }],
       },
-      select: { confirmationStatus: true, probationEndDate: true },
+      select: {
+        id: true,
+        employeeCode: true,
+        confirmationStatus: true,
+        probationEndDate: true,
+        confirmedAt: true,
+        branchId: true,
+        branch: true,
+      },
     });
 
-    if (employee?.confirmationStatus === 'probation' && !isOutdoorDuty) {
-      const endDateStr = employee.probationEndDate
-        ? new Date(employee.probationEndDate).toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-          })
-        : 'end of probation period';
-      throw new Error(
-        `PROBATION_NO_LEAVE: Employees on probation are not eligible for paid leave until probation ends on ${endDateStr}. Outdoor Duty (OD) is permitted.`
-      );
+    if (!employee) {
+      throw new Error('EMPLOYEE_NOT_FOUND: Employee does not exist');
     }
 
-    if (!isOutdoorDuty && payload.days > 3) {
-      throw new Error('MAX_LEAVE_LIMIT_EXCEEDED: Employees can take a maximum of 3 leaves per application, even if total quota is higher.');
-    }
+    const currentYear = new Date().getFullYear();
+    const balance = await prisma.leaveBalance.findFirst({
+      where: { companyId, employeeId: employee.id, year: currentYear },
+      orderBy: { createdAt: 'desc' },
+    });
 
-    // Overlap detection: check for existing pending/approved leaves that overlap the requested dates
-    const overlapping = await prisma.leaveRequest.findFirst({
+    const holidays = await prisma.holiday.findMany({ where: { companyId } });
+    const existingLeaves = await prisma.leaveRequest.findMany({
       where: {
         companyId,
-        employeeId,
+        employeeId: employee.id,
         status: { in: ['pending_manager', 'pending_hr', 'approved'] },
-        startDate: { lte: new Date(payload.endDate) },
-        endDate: { gte: new Date(payload.startDate) },
       },
     });
 
-    if (overlapping) {
-      const overlapStart = overlapping.startDate.toISOString().split('T')[0];
-      const overlapEnd = overlapping.endDate.toISOString().split('T')[0];
-      throw new Error(`OVERLAPPING_LEAVE: You already have a ${overlapping.status.replace('_', ' ')} leave request from ${overlapStart} to ${overlapEnd}. Cancel or wait for it to be resolved before applying again for overlapping dates.`);
-    }
-
-    const newLeave = await prisma.leaveRequest.create({
-      data: {
-        companyId,
-        employeeId,
-        type: payload.type || 'Monthly Leave (1.5 Days/Mo)',
-        startDate: new Date(payload.startDate),
-        endDate: new Date(payload.endDate),
-        days: payload.days,
-        session: payload.session || 'full',
-        reason: payload.reason,
-        status: 'pending_manager',
-        managerApprovalStatus: 'pending',
-        hrApprovalStatus: 'pending',
-      },
+    // Validate request
+    const validation = validateLeaveRequest({
+      companyId,
+      employee,
+      type: payload.type,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      session: payload.session,
+      reason: payload.reason,
+      existingLeaves,
+      holidays,
+      balance: balance
+        ? {
+            allocated: balance.allocated,
+            used: balance.used,
+            pending: balance.pending,
+            remaining: balance.remaining,
+          }
+        : null,
+      sandwichPolicy: (process.env.SANDWICH_POLICY as any) || 'block',
     });
 
-    // Mark pending in single leave balance ONLY for regular leaves. Outdoor Duty does NOT cut leave balance.
-    if (!isOutdoorDuty) {
-      await prisma.leaveBalance.updateMany({
-        where: { companyId, employeeId },
-        data: { pending: { increment: payload.days } },
-      }).catch(() => {});
+    if (!validation.valid) {
+      throw new Error(validation.errorMessage || validation.errorCode || 'LEAVE_VALIDATION_FAILED');
     }
 
-    return newLeave;
+    const chargedDays = validation.computedDays;
+    const isOutdoorDuty = validation.isOutdoorDuty;
+
+    // Execute atomic creation & balance hold
+    const result = await prisma.$transaction(async (tx) => {
+      const newLeave = await tx.leaveRequest.create({
+        data: {
+          companyId,
+          employeeId: employee.id,
+          type: payload.type || 'Monthly Leave (1.5 Days/Mo)',
+          startDate: new Date(payload.startDate),
+          endDate: new Date(payload.endDate),
+          days: chargedDays,
+          session: payload.session || 'full',
+          reason: payload.reason,
+          status: 'pending_manager',
+          managerApprovalStatus: 'pending',
+          hrApprovalStatus: 'pending',
+        },
+      });
+
+      // Regular leaves hold pending balance and decrement remaining
+      if (!isOutdoorDuty && balance) {
+        const updatedBal = await tx.leaveBalance.update({
+          where: { id: balance.id },
+          data: {
+            pending: { increment: chargedDays },
+            remaining: { decrement: chargedDays },
+          },
+        });
+        assertBalanceInvariant(updatedBal, `Leave Application Hold ${newLeave.id}`);
+      }
+
+      return newLeave;
+    });
+
+    return result;
   }
 
   /**
    * Two-stage workflow:
    * 1. Manager approval: status -> 'pending_hr', managerApprovalStatus -> 'approved'
-   * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted (unless Outdoor Duty)
-   * 3. Rejection at any stage: status -> 'rejected'
+   * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted
+   * 3. Rejection / Cancellation: pending released back to remaining
+   * 4. Revocation of approved leave: used restored to remaining
    */
   static async updateStatus(
     companyId: string,
@@ -250,30 +426,29 @@ export class LeaveService {
       updateData.hrApprovedById = approverId;
       updateData.approvedById = approverId;
 
-      // Finalize leave balance deduction ONLY for standard leaves. Outdoor Duty does NOT reduce leave balance.
+      // Finalize leave balance: transfer from pending to used (remaining was already decremented upon application)
       if (!isOutdoorDuty) {
         const balance = await prisma.leaveBalance.findFirst({
           where: {
             companyId: existing.companyId,
             employeeId: existing.employeeId,
           },
+          orderBy: { createdAt: 'desc' },
         });
 
         if (balance) {
-          await prisma.leaveBalance.update({
+          const updatedBal = await prisma.leaveBalance.update({
             where: { id: balance.id },
             data: {
               used: { increment: existing.days },
               pending: { decrement: Math.min(balance.pending, existing.days) },
-              remaining: { decrement: existing.days },
             },
           });
+          assertBalanceInvariant(updatedBal, `Leave Approval Finalize ${existing.id}`);
         }
       }
 
       // Synchronize approved dates into attendance table
-      // Outdoor Duty: marked as 'present' with location 'Gone for Outdoor Duty'
-      // Standard Leave: marked as 'on_leave' with '0 hrs'
       const curDate = new Date(existing.startDate);
       const endDate = new Date(existing.endDate);
       while (curDate <= endDate) {
@@ -354,18 +529,20 @@ export class LeaveService {
             companyId: existing.companyId,
             employeeId: existing.employeeId,
           },
+          orderBy: { createdAt: 'desc' },
         });
 
         if (balance) {
           if (existing.status === 'approved') {
-            // Revoke approved leave: restore used balance
-            await prisma.leaveBalance.update({
+            // Revoke approved leave: restore used balance back to remaining
+            const updatedBal = await prisma.leaveBalance.update({
               where: { id: balance.id },
               data: {
                 used: { decrement: Math.min(balance.used, existing.days) },
                 remaining: { increment: existing.days },
               },
             });
+            assertBalanceInvariant(updatedBal, `Leave Revoke Approved ${existing.id}`);
 
             // Revert attendance status from 'on_leave'
             try {
@@ -388,14 +565,16 @@ export class LeaveService {
                 }).catch(() => {});
               }
             } catch (e) {}
-          } else if (balance.pending >= existing.days) {
-            // Release pending hold
-            await prisma.leaveBalance.update({
+          } else {
+            // Release pending hold back to remaining
+            const updatedBal = await prisma.leaveBalance.update({
               where: { id: balance.id },
               data: {
-                pending: { decrement: existing.days },
+                pending: { decrement: Math.min(balance.pending, existing.days) },
+                remaining: { increment: existing.days },
               },
             });
+            assertBalanceInvariant(updatedBal, `Leave Reject Pending Hold ${existing.id}`);
           }
         }
       } else if (existing.status === 'approved') {

@@ -710,8 +710,50 @@ export const leaveService = {
     return response.data;
   },
 
-  async apply(payload: { type: string; startDate: string; endDate: string; days: number; session?: string; reason: string }): Promise<ApiResponse<any>> {
+  async apply(payload: { type: string; startDate: string; endDate: string; days?: number; session?: string; reason: string }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/leaves/apply', payload);
+    return response.data;
+  },
+
+  async validate(payload: { type: string; startDate: string; endDate: string; session?: string; reason?: string }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/leaves/validate', payload);
+    return response.data;
+  },
+
+  async downloadTemplate(): Promise<Blob> {
+    const response = await api.get('/leaves/bulk-upload/template', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  async scanBulkUpload(formData: FormData): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/leaves/bulk-upload/scan', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  async applyBulkUpload(token: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/leaves/bulk-upload/apply', { token });
+    return response.data;
+  },
+
+  async adjustSingle(payload: {
+    employeeId: string;
+    mode?: 'set_balance' | 'adjust';
+    newAllocated?: number;
+    newUsed?: number;
+    newRemaining?: number;
+    delta?: number;
+    reason: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/leaves/adjust', payload);
+    return response.data;
+  },
+
+  async getAdjustments(params?: { employeeId?: string; type?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/leaves/adjustments', { params });
     return response.data;
   },
 

@@ -18,6 +18,7 @@ import { AttendanceService } from './services/attendance.service.js';
 import { NotificationService } from './services/notification.service.js';
 import { InterviewService } from './services/interview.service.js';
 import { EmployeeService } from './services/employee.service.js';
+import { LeaveAccrualService } from './services/leaveAccrual.service.js';
 import { prisma } from './config/prisma.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -278,6 +279,45 @@ setTimeout(async () => {
   }
 }, 30 * 1000).unref();
 
+// Monthly Leave Accrual: On the 1st of EVERY month at 00:05 IST, credit 1.5 leave days to every eligible employee
+let lastAccrualRunPeriod = '';
+const leaveAccrualTimer = setInterval(async () => {
+  try {
+    const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const day = nowIST.getDate();
+    const hours = nowIST.getHours();
+    const minutes = nowIST.getMinutes();
+    const periodKey = `${nowIST.getFullYear()}-${String(nowIST.getMonth() + 1).padStart(2, '0')}`;
+
+    if (day === 1 && hours === 0 && minutes >= 5 && lastAccrualRunPeriod !== periodKey) {
+      lastAccrualRunPeriod = periodKey;
+      logger.info(`[Leave Accrual Cron] Starting Monthly Leave Accrual for period ${periodKey}...`);
+      const results = await LeaveAccrualService.runMonthlyAccrual({ periodKey, source: 'monthly_job' });
+      logger.info(
+        `[Leave Accrual Cron] Completed: ${JSON.stringify(
+          results.map((r) => ({ company: r.companyName, credited: r.creditedCount, already: r.skippedAlreadyCredited }))
+        )}`
+      );
+    }
+  } catch (err: any) {
+    logger.error(`[Leave Accrual Cron] Execution error: ${err.message}`);
+  }
+}, 60 * 1000);
+leaveAccrualTimer.unref();
+
+// Boot-time leave accrual catch-up: ensure active eligible employees have their current month credit
+setTimeout(async () => {
+  try {
+    const results = await LeaveAccrualService.runMonthlyAccrual({ source: 'catch_up' });
+    const totalCredited = results.reduce((sum, r) => sum + r.creditedCount, 0);
+    if (totalCredited > 0) {
+      logger.info(`[Leave Accrual Boot] Caught up ${totalCredited} missing monthly leave accrual(s)`);
+    }
+  } catch (err: any) {
+    logger.error(`[Leave Accrual Boot] Boot-time catch-up error: ${err.message}`);
+  }
+}, 35 * 1000).unref();
+
 
 // Background reminder scanner:
 // 1. Notifies assignees of tasks due within 24h (deduped per task/day).
@@ -325,6 +365,7 @@ const gracefulShutdown = async (signal: string) => {
 
   // Clear background timers
   clearInterval(eodTimer);
+  clearInterval(leaveAccrualTimer);
 
   // Close Socket.IO server if initialized
   const io = SocketService.getIO();

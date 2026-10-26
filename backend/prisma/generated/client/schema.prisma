@@ -28,6 +28,9 @@ model Company {
   attendances            Attendance[]
   leaves                 LeaveRequest[]
   leaveBalances          LeaveBalance[]
+  leaveAccrualLogs       LeaveAccrualLog[]
+  leaveAdjustments       LeaveAdjustment[]
+  bulkLeaveUploads       BulkLeaveUpload[]
   payslips               Payslip[]
   jobs                   JobOpening[]
   candidates             Candidate[]
@@ -188,6 +191,8 @@ model Employee {
   attendances            Attendance[]
   leaveRequests          LeaveRequest[]
   leaveBalances          LeaveBalance[]
+  leaveAccrualLogs       LeaveAccrualLog[]
+  leaveAdjustments       LeaveAdjustment[]
   payslips               Payslip[]
   expenses               ExpenseClaim[]
   assets                 Asset[]
@@ -297,8 +302,9 @@ model LeaveBalance {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee    Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  adjustments LeaveAdjustment[]
 
   @@unique([employeeId, type, year])
   @@index([companyId])
@@ -335,6 +341,85 @@ model LeaveRequest {
   @@index([employeeId])
   @@index([status])
   @@map("leave_requests")
+}
+
+model LeaveAccrualLog {
+  id         String   @id @default(uuid())
+  companyId  String
+  employeeId String
+  periodKey  String   @db.VarChar(20) // 'YYYY-MM'
+  days       Float    @default(1.5)
+  source     String   @default("monthly_job") @db.VarChar(50) // 'monthly_job', 'manual', 'catch_up'
+  createdAt  DateTime @default(now())
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, periodKey])
+  @@index([companyId])
+  @@index([companyId, periodKey])
+  @@map("leave_accrual_logs")
+}
+
+model BulkLeaveUpload {
+  id             String    @id @default(uuid())
+  companyId      String
+  token          String    @unique @db.VarChar(191)
+  fileName       String    @db.VarChar(255)
+  uploadedBy     String    @db.VarChar(191)
+  status         String    @default("scanned") @db.VarChar(50) // 'scanned', 'applied', 'expired', 'rejected'
+  mode           String    @default("set_balance") @db.VarChar(50) // 'set_balance', 'adjust'
+  asOfDate       DateTime  @db.Date
+  rowsJson       String    @db.LongText
+  totalRows      Int       @default(0)
+  matchedCount   Int       @default(0)
+  unmatchedCount Int       @default(0)
+  warningCount   Int       @default(0)
+  expiresAt      DateTime
+  appliedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  adjustments LeaveAdjustment[]
+
+  @@index([companyId])
+  @@index([status])
+  @@map("bulk_leave_uploads")
+}
+
+model LeaveAdjustment {
+  id              String   @id @default(uuid())
+  companyId       String
+  employeeId      String
+  leaveBalanceId  String
+  type            String   @db.VarChar(50) // 'bulk_upload', 'manual', 'migration_baseline', 'carry_forward'
+  mode            String   @db.VarChar(50) // 'set_balance', 'adjust'
+  beforeAllocated Float
+  beforeUsed      Float
+  beforePending   Float
+  beforeRemaining Float
+  afterAllocated  Float
+  afterUsed       Float
+  afterPending    Float
+  afterRemaining  Float
+  delta           Float    @default(0)
+  reason          String   @db.Text
+  asOfDate        DateTime @db.Date
+  bulkUploadId    String?  @db.VarChar(191)
+  createdById     String   @db.VarChar(191)
+  createdAt       DateTime @default(now())
+
+  company      Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee     Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveBalance LeaveBalance     @relation(fields: [leaveBalanceId], references: [id], onDelete: Cascade)
+  bulkUpload   BulkLeaveUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([leaveBalanceId])
+  @@index([bulkUploadId])
+  @@index([type])
+  @@map("leave_adjustments")
 }
 
 model Payslip {

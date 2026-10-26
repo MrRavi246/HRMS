@@ -8,6 +8,8 @@ import {
   ChevronDown,
   Calendar,
   Wallet,
+  FileSpreadsheet,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { holidayService, adminService } from '../../services/api';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
@@ -15,6 +17,8 @@ import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
 import { useISTDate } from '../../utils/istDate';
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
+import { BulkLeaveUploadModal } from '../modals/BulkLeaveUploadModal';
+import { SingleLeaveAdjustmentModal } from '../modals/SingleLeaveAdjustmentModal';
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
 const DEFAULT_2026_HOLIDAYS = [
@@ -223,6 +227,8 @@ export const LeaveView: React.FC = () => {
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'approved' | 'declined' | 'pending'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isBulkUploadOpen, setIsBulkUploadOpen] = useState(false);
+  const [adjustingEmployee, setAdjustingEmployee] = useState<any | null>(null);
 
   // Count active leaves in each department to flag potential overlaps / capacity alerts
   const deptActiveCounts = useMemo(() => {
@@ -637,27 +643,67 @@ export const LeaveView: React.FC = () => {
               FY {new Date().getFullYear()}
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-zinc-800">
-            {balancesList.map((bal: any, idx: number) => (
-              <div key={idx} className="p-4 flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 truncate">
-                  {bal.name || bal.type}
-                </span>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
-                    {bal.remaining ?? bal.accruedYTD ?? 0}
-                  </span>
-                  <span className="text-[11px] text-slate-400 dark:text-zinc-500">remaining</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-zinc-800">
+            {balancesList.map((bal: any, idx: number) => {
+              const isNegative = (bal.remaining ?? 0) < 0;
+              return (
+                <div key={idx} className="p-4 flex flex-col justify-between gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 truncate">
+                      {bal.name || bal.type}
+                    </span>
+                    {isElevated && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAdjustingEmployee({
+                            id: currentUser.id?.replace('usr-', '') || currentUser.employeeCode || '',
+                            employeeCode: currentUser.employeeCode,
+                            name: currentUser.name,
+                            department: currentUser.department,
+                            currentAllocated: bal.allocated,
+                            currentUsed: bal.used,
+                            currentPending: bal.pending,
+                            currentRemaining: bal.remaining,
+                          })
+                        }
+                        className="text-[10px] text-blue-600 hover:text-blue-800 dark:text-blue-400 font-semibold cursor-pointer"
+                      >
+                        Adjust
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`text-3xl font-bold tracking-tight tabular-nums ${
+                        isNegative ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-zinc-100'
+                      }`}
+                    >
+                      {bal.remaining ?? 0}
+                    </span>
+                    <span className="text-xs text-slate-400 dark:text-zinc-500">remaining</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
+                    <span>Used: {bal.used ?? 0}</span>
+                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-zinc-600" />
+                    <span>Pending: {bal.pending ?? 0}</span>
+                    <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-zinc-600" />
+                    <span>Allocated: {bal.allocated ?? 0}</span>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-semibold">
+                      This month: {bal.usedThisMonth ?? 0} / 3 days
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 font-medium">
+                      Next credit: {bal.nextCreditDate ?? '1st'} (+{bal.nextCreditAmount ?? 1.5})
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] text-slate-400 dark:text-zinc-500">
-                  <span>Used {bal.used ?? 0}</span>
-                  <span className="w-0.5 h-0.5 rounded-full bg-slate-300 dark:bg-zinc-600" />
-                  <span>Pending {bal.pending ?? 0}</span>
-                  <span className="w-0.5 h-0.5 rounded-full bg-slate-300 dark:bg-zinc-600" />
-                  <span>Accrued {bal.accruedYTD ?? bal.allocated ?? 0}</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -677,13 +723,26 @@ export const LeaveView: React.FC = () => {
             </p>
           </div>
 
-          <button
-            onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
-            className="px-3.5 py-1.5 bg-black dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-zinc-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer self-start sm:self-auto"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Apply for leave</span>
-          </button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {isElevated && (
+              <button
+                type="button"
+                onClick={() => setIsBulkUploadOpen(true)}
+                className="px-3 py-1.5 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-slate-200 dark:border-zinc-700 transition-colors cursor-pointer"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
+                <span>Bulk leave upload</span>
+              </button>
+            )}
+
+            <button
+              onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
+              className="px-3.5 py-1.5 bg-black dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-zinc-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Apply for leave</span>
+            </button>
+          </div>
         </div>
 
         {/* Filter Controls Bar */}
@@ -1311,6 +1370,19 @@ export const LeaveView: React.FC = () => {
         onClose={() => setIsBulkHolidayModalOpen(false)}
         branches={branches}
         onSuccess={refreshHolidays}
+      />
+
+      {/* Bulk Leave Balance Upload Modal */}
+      <BulkLeaveUploadModal
+        isOpen={isBulkUploadOpen}
+        onClose={() => setIsBulkUploadOpen(false)}
+      />
+
+      {/* Single Employee Balance Adjustment Modal */}
+      <SingleLeaveAdjustmentModal
+        isOpen={Boolean(adjustingEmployee)}
+        onClose={() => setAdjustingEmployee(null)}
+        employee={adjustingEmployee}
       />
     </div>
   );

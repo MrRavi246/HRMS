@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calendar, ShieldCheck, Briefcase, Clock, AlertTriangle } from 'lucide-react';
+import { Calendar, ShieldCheck, Briefcase, Clock, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { getISTDateString } from '../../utils/istDate';
 import { MasterModal } from '../common/MasterModal';
+import { leaveService } from '../../services/api';
 import {
   Select,
   SelectContent,
@@ -19,21 +20,9 @@ const applyLeaveSchema = z.object({
   type: z.string().min(1, 'Please select a leave category'),
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().min(1, 'End date is required'),
-  days: z.number().min(0.5, 'Minimum duration is 0.5 days'),
-  reason: z.string().min(5, 'Please provide a reason with at least 5 characters'),
-}).refine(
-  (data) => {
-    const isOD = data.type.toLowerCase().includes('outdoor') || data.type.toUpperCase() === 'OD';
-    if (!isOD && data.days > 3) {
-      return false;
-    }
-    return true;
-  },
-  {
-    message: 'Maximum 3 leaves can be taken per application (policy limit)',
-    path: ['days'],
-  }
-);
+  days: z.number().min(0.5, 'Minimum duration is 0.5 days').optional(),
+  reason: z.string().min(3, 'Please provide a reason with at least 3 characters'),
+});
 
 type ApplyLeaveFormValues = z.infer<typeof applyLeaveSchema>;
 
@@ -77,67 +66,97 @@ export const ApplyLeaveModal: React.FC = () => {
   const leaveType = watch('type');
   const startDate = watch('startDate');
   const endDate = watch('endDate');
-  const days = watch('days');
+  const reason = watch('reason');
 
   const isOutdoorDuty = Boolean(
     leaveType &&
       (leaveType.toLowerCase().includes('outdoor') || leaveType.trim().toUpperCase() === 'OD')
   );
 
-  // Sync dates & calculate duration based on durationMode
-  React.useEffect(() => {
-    if (durationMode === 'first_half' || durationMode === 'second_half') {
-      setValue('days', 0.5, { shouldValidate: true });
-      if (startDate) {
-        setValue('endDate', startDate, { shouldValidate: true });
-      }
-    } else if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
-        const diffDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-        setValue('days', isOutdoorDuty ? Math.max(1, diffDays) : Math.min(3, Math.max(1, diffDays)), {
-          shouldValidate: true,
-        });
-      }
+  // Live Server Validation State
+  const [isValidating, setIsValidating] = useState(false);
+  const [validationResult, setValidationResult] = useState<any | null>(null);
+
+  // Debounced live validation against server policy
+  useEffect(() => {
+    if (!startDate || !endDate || !leaveType) return;
+    if (endDate < startDate) {
+      setValidationResult({
+        valid: false,
+        errorMessage: 'End date cannot be earlier than start date',
+      });
+      return;
     }
-  }, [startDate, endDate, durationMode, isOutdoorDuty, setValue]);
+
+    const timer = setTimeout(async () => {
+      setIsValidating(true);
+      try {
+        const res = await leaveService.validate({
+          type: leaveType,
+          startDate,
+          endDate,
+          session: durationMode,
+          reason,
+        });
+        if (res.success && res.data) {
+          setValidationResult(res.data);
+          if (res.data.computedDays) {
+            setValue('days', res.data.computedDays, { shouldValidate: true });
+          }
+        }
+      } catch (err: any) {
+        setValidationResult({
+          valid: false,
+          errorMessage: err?.response?.data?.message || err?.message || 'Validation failed',
+        });
+      } finally {
+        setIsValidating(false);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [leaveType, startDate, endDate, durationMode, reason, setValue]);
 
   const handleDurationChange = (mode: 'full' | 'first_half' | 'second_half') => {
     setDurationMode(mode);
     if (mode === 'first_half' || mode === 'second_half') {
-      setValue('days', 0.5, { shouldValidate: true });
       if (startDate) {
         setValue('endDate', startDate, { shouldValidate: true });
-      }
-    } else {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
-        const diffDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-        setValue('days', isOutdoorDuty ? Math.max(1, diffDays) : Math.min(3, Math.max(1, diffDays)), {
-          shouldValidate: true,
-        });
-      } else {
-        setValue('days', 1, { shouldValidate: true });
       }
     }
   };
 
   const handleClose = () => {
     reset();
+    setValidationResult(null);
     setModalState((prev) => ({ ...prev, applyLeave: false }));
   };
 
-  const onSubmit = (data: ApplyLeaveFormValues) => {
+  const onSubmit = async (data: ApplyLeaveFormValues) => {
     const isOD = data.type.toLowerCase().includes('outdoor') || data.type.toUpperCase() === 'OD';
     if (isEmployeeOnProbation && !isOD) {
       showToast('Paid leave is not available during probation period. You may only apply for Outdoor Duty (OD).');
       return;
     }
-    addLeaveRequest(data);
-    handleClose();
+
+    if (validationResult && !validationResult.valid) {
+      showToast(validationResult.errorMessage || 'Please resolve validation errors before submitting.');
+      return;
+    }
+
+    try {
+      await addLeaveRequest({
+        ...data,
+        session: durationMode,
+        days: validationResult?.computedDays || 1,
+      });
+      handleClose();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to submit leave request');
+    }
   };
+
+  const isFormValid = validationResult ? validationResult.valid : true;
 
   return (
     <MasterModal
@@ -163,7 +182,7 @@ export const ApplyLeaveModal: React.FC = () => {
             </span>
           ) : (
             <>
-              Quota remaining: <strong className="font-semibold text-zinc-800 dark:text-zinc-200">{leaveBalances[0]?.remaining ?? 10.5} days</strong>
+              Quota remaining: <strong className="font-semibold text-zinc-800 dark:text-zinc-200">{balances[0]?.remaining ?? 0} days</strong>
             </>
           )}
         </span>
@@ -180,10 +199,19 @@ export const ApplyLeaveModal: React.FC = () => {
           <button
             type="button"
             onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting}
-            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50"
+            disabled={isSubmitting || isValidating || !isFormValid}
+            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50 inline-flex items-center gap-1.5"
           >
-            {isSubmitting ? 'Submitting...' : isOutdoorDuty ? 'Submit OD request' : 'Submit request'}
+            {isSubmitting ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>Submitting...</span>
+              </>
+            ) : isOutdoorDuty ? (
+              'Submit OD request'
+            ) : (
+              'Submit request'
+            )}
           </button>
         </>
       }
@@ -258,7 +286,6 @@ export const ApplyLeaveModal: React.FC = () => {
                 {...register('startDate')}
                 className="w-full h-10 px-3 pr-4 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors"
               />
-              
             </div>
             {errors.startDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.startDate.message}</p>}
           </div>
@@ -274,7 +301,6 @@ export const ApplyLeaveModal: React.FC = () => {
                 disabled={durationMode !== 'full'}
                 className="w-full h-10 px-3 pr-4 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors disabled:opacity-50"
               />
-              
             </div>
             {errors.endDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.endDate.message}</p>}
           </div>
@@ -289,7 +315,7 @@ export const ApplyLeaveModal: React.FC = () => {
             <button
               type="button"
               onClick={() => handleDurationChange('full')}
-              className={`h-8 text-xs font-medium rounded-[6px] transition-all ${
+              className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
                 durationMode === 'full'
                   ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
@@ -300,44 +326,60 @@ export const ApplyLeaveModal: React.FC = () => {
             <button
               type="button"
               onClick={() => handleDurationChange('first_half')}
-              className={`h-8 text-xs font-medium rounded-[6px] transition-all ${
+              className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
                 durationMode === 'first_half'
                   ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
               }`}
             >
-              First half
+              First half (0.5)
             </button>
             <button
               type="button"
               onClick={() => handleDurationChange('second_half')}
-              className={`h-8 text-xs font-medium rounded-[6px] transition-all ${
+              className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
                 durationMode === 'second_half'
                   ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
               }`}
             >
-              Second half
+              Second half (0.5)
             </button>
           </div>
-          <div className="flex items-center justify-between mt-1 text-[11px] text-zinc-500">
-            <span>
-              {isOutdoorDuty ? 'Duration' : 'Calculated leaves'}:{' '}
-              <strong className="font-semibold text-zinc-800 dark:text-zinc-200">
-                {days} {days === 1 ? 'day' : 'days'}
-              </strong>
-              {isOutdoorDuty && (
-                <span className="ml-1.5 text-indigo-600 dark:text-indigo-400 font-semibold">
-                  (Counts as Present • 0 leave deducted)
+
+          {/* Live Server Calculation / Off-Days Summary */}
+          <div className="flex items-center justify-between mt-2 text-[11px] text-zinc-500">
+            <span className="flex items-center gap-1.5">
+              {isValidating && <RefreshCw className="w-3 h-3 animate-spin text-blue-500" />}
+              <span>
+                {isOutdoorDuty ? 'Duration' : 'Deducted leave days'}:{' '}
+                <strong className="font-semibold text-zinc-800 dark:text-zinc-200">
+                  {validationResult?.computedDays ?? 1} {validationResult?.computedDays === 1 ? 'day' : 'days'}
+                </strong>
+              </span>
+              {validationResult?.offDates?.length > 0 && (
+                <span className="text-[10px] text-slate-400">
+                  ({validationResult.offDates.length} Sunday/holiday excluded)
                 </span>
               )}
             </span>
-            {!isOutdoorDuty && days > 3 && (
-              <span className="text-red-600 font-semibold">Exceeds 3-day policy maximum</span>
+            {!isOutdoorDuty && (
+              <span className="text-[11px] text-slate-400">
+                Monthly limit: 3 days max
+              </span>
             )}
           </div>
-          {errors.days && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.days.message}</p>}
         </div>
+
+        {/* Live Validation Alert Banner (Errors / Sandwich / Limits) */}
+        {validationResult && !validationResult.valid && (
+          <div className="p-3 rounded-lg border border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30 flex items-start gap-2.5 text-red-700 dark:text-red-300 animate-in fade-in duration-150">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+            <div className="text-xs leading-relaxed font-medium">
+              {validationResult.errorMessage}
+            </div>
+          </div>
+        )}
 
         {/* Reason Textarea */}
         <div>

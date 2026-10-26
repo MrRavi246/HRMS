@@ -59,6 +59,21 @@ export type LeaveBalance = $Result.DefaultSelection<Prisma.$LeaveBalancePayload>
  */
 export type LeaveRequest = $Result.DefaultSelection<Prisma.$LeaveRequestPayload>
 /**
+ * Model LeaveAccrualLog
+ * 
+ */
+export type LeaveAccrualLog = $Result.DefaultSelection<Prisma.$LeaveAccrualLogPayload>
+/**
+ * Model BulkLeaveUpload
+ * 
+ */
+export type BulkLeaveUpload = $Result.DefaultSelection<Prisma.$BulkLeaveUploadPayload>
+/**
+ * Model LeaveAdjustment
+ * 
+ */
+export type LeaveAdjustment = $Result.DefaultSelection<Prisma.$LeaveAdjustmentPayload>
+/**
  * Model Payslip
  * 
  */
@@ -517,6 +532,36 @@ export class PrismaClient<
     * ```
     */
   get leaveRequest(): Prisma.LeaveRequestDelegate<ExtArgs>;
+
+  /**
+   * `prisma.leaveAccrualLog`: Exposes CRUD operations for the **LeaveAccrualLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more LeaveAccrualLogs
+    * const leaveAccrualLogs = await prisma.leaveAccrualLog.findMany()
+    * ```
+    */
+  get leaveAccrualLog(): Prisma.LeaveAccrualLogDelegate<ExtArgs>;
+
+  /**
+   * `prisma.bulkLeaveUpload`: Exposes CRUD operations for the **BulkLeaveUpload** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BulkLeaveUploads
+    * const bulkLeaveUploads = await prisma.bulkLeaveUpload.findMany()
+    * ```
+    */
+  get bulkLeaveUpload(): Prisma.BulkLeaveUploadDelegate<ExtArgs>;
+
+  /**
+   * `prisma.leaveAdjustment`: Exposes CRUD operations for the **LeaveAdjustment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more LeaveAdjustments
+    * const leaveAdjustments = await prisma.leaveAdjustment.findMany()
+    * ```
+    */
+  get leaveAdjustment(): Prisma.LeaveAdjustmentDelegate<ExtArgs>;
 
   /**
    * `prisma.payslip`: Exposes CRUD operations for the **Payslip** model.
@@ -1457,6 +1502,9 @@ export namespace Prisma {
     AttendancePermission: 'AttendancePermission',
     LeaveBalance: 'LeaveBalance',
     LeaveRequest: 'LeaveRequest',
+    LeaveAccrualLog: 'LeaveAccrualLog',
+    BulkLeaveUpload: 'BulkLeaveUpload',
+    LeaveAdjustment: 'LeaveAdjustment',
     Payslip: 'Payslip',
     SalaryStructure: 'SalaryStructure',
     SalaryRevision: 'SalaryRevision',
@@ -1521,7 +1569,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "salaryRevision" | "bulkCtcUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "bulkCtcUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2116,6 +2164,204 @@ export namespace Prisma {
           count: {
             args: Prisma.LeaveRequestCountArgs<ExtArgs>
             result: $Utils.Optional<LeaveRequestCountAggregateOutputType> | number
+          }
+        }
+      }
+      LeaveAccrualLog: {
+        payload: Prisma.$LeaveAccrualLogPayload<ExtArgs>
+        fields: Prisma.LeaveAccrualLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.LeaveAccrualLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.LeaveAccrualLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>
+          }
+          findFirst: {
+            args: Prisma.LeaveAccrualLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.LeaveAccrualLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>
+          }
+          findMany: {
+            args: Prisma.LeaveAccrualLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>[]
+          }
+          create: {
+            args: Prisma.LeaveAccrualLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>
+          }
+          createMany: {
+            args: Prisma.LeaveAccrualLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.LeaveAccrualLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>
+          }
+          update: {
+            args: Prisma.LeaveAccrualLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.LeaveAccrualLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.LeaveAccrualLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.LeaveAccrualLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAccrualLogPayload>
+          }
+          aggregate: {
+            args: Prisma.LeaveAccrualLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateLeaveAccrualLog>
+          }
+          groupBy: {
+            args: Prisma.LeaveAccrualLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<LeaveAccrualLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.LeaveAccrualLogCountArgs<ExtArgs>
+            result: $Utils.Optional<LeaveAccrualLogCountAggregateOutputType> | number
+          }
+        }
+      }
+      BulkLeaveUpload: {
+        payload: Prisma.$BulkLeaveUploadPayload<ExtArgs>
+        fields: Prisma.BulkLeaveUploadFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BulkLeaveUploadFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BulkLeaveUploadFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>
+          }
+          findFirst: {
+            args: Prisma.BulkLeaveUploadFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BulkLeaveUploadFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>
+          }
+          findMany: {
+            args: Prisma.BulkLeaveUploadFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>[]
+          }
+          create: {
+            args: Prisma.BulkLeaveUploadCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>
+          }
+          createMany: {
+            args: Prisma.BulkLeaveUploadCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.BulkLeaveUploadDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>
+          }
+          update: {
+            args: Prisma.BulkLeaveUploadUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>
+          }
+          deleteMany: {
+            args: Prisma.BulkLeaveUploadDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BulkLeaveUploadUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.BulkLeaveUploadUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkLeaveUploadPayload>
+          }
+          aggregate: {
+            args: Prisma.BulkLeaveUploadAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBulkLeaveUpload>
+          }
+          groupBy: {
+            args: Prisma.BulkLeaveUploadGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BulkLeaveUploadGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BulkLeaveUploadCountArgs<ExtArgs>
+            result: $Utils.Optional<BulkLeaveUploadCountAggregateOutputType> | number
+          }
+        }
+      }
+      LeaveAdjustment: {
+        payload: Prisma.$LeaveAdjustmentPayload<ExtArgs>
+        fields: Prisma.LeaveAdjustmentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.LeaveAdjustmentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.LeaveAdjustmentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>
+          }
+          findFirst: {
+            args: Prisma.LeaveAdjustmentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.LeaveAdjustmentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>
+          }
+          findMany: {
+            args: Prisma.LeaveAdjustmentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>[]
+          }
+          create: {
+            args: Prisma.LeaveAdjustmentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>
+          }
+          createMany: {
+            args: Prisma.LeaveAdjustmentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.LeaveAdjustmentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>
+          }
+          update: {
+            args: Prisma.LeaveAdjustmentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>
+          }
+          deleteMany: {
+            args: Prisma.LeaveAdjustmentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.LeaveAdjustmentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.LeaveAdjustmentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeaveAdjustmentPayload>
+          }
+          aggregate: {
+            args: Prisma.LeaveAdjustmentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateLeaveAdjustment>
+          }
+          groupBy: {
+            args: Prisma.LeaveAdjustmentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<LeaveAdjustmentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.LeaveAdjustmentCountArgs<ExtArgs>
+            result: $Utils.Optional<LeaveAdjustmentCountAggregateOutputType> | number
           }
         }
       }
@@ -5522,6 +5768,9 @@ export namespace Prisma {
     attendances: number
     leaves: number
     leaveBalances: number
+    leaveAccrualLogs: number
+    leaveAdjustments: number
+    bulkLeaveUploads: number
     payslips: number
     jobs: number
     candidates: number
@@ -5573,6 +5822,9 @@ export namespace Prisma {
     attendances?: boolean | CompanyCountOutputTypeCountAttendancesArgs
     leaves?: boolean | CompanyCountOutputTypeCountLeavesArgs
     leaveBalances?: boolean | CompanyCountOutputTypeCountLeaveBalancesArgs
+    leaveAccrualLogs?: boolean | CompanyCountOutputTypeCountLeaveAccrualLogsArgs
+    leaveAdjustments?: boolean | CompanyCountOutputTypeCountLeaveAdjustmentsArgs
+    bulkLeaveUploads?: boolean | CompanyCountOutputTypeCountBulkLeaveUploadsArgs
     payslips?: boolean | CompanyCountOutputTypeCountPayslipsArgs
     jobs?: boolean | CompanyCountOutputTypeCountJobsArgs
     candidates?: boolean | CompanyCountOutputTypeCountCandidatesArgs
@@ -5680,6 +5932,27 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountLeaveBalancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LeaveBalanceWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountLeaveAccrualLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAccrualLogWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountLeaveAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAdjustmentWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountBulkLeaveUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BulkLeaveUploadWhereInput
   }
 
   /**
@@ -6100,6 +6373,8 @@ export namespace Prisma {
     attendances: number
     leaveRequests: number
     leaveBalances: number
+    leaveAccrualLogs: number
+    leaveAdjustments: number
     payslips: number
     expenses: number
     assets: number
@@ -6127,6 +6402,8 @@ export namespace Prisma {
     attendances?: boolean | EmployeeCountOutputTypeCountAttendancesArgs
     leaveRequests?: boolean | EmployeeCountOutputTypeCountLeaveRequestsArgs
     leaveBalances?: boolean | EmployeeCountOutputTypeCountLeaveBalancesArgs
+    leaveAccrualLogs?: boolean | EmployeeCountOutputTypeCountLeaveAccrualLogsArgs
+    leaveAdjustments?: boolean | EmployeeCountOutputTypeCountLeaveAdjustmentsArgs
     payslips?: boolean | EmployeeCountOutputTypeCountPayslipsArgs
     expenses?: boolean | EmployeeCountOutputTypeCountExpensesArgs
     assets?: boolean | EmployeeCountOutputTypeCountAssetsArgs
@@ -6180,6 +6457,20 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountLeaveBalancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LeaveBalanceWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountLeaveAccrualLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAccrualLogWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountLeaveAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAdjustmentWhereInput
   }
 
   /**
@@ -6327,6 +6618,68 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountGeneratedLettersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: GeneratedLetterWhereInput
+  }
+
+
+  /**
+   * Count Type LeaveBalanceCountOutputType
+   */
+
+  export type LeaveBalanceCountOutputType = {
+    adjustments: number
+  }
+
+  export type LeaveBalanceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    adjustments?: boolean | LeaveBalanceCountOutputTypeCountAdjustmentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * LeaveBalanceCountOutputType without action
+   */
+  export type LeaveBalanceCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveBalanceCountOutputType
+     */
+    select?: LeaveBalanceCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * LeaveBalanceCountOutputType without action
+   */
+  export type LeaveBalanceCountOutputTypeCountAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAdjustmentWhereInput
+  }
+
+
+  /**
+   * Count Type BulkLeaveUploadCountOutputType
+   */
+
+  export type BulkLeaveUploadCountOutputType = {
+    adjustments: number
+  }
+
+  export type BulkLeaveUploadCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    adjustments?: boolean | BulkLeaveUploadCountOutputTypeCountAdjustmentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * BulkLeaveUploadCountOutputType without action
+   */
+  export type BulkLeaveUploadCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUploadCountOutputType
+     */
+    select?: BulkLeaveUploadCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * BulkLeaveUploadCountOutputType without action
+   */
+  export type BulkLeaveUploadCountOutputTypeCountAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAdjustmentWhereInput
   }
 
 
@@ -7093,6 +7446,9 @@ export namespace Prisma {
     attendances?: boolean | Company$attendancesArgs<ExtArgs>
     leaves?: boolean | Company$leavesArgs<ExtArgs>
     leaveBalances?: boolean | Company$leaveBalancesArgs<ExtArgs>
+    leaveAccrualLogs?: boolean | Company$leaveAccrualLogsArgs<ExtArgs>
+    leaveAdjustments?: boolean | Company$leaveAdjustmentsArgs<ExtArgs>
+    bulkLeaveUploads?: boolean | Company$bulkLeaveUploadsArgs<ExtArgs>
     payslips?: boolean | Company$payslipsArgs<ExtArgs>
     jobs?: boolean | Company$jobsArgs<ExtArgs>
     candidates?: boolean | Company$candidatesArgs<ExtArgs>
@@ -7158,6 +7514,9 @@ export namespace Prisma {
     attendances?: boolean | Company$attendancesArgs<ExtArgs>
     leaves?: boolean | Company$leavesArgs<ExtArgs>
     leaveBalances?: boolean | Company$leaveBalancesArgs<ExtArgs>
+    leaveAccrualLogs?: boolean | Company$leaveAccrualLogsArgs<ExtArgs>
+    leaveAdjustments?: boolean | Company$leaveAdjustmentsArgs<ExtArgs>
+    bulkLeaveUploads?: boolean | Company$bulkLeaveUploadsArgs<ExtArgs>
     payslips?: boolean | Company$payslipsArgs<ExtArgs>
     jobs?: boolean | Company$jobsArgs<ExtArgs>
     candidates?: boolean | Company$candidatesArgs<ExtArgs>
@@ -7212,6 +7571,9 @@ export namespace Prisma {
       attendances: Prisma.$AttendancePayload<ExtArgs>[]
       leaves: Prisma.$LeaveRequestPayload<ExtArgs>[]
       leaveBalances: Prisma.$LeaveBalancePayload<ExtArgs>[]
+      leaveAccrualLogs: Prisma.$LeaveAccrualLogPayload<ExtArgs>[]
+      leaveAdjustments: Prisma.$LeaveAdjustmentPayload<ExtArgs>[]
+      bulkLeaveUploads: Prisma.$BulkLeaveUploadPayload<ExtArgs>[]
       payslips: Prisma.$PayslipPayload<ExtArgs>[]
       jobs: Prisma.$JobOpeningPayload<ExtArgs>[]
       candidates: Prisma.$CandidatePayload<ExtArgs>[]
@@ -7611,6 +7973,9 @@ export namespace Prisma {
     attendances<T extends Company$attendancesArgs<ExtArgs> = {}>(args?: Subset<T, Company$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany"> | Null>
     leaves<T extends Company$leavesArgs<ExtArgs> = {}>(args?: Subset<T, Company$leavesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany"> | Null>
     leaveBalances<T extends Company$leaveBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Company$leaveBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveBalancePayload<ExtArgs>, T, "findMany"> | Null>
+    leaveAccrualLogs<T extends Company$leaveAccrualLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$leaveAccrualLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findMany"> | Null>
+    leaveAdjustments<T extends Company$leaveAdjustmentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$leaveAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findMany"> | Null>
+    bulkLeaveUploads<T extends Company$bulkLeaveUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkLeaveUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findMany"> | Null>
     payslips<T extends Company$payslipsArgs<ExtArgs> = {}>(args?: Subset<T, Company$payslipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayslipPayload<ExtArgs>, T, "findMany"> | Null>
     jobs<T extends Company$jobsArgs<ExtArgs> = {}>(args?: Subset<T, Company$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobOpeningPayload<ExtArgs>, T, "findMany"> | Null>
     candidates<T extends Company$candidatesArgs<ExtArgs> = {}>(args?: Subset<T, Company$candidatesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CandidatePayload<ExtArgs>, T, "findMany"> | Null>
@@ -8145,6 +8510,66 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: LeaveBalanceScalarFieldEnum | LeaveBalanceScalarFieldEnum[]
+  }
+
+  /**
+   * Company.leaveAccrualLogs
+   */
+  export type Company$leaveAccrualLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    where?: LeaveAccrualLogWhereInput
+    orderBy?: LeaveAccrualLogOrderByWithRelationInput | LeaveAccrualLogOrderByWithRelationInput[]
+    cursor?: LeaveAccrualLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeaveAccrualLogScalarFieldEnum | LeaveAccrualLogScalarFieldEnum[]
+  }
+
+  /**
+   * Company.leaveAdjustments
+   */
+  export type Company$leaveAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    where?: LeaveAdjustmentWhereInput
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * Company.bulkLeaveUploads
+   */
+  export type Company$bulkLeaveUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    where?: BulkLeaveUploadWhereInput
+    orderBy?: BulkLeaveUploadOrderByWithRelationInput | BulkLeaveUploadOrderByWithRelationInput[]
+    cursor?: BulkLeaveUploadWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BulkLeaveUploadScalarFieldEnum | BulkLeaveUploadScalarFieldEnum[]
   }
 
   /**
@@ -12572,6 +12997,8 @@ export namespace Prisma {
     attendances?: boolean | Employee$attendancesArgs<ExtArgs>
     leaveRequests?: boolean | Employee$leaveRequestsArgs<ExtArgs>
     leaveBalances?: boolean | Employee$leaveBalancesArgs<ExtArgs>
+    leaveAccrualLogs?: boolean | Employee$leaveAccrualLogsArgs<ExtArgs>
+    leaveAdjustments?: boolean | Employee$leaveAdjustmentsArgs<ExtArgs>
     payslips?: boolean | Employee$payslipsArgs<ExtArgs>
     expenses?: boolean | Employee$expensesArgs<ExtArgs>
     assets?: boolean | Employee$assetsArgs<ExtArgs>
@@ -12652,6 +13079,8 @@ export namespace Prisma {
     attendances?: boolean | Employee$attendancesArgs<ExtArgs>
     leaveRequests?: boolean | Employee$leaveRequestsArgs<ExtArgs>
     leaveBalances?: boolean | Employee$leaveBalancesArgs<ExtArgs>
+    leaveAccrualLogs?: boolean | Employee$leaveAccrualLogsArgs<ExtArgs>
+    leaveAdjustments?: boolean | Employee$leaveAdjustmentsArgs<ExtArgs>
     payslips?: boolean | Employee$payslipsArgs<ExtArgs>
     expenses?: boolean | Employee$expensesArgs<ExtArgs>
     assets?: boolean | Employee$assetsArgs<ExtArgs>
@@ -12692,6 +13121,8 @@ export namespace Prisma {
       attendances: Prisma.$AttendancePayload<ExtArgs>[]
       leaveRequests: Prisma.$LeaveRequestPayload<ExtArgs>[]
       leaveBalances: Prisma.$LeaveBalancePayload<ExtArgs>[]
+      leaveAccrualLogs: Prisma.$LeaveAccrualLogPayload<ExtArgs>[]
+      leaveAdjustments: Prisma.$LeaveAdjustmentPayload<ExtArgs>[]
       payslips: Prisma.$PayslipPayload<ExtArgs>[]
       expenses: Prisma.$ExpenseClaimPayload<ExtArgs>[]
       assets: Prisma.$AssetPayload<ExtArgs>[]
@@ -13106,6 +13537,8 @@ export namespace Prisma {
     attendances<T extends Employee$attendancesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany"> | Null>
     leaveRequests<T extends Employee$leaveRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany"> | Null>
     leaveBalances<T extends Employee$leaveBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$leaveBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveBalancePayload<ExtArgs>, T, "findMany"> | Null>
+    leaveAccrualLogs<T extends Employee$leaveAccrualLogsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$leaveAccrualLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findMany"> | Null>
+    leaveAdjustments<T extends Employee$leaveAdjustmentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$leaveAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findMany"> | Null>
     payslips<T extends Employee$payslipsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$payslipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayslipPayload<ExtArgs>, T, "findMany"> | Null>
     expenses<T extends Employee$expensesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpenseClaimPayload<ExtArgs>, T, "findMany"> | Null>
     assets<T extends Employee$assetsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany"> | Null>
@@ -13628,6 +14061,46 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: LeaveBalanceScalarFieldEnum | LeaveBalanceScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.leaveAccrualLogs
+   */
+  export type Employee$leaveAccrualLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    where?: LeaveAccrualLogWhereInput
+    orderBy?: LeaveAccrualLogOrderByWithRelationInput | LeaveAccrualLogOrderByWithRelationInput[]
+    cursor?: LeaveAccrualLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeaveAccrualLogScalarFieldEnum | LeaveAccrualLogScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.leaveAdjustments
+   */
+  export type Employee$leaveAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    where?: LeaveAdjustmentWhereInput
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
   }
 
   /**
@@ -16503,6 +16976,8 @@ export namespace Prisma {
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    adjustments?: boolean | LeaveBalance$adjustmentsArgs<ExtArgs>
+    _count?: boolean | LeaveBalanceCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["leaveBalance"]>
 
 
@@ -16525,6 +17000,8 @@ export namespace Prisma {
   export type LeaveBalanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    adjustments?: boolean | LeaveBalance$adjustmentsArgs<ExtArgs>
+    _count?: boolean | LeaveBalanceCountOutputTypeDefaultArgs<ExtArgs>
   }
 
   export type $LeaveBalancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -16532,6 +17009,7 @@ export namespace Prisma {
     objects: {
       company: Prisma.$CompanyPayload<ExtArgs>
       employee: Prisma.$EmployeePayload<ExtArgs>
+      adjustments: Prisma.$LeaveAdjustmentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -16889,6 +17367,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    adjustments<T extends LeaveBalance$adjustmentsArgs<ExtArgs> = {}>(args?: Subset<T, LeaveBalance$adjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17227,6 +17706,26 @@ export namespace Prisma {
      * Filter which LeaveBalances to delete
      */
     where?: LeaveBalanceWhereInput
+  }
+
+  /**
+   * LeaveBalance.adjustments
+   */
+  export type LeaveBalance$adjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    where?: LeaveAdjustmentWhereInput
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
   }
 
   /**
@@ -18334,6 +18833,3154 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: LeaveRequestInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model LeaveAccrualLog
+   */
+
+  export type AggregateLeaveAccrualLog = {
+    _count: LeaveAccrualLogCountAggregateOutputType | null
+    _avg: LeaveAccrualLogAvgAggregateOutputType | null
+    _sum: LeaveAccrualLogSumAggregateOutputType | null
+    _min: LeaveAccrualLogMinAggregateOutputType | null
+    _max: LeaveAccrualLogMaxAggregateOutputType | null
+  }
+
+  export type LeaveAccrualLogAvgAggregateOutputType = {
+    days: number | null
+  }
+
+  export type LeaveAccrualLogSumAggregateOutputType = {
+    days: number | null
+  }
+
+  export type LeaveAccrualLogMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    periodKey: string | null
+    days: number | null
+    source: string | null
+    createdAt: Date | null
+  }
+
+  export type LeaveAccrualLogMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    periodKey: string | null
+    days: number | null
+    source: string | null
+    createdAt: Date | null
+  }
+
+  export type LeaveAccrualLogCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    periodKey: number
+    days: number
+    source: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type LeaveAccrualLogAvgAggregateInputType = {
+    days?: true
+  }
+
+  export type LeaveAccrualLogSumAggregateInputType = {
+    days?: true
+  }
+
+  export type LeaveAccrualLogMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    days?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type LeaveAccrualLogMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    days?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type LeaveAccrualLogCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    days?: true
+    source?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type LeaveAccrualLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LeaveAccrualLog to aggregate.
+     */
+    where?: LeaveAccrualLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAccrualLogs to fetch.
+     */
+    orderBy?: LeaveAccrualLogOrderByWithRelationInput | LeaveAccrualLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: LeaveAccrualLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAccrualLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAccrualLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned LeaveAccrualLogs
+    **/
+    _count?: true | LeaveAccrualLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: LeaveAccrualLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: LeaveAccrualLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: LeaveAccrualLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: LeaveAccrualLogMaxAggregateInputType
+  }
+
+  export type GetLeaveAccrualLogAggregateType<T extends LeaveAccrualLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateLeaveAccrualLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateLeaveAccrualLog[P]>
+      : GetScalarType<T[P], AggregateLeaveAccrualLog[P]>
+  }
+
+
+
+
+  export type LeaveAccrualLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAccrualLogWhereInput
+    orderBy?: LeaveAccrualLogOrderByWithAggregationInput | LeaveAccrualLogOrderByWithAggregationInput[]
+    by: LeaveAccrualLogScalarFieldEnum[] | LeaveAccrualLogScalarFieldEnum
+    having?: LeaveAccrualLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: LeaveAccrualLogCountAggregateInputType | true
+    _avg?: LeaveAccrualLogAvgAggregateInputType
+    _sum?: LeaveAccrualLogSumAggregateInputType
+    _min?: LeaveAccrualLogMinAggregateInputType
+    _max?: LeaveAccrualLogMaxAggregateInputType
+  }
+
+  export type LeaveAccrualLogGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    days: number
+    source: string
+    createdAt: Date
+    _count: LeaveAccrualLogCountAggregateOutputType | null
+    _avg: LeaveAccrualLogAvgAggregateOutputType | null
+    _sum: LeaveAccrualLogSumAggregateOutputType | null
+    _min: LeaveAccrualLogMinAggregateOutputType | null
+    _max: LeaveAccrualLogMaxAggregateOutputType | null
+  }
+
+  type GetLeaveAccrualLogGroupByPayload<T extends LeaveAccrualLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<LeaveAccrualLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof LeaveAccrualLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], LeaveAccrualLogGroupByOutputType[P]>
+            : GetScalarType<T[P], LeaveAccrualLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type LeaveAccrualLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    periodKey?: boolean
+    days?: boolean
+    source?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["leaveAccrualLog"]>
+
+
+  export type LeaveAccrualLogSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    periodKey?: boolean
+    days?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }
+
+  export type LeaveAccrualLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $LeaveAccrualLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "LeaveAccrualLog"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      periodKey: string
+      days: number
+      source: string
+      createdAt: Date
+    }, ExtArgs["result"]["leaveAccrualLog"]>
+    composites: {}
+  }
+
+  type LeaveAccrualLogGetPayload<S extends boolean | null | undefined | LeaveAccrualLogDefaultArgs> = $Result.GetResult<Prisma.$LeaveAccrualLogPayload, S>
+
+  type LeaveAccrualLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<LeaveAccrualLogFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: LeaveAccrualLogCountAggregateInputType | true
+    }
+
+  export interface LeaveAccrualLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['LeaveAccrualLog'], meta: { name: 'LeaveAccrualLog' } }
+    /**
+     * Find zero or one LeaveAccrualLog that matches the filter.
+     * @param {LeaveAccrualLogFindUniqueArgs} args - Arguments to find a LeaveAccrualLog
+     * @example
+     * // Get one LeaveAccrualLog
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends LeaveAccrualLogFindUniqueArgs>(args: SelectSubset<T, LeaveAccrualLogFindUniqueArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one LeaveAccrualLog that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {LeaveAccrualLogFindUniqueOrThrowArgs} args - Arguments to find a LeaveAccrualLog
+     * @example
+     * // Get one LeaveAccrualLog
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends LeaveAccrualLogFindUniqueOrThrowArgs>(args: SelectSubset<T, LeaveAccrualLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first LeaveAccrualLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogFindFirstArgs} args - Arguments to find a LeaveAccrualLog
+     * @example
+     * // Get one LeaveAccrualLog
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends LeaveAccrualLogFindFirstArgs>(args?: SelectSubset<T, LeaveAccrualLogFindFirstArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first LeaveAccrualLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogFindFirstOrThrowArgs} args - Arguments to find a LeaveAccrualLog
+     * @example
+     * // Get one LeaveAccrualLog
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends LeaveAccrualLogFindFirstOrThrowArgs>(args?: SelectSubset<T, LeaveAccrualLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more LeaveAccrualLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all LeaveAccrualLogs
+     * const leaveAccrualLogs = await prisma.leaveAccrualLog.findMany()
+     * 
+     * // Get first 10 LeaveAccrualLogs
+     * const leaveAccrualLogs = await prisma.leaveAccrualLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const leaveAccrualLogWithIdOnly = await prisma.leaveAccrualLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends LeaveAccrualLogFindManyArgs>(args?: SelectSubset<T, LeaveAccrualLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a LeaveAccrualLog.
+     * @param {LeaveAccrualLogCreateArgs} args - Arguments to create a LeaveAccrualLog.
+     * @example
+     * // Create one LeaveAccrualLog
+     * const LeaveAccrualLog = await prisma.leaveAccrualLog.create({
+     *   data: {
+     *     // ... data to create a LeaveAccrualLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends LeaveAccrualLogCreateArgs>(args: SelectSubset<T, LeaveAccrualLogCreateArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many LeaveAccrualLogs.
+     * @param {LeaveAccrualLogCreateManyArgs} args - Arguments to create many LeaveAccrualLogs.
+     * @example
+     * // Create many LeaveAccrualLogs
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends LeaveAccrualLogCreateManyArgs>(args?: SelectSubset<T, LeaveAccrualLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a LeaveAccrualLog.
+     * @param {LeaveAccrualLogDeleteArgs} args - Arguments to delete one LeaveAccrualLog.
+     * @example
+     * // Delete one LeaveAccrualLog
+     * const LeaveAccrualLog = await prisma.leaveAccrualLog.delete({
+     *   where: {
+     *     // ... filter to delete one LeaveAccrualLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends LeaveAccrualLogDeleteArgs>(args: SelectSubset<T, LeaveAccrualLogDeleteArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one LeaveAccrualLog.
+     * @param {LeaveAccrualLogUpdateArgs} args - Arguments to update one LeaveAccrualLog.
+     * @example
+     * // Update one LeaveAccrualLog
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends LeaveAccrualLogUpdateArgs>(args: SelectSubset<T, LeaveAccrualLogUpdateArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more LeaveAccrualLogs.
+     * @param {LeaveAccrualLogDeleteManyArgs} args - Arguments to filter LeaveAccrualLogs to delete.
+     * @example
+     * // Delete a few LeaveAccrualLogs
+     * const { count } = await prisma.leaveAccrualLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends LeaveAccrualLogDeleteManyArgs>(args?: SelectSubset<T, LeaveAccrualLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LeaveAccrualLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many LeaveAccrualLogs
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends LeaveAccrualLogUpdateManyArgs>(args: SelectSubset<T, LeaveAccrualLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one LeaveAccrualLog.
+     * @param {LeaveAccrualLogUpsertArgs} args - Arguments to update or create a LeaveAccrualLog.
+     * @example
+     * // Update or create a LeaveAccrualLog
+     * const leaveAccrualLog = await prisma.leaveAccrualLog.upsert({
+     *   create: {
+     *     // ... data to create a LeaveAccrualLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the LeaveAccrualLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends LeaveAccrualLogUpsertArgs>(args: SelectSubset<T, LeaveAccrualLogUpsertArgs<ExtArgs>>): Prisma__LeaveAccrualLogClient<$Result.GetResult<Prisma.$LeaveAccrualLogPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of LeaveAccrualLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogCountArgs} args - Arguments to filter LeaveAccrualLogs to count.
+     * @example
+     * // Count the number of LeaveAccrualLogs
+     * const count = await prisma.leaveAccrualLog.count({
+     *   where: {
+     *     // ... the filter for the LeaveAccrualLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends LeaveAccrualLogCountArgs>(
+      args?: Subset<T, LeaveAccrualLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], LeaveAccrualLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a LeaveAccrualLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends LeaveAccrualLogAggregateArgs>(args: Subset<T, LeaveAccrualLogAggregateArgs>): Prisma.PrismaPromise<GetLeaveAccrualLogAggregateType<T>>
+
+    /**
+     * Group by LeaveAccrualLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAccrualLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends LeaveAccrualLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: LeaveAccrualLogGroupByArgs['orderBy'] }
+        : { orderBy?: LeaveAccrualLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, LeaveAccrualLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetLeaveAccrualLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the LeaveAccrualLog model
+   */
+  readonly fields: LeaveAccrualLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for LeaveAccrualLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__LeaveAccrualLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the LeaveAccrualLog model
+   */ 
+  interface LeaveAccrualLogFieldRefs {
+    readonly id: FieldRef<"LeaveAccrualLog", 'String'>
+    readonly companyId: FieldRef<"LeaveAccrualLog", 'String'>
+    readonly employeeId: FieldRef<"LeaveAccrualLog", 'String'>
+    readonly periodKey: FieldRef<"LeaveAccrualLog", 'String'>
+    readonly days: FieldRef<"LeaveAccrualLog", 'Float'>
+    readonly source: FieldRef<"LeaveAccrualLog", 'String'>
+    readonly createdAt: FieldRef<"LeaveAccrualLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * LeaveAccrualLog findUnique
+   */
+  export type LeaveAccrualLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAccrualLog to fetch.
+     */
+    where: LeaveAccrualLogWhereUniqueInput
+  }
+
+  /**
+   * LeaveAccrualLog findUniqueOrThrow
+   */
+  export type LeaveAccrualLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAccrualLog to fetch.
+     */
+    where: LeaveAccrualLogWhereUniqueInput
+  }
+
+  /**
+   * LeaveAccrualLog findFirst
+   */
+  export type LeaveAccrualLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAccrualLog to fetch.
+     */
+    where?: LeaveAccrualLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAccrualLogs to fetch.
+     */
+    orderBy?: LeaveAccrualLogOrderByWithRelationInput | LeaveAccrualLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for LeaveAccrualLogs.
+     */
+    cursor?: LeaveAccrualLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAccrualLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAccrualLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeaveAccrualLogs.
+     */
+    distinct?: LeaveAccrualLogScalarFieldEnum | LeaveAccrualLogScalarFieldEnum[]
+  }
+
+  /**
+   * LeaveAccrualLog findFirstOrThrow
+   */
+  export type LeaveAccrualLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAccrualLog to fetch.
+     */
+    where?: LeaveAccrualLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAccrualLogs to fetch.
+     */
+    orderBy?: LeaveAccrualLogOrderByWithRelationInput | LeaveAccrualLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for LeaveAccrualLogs.
+     */
+    cursor?: LeaveAccrualLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAccrualLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAccrualLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeaveAccrualLogs.
+     */
+    distinct?: LeaveAccrualLogScalarFieldEnum | LeaveAccrualLogScalarFieldEnum[]
+  }
+
+  /**
+   * LeaveAccrualLog findMany
+   */
+  export type LeaveAccrualLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAccrualLogs to fetch.
+     */
+    where?: LeaveAccrualLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAccrualLogs to fetch.
+     */
+    orderBy?: LeaveAccrualLogOrderByWithRelationInput | LeaveAccrualLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing LeaveAccrualLogs.
+     */
+    cursor?: LeaveAccrualLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAccrualLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAccrualLogs.
+     */
+    skip?: number
+    distinct?: LeaveAccrualLogScalarFieldEnum | LeaveAccrualLogScalarFieldEnum[]
+  }
+
+  /**
+   * LeaveAccrualLog create
+   */
+  export type LeaveAccrualLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a LeaveAccrualLog.
+     */
+    data: XOR<LeaveAccrualLogCreateInput, LeaveAccrualLogUncheckedCreateInput>
+  }
+
+  /**
+   * LeaveAccrualLog createMany
+   */
+  export type LeaveAccrualLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many LeaveAccrualLogs.
+     */
+    data: LeaveAccrualLogCreateManyInput | LeaveAccrualLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * LeaveAccrualLog update
+   */
+  export type LeaveAccrualLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a LeaveAccrualLog.
+     */
+    data: XOR<LeaveAccrualLogUpdateInput, LeaveAccrualLogUncheckedUpdateInput>
+    /**
+     * Choose, which LeaveAccrualLog to update.
+     */
+    where: LeaveAccrualLogWhereUniqueInput
+  }
+
+  /**
+   * LeaveAccrualLog updateMany
+   */
+  export type LeaveAccrualLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update LeaveAccrualLogs.
+     */
+    data: XOR<LeaveAccrualLogUpdateManyMutationInput, LeaveAccrualLogUncheckedUpdateManyInput>
+    /**
+     * Filter which LeaveAccrualLogs to update
+     */
+    where?: LeaveAccrualLogWhereInput
+  }
+
+  /**
+   * LeaveAccrualLog upsert
+   */
+  export type LeaveAccrualLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the LeaveAccrualLog to update in case it exists.
+     */
+    where: LeaveAccrualLogWhereUniqueInput
+    /**
+     * In case the LeaveAccrualLog found by the `where` argument doesn't exist, create a new LeaveAccrualLog with this data.
+     */
+    create: XOR<LeaveAccrualLogCreateInput, LeaveAccrualLogUncheckedCreateInput>
+    /**
+     * In case the LeaveAccrualLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<LeaveAccrualLogUpdateInput, LeaveAccrualLogUncheckedUpdateInput>
+  }
+
+  /**
+   * LeaveAccrualLog delete
+   */
+  export type LeaveAccrualLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+    /**
+     * Filter which LeaveAccrualLog to delete.
+     */
+    where: LeaveAccrualLogWhereUniqueInput
+  }
+
+  /**
+   * LeaveAccrualLog deleteMany
+   */
+  export type LeaveAccrualLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LeaveAccrualLogs to delete
+     */
+    where?: LeaveAccrualLogWhereInput
+  }
+
+  /**
+   * LeaveAccrualLog without action
+   */
+  export type LeaveAccrualLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAccrualLog
+     */
+    select?: LeaveAccrualLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAccrualLogInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model BulkLeaveUpload
+   */
+
+  export type AggregateBulkLeaveUpload = {
+    _count: BulkLeaveUploadCountAggregateOutputType | null
+    _avg: BulkLeaveUploadAvgAggregateOutputType | null
+    _sum: BulkLeaveUploadSumAggregateOutputType | null
+    _min: BulkLeaveUploadMinAggregateOutputType | null
+    _max: BulkLeaveUploadMaxAggregateOutputType | null
+  }
+
+  export type BulkLeaveUploadAvgAggregateOutputType = {
+    totalRows: number | null
+    matchedCount: number | null
+    unmatchedCount: number | null
+    warningCount: number | null
+  }
+
+  export type BulkLeaveUploadSumAggregateOutputType = {
+    totalRows: number | null
+    matchedCount: number | null
+    unmatchedCount: number | null
+    warningCount: number | null
+  }
+
+  export type BulkLeaveUploadMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    token: string | null
+    fileName: string | null
+    uploadedBy: string | null
+    status: string | null
+    mode: string | null
+    asOfDate: Date | null
+    rowsJson: string | null
+    totalRows: number | null
+    matchedCount: number | null
+    unmatchedCount: number | null
+    warningCount: number | null
+    expiresAt: Date | null
+    appliedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type BulkLeaveUploadMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    token: string | null
+    fileName: string | null
+    uploadedBy: string | null
+    status: string | null
+    mode: string | null
+    asOfDate: Date | null
+    rowsJson: string | null
+    totalRows: number | null
+    matchedCount: number | null
+    unmatchedCount: number | null
+    warningCount: number | null
+    expiresAt: Date | null
+    appliedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type BulkLeaveUploadCountAggregateOutputType = {
+    id: number
+    companyId: number
+    token: number
+    fileName: number
+    uploadedBy: number
+    status: number
+    mode: number
+    asOfDate: number
+    rowsJson: number
+    totalRows: number
+    matchedCount: number
+    unmatchedCount: number
+    warningCount: number
+    expiresAt: number
+    appliedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type BulkLeaveUploadAvgAggregateInputType = {
+    totalRows?: true
+    matchedCount?: true
+    unmatchedCount?: true
+    warningCount?: true
+  }
+
+  export type BulkLeaveUploadSumAggregateInputType = {
+    totalRows?: true
+    matchedCount?: true
+    unmatchedCount?: true
+    warningCount?: true
+  }
+
+  export type BulkLeaveUploadMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    fileName?: true
+    uploadedBy?: true
+    status?: true
+    mode?: true
+    asOfDate?: true
+    rowsJson?: true
+    totalRows?: true
+    matchedCount?: true
+    unmatchedCount?: true
+    warningCount?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+  }
+
+  export type BulkLeaveUploadMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    fileName?: true
+    uploadedBy?: true
+    status?: true
+    mode?: true
+    asOfDate?: true
+    rowsJson?: true
+    totalRows?: true
+    matchedCount?: true
+    unmatchedCount?: true
+    warningCount?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+  }
+
+  export type BulkLeaveUploadCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    fileName?: true
+    uploadedBy?: true
+    status?: true
+    mode?: true
+    asOfDate?: true
+    rowsJson?: true
+    totalRows?: true
+    matchedCount?: true
+    unmatchedCount?: true
+    warningCount?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type BulkLeaveUploadAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BulkLeaveUpload to aggregate.
+     */
+    where?: BulkLeaveUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkLeaveUploads to fetch.
+     */
+    orderBy?: BulkLeaveUploadOrderByWithRelationInput | BulkLeaveUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BulkLeaveUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkLeaveUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkLeaveUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BulkLeaveUploads
+    **/
+    _count?: true | BulkLeaveUploadCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BulkLeaveUploadAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BulkLeaveUploadSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BulkLeaveUploadMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BulkLeaveUploadMaxAggregateInputType
+  }
+
+  export type GetBulkLeaveUploadAggregateType<T extends BulkLeaveUploadAggregateArgs> = {
+        [P in keyof T & keyof AggregateBulkLeaveUpload]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBulkLeaveUpload[P]>
+      : GetScalarType<T[P], AggregateBulkLeaveUpload[P]>
+  }
+
+
+
+
+  export type BulkLeaveUploadGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BulkLeaveUploadWhereInput
+    orderBy?: BulkLeaveUploadOrderByWithAggregationInput | BulkLeaveUploadOrderByWithAggregationInput[]
+    by: BulkLeaveUploadScalarFieldEnum[] | BulkLeaveUploadScalarFieldEnum
+    having?: BulkLeaveUploadScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BulkLeaveUploadCountAggregateInputType | true
+    _avg?: BulkLeaveUploadAvgAggregateInputType
+    _sum?: BulkLeaveUploadSumAggregateInputType
+    _min?: BulkLeaveUploadMinAggregateInputType
+    _max?: BulkLeaveUploadMaxAggregateInputType
+  }
+
+  export type BulkLeaveUploadGroupByOutputType = {
+    id: string
+    companyId: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status: string
+    mode: string
+    asOfDate: Date
+    rowsJson: string
+    totalRows: number
+    matchedCount: number
+    unmatchedCount: number
+    warningCount: number
+    expiresAt: Date
+    appliedAt: Date | null
+    createdAt: Date
+    _count: BulkLeaveUploadCountAggregateOutputType | null
+    _avg: BulkLeaveUploadAvgAggregateOutputType | null
+    _sum: BulkLeaveUploadSumAggregateOutputType | null
+    _min: BulkLeaveUploadMinAggregateOutputType | null
+    _max: BulkLeaveUploadMaxAggregateOutputType | null
+  }
+
+  type GetBulkLeaveUploadGroupByPayload<T extends BulkLeaveUploadGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BulkLeaveUploadGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BulkLeaveUploadGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BulkLeaveUploadGroupByOutputType[P]>
+            : GetScalarType<T[P], BulkLeaveUploadGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BulkLeaveUploadSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    token?: boolean
+    fileName?: boolean
+    uploadedBy?: boolean
+    status?: boolean
+    mode?: boolean
+    asOfDate?: boolean
+    rowsJson?: boolean
+    totalRows?: boolean
+    matchedCount?: boolean
+    unmatchedCount?: boolean
+    warningCount?: boolean
+    expiresAt?: boolean
+    appliedAt?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    adjustments?: boolean | BulkLeaveUpload$adjustmentsArgs<ExtArgs>
+    _count?: boolean | BulkLeaveUploadCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["bulkLeaveUpload"]>
+
+
+  export type BulkLeaveUploadSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    token?: boolean
+    fileName?: boolean
+    uploadedBy?: boolean
+    status?: boolean
+    mode?: boolean
+    asOfDate?: boolean
+    rowsJson?: boolean
+    totalRows?: boolean
+    matchedCount?: boolean
+    unmatchedCount?: boolean
+    warningCount?: boolean
+    expiresAt?: boolean
+    appliedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type BulkLeaveUploadInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    adjustments?: boolean | BulkLeaveUpload$adjustmentsArgs<ExtArgs>
+    _count?: boolean | BulkLeaveUploadCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $BulkLeaveUploadPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BulkLeaveUpload"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      adjustments: Prisma.$LeaveAdjustmentPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      token: string
+      fileName: string
+      uploadedBy: string
+      status: string
+      mode: string
+      asOfDate: Date
+      rowsJson: string
+      totalRows: number
+      matchedCount: number
+      unmatchedCount: number
+      warningCount: number
+      expiresAt: Date
+      appliedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["bulkLeaveUpload"]>
+    composites: {}
+  }
+
+  type BulkLeaveUploadGetPayload<S extends boolean | null | undefined | BulkLeaveUploadDefaultArgs> = $Result.GetResult<Prisma.$BulkLeaveUploadPayload, S>
+
+  type BulkLeaveUploadCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<BulkLeaveUploadFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: BulkLeaveUploadCountAggregateInputType | true
+    }
+
+  export interface BulkLeaveUploadDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BulkLeaveUpload'], meta: { name: 'BulkLeaveUpload' } }
+    /**
+     * Find zero or one BulkLeaveUpload that matches the filter.
+     * @param {BulkLeaveUploadFindUniqueArgs} args - Arguments to find a BulkLeaveUpload
+     * @example
+     * // Get one BulkLeaveUpload
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BulkLeaveUploadFindUniqueArgs>(args: SelectSubset<T, BulkLeaveUploadFindUniqueArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one BulkLeaveUpload that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {BulkLeaveUploadFindUniqueOrThrowArgs} args - Arguments to find a BulkLeaveUpload
+     * @example
+     * // Get one BulkLeaveUpload
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BulkLeaveUploadFindUniqueOrThrowArgs>(args: SelectSubset<T, BulkLeaveUploadFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first BulkLeaveUpload that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadFindFirstArgs} args - Arguments to find a BulkLeaveUpload
+     * @example
+     * // Get one BulkLeaveUpload
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BulkLeaveUploadFindFirstArgs>(args?: SelectSubset<T, BulkLeaveUploadFindFirstArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first BulkLeaveUpload that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadFindFirstOrThrowArgs} args - Arguments to find a BulkLeaveUpload
+     * @example
+     * // Get one BulkLeaveUpload
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BulkLeaveUploadFindFirstOrThrowArgs>(args?: SelectSubset<T, BulkLeaveUploadFindFirstOrThrowArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more BulkLeaveUploads that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BulkLeaveUploads
+     * const bulkLeaveUploads = await prisma.bulkLeaveUpload.findMany()
+     * 
+     * // Get first 10 BulkLeaveUploads
+     * const bulkLeaveUploads = await prisma.bulkLeaveUpload.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const bulkLeaveUploadWithIdOnly = await prisma.bulkLeaveUpload.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BulkLeaveUploadFindManyArgs>(args?: SelectSubset<T, BulkLeaveUploadFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a BulkLeaveUpload.
+     * @param {BulkLeaveUploadCreateArgs} args - Arguments to create a BulkLeaveUpload.
+     * @example
+     * // Create one BulkLeaveUpload
+     * const BulkLeaveUpload = await prisma.bulkLeaveUpload.create({
+     *   data: {
+     *     // ... data to create a BulkLeaveUpload
+     *   }
+     * })
+     * 
+     */
+    create<T extends BulkLeaveUploadCreateArgs>(args: SelectSubset<T, BulkLeaveUploadCreateArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many BulkLeaveUploads.
+     * @param {BulkLeaveUploadCreateManyArgs} args - Arguments to create many BulkLeaveUploads.
+     * @example
+     * // Create many BulkLeaveUploads
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BulkLeaveUploadCreateManyArgs>(args?: SelectSubset<T, BulkLeaveUploadCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a BulkLeaveUpload.
+     * @param {BulkLeaveUploadDeleteArgs} args - Arguments to delete one BulkLeaveUpload.
+     * @example
+     * // Delete one BulkLeaveUpload
+     * const BulkLeaveUpload = await prisma.bulkLeaveUpload.delete({
+     *   where: {
+     *     // ... filter to delete one BulkLeaveUpload
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BulkLeaveUploadDeleteArgs>(args: SelectSubset<T, BulkLeaveUploadDeleteArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one BulkLeaveUpload.
+     * @param {BulkLeaveUploadUpdateArgs} args - Arguments to update one BulkLeaveUpload.
+     * @example
+     * // Update one BulkLeaveUpload
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BulkLeaveUploadUpdateArgs>(args: SelectSubset<T, BulkLeaveUploadUpdateArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more BulkLeaveUploads.
+     * @param {BulkLeaveUploadDeleteManyArgs} args - Arguments to filter BulkLeaveUploads to delete.
+     * @example
+     * // Delete a few BulkLeaveUploads
+     * const { count } = await prisma.bulkLeaveUpload.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BulkLeaveUploadDeleteManyArgs>(args?: SelectSubset<T, BulkLeaveUploadDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BulkLeaveUploads.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BulkLeaveUploads
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BulkLeaveUploadUpdateManyArgs>(args: SelectSubset<T, BulkLeaveUploadUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one BulkLeaveUpload.
+     * @param {BulkLeaveUploadUpsertArgs} args - Arguments to update or create a BulkLeaveUpload.
+     * @example
+     * // Update or create a BulkLeaveUpload
+     * const bulkLeaveUpload = await prisma.bulkLeaveUpload.upsert({
+     *   create: {
+     *     // ... data to create a BulkLeaveUpload
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BulkLeaveUpload we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BulkLeaveUploadUpsertArgs>(args: SelectSubset<T, BulkLeaveUploadUpsertArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of BulkLeaveUploads.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadCountArgs} args - Arguments to filter BulkLeaveUploads to count.
+     * @example
+     * // Count the number of BulkLeaveUploads
+     * const count = await prisma.bulkLeaveUpload.count({
+     *   where: {
+     *     // ... the filter for the BulkLeaveUploads we want to count
+     *   }
+     * })
+    **/
+    count<T extends BulkLeaveUploadCountArgs>(
+      args?: Subset<T, BulkLeaveUploadCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BulkLeaveUploadCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BulkLeaveUpload.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BulkLeaveUploadAggregateArgs>(args: Subset<T, BulkLeaveUploadAggregateArgs>): Prisma.PrismaPromise<GetBulkLeaveUploadAggregateType<T>>
+
+    /**
+     * Group by BulkLeaveUpload.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkLeaveUploadGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BulkLeaveUploadGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BulkLeaveUploadGroupByArgs['orderBy'] }
+        : { orderBy?: BulkLeaveUploadGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BulkLeaveUploadGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBulkLeaveUploadGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BulkLeaveUpload model
+   */
+  readonly fields: BulkLeaveUploadFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BulkLeaveUpload.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BulkLeaveUploadClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    adjustments<T extends BulkLeaveUpload$adjustmentsArgs<ExtArgs> = {}>(args?: Subset<T, BulkLeaveUpload$adjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BulkLeaveUpload model
+   */ 
+  interface BulkLeaveUploadFieldRefs {
+    readonly id: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly companyId: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly token: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly fileName: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly uploadedBy: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly status: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly mode: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly asOfDate: FieldRef<"BulkLeaveUpload", 'DateTime'>
+    readonly rowsJson: FieldRef<"BulkLeaveUpload", 'String'>
+    readonly totalRows: FieldRef<"BulkLeaveUpload", 'Int'>
+    readonly matchedCount: FieldRef<"BulkLeaveUpload", 'Int'>
+    readonly unmatchedCount: FieldRef<"BulkLeaveUpload", 'Int'>
+    readonly warningCount: FieldRef<"BulkLeaveUpload", 'Int'>
+    readonly expiresAt: FieldRef<"BulkLeaveUpload", 'DateTime'>
+    readonly appliedAt: FieldRef<"BulkLeaveUpload", 'DateTime'>
+    readonly createdAt: FieldRef<"BulkLeaveUpload", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BulkLeaveUpload findUnique
+   */
+  export type BulkLeaveUploadFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkLeaveUpload to fetch.
+     */
+    where: BulkLeaveUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkLeaveUpload findUniqueOrThrow
+   */
+  export type BulkLeaveUploadFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkLeaveUpload to fetch.
+     */
+    where: BulkLeaveUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkLeaveUpload findFirst
+   */
+  export type BulkLeaveUploadFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkLeaveUpload to fetch.
+     */
+    where?: BulkLeaveUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkLeaveUploads to fetch.
+     */
+    orderBy?: BulkLeaveUploadOrderByWithRelationInput | BulkLeaveUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BulkLeaveUploads.
+     */
+    cursor?: BulkLeaveUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkLeaveUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkLeaveUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BulkLeaveUploads.
+     */
+    distinct?: BulkLeaveUploadScalarFieldEnum | BulkLeaveUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkLeaveUpload findFirstOrThrow
+   */
+  export type BulkLeaveUploadFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkLeaveUpload to fetch.
+     */
+    where?: BulkLeaveUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkLeaveUploads to fetch.
+     */
+    orderBy?: BulkLeaveUploadOrderByWithRelationInput | BulkLeaveUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BulkLeaveUploads.
+     */
+    cursor?: BulkLeaveUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkLeaveUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkLeaveUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BulkLeaveUploads.
+     */
+    distinct?: BulkLeaveUploadScalarFieldEnum | BulkLeaveUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkLeaveUpload findMany
+   */
+  export type BulkLeaveUploadFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkLeaveUploads to fetch.
+     */
+    where?: BulkLeaveUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkLeaveUploads to fetch.
+     */
+    orderBy?: BulkLeaveUploadOrderByWithRelationInput | BulkLeaveUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BulkLeaveUploads.
+     */
+    cursor?: BulkLeaveUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkLeaveUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkLeaveUploads.
+     */
+    skip?: number
+    distinct?: BulkLeaveUploadScalarFieldEnum | BulkLeaveUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkLeaveUpload create
+   */
+  export type BulkLeaveUploadCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BulkLeaveUpload.
+     */
+    data: XOR<BulkLeaveUploadCreateInput, BulkLeaveUploadUncheckedCreateInput>
+  }
+
+  /**
+   * BulkLeaveUpload createMany
+   */
+  export type BulkLeaveUploadCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BulkLeaveUploads.
+     */
+    data: BulkLeaveUploadCreateManyInput | BulkLeaveUploadCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BulkLeaveUpload update
+   */
+  export type BulkLeaveUploadUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BulkLeaveUpload.
+     */
+    data: XOR<BulkLeaveUploadUpdateInput, BulkLeaveUploadUncheckedUpdateInput>
+    /**
+     * Choose, which BulkLeaveUpload to update.
+     */
+    where: BulkLeaveUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkLeaveUpload updateMany
+   */
+  export type BulkLeaveUploadUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BulkLeaveUploads.
+     */
+    data: XOR<BulkLeaveUploadUpdateManyMutationInput, BulkLeaveUploadUncheckedUpdateManyInput>
+    /**
+     * Filter which BulkLeaveUploads to update
+     */
+    where?: BulkLeaveUploadWhereInput
+  }
+
+  /**
+   * BulkLeaveUpload upsert
+   */
+  export type BulkLeaveUploadUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BulkLeaveUpload to update in case it exists.
+     */
+    where: BulkLeaveUploadWhereUniqueInput
+    /**
+     * In case the BulkLeaveUpload found by the `where` argument doesn't exist, create a new BulkLeaveUpload with this data.
+     */
+    create: XOR<BulkLeaveUploadCreateInput, BulkLeaveUploadUncheckedCreateInput>
+    /**
+     * In case the BulkLeaveUpload was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BulkLeaveUploadUpdateInput, BulkLeaveUploadUncheckedUpdateInput>
+  }
+
+  /**
+   * BulkLeaveUpload delete
+   */
+  export type BulkLeaveUploadDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    /**
+     * Filter which BulkLeaveUpload to delete.
+     */
+    where: BulkLeaveUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkLeaveUpload deleteMany
+   */
+  export type BulkLeaveUploadDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BulkLeaveUploads to delete
+     */
+    where?: BulkLeaveUploadWhereInput
+  }
+
+  /**
+   * BulkLeaveUpload.adjustments
+   */
+  export type BulkLeaveUpload$adjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    where?: LeaveAdjustmentWhereInput
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * BulkLeaveUpload without action
+   */
+  export type BulkLeaveUploadDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model LeaveAdjustment
+   */
+
+  export type AggregateLeaveAdjustment = {
+    _count: LeaveAdjustmentCountAggregateOutputType | null
+    _avg: LeaveAdjustmentAvgAggregateOutputType | null
+    _sum: LeaveAdjustmentSumAggregateOutputType | null
+    _min: LeaveAdjustmentMinAggregateOutputType | null
+    _max: LeaveAdjustmentMaxAggregateOutputType | null
+  }
+
+  export type LeaveAdjustmentAvgAggregateOutputType = {
+    beforeAllocated: number | null
+    beforeUsed: number | null
+    beforePending: number | null
+    beforeRemaining: number | null
+    afterAllocated: number | null
+    afterUsed: number | null
+    afterPending: number | null
+    afterRemaining: number | null
+    delta: number | null
+  }
+
+  export type LeaveAdjustmentSumAggregateOutputType = {
+    beforeAllocated: number | null
+    beforeUsed: number | null
+    beforePending: number | null
+    beforeRemaining: number | null
+    afterAllocated: number | null
+    afterUsed: number | null
+    afterPending: number | null
+    afterRemaining: number | null
+    delta: number | null
+  }
+
+  export type LeaveAdjustmentMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    leaveBalanceId: string | null
+    type: string | null
+    mode: string | null
+    beforeAllocated: number | null
+    beforeUsed: number | null
+    beforePending: number | null
+    beforeRemaining: number | null
+    afterAllocated: number | null
+    afterUsed: number | null
+    afterPending: number | null
+    afterRemaining: number | null
+    delta: number | null
+    reason: string | null
+    asOfDate: Date | null
+    bulkUploadId: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type LeaveAdjustmentMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    leaveBalanceId: string | null
+    type: string | null
+    mode: string | null
+    beforeAllocated: number | null
+    beforeUsed: number | null
+    beforePending: number | null
+    beforeRemaining: number | null
+    afterAllocated: number | null
+    afterUsed: number | null
+    afterPending: number | null
+    afterRemaining: number | null
+    delta: number | null
+    reason: string | null
+    asOfDate: Date | null
+    bulkUploadId: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type LeaveAdjustmentCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    leaveBalanceId: number
+    type: number
+    mode: number
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta: number
+    reason: number
+    asOfDate: number
+    bulkUploadId: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type LeaveAdjustmentAvgAggregateInputType = {
+    beforeAllocated?: true
+    beforeUsed?: true
+    beforePending?: true
+    beforeRemaining?: true
+    afterAllocated?: true
+    afterUsed?: true
+    afterPending?: true
+    afterRemaining?: true
+    delta?: true
+  }
+
+  export type LeaveAdjustmentSumAggregateInputType = {
+    beforeAllocated?: true
+    beforeUsed?: true
+    beforePending?: true
+    beforeRemaining?: true
+    afterAllocated?: true
+    afterUsed?: true
+    afterPending?: true
+    afterRemaining?: true
+    delta?: true
+  }
+
+  export type LeaveAdjustmentMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    leaveBalanceId?: true
+    type?: true
+    mode?: true
+    beforeAllocated?: true
+    beforeUsed?: true
+    beforePending?: true
+    beforeRemaining?: true
+    afterAllocated?: true
+    afterUsed?: true
+    afterPending?: true
+    afterRemaining?: true
+    delta?: true
+    reason?: true
+    asOfDate?: true
+    bulkUploadId?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type LeaveAdjustmentMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    leaveBalanceId?: true
+    type?: true
+    mode?: true
+    beforeAllocated?: true
+    beforeUsed?: true
+    beforePending?: true
+    beforeRemaining?: true
+    afterAllocated?: true
+    afterUsed?: true
+    afterPending?: true
+    afterRemaining?: true
+    delta?: true
+    reason?: true
+    asOfDate?: true
+    bulkUploadId?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type LeaveAdjustmentCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    leaveBalanceId?: true
+    type?: true
+    mode?: true
+    beforeAllocated?: true
+    beforeUsed?: true
+    beforePending?: true
+    beforeRemaining?: true
+    afterAllocated?: true
+    afterUsed?: true
+    afterPending?: true
+    afterRemaining?: true
+    delta?: true
+    reason?: true
+    asOfDate?: true
+    bulkUploadId?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type LeaveAdjustmentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LeaveAdjustment to aggregate.
+     */
+    where?: LeaveAdjustmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAdjustments to fetch.
+     */
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAdjustments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAdjustments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned LeaveAdjustments
+    **/
+    _count?: true | LeaveAdjustmentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: LeaveAdjustmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: LeaveAdjustmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: LeaveAdjustmentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: LeaveAdjustmentMaxAggregateInputType
+  }
+
+  export type GetLeaveAdjustmentAggregateType<T extends LeaveAdjustmentAggregateArgs> = {
+        [P in keyof T & keyof AggregateLeaveAdjustment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateLeaveAdjustment[P]>
+      : GetScalarType<T[P], AggregateLeaveAdjustment[P]>
+  }
+
+
+
+
+  export type LeaveAdjustmentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeaveAdjustmentWhereInput
+    orderBy?: LeaveAdjustmentOrderByWithAggregationInput | LeaveAdjustmentOrderByWithAggregationInput[]
+    by: LeaveAdjustmentScalarFieldEnum[] | LeaveAdjustmentScalarFieldEnum
+    having?: LeaveAdjustmentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: LeaveAdjustmentCountAggregateInputType | true
+    _avg?: LeaveAdjustmentAvgAggregateInputType
+    _sum?: LeaveAdjustmentSumAggregateInputType
+    _min?: LeaveAdjustmentMinAggregateInputType
+    _max?: LeaveAdjustmentMaxAggregateInputType
+  }
+
+  export type LeaveAdjustmentGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta: number
+    reason: string
+    asOfDate: Date
+    bulkUploadId: string | null
+    createdById: string
+    createdAt: Date
+    _count: LeaveAdjustmentCountAggregateOutputType | null
+    _avg: LeaveAdjustmentAvgAggregateOutputType | null
+    _sum: LeaveAdjustmentSumAggregateOutputType | null
+    _min: LeaveAdjustmentMinAggregateOutputType | null
+    _max: LeaveAdjustmentMaxAggregateOutputType | null
+  }
+
+  type GetLeaveAdjustmentGroupByPayload<T extends LeaveAdjustmentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<LeaveAdjustmentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof LeaveAdjustmentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], LeaveAdjustmentGroupByOutputType[P]>
+            : GetScalarType<T[P], LeaveAdjustmentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type LeaveAdjustmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    leaveBalanceId?: boolean
+    type?: boolean
+    mode?: boolean
+    beforeAllocated?: boolean
+    beforeUsed?: boolean
+    beforePending?: boolean
+    beforeRemaining?: boolean
+    afterAllocated?: boolean
+    afterUsed?: boolean
+    afterPending?: boolean
+    afterRemaining?: boolean
+    delta?: boolean
+    reason?: boolean
+    asOfDate?: boolean
+    bulkUploadId?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    leaveBalance?: boolean | LeaveBalanceDefaultArgs<ExtArgs>
+    bulkUpload?: boolean | LeaveAdjustment$bulkUploadArgs<ExtArgs>
+  }, ExtArgs["result"]["leaveAdjustment"]>
+
+
+  export type LeaveAdjustmentSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    leaveBalanceId?: boolean
+    type?: boolean
+    mode?: boolean
+    beforeAllocated?: boolean
+    beforeUsed?: boolean
+    beforePending?: boolean
+    beforeRemaining?: boolean
+    afterAllocated?: boolean
+    afterUsed?: boolean
+    afterPending?: boolean
+    afterRemaining?: boolean
+    delta?: boolean
+    reason?: boolean
+    asOfDate?: boolean
+    bulkUploadId?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type LeaveAdjustmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    leaveBalance?: boolean | LeaveBalanceDefaultArgs<ExtArgs>
+    bulkUpload?: boolean | LeaveAdjustment$bulkUploadArgs<ExtArgs>
+  }
+
+  export type $LeaveAdjustmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "LeaveAdjustment"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+      leaveBalance: Prisma.$LeaveBalancePayload<ExtArgs>
+      bulkUpload: Prisma.$BulkLeaveUploadPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      leaveBalanceId: string
+      type: string
+      mode: string
+      beforeAllocated: number
+      beforeUsed: number
+      beforePending: number
+      beforeRemaining: number
+      afterAllocated: number
+      afterUsed: number
+      afterPending: number
+      afterRemaining: number
+      delta: number
+      reason: string
+      asOfDate: Date
+      bulkUploadId: string | null
+      createdById: string
+      createdAt: Date
+    }, ExtArgs["result"]["leaveAdjustment"]>
+    composites: {}
+  }
+
+  type LeaveAdjustmentGetPayload<S extends boolean | null | undefined | LeaveAdjustmentDefaultArgs> = $Result.GetResult<Prisma.$LeaveAdjustmentPayload, S>
+
+  type LeaveAdjustmentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<LeaveAdjustmentFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: LeaveAdjustmentCountAggregateInputType | true
+    }
+
+  export interface LeaveAdjustmentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['LeaveAdjustment'], meta: { name: 'LeaveAdjustment' } }
+    /**
+     * Find zero or one LeaveAdjustment that matches the filter.
+     * @param {LeaveAdjustmentFindUniqueArgs} args - Arguments to find a LeaveAdjustment
+     * @example
+     * // Get one LeaveAdjustment
+     * const leaveAdjustment = await prisma.leaveAdjustment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends LeaveAdjustmentFindUniqueArgs>(args: SelectSubset<T, LeaveAdjustmentFindUniqueArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one LeaveAdjustment that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {LeaveAdjustmentFindUniqueOrThrowArgs} args - Arguments to find a LeaveAdjustment
+     * @example
+     * // Get one LeaveAdjustment
+     * const leaveAdjustment = await prisma.leaveAdjustment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends LeaveAdjustmentFindUniqueOrThrowArgs>(args: SelectSubset<T, LeaveAdjustmentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first LeaveAdjustment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentFindFirstArgs} args - Arguments to find a LeaveAdjustment
+     * @example
+     * // Get one LeaveAdjustment
+     * const leaveAdjustment = await prisma.leaveAdjustment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends LeaveAdjustmentFindFirstArgs>(args?: SelectSubset<T, LeaveAdjustmentFindFirstArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first LeaveAdjustment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentFindFirstOrThrowArgs} args - Arguments to find a LeaveAdjustment
+     * @example
+     * // Get one LeaveAdjustment
+     * const leaveAdjustment = await prisma.leaveAdjustment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends LeaveAdjustmentFindFirstOrThrowArgs>(args?: SelectSubset<T, LeaveAdjustmentFindFirstOrThrowArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more LeaveAdjustments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all LeaveAdjustments
+     * const leaveAdjustments = await prisma.leaveAdjustment.findMany()
+     * 
+     * // Get first 10 LeaveAdjustments
+     * const leaveAdjustments = await prisma.leaveAdjustment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const leaveAdjustmentWithIdOnly = await prisma.leaveAdjustment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends LeaveAdjustmentFindManyArgs>(args?: SelectSubset<T, LeaveAdjustmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a LeaveAdjustment.
+     * @param {LeaveAdjustmentCreateArgs} args - Arguments to create a LeaveAdjustment.
+     * @example
+     * // Create one LeaveAdjustment
+     * const LeaveAdjustment = await prisma.leaveAdjustment.create({
+     *   data: {
+     *     // ... data to create a LeaveAdjustment
+     *   }
+     * })
+     * 
+     */
+    create<T extends LeaveAdjustmentCreateArgs>(args: SelectSubset<T, LeaveAdjustmentCreateArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many LeaveAdjustments.
+     * @param {LeaveAdjustmentCreateManyArgs} args - Arguments to create many LeaveAdjustments.
+     * @example
+     * // Create many LeaveAdjustments
+     * const leaveAdjustment = await prisma.leaveAdjustment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends LeaveAdjustmentCreateManyArgs>(args?: SelectSubset<T, LeaveAdjustmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a LeaveAdjustment.
+     * @param {LeaveAdjustmentDeleteArgs} args - Arguments to delete one LeaveAdjustment.
+     * @example
+     * // Delete one LeaveAdjustment
+     * const LeaveAdjustment = await prisma.leaveAdjustment.delete({
+     *   where: {
+     *     // ... filter to delete one LeaveAdjustment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends LeaveAdjustmentDeleteArgs>(args: SelectSubset<T, LeaveAdjustmentDeleteArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one LeaveAdjustment.
+     * @param {LeaveAdjustmentUpdateArgs} args - Arguments to update one LeaveAdjustment.
+     * @example
+     * // Update one LeaveAdjustment
+     * const leaveAdjustment = await prisma.leaveAdjustment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends LeaveAdjustmentUpdateArgs>(args: SelectSubset<T, LeaveAdjustmentUpdateArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more LeaveAdjustments.
+     * @param {LeaveAdjustmentDeleteManyArgs} args - Arguments to filter LeaveAdjustments to delete.
+     * @example
+     * // Delete a few LeaveAdjustments
+     * const { count } = await prisma.leaveAdjustment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends LeaveAdjustmentDeleteManyArgs>(args?: SelectSubset<T, LeaveAdjustmentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LeaveAdjustments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many LeaveAdjustments
+     * const leaveAdjustment = await prisma.leaveAdjustment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends LeaveAdjustmentUpdateManyArgs>(args: SelectSubset<T, LeaveAdjustmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one LeaveAdjustment.
+     * @param {LeaveAdjustmentUpsertArgs} args - Arguments to update or create a LeaveAdjustment.
+     * @example
+     * // Update or create a LeaveAdjustment
+     * const leaveAdjustment = await prisma.leaveAdjustment.upsert({
+     *   create: {
+     *     // ... data to create a LeaveAdjustment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the LeaveAdjustment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends LeaveAdjustmentUpsertArgs>(args: SelectSubset<T, LeaveAdjustmentUpsertArgs<ExtArgs>>): Prisma__LeaveAdjustmentClient<$Result.GetResult<Prisma.$LeaveAdjustmentPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of LeaveAdjustments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentCountArgs} args - Arguments to filter LeaveAdjustments to count.
+     * @example
+     * // Count the number of LeaveAdjustments
+     * const count = await prisma.leaveAdjustment.count({
+     *   where: {
+     *     // ... the filter for the LeaveAdjustments we want to count
+     *   }
+     * })
+    **/
+    count<T extends LeaveAdjustmentCountArgs>(
+      args?: Subset<T, LeaveAdjustmentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], LeaveAdjustmentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a LeaveAdjustment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends LeaveAdjustmentAggregateArgs>(args: Subset<T, LeaveAdjustmentAggregateArgs>): Prisma.PrismaPromise<GetLeaveAdjustmentAggregateType<T>>
+
+    /**
+     * Group by LeaveAdjustment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeaveAdjustmentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends LeaveAdjustmentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: LeaveAdjustmentGroupByArgs['orderBy'] }
+        : { orderBy?: LeaveAdjustmentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, LeaveAdjustmentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetLeaveAdjustmentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the LeaveAdjustment model
+   */
+  readonly fields: LeaveAdjustmentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for LeaveAdjustment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__LeaveAdjustmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    leaveBalance<T extends LeaveBalanceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, LeaveBalanceDefaultArgs<ExtArgs>>): Prisma__LeaveBalanceClient<$Result.GetResult<Prisma.$LeaveBalancePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    bulkUpload<T extends LeaveAdjustment$bulkUploadArgs<ExtArgs> = {}>(args?: Subset<T, LeaveAdjustment$bulkUploadArgs<ExtArgs>>): Prisma__BulkLeaveUploadClient<$Result.GetResult<Prisma.$BulkLeaveUploadPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the LeaveAdjustment model
+   */ 
+  interface LeaveAdjustmentFieldRefs {
+    readonly id: FieldRef<"LeaveAdjustment", 'String'>
+    readonly companyId: FieldRef<"LeaveAdjustment", 'String'>
+    readonly employeeId: FieldRef<"LeaveAdjustment", 'String'>
+    readonly leaveBalanceId: FieldRef<"LeaveAdjustment", 'String'>
+    readonly type: FieldRef<"LeaveAdjustment", 'String'>
+    readonly mode: FieldRef<"LeaveAdjustment", 'String'>
+    readonly beforeAllocated: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly beforeUsed: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly beforePending: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly beforeRemaining: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly afterAllocated: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly afterUsed: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly afterPending: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly afterRemaining: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly delta: FieldRef<"LeaveAdjustment", 'Float'>
+    readonly reason: FieldRef<"LeaveAdjustment", 'String'>
+    readonly asOfDate: FieldRef<"LeaveAdjustment", 'DateTime'>
+    readonly bulkUploadId: FieldRef<"LeaveAdjustment", 'String'>
+    readonly createdById: FieldRef<"LeaveAdjustment", 'String'>
+    readonly createdAt: FieldRef<"LeaveAdjustment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * LeaveAdjustment findUnique
+   */
+  export type LeaveAdjustmentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAdjustment to fetch.
+     */
+    where: LeaveAdjustmentWhereUniqueInput
+  }
+
+  /**
+   * LeaveAdjustment findUniqueOrThrow
+   */
+  export type LeaveAdjustmentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAdjustment to fetch.
+     */
+    where: LeaveAdjustmentWhereUniqueInput
+  }
+
+  /**
+   * LeaveAdjustment findFirst
+   */
+  export type LeaveAdjustmentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAdjustment to fetch.
+     */
+    where?: LeaveAdjustmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAdjustments to fetch.
+     */
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for LeaveAdjustments.
+     */
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAdjustments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAdjustments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeaveAdjustments.
+     */
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * LeaveAdjustment findFirstOrThrow
+   */
+  export type LeaveAdjustmentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAdjustment to fetch.
+     */
+    where?: LeaveAdjustmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAdjustments to fetch.
+     */
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for LeaveAdjustments.
+     */
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAdjustments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAdjustments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeaveAdjustments.
+     */
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * LeaveAdjustment findMany
+   */
+  export type LeaveAdjustmentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * Filter, which LeaveAdjustments to fetch.
+     */
+    where?: LeaveAdjustmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeaveAdjustments to fetch.
+     */
+    orderBy?: LeaveAdjustmentOrderByWithRelationInput | LeaveAdjustmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing LeaveAdjustments.
+     */
+    cursor?: LeaveAdjustmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeaveAdjustments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeaveAdjustments.
+     */
+    skip?: number
+    distinct?: LeaveAdjustmentScalarFieldEnum | LeaveAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * LeaveAdjustment create
+   */
+  export type LeaveAdjustmentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a LeaveAdjustment.
+     */
+    data: XOR<LeaveAdjustmentCreateInput, LeaveAdjustmentUncheckedCreateInput>
+  }
+
+  /**
+   * LeaveAdjustment createMany
+   */
+  export type LeaveAdjustmentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many LeaveAdjustments.
+     */
+    data: LeaveAdjustmentCreateManyInput | LeaveAdjustmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * LeaveAdjustment update
+   */
+  export type LeaveAdjustmentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a LeaveAdjustment.
+     */
+    data: XOR<LeaveAdjustmentUpdateInput, LeaveAdjustmentUncheckedUpdateInput>
+    /**
+     * Choose, which LeaveAdjustment to update.
+     */
+    where: LeaveAdjustmentWhereUniqueInput
+  }
+
+  /**
+   * LeaveAdjustment updateMany
+   */
+  export type LeaveAdjustmentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update LeaveAdjustments.
+     */
+    data: XOR<LeaveAdjustmentUpdateManyMutationInput, LeaveAdjustmentUncheckedUpdateManyInput>
+    /**
+     * Filter which LeaveAdjustments to update
+     */
+    where?: LeaveAdjustmentWhereInput
+  }
+
+  /**
+   * LeaveAdjustment upsert
+   */
+  export type LeaveAdjustmentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the LeaveAdjustment to update in case it exists.
+     */
+    where: LeaveAdjustmentWhereUniqueInput
+    /**
+     * In case the LeaveAdjustment found by the `where` argument doesn't exist, create a new LeaveAdjustment with this data.
+     */
+    create: XOR<LeaveAdjustmentCreateInput, LeaveAdjustmentUncheckedCreateInput>
+    /**
+     * In case the LeaveAdjustment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<LeaveAdjustmentUpdateInput, LeaveAdjustmentUncheckedUpdateInput>
+  }
+
+  /**
+   * LeaveAdjustment delete
+   */
+  export type LeaveAdjustmentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
+    /**
+     * Filter which LeaveAdjustment to delete.
+     */
+    where: LeaveAdjustmentWhereUniqueInput
+  }
+
+  /**
+   * LeaveAdjustment deleteMany
+   */
+  export type LeaveAdjustmentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LeaveAdjustments to delete
+     */
+    where?: LeaveAdjustmentWhereInput
+  }
+
+  /**
+   * LeaveAdjustment.bulkUpload
+   */
+  export type LeaveAdjustment$bulkUploadArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkLeaveUpload
+     */
+    select?: BulkLeaveUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkLeaveUploadInclude<ExtArgs> | null
+    where?: BulkLeaveUploadWhereInput
+  }
+
+  /**
+   * LeaveAdjustment without action
+   */
+  export type LeaveAdjustmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeaveAdjustment
+     */
+    select?: LeaveAdjustmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeaveAdjustmentInclude<ExtArgs> | null
   }
 
 
@@ -69606,6 +73253,67 @@ export namespace Prisma {
   export type LeaveRequestScalarFieldEnum = (typeof LeaveRequestScalarFieldEnum)[keyof typeof LeaveRequestScalarFieldEnum]
 
 
+  export const LeaveAccrualLogScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    periodKey: 'periodKey',
+    days: 'days',
+    source: 'source',
+    createdAt: 'createdAt'
+  };
+
+  export type LeaveAccrualLogScalarFieldEnum = (typeof LeaveAccrualLogScalarFieldEnum)[keyof typeof LeaveAccrualLogScalarFieldEnum]
+
+
+  export const BulkLeaveUploadScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    token: 'token',
+    fileName: 'fileName',
+    uploadedBy: 'uploadedBy',
+    status: 'status',
+    mode: 'mode',
+    asOfDate: 'asOfDate',
+    rowsJson: 'rowsJson',
+    totalRows: 'totalRows',
+    matchedCount: 'matchedCount',
+    unmatchedCount: 'unmatchedCount',
+    warningCount: 'warningCount',
+    expiresAt: 'expiresAt',
+    appliedAt: 'appliedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type BulkLeaveUploadScalarFieldEnum = (typeof BulkLeaveUploadScalarFieldEnum)[keyof typeof BulkLeaveUploadScalarFieldEnum]
+
+
+  export const LeaveAdjustmentScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    leaveBalanceId: 'leaveBalanceId',
+    type: 'type',
+    mode: 'mode',
+    beforeAllocated: 'beforeAllocated',
+    beforeUsed: 'beforeUsed',
+    beforePending: 'beforePending',
+    beforeRemaining: 'beforeRemaining',
+    afterAllocated: 'afterAllocated',
+    afterUsed: 'afterUsed',
+    afterPending: 'afterPending',
+    afterRemaining: 'afterRemaining',
+    delta: 'delta',
+    reason: 'reason',
+    asOfDate: 'asOfDate',
+    bulkUploadId: 'bulkUploadId',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type LeaveAdjustmentScalarFieldEnum = (typeof LeaveAdjustmentScalarFieldEnum)[keyof typeof LeaveAdjustmentScalarFieldEnum]
+
+
   export const PayslipScalarFieldEnum: {
     id: 'id',
     companyId: 'companyId',
@@ -70772,6 +74480,9 @@ export namespace Prisma {
     attendances?: AttendanceListRelationFilter
     leaves?: LeaveRequestListRelationFilter
     leaveBalances?: LeaveBalanceListRelationFilter
+    leaveAccrualLogs?: LeaveAccrualLogListRelationFilter
+    leaveAdjustments?: LeaveAdjustmentListRelationFilter
+    bulkLeaveUploads?: BulkLeaveUploadListRelationFilter
     payslips?: PayslipListRelationFilter
     jobs?: JobOpeningListRelationFilter
     candidates?: CandidateListRelationFilter
@@ -70832,6 +74543,9 @@ export namespace Prisma {
     attendances?: AttendanceOrderByRelationAggregateInput
     leaves?: LeaveRequestOrderByRelationAggregateInput
     leaveBalances?: LeaveBalanceOrderByRelationAggregateInput
+    leaveAccrualLogs?: LeaveAccrualLogOrderByRelationAggregateInput
+    leaveAdjustments?: LeaveAdjustmentOrderByRelationAggregateInput
+    bulkLeaveUploads?: BulkLeaveUploadOrderByRelationAggregateInput
     payslips?: PayslipOrderByRelationAggregateInput
     jobs?: JobOpeningOrderByRelationAggregateInput
     candidates?: CandidateOrderByRelationAggregateInput
@@ -70895,6 +74609,9 @@ export namespace Prisma {
     attendances?: AttendanceListRelationFilter
     leaves?: LeaveRequestListRelationFilter
     leaveBalances?: LeaveBalanceListRelationFilter
+    leaveAccrualLogs?: LeaveAccrualLogListRelationFilter
+    leaveAdjustments?: LeaveAdjustmentListRelationFilter
+    bulkLeaveUploads?: BulkLeaveUploadListRelationFilter
     payslips?: PayslipListRelationFilter
     jobs?: JobOpeningListRelationFilter
     candidates?: CandidateListRelationFilter
@@ -71300,6 +75017,8 @@ export namespace Prisma {
     attendances?: AttendanceListRelationFilter
     leaveRequests?: LeaveRequestListRelationFilter
     leaveBalances?: LeaveBalanceListRelationFilter
+    leaveAccrualLogs?: LeaveAccrualLogListRelationFilter
+    leaveAdjustments?: LeaveAdjustmentListRelationFilter
     payslips?: PayslipListRelationFilter
     expenses?: ExpenseClaimListRelationFilter
     assets?: AssetListRelationFilter
@@ -71375,6 +75094,8 @@ export namespace Prisma {
     attendances?: AttendanceOrderByRelationAggregateInput
     leaveRequests?: LeaveRequestOrderByRelationAggregateInput
     leaveBalances?: LeaveBalanceOrderByRelationAggregateInput
+    leaveAccrualLogs?: LeaveAccrualLogOrderByRelationAggregateInput
+    leaveAdjustments?: LeaveAdjustmentOrderByRelationAggregateInput
     payslips?: PayslipOrderByRelationAggregateInput
     expenses?: ExpenseClaimOrderByRelationAggregateInput
     assets?: AssetOrderByRelationAggregateInput
@@ -71453,6 +75174,8 @@ export namespace Prisma {
     attendances?: AttendanceListRelationFilter
     leaveRequests?: LeaveRequestListRelationFilter
     leaveBalances?: LeaveBalanceListRelationFilter
+    leaveAccrualLogs?: LeaveAccrualLogListRelationFilter
+    leaveAdjustments?: LeaveAdjustmentListRelationFilter
     payslips?: PayslipListRelationFilter
     expenses?: ExpenseClaimListRelationFilter
     assets?: AssetListRelationFilter
@@ -71834,6 +75557,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"LeaveBalance"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
     employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    adjustments?: LeaveAdjustmentListRelationFilter
   }
 
   export type LeaveBalanceOrderByWithRelationInput = {
@@ -71852,6 +75576,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
     employee?: EmployeeOrderByWithRelationInput
+    adjustments?: LeaveAdjustmentOrderByRelationAggregateInput
   }
 
   export type LeaveBalanceWhereUniqueInput = Prisma.AtLeast<{
@@ -71874,6 +75599,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"LeaveBalance"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
     employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    adjustments?: LeaveAdjustmentListRelationFilter
   }, "id" | "employeeId_type_year">
 
   export type LeaveBalanceOrderByWithAggregationInput = {
@@ -72054,6 +75780,333 @@ export namespace Prisma {
     rejectionReason?: StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
+  }
+
+  export type LeaveAccrualLogWhereInput = {
+    AND?: LeaveAccrualLogWhereInput | LeaveAccrualLogWhereInput[]
+    OR?: LeaveAccrualLogWhereInput[]
+    NOT?: LeaveAccrualLogWhereInput | LeaveAccrualLogWhereInput[]
+    id?: StringFilter<"LeaveAccrualLog"> | string
+    companyId?: StringFilter<"LeaveAccrualLog"> | string
+    employeeId?: StringFilter<"LeaveAccrualLog"> | string
+    periodKey?: StringFilter<"LeaveAccrualLog"> | string
+    days?: FloatFilter<"LeaveAccrualLog"> | number
+    source?: StringFilter<"LeaveAccrualLog"> | string
+    createdAt?: DateTimeFilter<"LeaveAccrualLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type LeaveAccrualLogOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    days?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type LeaveAccrualLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    employeeId_periodKey?: LeaveAccrualLogEmployeeIdPeriodKeyCompoundUniqueInput
+    AND?: LeaveAccrualLogWhereInput | LeaveAccrualLogWhereInput[]
+    OR?: LeaveAccrualLogWhereInput[]
+    NOT?: LeaveAccrualLogWhereInput | LeaveAccrualLogWhereInput[]
+    companyId?: StringFilter<"LeaveAccrualLog"> | string
+    employeeId?: StringFilter<"LeaveAccrualLog"> | string
+    periodKey?: StringFilter<"LeaveAccrualLog"> | string
+    days?: FloatFilter<"LeaveAccrualLog"> | number
+    source?: StringFilter<"LeaveAccrualLog"> | string
+    createdAt?: DateTimeFilter<"LeaveAccrualLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id" | "employeeId_periodKey">
+
+  export type LeaveAccrualLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    days?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    _count?: LeaveAccrualLogCountOrderByAggregateInput
+    _avg?: LeaveAccrualLogAvgOrderByAggregateInput
+    _max?: LeaveAccrualLogMaxOrderByAggregateInput
+    _min?: LeaveAccrualLogMinOrderByAggregateInput
+    _sum?: LeaveAccrualLogSumOrderByAggregateInput
+  }
+
+  export type LeaveAccrualLogScalarWhereWithAggregatesInput = {
+    AND?: LeaveAccrualLogScalarWhereWithAggregatesInput | LeaveAccrualLogScalarWhereWithAggregatesInput[]
+    OR?: LeaveAccrualLogScalarWhereWithAggregatesInput[]
+    NOT?: LeaveAccrualLogScalarWhereWithAggregatesInput | LeaveAccrualLogScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"LeaveAccrualLog"> | string
+    companyId?: StringWithAggregatesFilter<"LeaveAccrualLog"> | string
+    employeeId?: StringWithAggregatesFilter<"LeaveAccrualLog"> | string
+    periodKey?: StringWithAggregatesFilter<"LeaveAccrualLog"> | string
+    days?: FloatWithAggregatesFilter<"LeaveAccrualLog"> | number
+    source?: StringWithAggregatesFilter<"LeaveAccrualLog"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"LeaveAccrualLog"> | Date | string
+  }
+
+  export type BulkLeaveUploadWhereInput = {
+    AND?: BulkLeaveUploadWhereInput | BulkLeaveUploadWhereInput[]
+    OR?: BulkLeaveUploadWhereInput[]
+    NOT?: BulkLeaveUploadWhereInput | BulkLeaveUploadWhereInput[]
+    id?: StringFilter<"BulkLeaveUpload"> | string
+    companyId?: StringFilter<"BulkLeaveUpload"> | string
+    token?: StringFilter<"BulkLeaveUpload"> | string
+    fileName?: StringFilter<"BulkLeaveUpload"> | string
+    uploadedBy?: StringFilter<"BulkLeaveUpload"> | string
+    status?: StringFilter<"BulkLeaveUpload"> | string
+    mode?: StringFilter<"BulkLeaveUpload"> | string
+    asOfDate?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    rowsJson?: StringFilter<"BulkLeaveUpload"> | string
+    totalRows?: IntFilter<"BulkLeaveUpload"> | number
+    matchedCount?: IntFilter<"BulkLeaveUpload"> | number
+    unmatchedCount?: IntFilter<"BulkLeaveUpload"> | number
+    warningCount?: IntFilter<"BulkLeaveUpload"> | number
+    expiresAt?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkLeaveUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    adjustments?: LeaveAdjustmentListRelationFilter
+  }
+
+  export type BulkLeaveUploadOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    fileName?: SortOrder
+    uploadedBy?: SortOrder
+    status?: SortOrder
+    mode?: SortOrder
+    asOfDate?: SortOrder
+    rowsJson?: SortOrder
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    adjustments?: LeaveAdjustmentOrderByRelationAggregateInput
+  }
+
+  export type BulkLeaveUploadWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: BulkLeaveUploadWhereInput | BulkLeaveUploadWhereInput[]
+    OR?: BulkLeaveUploadWhereInput[]
+    NOT?: BulkLeaveUploadWhereInput | BulkLeaveUploadWhereInput[]
+    companyId?: StringFilter<"BulkLeaveUpload"> | string
+    fileName?: StringFilter<"BulkLeaveUpload"> | string
+    uploadedBy?: StringFilter<"BulkLeaveUpload"> | string
+    status?: StringFilter<"BulkLeaveUpload"> | string
+    mode?: StringFilter<"BulkLeaveUpload"> | string
+    asOfDate?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    rowsJson?: StringFilter<"BulkLeaveUpload"> | string
+    totalRows?: IntFilter<"BulkLeaveUpload"> | number
+    matchedCount?: IntFilter<"BulkLeaveUpload"> | number
+    unmatchedCount?: IntFilter<"BulkLeaveUpload"> | number
+    warningCount?: IntFilter<"BulkLeaveUpload"> | number
+    expiresAt?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkLeaveUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    adjustments?: LeaveAdjustmentListRelationFilter
+  }, "id" | "token">
+
+  export type BulkLeaveUploadOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    fileName?: SortOrder
+    uploadedBy?: SortOrder
+    status?: SortOrder
+    mode?: SortOrder
+    asOfDate?: SortOrder
+    rowsJson?: SortOrder
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: BulkLeaveUploadCountOrderByAggregateInput
+    _avg?: BulkLeaveUploadAvgOrderByAggregateInput
+    _max?: BulkLeaveUploadMaxOrderByAggregateInput
+    _min?: BulkLeaveUploadMinOrderByAggregateInput
+    _sum?: BulkLeaveUploadSumOrderByAggregateInput
+  }
+
+  export type BulkLeaveUploadScalarWhereWithAggregatesInput = {
+    AND?: BulkLeaveUploadScalarWhereWithAggregatesInput | BulkLeaveUploadScalarWhereWithAggregatesInput[]
+    OR?: BulkLeaveUploadScalarWhereWithAggregatesInput[]
+    NOT?: BulkLeaveUploadScalarWhereWithAggregatesInput | BulkLeaveUploadScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    companyId?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    token?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    fileName?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    uploadedBy?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    status?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    mode?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    asOfDate?: DateTimeWithAggregatesFilter<"BulkLeaveUpload"> | Date | string
+    rowsJson?: StringWithAggregatesFilter<"BulkLeaveUpload"> | string
+    totalRows?: IntWithAggregatesFilter<"BulkLeaveUpload"> | number
+    matchedCount?: IntWithAggregatesFilter<"BulkLeaveUpload"> | number
+    unmatchedCount?: IntWithAggregatesFilter<"BulkLeaveUpload"> | number
+    warningCount?: IntWithAggregatesFilter<"BulkLeaveUpload"> | number
+    expiresAt?: DateTimeWithAggregatesFilter<"BulkLeaveUpload"> | Date | string
+    appliedAt?: DateTimeNullableWithAggregatesFilter<"BulkLeaveUpload"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"BulkLeaveUpload"> | Date | string
+  }
+
+  export type LeaveAdjustmentWhereInput = {
+    AND?: LeaveAdjustmentWhereInput | LeaveAdjustmentWhereInput[]
+    OR?: LeaveAdjustmentWhereInput[]
+    NOT?: LeaveAdjustmentWhereInput | LeaveAdjustmentWhereInput[]
+    id?: StringFilter<"LeaveAdjustment"> | string
+    companyId?: StringFilter<"LeaveAdjustment"> | string
+    employeeId?: StringFilter<"LeaveAdjustment"> | string
+    leaveBalanceId?: StringFilter<"LeaveAdjustment"> | string
+    type?: StringFilter<"LeaveAdjustment"> | string
+    mode?: StringFilter<"LeaveAdjustment"> | string
+    beforeAllocated?: FloatFilter<"LeaveAdjustment"> | number
+    beforeUsed?: FloatFilter<"LeaveAdjustment"> | number
+    beforePending?: FloatFilter<"LeaveAdjustment"> | number
+    beforeRemaining?: FloatFilter<"LeaveAdjustment"> | number
+    afterAllocated?: FloatFilter<"LeaveAdjustment"> | number
+    afterUsed?: FloatFilter<"LeaveAdjustment"> | number
+    afterPending?: FloatFilter<"LeaveAdjustment"> | number
+    afterRemaining?: FloatFilter<"LeaveAdjustment"> | number
+    delta?: FloatFilter<"LeaveAdjustment"> | number
+    reason?: StringFilter<"LeaveAdjustment"> | string
+    asOfDate?: DateTimeFilter<"LeaveAdjustment"> | Date | string
+    bulkUploadId?: StringNullableFilter<"LeaveAdjustment"> | string | null
+    createdById?: StringFilter<"LeaveAdjustment"> | string
+    createdAt?: DateTimeFilter<"LeaveAdjustment"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    leaveBalance?: XOR<LeaveBalanceRelationFilter, LeaveBalanceWhereInput>
+    bulkUpload?: XOR<BulkLeaveUploadNullableRelationFilter, BulkLeaveUploadWhereInput> | null
+  }
+
+  export type LeaveAdjustmentOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    leaveBalanceId?: SortOrder
+    type?: SortOrder
+    mode?: SortOrder
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
+    reason?: SortOrder
+    asOfDate?: SortOrder
+    bulkUploadId?: SortOrderInput | SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+    leaveBalance?: LeaveBalanceOrderByWithRelationInput
+    bulkUpload?: BulkLeaveUploadOrderByWithRelationInput
+  }
+
+  export type LeaveAdjustmentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: LeaveAdjustmentWhereInput | LeaveAdjustmentWhereInput[]
+    OR?: LeaveAdjustmentWhereInput[]
+    NOT?: LeaveAdjustmentWhereInput | LeaveAdjustmentWhereInput[]
+    companyId?: StringFilter<"LeaveAdjustment"> | string
+    employeeId?: StringFilter<"LeaveAdjustment"> | string
+    leaveBalanceId?: StringFilter<"LeaveAdjustment"> | string
+    type?: StringFilter<"LeaveAdjustment"> | string
+    mode?: StringFilter<"LeaveAdjustment"> | string
+    beforeAllocated?: FloatFilter<"LeaveAdjustment"> | number
+    beforeUsed?: FloatFilter<"LeaveAdjustment"> | number
+    beforePending?: FloatFilter<"LeaveAdjustment"> | number
+    beforeRemaining?: FloatFilter<"LeaveAdjustment"> | number
+    afterAllocated?: FloatFilter<"LeaveAdjustment"> | number
+    afterUsed?: FloatFilter<"LeaveAdjustment"> | number
+    afterPending?: FloatFilter<"LeaveAdjustment"> | number
+    afterRemaining?: FloatFilter<"LeaveAdjustment"> | number
+    delta?: FloatFilter<"LeaveAdjustment"> | number
+    reason?: StringFilter<"LeaveAdjustment"> | string
+    asOfDate?: DateTimeFilter<"LeaveAdjustment"> | Date | string
+    bulkUploadId?: StringNullableFilter<"LeaveAdjustment"> | string | null
+    createdById?: StringFilter<"LeaveAdjustment"> | string
+    createdAt?: DateTimeFilter<"LeaveAdjustment"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    leaveBalance?: XOR<LeaveBalanceRelationFilter, LeaveBalanceWhereInput>
+    bulkUpload?: XOR<BulkLeaveUploadNullableRelationFilter, BulkLeaveUploadWhereInput> | null
+  }, "id">
+
+  export type LeaveAdjustmentOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    leaveBalanceId?: SortOrder
+    type?: SortOrder
+    mode?: SortOrder
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
+    reason?: SortOrder
+    asOfDate?: SortOrder
+    bulkUploadId?: SortOrderInput | SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    _count?: LeaveAdjustmentCountOrderByAggregateInput
+    _avg?: LeaveAdjustmentAvgOrderByAggregateInput
+    _max?: LeaveAdjustmentMaxOrderByAggregateInput
+    _min?: LeaveAdjustmentMinOrderByAggregateInput
+    _sum?: LeaveAdjustmentSumOrderByAggregateInput
+  }
+
+  export type LeaveAdjustmentScalarWhereWithAggregatesInput = {
+    AND?: LeaveAdjustmentScalarWhereWithAggregatesInput | LeaveAdjustmentScalarWhereWithAggregatesInput[]
+    OR?: LeaveAdjustmentScalarWhereWithAggregatesInput[]
+    NOT?: LeaveAdjustmentScalarWhereWithAggregatesInput | LeaveAdjustmentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    companyId?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    employeeId?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    leaveBalanceId?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    type?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    mode?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    beforeAllocated?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    beforeUsed?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    beforePending?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    beforeRemaining?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    afterAllocated?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    afterUsed?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    afterPending?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    afterRemaining?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    delta?: FloatWithAggregatesFilter<"LeaveAdjustment"> | number
+    reason?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    asOfDate?: DateTimeWithAggregatesFilter<"LeaveAdjustment"> | Date | string
+    bulkUploadId?: StringNullableWithAggregatesFilter<"LeaveAdjustment"> | string | null
+    createdById?: StringWithAggregatesFilter<"LeaveAdjustment"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"LeaveAdjustment"> | Date | string
   }
 
   export type PayslipWhereInput = {
@@ -77630,6 +81683,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -77690,6 +81746,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -77750,6 +81809,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -77810,6 +81872,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -78244,6 +82309,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -78312,6 +82379,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -78380,6 +82449,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -78448,6 +82519,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -78887,6 +82960,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutLeaveBalancesInput
     employee: EmployeeCreateNestedOneWithoutLeaveBalancesInput
+    adjustments?: LeaveAdjustmentCreateNestedManyWithoutLeaveBalanceInput
   }
 
   export type LeaveBalanceUncheckedCreateInput = {
@@ -78903,6 +82977,7 @@ export namespace Prisma {
     year?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    adjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutLeaveBalanceInput
   }
 
   export type LeaveBalanceUpdateInput = {
@@ -78919,6 +82994,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutLeaveBalancesNestedInput
     employee?: EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
+    adjustments?: LeaveAdjustmentUpdateManyWithoutLeaveBalanceNestedInput
   }
 
   export type LeaveBalanceUncheckedUpdateInput = {
@@ -78935,6 +83011,7 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    adjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutLeaveBalanceNestedInput
   }
 
   export type LeaveBalanceCreateManyInput = {
@@ -79147,6 +83224,367 @@ export namespace Prisma {
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogCreateInput = {
+    id?: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveAccrualLogsInput
+    employee: EmployeeCreateNestedOneWithoutLeaveAccrualLogsInput
+  }
+
+  export type LeaveAccrualLogUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAccrualLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveAccrualLogsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveAccrualLogsNestedInput
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAccrualLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkLeaveUploadCreateInput = {
+    id?: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBulkLeaveUploadsInput
+    adjustments?: LeaveAdjustmentCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkLeaveUploadUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    adjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkLeaveUploadUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBulkLeaveUploadsNestedInput
+    adjustments?: LeaveAdjustmentUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkLeaveUploadUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    adjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkLeaveUploadCreateManyInput = {
+    id?: string
+    companyId: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type BulkLeaveUploadUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkLeaveUploadUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentCreateInput = {
+    id?: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveAdjustmentsInput
+    employee: EmployeeCreateNestedOneWithoutLeaveAdjustmentsInput
+    leaveBalance: LeaveBalanceCreateNestedOneWithoutAdjustmentsInput
+    bulkUpload?: BulkLeaveUploadCreateNestedOneWithoutAdjustmentsInput
+  }
+
+  export type LeaveAdjustmentUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    leaveBalance?: LeaveBalanceUpdateOneRequiredWithoutAdjustmentsNestedInput
+    bulkUpload?: BulkLeaveUploadUpdateOneWithoutAdjustmentsNestedInput
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PayslipCreateInput = {
@@ -85605,6 +90043,24 @@ export namespace Prisma {
     none?: LeaveBalanceWhereInput
   }
 
+  export type LeaveAccrualLogListRelationFilter = {
+    every?: LeaveAccrualLogWhereInput
+    some?: LeaveAccrualLogWhereInput
+    none?: LeaveAccrualLogWhereInput
+  }
+
+  export type LeaveAdjustmentListRelationFilter = {
+    every?: LeaveAdjustmentWhereInput
+    some?: LeaveAdjustmentWhereInput
+    none?: LeaveAdjustmentWhereInput
+  }
+
+  export type BulkLeaveUploadListRelationFilter = {
+    every?: BulkLeaveUploadWhereInput
+    some?: BulkLeaveUploadWhereInput
+    none?: BulkLeaveUploadWhereInput
+  }
+
   export type PayslipListRelationFilter = {
     every?: PayslipWhereInput
     some?: PayslipWhereInput
@@ -85879,6 +90335,18 @@ export namespace Prisma {
   }
 
   export type LeaveBalanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type LeaveAccrualLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type LeaveAdjustmentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BulkLeaveUploadOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -86947,6 +91415,223 @@ export namespace Prisma {
 
   export type LeaveRequestSumOrderByAggregateInput = {
     days?: SortOrder
+  }
+
+  export type LeaveAccrualLogEmployeeIdPeriodKeyCompoundUniqueInput = {
+    employeeId: string
+    periodKey: string
+  }
+
+  export type LeaveAccrualLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    days?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type LeaveAccrualLogAvgOrderByAggregateInput = {
+    days?: SortOrder
+  }
+
+  export type LeaveAccrualLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    days?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type LeaveAccrualLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    days?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type LeaveAccrualLogSumOrderByAggregateInput = {
+    days?: SortOrder
+  }
+
+  export type BulkLeaveUploadCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    fileName?: SortOrder
+    uploadedBy?: SortOrder
+    status?: SortOrder
+    mode?: SortOrder
+    asOfDate?: SortOrder
+    rowsJson?: SortOrder
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type BulkLeaveUploadAvgOrderByAggregateInput = {
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+  }
+
+  export type BulkLeaveUploadMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    fileName?: SortOrder
+    uploadedBy?: SortOrder
+    status?: SortOrder
+    mode?: SortOrder
+    asOfDate?: SortOrder
+    rowsJson?: SortOrder
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type BulkLeaveUploadMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    fileName?: SortOrder
+    uploadedBy?: SortOrder
+    status?: SortOrder
+    mode?: SortOrder
+    asOfDate?: SortOrder
+    rowsJson?: SortOrder
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type BulkLeaveUploadSumOrderByAggregateInput = {
+    totalRows?: SortOrder
+    matchedCount?: SortOrder
+    unmatchedCount?: SortOrder
+    warningCount?: SortOrder
+  }
+
+  export type LeaveBalanceRelationFilter = {
+    is?: LeaveBalanceWhereInput
+    isNot?: LeaveBalanceWhereInput
+  }
+
+  export type BulkLeaveUploadNullableRelationFilter = {
+    is?: BulkLeaveUploadWhereInput | null
+    isNot?: BulkLeaveUploadWhereInput | null
+  }
+
+  export type LeaveAdjustmentCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    leaveBalanceId?: SortOrder
+    type?: SortOrder
+    mode?: SortOrder
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
+    reason?: SortOrder
+    asOfDate?: SortOrder
+    bulkUploadId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type LeaveAdjustmentAvgOrderByAggregateInput = {
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
+  }
+
+  export type LeaveAdjustmentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    leaveBalanceId?: SortOrder
+    type?: SortOrder
+    mode?: SortOrder
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
+    reason?: SortOrder
+    asOfDate?: SortOrder
+    bulkUploadId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type LeaveAdjustmentMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    leaveBalanceId?: SortOrder
+    type?: SortOrder
+    mode?: SortOrder
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
+    reason?: SortOrder
+    asOfDate?: SortOrder
+    bulkUploadId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type LeaveAdjustmentSumOrderByAggregateInput = {
+    beforeAllocated?: SortOrder
+    beforeUsed?: SortOrder
+    beforePending?: SortOrder
+    beforeRemaining?: SortOrder
+    afterAllocated?: SortOrder
+    afterUsed?: SortOrder
+    afterPending?: SortOrder
+    afterRemaining?: SortOrder
+    delta?: SortOrder
   }
 
   export type LoanRepaymentListRelationFilter = {
@@ -90335,6 +95020,27 @@ export namespace Prisma {
     connect?: LeaveBalanceWhereUniqueInput | LeaveBalanceWhereUniqueInput[]
   }
 
+  export type LeaveAccrualLogCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutCompanyInput, LeaveAccrualLogUncheckedCreateWithoutCompanyInput> | LeaveAccrualLogCreateWithoutCompanyInput[] | LeaveAccrualLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutCompanyInput | LeaveAccrualLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: LeaveAccrualLogCreateManyCompanyInputEnvelope
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+  }
+
+  export type LeaveAdjustmentCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutCompanyInput, LeaveAdjustmentUncheckedCreateWithoutCompanyInput> | LeaveAdjustmentCreateWithoutCompanyInput[] | LeaveAdjustmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutCompanyInput | LeaveAdjustmentCreateOrConnectWithoutCompanyInput[]
+    createMany?: LeaveAdjustmentCreateManyCompanyInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
+  export type BulkLeaveUploadCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BulkLeaveUploadCreateWithoutCompanyInput, BulkLeaveUploadUncheckedCreateWithoutCompanyInput> | BulkLeaveUploadCreateWithoutCompanyInput[] | BulkLeaveUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkLeaveUploadCreateOrConnectWithoutCompanyInput | BulkLeaveUploadCreateOrConnectWithoutCompanyInput[]
+    createMany?: BulkLeaveUploadCreateManyCompanyInputEnvelope
+    connect?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+  }
+
   export type PayslipCreateNestedManyWithoutCompanyInput = {
     create?: XOR<PayslipCreateWithoutCompanyInput, PayslipUncheckedCreateWithoutCompanyInput> | PayslipCreateWithoutCompanyInput[] | PayslipUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: PayslipCreateOrConnectWithoutCompanyInput | PayslipCreateOrConnectWithoutCompanyInput[]
@@ -90669,6 +95375,27 @@ export namespace Prisma {
     connectOrCreate?: LeaveBalanceCreateOrConnectWithoutCompanyInput | LeaveBalanceCreateOrConnectWithoutCompanyInput[]
     createMany?: LeaveBalanceCreateManyCompanyInputEnvelope
     connect?: LeaveBalanceWhereUniqueInput | LeaveBalanceWhereUniqueInput[]
+  }
+
+  export type LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutCompanyInput, LeaveAccrualLogUncheckedCreateWithoutCompanyInput> | LeaveAccrualLogCreateWithoutCompanyInput[] | LeaveAccrualLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutCompanyInput | LeaveAccrualLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: LeaveAccrualLogCreateManyCompanyInputEnvelope
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutCompanyInput, LeaveAdjustmentUncheckedCreateWithoutCompanyInput> | LeaveAdjustmentCreateWithoutCompanyInput[] | LeaveAdjustmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutCompanyInput | LeaveAdjustmentCreateOrConnectWithoutCompanyInput[]
+    createMany?: LeaveAdjustmentCreateManyCompanyInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
+  export type BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BulkLeaveUploadCreateWithoutCompanyInput, BulkLeaveUploadUncheckedCreateWithoutCompanyInput> | BulkLeaveUploadCreateWithoutCompanyInput[] | BulkLeaveUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkLeaveUploadCreateOrConnectWithoutCompanyInput | BulkLeaveUploadCreateOrConnectWithoutCompanyInput[]
+    createMany?: BulkLeaveUploadCreateManyCompanyInputEnvelope
+    connect?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
   }
 
   export type PayslipUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -91077,6 +95804,48 @@ export namespace Prisma {
     update?: LeaveBalanceUpdateWithWhereUniqueWithoutCompanyInput | LeaveBalanceUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: LeaveBalanceUpdateManyWithWhereWithoutCompanyInput | LeaveBalanceUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: LeaveBalanceScalarWhereInput | LeaveBalanceScalarWhereInput[]
+  }
+
+  export type LeaveAccrualLogUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutCompanyInput, LeaveAccrualLogUncheckedCreateWithoutCompanyInput> | LeaveAccrualLogCreateWithoutCompanyInput[] | LeaveAccrualLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutCompanyInput | LeaveAccrualLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: LeaveAccrualLogUpsertWithWhereUniqueWithoutCompanyInput | LeaveAccrualLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: LeaveAccrualLogCreateManyCompanyInputEnvelope
+    set?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    disconnect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    delete?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    update?: LeaveAccrualLogUpdateWithWhereUniqueWithoutCompanyInput | LeaveAccrualLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: LeaveAccrualLogUpdateManyWithWhereWithoutCompanyInput | LeaveAccrualLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: LeaveAccrualLogScalarWhereInput | LeaveAccrualLogScalarWhereInput[]
+  }
+
+  export type LeaveAdjustmentUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutCompanyInput, LeaveAdjustmentUncheckedCreateWithoutCompanyInput> | LeaveAdjustmentCreateWithoutCompanyInput[] | LeaveAdjustmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutCompanyInput | LeaveAdjustmentCreateOrConnectWithoutCompanyInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutCompanyInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: LeaveAdjustmentCreateManyCompanyInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutCompanyInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutCompanyInput | LeaveAdjustmentUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+  }
+
+  export type BulkLeaveUploadUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BulkLeaveUploadCreateWithoutCompanyInput, BulkLeaveUploadUncheckedCreateWithoutCompanyInput> | BulkLeaveUploadCreateWithoutCompanyInput[] | BulkLeaveUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkLeaveUploadCreateOrConnectWithoutCompanyInput | BulkLeaveUploadCreateOrConnectWithoutCompanyInput[]
+    upsert?: BulkLeaveUploadUpsertWithWhereUniqueWithoutCompanyInput | BulkLeaveUploadUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BulkLeaveUploadCreateManyCompanyInputEnvelope
+    set?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    disconnect?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    delete?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    connect?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    update?: BulkLeaveUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkLeaveUploadUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BulkLeaveUploadUpdateManyWithWhereWithoutCompanyInput | BulkLeaveUploadUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BulkLeaveUploadScalarWhereInput | BulkLeaveUploadScalarWhereInput[]
   }
 
   export type PayslipUpdateManyWithoutCompanyNestedInput = {
@@ -91749,6 +96518,48 @@ export namespace Prisma {
     update?: LeaveBalanceUpdateWithWhereUniqueWithoutCompanyInput | LeaveBalanceUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: LeaveBalanceUpdateManyWithWhereWithoutCompanyInput | LeaveBalanceUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: LeaveBalanceScalarWhereInput | LeaveBalanceScalarWhereInput[]
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutCompanyInput, LeaveAccrualLogUncheckedCreateWithoutCompanyInput> | LeaveAccrualLogCreateWithoutCompanyInput[] | LeaveAccrualLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutCompanyInput | LeaveAccrualLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: LeaveAccrualLogUpsertWithWhereUniqueWithoutCompanyInput | LeaveAccrualLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: LeaveAccrualLogCreateManyCompanyInputEnvelope
+    set?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    disconnect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    delete?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    update?: LeaveAccrualLogUpdateWithWhereUniqueWithoutCompanyInput | LeaveAccrualLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: LeaveAccrualLogUpdateManyWithWhereWithoutCompanyInput | LeaveAccrualLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: LeaveAccrualLogScalarWhereInput | LeaveAccrualLogScalarWhereInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutCompanyInput, LeaveAdjustmentUncheckedCreateWithoutCompanyInput> | LeaveAdjustmentCreateWithoutCompanyInput[] | LeaveAdjustmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutCompanyInput | LeaveAdjustmentCreateOrConnectWithoutCompanyInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutCompanyInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: LeaveAdjustmentCreateManyCompanyInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutCompanyInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutCompanyInput | LeaveAdjustmentUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+  }
+
+  export type BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BulkLeaveUploadCreateWithoutCompanyInput, BulkLeaveUploadUncheckedCreateWithoutCompanyInput> | BulkLeaveUploadCreateWithoutCompanyInput[] | BulkLeaveUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkLeaveUploadCreateOrConnectWithoutCompanyInput | BulkLeaveUploadCreateOrConnectWithoutCompanyInput[]
+    upsert?: BulkLeaveUploadUpsertWithWhereUniqueWithoutCompanyInput | BulkLeaveUploadUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BulkLeaveUploadCreateManyCompanyInputEnvelope
+    set?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    disconnect?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    delete?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    connect?: BulkLeaveUploadWhereUniqueInput | BulkLeaveUploadWhereUniqueInput[]
+    update?: BulkLeaveUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkLeaveUploadUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BulkLeaveUploadUpdateManyWithWhereWithoutCompanyInput | BulkLeaveUploadUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BulkLeaveUploadScalarWhereInput | BulkLeaveUploadScalarWhereInput[]
   }
 
   export type PayslipUncheckedUpdateManyWithoutCompanyNestedInput = {
@@ -92818,6 +97629,20 @@ export namespace Prisma {
     connect?: LeaveBalanceWhereUniqueInput | LeaveBalanceWhereUniqueInput[]
   }
 
+  export type LeaveAccrualLogCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutEmployeeInput, LeaveAccrualLogUncheckedCreateWithoutEmployeeInput> | LeaveAccrualLogCreateWithoutEmployeeInput[] | LeaveAccrualLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutEmployeeInput | LeaveAccrualLogCreateOrConnectWithoutEmployeeInput[]
+    createMany?: LeaveAccrualLogCreateManyEmployeeInputEnvelope
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+  }
+
+  export type LeaveAdjustmentCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutEmployeeInput, LeaveAdjustmentUncheckedCreateWithoutEmployeeInput> | LeaveAdjustmentCreateWithoutEmployeeInput[] | LeaveAdjustmentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutEmployeeInput | LeaveAdjustmentCreateOrConnectWithoutEmployeeInput[]
+    createMany?: LeaveAdjustmentCreateManyEmployeeInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
   export type PayslipCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<PayslipCreateWithoutEmployeeInput, PayslipUncheckedCreateWithoutEmployeeInput> | PayslipCreateWithoutEmployeeInput[] | PayslipUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: PayslipCreateOrConnectWithoutEmployeeInput | PayslipCreateOrConnectWithoutEmployeeInput[]
@@ -93002,6 +97827,20 @@ export namespace Prisma {
     connectOrCreate?: LeaveBalanceCreateOrConnectWithoutEmployeeInput | LeaveBalanceCreateOrConnectWithoutEmployeeInput[]
     createMany?: LeaveBalanceCreateManyEmployeeInputEnvelope
     connect?: LeaveBalanceWhereUniqueInput | LeaveBalanceWhereUniqueInput[]
+  }
+
+  export type LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutEmployeeInput, LeaveAccrualLogUncheckedCreateWithoutEmployeeInput> | LeaveAccrualLogCreateWithoutEmployeeInput[] | LeaveAccrualLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutEmployeeInput | LeaveAccrualLogCreateOrConnectWithoutEmployeeInput[]
+    createMany?: LeaveAccrualLogCreateManyEmployeeInputEnvelope
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutEmployeeInput, LeaveAdjustmentUncheckedCreateWithoutEmployeeInput> | LeaveAdjustmentCreateWithoutEmployeeInput[] | LeaveAdjustmentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutEmployeeInput | LeaveAdjustmentCreateOrConnectWithoutEmployeeInput[]
+    createMany?: LeaveAdjustmentCreateManyEmployeeInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
   }
 
   export type PayslipUncheckedCreateNestedManyWithoutEmployeeInput = {
@@ -93275,6 +98114,34 @@ export namespace Prisma {
     update?: LeaveBalanceUpdateWithWhereUniqueWithoutEmployeeInput | LeaveBalanceUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: LeaveBalanceUpdateManyWithWhereWithoutEmployeeInput | LeaveBalanceUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: LeaveBalanceScalarWhereInput | LeaveBalanceScalarWhereInput[]
+  }
+
+  export type LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutEmployeeInput, LeaveAccrualLogUncheckedCreateWithoutEmployeeInput> | LeaveAccrualLogCreateWithoutEmployeeInput[] | LeaveAccrualLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutEmployeeInput | LeaveAccrualLogCreateOrConnectWithoutEmployeeInput[]
+    upsert?: LeaveAccrualLogUpsertWithWhereUniqueWithoutEmployeeInput | LeaveAccrualLogUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: LeaveAccrualLogCreateManyEmployeeInputEnvelope
+    set?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    disconnect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    delete?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    update?: LeaveAccrualLogUpdateWithWhereUniqueWithoutEmployeeInput | LeaveAccrualLogUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: LeaveAccrualLogUpdateManyWithWhereWithoutEmployeeInput | LeaveAccrualLogUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: LeaveAccrualLogScalarWhereInput | LeaveAccrualLogScalarWhereInput[]
+  }
+
+  export type LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutEmployeeInput, LeaveAdjustmentUncheckedCreateWithoutEmployeeInput> | LeaveAdjustmentCreateWithoutEmployeeInput[] | LeaveAdjustmentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutEmployeeInput | LeaveAdjustmentCreateOrConnectWithoutEmployeeInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutEmployeeInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: LeaveAdjustmentCreateManyEmployeeInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutEmployeeInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutEmployeeInput | LeaveAdjustmentUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
   }
 
   export type PayslipUpdateManyWithoutEmployeeNestedInput = {
@@ -93641,6 +98508,34 @@ export namespace Prisma {
     update?: LeaveBalanceUpdateWithWhereUniqueWithoutEmployeeInput | LeaveBalanceUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: LeaveBalanceUpdateManyWithWhereWithoutEmployeeInput | LeaveBalanceUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: LeaveBalanceScalarWhereInput | LeaveBalanceScalarWhereInput[]
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<LeaveAccrualLogCreateWithoutEmployeeInput, LeaveAccrualLogUncheckedCreateWithoutEmployeeInput> | LeaveAccrualLogCreateWithoutEmployeeInput[] | LeaveAccrualLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAccrualLogCreateOrConnectWithoutEmployeeInput | LeaveAccrualLogCreateOrConnectWithoutEmployeeInput[]
+    upsert?: LeaveAccrualLogUpsertWithWhereUniqueWithoutEmployeeInput | LeaveAccrualLogUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: LeaveAccrualLogCreateManyEmployeeInputEnvelope
+    set?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    disconnect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    delete?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    connect?: LeaveAccrualLogWhereUniqueInput | LeaveAccrualLogWhereUniqueInput[]
+    update?: LeaveAccrualLogUpdateWithWhereUniqueWithoutEmployeeInput | LeaveAccrualLogUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: LeaveAccrualLogUpdateManyWithWhereWithoutEmployeeInput | LeaveAccrualLogUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: LeaveAccrualLogScalarWhereInput | LeaveAccrualLogScalarWhereInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutEmployeeInput, LeaveAdjustmentUncheckedCreateWithoutEmployeeInput> | LeaveAdjustmentCreateWithoutEmployeeInput[] | LeaveAdjustmentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutEmployeeInput | LeaveAdjustmentCreateOrConnectWithoutEmployeeInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutEmployeeInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: LeaveAdjustmentCreateManyEmployeeInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutEmployeeInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutEmployeeInput | LeaveAdjustmentUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
   }
 
   export type PayslipUncheckedUpdateManyWithoutEmployeeNestedInput = {
@@ -94043,6 +98938,20 @@ export namespace Prisma {
     connect?: EmployeeWhereUniqueInput
   }
 
+  export type LeaveAdjustmentCreateNestedManyWithoutLeaveBalanceInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput> | LeaveAdjustmentCreateWithoutLeaveBalanceInput[] | LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput | LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput[]
+    createMany?: LeaveAdjustmentCreateManyLeaveBalanceInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedCreateNestedManyWithoutLeaveBalanceInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput> | LeaveAdjustmentCreateWithoutLeaveBalanceInput[] | LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput | LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput[]
+    createMany?: LeaveAdjustmentCreateManyLeaveBalanceInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
   export type FloatFieldUpdateOperationsInput = {
     set?: number
     increment?: number
@@ -94065,6 +98974,34 @@ export namespace Prisma {
     upsert?: EmployeeUpsertWithoutLeaveBalancesInput
     connect?: EmployeeWhereUniqueInput
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutLeaveBalancesInput, EmployeeUpdateWithoutLeaveBalancesInput>, EmployeeUncheckedUpdateWithoutLeaveBalancesInput>
+  }
+
+  export type LeaveAdjustmentUpdateManyWithoutLeaveBalanceNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput> | LeaveAdjustmentCreateWithoutLeaveBalanceInput[] | LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput | LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutLeaveBalanceInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutLeaveBalanceInput[]
+    createMany?: LeaveAdjustmentCreateManyLeaveBalanceInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutLeaveBalanceInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutLeaveBalanceInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutLeaveBalanceInput | LeaveAdjustmentUpdateManyWithWhereWithoutLeaveBalanceInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutLeaveBalanceNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput> | LeaveAdjustmentCreateWithoutLeaveBalanceInput[] | LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput | LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutLeaveBalanceInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutLeaveBalanceInput[]
+    createMany?: LeaveAdjustmentCreateManyLeaveBalanceInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutLeaveBalanceInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutLeaveBalanceInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutLeaveBalanceInput | LeaveAdjustmentUpdateManyWithWhereWithoutLeaveBalanceInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutLeavesInput = {
@@ -94093,6 +99030,148 @@ export namespace Prisma {
     upsert?: EmployeeUpsertWithoutLeaveRequestsInput
     connect?: EmployeeWhereUniqueInput
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutLeaveRequestsInput, EmployeeUpdateWithoutLeaveRequestsInput>, EmployeeUncheckedUpdateWithoutLeaveRequestsInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutLeaveAccrualLogsInput = {
+    create?: XOR<CompanyCreateWithoutLeaveAccrualLogsInput, CompanyUncheckedCreateWithoutLeaveAccrualLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutLeaveAccrualLogsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutLeaveAccrualLogsInput = {
+    create?: XOR<EmployeeCreateWithoutLeaveAccrualLogsInput, EmployeeUncheckedCreateWithoutLeaveAccrualLogsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutLeaveAccrualLogsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutLeaveAccrualLogsNestedInput = {
+    create?: XOR<CompanyCreateWithoutLeaveAccrualLogsInput, CompanyUncheckedCreateWithoutLeaveAccrualLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutLeaveAccrualLogsInput
+    upsert?: CompanyUpsertWithoutLeaveAccrualLogsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutLeaveAccrualLogsInput, CompanyUpdateWithoutLeaveAccrualLogsInput>, CompanyUncheckedUpdateWithoutLeaveAccrualLogsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutLeaveAccrualLogsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutLeaveAccrualLogsInput, EmployeeUncheckedCreateWithoutLeaveAccrualLogsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutLeaveAccrualLogsInput
+    upsert?: EmployeeUpsertWithoutLeaveAccrualLogsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutLeaveAccrualLogsInput, EmployeeUpdateWithoutLeaveAccrualLogsInput>, EmployeeUncheckedUpdateWithoutLeaveAccrualLogsInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutBulkLeaveUploadsInput = {
+    create?: XOR<CompanyCreateWithoutBulkLeaveUploadsInput, CompanyUncheckedCreateWithoutBulkLeaveUploadsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBulkLeaveUploadsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type LeaveAdjustmentCreateNestedManyWithoutBulkUploadInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutBulkUploadInput, LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput> | LeaveAdjustmentCreateWithoutBulkUploadInput[] | LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput | LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput[]
+    createMany?: LeaveAdjustmentCreateManyBulkUploadInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedCreateNestedManyWithoutBulkUploadInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutBulkUploadInput, LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput> | LeaveAdjustmentCreateWithoutBulkUploadInput[] | LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput | LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput[]
+    createMany?: LeaveAdjustmentCreateManyBulkUploadInputEnvelope
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+  }
+
+  export type CompanyUpdateOneRequiredWithoutBulkLeaveUploadsNestedInput = {
+    create?: XOR<CompanyCreateWithoutBulkLeaveUploadsInput, CompanyUncheckedCreateWithoutBulkLeaveUploadsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBulkLeaveUploadsInput
+    upsert?: CompanyUpsertWithoutBulkLeaveUploadsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutBulkLeaveUploadsInput, CompanyUpdateWithoutBulkLeaveUploadsInput>, CompanyUncheckedUpdateWithoutBulkLeaveUploadsInput>
+  }
+
+  export type LeaveAdjustmentUpdateManyWithoutBulkUploadNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutBulkUploadInput, LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput> | LeaveAdjustmentCreateWithoutBulkUploadInput[] | LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput | LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput[]
+    createMany?: LeaveAdjustmentCreateManyBulkUploadInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutBulkUploadInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutBulkUploadInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutBulkUploadInput | LeaveAdjustmentUpdateManyWithWhereWithoutBulkUploadInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutBulkUploadNestedInput = {
+    create?: XOR<LeaveAdjustmentCreateWithoutBulkUploadInput, LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput> | LeaveAdjustmentCreateWithoutBulkUploadInput[] | LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput | LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput[]
+    upsert?: LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput | LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput[]
+    createMany?: LeaveAdjustmentCreateManyBulkUploadInputEnvelope
+    set?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    disconnect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    delete?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    connect?: LeaveAdjustmentWhereUniqueInput | LeaveAdjustmentWhereUniqueInput[]
+    update?: LeaveAdjustmentUpdateWithWhereUniqueWithoutBulkUploadInput | LeaveAdjustmentUpdateWithWhereUniqueWithoutBulkUploadInput[]
+    updateMany?: LeaveAdjustmentUpdateManyWithWhereWithoutBulkUploadInput | LeaveAdjustmentUpdateManyWithWhereWithoutBulkUploadInput[]
+    deleteMany?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutLeaveAdjustmentsInput = {
+    create?: XOR<CompanyCreateWithoutLeaveAdjustmentsInput, CompanyUncheckedCreateWithoutLeaveAdjustmentsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutLeaveAdjustmentsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutLeaveAdjustmentsInput = {
+    create?: XOR<EmployeeCreateWithoutLeaveAdjustmentsInput, EmployeeUncheckedCreateWithoutLeaveAdjustmentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutLeaveAdjustmentsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type LeaveBalanceCreateNestedOneWithoutAdjustmentsInput = {
+    create?: XOR<LeaveBalanceCreateWithoutAdjustmentsInput, LeaveBalanceUncheckedCreateWithoutAdjustmentsInput>
+    connectOrCreate?: LeaveBalanceCreateOrConnectWithoutAdjustmentsInput
+    connect?: LeaveBalanceWhereUniqueInput
+  }
+
+  export type BulkLeaveUploadCreateNestedOneWithoutAdjustmentsInput = {
+    create?: XOR<BulkLeaveUploadCreateWithoutAdjustmentsInput, BulkLeaveUploadUncheckedCreateWithoutAdjustmentsInput>
+    connectOrCreate?: BulkLeaveUploadCreateOrConnectWithoutAdjustmentsInput
+    connect?: BulkLeaveUploadWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput = {
+    create?: XOR<CompanyCreateWithoutLeaveAdjustmentsInput, CompanyUncheckedCreateWithoutLeaveAdjustmentsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutLeaveAdjustmentsInput
+    upsert?: CompanyUpsertWithoutLeaveAdjustmentsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutLeaveAdjustmentsInput, CompanyUpdateWithoutLeaveAdjustmentsInput>, CompanyUncheckedUpdateWithoutLeaveAdjustmentsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutLeaveAdjustmentsInput, EmployeeUncheckedCreateWithoutLeaveAdjustmentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutLeaveAdjustmentsInput
+    upsert?: EmployeeUpsertWithoutLeaveAdjustmentsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutLeaveAdjustmentsInput, EmployeeUpdateWithoutLeaveAdjustmentsInput>, EmployeeUncheckedUpdateWithoutLeaveAdjustmentsInput>
+  }
+
+  export type LeaveBalanceUpdateOneRequiredWithoutAdjustmentsNestedInput = {
+    create?: XOR<LeaveBalanceCreateWithoutAdjustmentsInput, LeaveBalanceUncheckedCreateWithoutAdjustmentsInput>
+    connectOrCreate?: LeaveBalanceCreateOrConnectWithoutAdjustmentsInput
+    upsert?: LeaveBalanceUpsertWithoutAdjustmentsInput
+    connect?: LeaveBalanceWhereUniqueInput
+    update?: XOR<XOR<LeaveBalanceUpdateToOneWithWhereWithoutAdjustmentsInput, LeaveBalanceUpdateWithoutAdjustmentsInput>, LeaveBalanceUncheckedUpdateWithoutAdjustmentsInput>
+  }
+
+  export type BulkLeaveUploadUpdateOneWithoutAdjustmentsNestedInput = {
+    create?: XOR<BulkLeaveUploadCreateWithoutAdjustmentsInput, BulkLeaveUploadUncheckedCreateWithoutAdjustmentsInput>
+    connectOrCreate?: BulkLeaveUploadCreateOrConnectWithoutAdjustmentsInput
+    upsert?: BulkLeaveUploadUpsertWithoutAdjustmentsInput
+    disconnect?: BulkLeaveUploadWhereInput | boolean
+    delete?: BulkLeaveUploadWhereInput | boolean
+    connect?: BulkLeaveUploadWhereUniqueInput
+    update?: XOR<XOR<BulkLeaveUploadUpdateToOneWithWhereWithoutAdjustmentsInput, BulkLeaveUploadUpdateWithoutAdjustmentsInput>, BulkLeaveUploadUncheckedUpdateWithoutAdjustmentsInput>
   }
 
   export type CompanyCreateNestedOneWithoutPayslipsInput = {
@@ -96917,6 +101996,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -96984,6 +102065,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -97183,6 +102266,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     employee: EmployeeCreateNestedOneWithoutLeaveBalancesInput
+    adjustments?: LeaveAdjustmentCreateNestedManyWithoutLeaveBalanceInput
   }
 
   export type LeaveBalanceUncheckedCreateWithoutCompanyInput = {
@@ -97198,6 +102282,7 @@ export namespace Prisma {
     year?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    adjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutLeaveBalanceInput
   }
 
   export type LeaveBalanceCreateOrConnectWithoutCompanyInput = {
@@ -97207,6 +102292,136 @@ export namespace Prisma {
 
   export type LeaveBalanceCreateManyCompanyInputEnvelope = {
     data: LeaveBalanceCreateManyCompanyInput | LeaveBalanceCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LeaveAccrualLogCreateWithoutCompanyInput = {
+    id?: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutLeaveAccrualLogsInput
+  }
+
+  export type LeaveAccrualLogUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAccrualLogCreateOrConnectWithoutCompanyInput = {
+    where: LeaveAccrualLogWhereUniqueInput
+    create: XOR<LeaveAccrualLogCreateWithoutCompanyInput, LeaveAccrualLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type LeaveAccrualLogCreateManyCompanyInputEnvelope = {
+    data: LeaveAccrualLogCreateManyCompanyInput | LeaveAccrualLogCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LeaveAdjustmentCreateWithoutCompanyInput = {
+    id?: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutLeaveAdjustmentsInput
+    leaveBalance: LeaveBalanceCreateNestedOneWithoutAdjustmentsInput
+    bulkUpload?: BulkLeaveUploadCreateNestedOneWithoutAdjustmentsInput
+  }
+
+  export type LeaveAdjustmentUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentCreateOrConnectWithoutCompanyInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    create: XOR<LeaveAdjustmentCreateWithoutCompanyInput, LeaveAdjustmentUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type LeaveAdjustmentCreateManyCompanyInputEnvelope = {
+    data: LeaveAdjustmentCreateManyCompanyInput | LeaveAdjustmentCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BulkLeaveUploadCreateWithoutCompanyInput = {
+    id?: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    adjustments?: LeaveAdjustmentCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkLeaveUploadUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    adjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkLeaveUploadCreateOrConnectWithoutCompanyInput = {
+    where: BulkLeaveUploadWhereUniqueInput
+    create: XOR<BulkLeaveUploadCreateWithoutCompanyInput, BulkLeaveUploadUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BulkLeaveUploadCreateManyCompanyInputEnvelope = {
+    data: BulkLeaveUploadCreateManyCompanyInput | BulkLeaveUploadCreateManyCompanyInput[]
     skipDuplicates?: boolean
   }
 
@@ -99350,6 +104565,115 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"LeaveBalance"> | Date | string
   }
 
+  export type LeaveAccrualLogUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: LeaveAccrualLogWhereUniqueInput
+    update: XOR<LeaveAccrualLogUpdateWithoutCompanyInput, LeaveAccrualLogUncheckedUpdateWithoutCompanyInput>
+    create: XOR<LeaveAccrualLogCreateWithoutCompanyInput, LeaveAccrualLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type LeaveAccrualLogUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: LeaveAccrualLogWhereUniqueInput
+    data: XOR<LeaveAccrualLogUpdateWithoutCompanyInput, LeaveAccrualLogUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type LeaveAccrualLogUpdateManyWithWhereWithoutCompanyInput = {
+    where: LeaveAccrualLogScalarWhereInput
+    data: XOR<LeaveAccrualLogUpdateManyMutationInput, LeaveAccrualLogUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type LeaveAccrualLogScalarWhereInput = {
+    AND?: LeaveAccrualLogScalarWhereInput | LeaveAccrualLogScalarWhereInput[]
+    OR?: LeaveAccrualLogScalarWhereInput[]
+    NOT?: LeaveAccrualLogScalarWhereInput | LeaveAccrualLogScalarWhereInput[]
+    id?: StringFilter<"LeaveAccrualLog"> | string
+    companyId?: StringFilter<"LeaveAccrualLog"> | string
+    employeeId?: StringFilter<"LeaveAccrualLog"> | string
+    periodKey?: StringFilter<"LeaveAccrualLog"> | string
+    days?: FloatFilter<"LeaveAccrualLog"> | number
+    source?: StringFilter<"LeaveAccrualLog"> | string
+    createdAt?: DateTimeFilter<"LeaveAccrualLog"> | Date | string
+  }
+
+  export type LeaveAdjustmentUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    update: XOR<LeaveAdjustmentUpdateWithoutCompanyInput, LeaveAdjustmentUncheckedUpdateWithoutCompanyInput>
+    create: XOR<LeaveAdjustmentCreateWithoutCompanyInput, LeaveAdjustmentUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type LeaveAdjustmentUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    data: XOR<LeaveAdjustmentUpdateWithoutCompanyInput, LeaveAdjustmentUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type LeaveAdjustmentUpdateManyWithWhereWithoutCompanyInput = {
+    where: LeaveAdjustmentScalarWhereInput
+    data: XOR<LeaveAdjustmentUpdateManyMutationInput, LeaveAdjustmentUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type LeaveAdjustmentScalarWhereInput = {
+    AND?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+    OR?: LeaveAdjustmentScalarWhereInput[]
+    NOT?: LeaveAdjustmentScalarWhereInput | LeaveAdjustmentScalarWhereInput[]
+    id?: StringFilter<"LeaveAdjustment"> | string
+    companyId?: StringFilter<"LeaveAdjustment"> | string
+    employeeId?: StringFilter<"LeaveAdjustment"> | string
+    leaveBalanceId?: StringFilter<"LeaveAdjustment"> | string
+    type?: StringFilter<"LeaveAdjustment"> | string
+    mode?: StringFilter<"LeaveAdjustment"> | string
+    beforeAllocated?: FloatFilter<"LeaveAdjustment"> | number
+    beforeUsed?: FloatFilter<"LeaveAdjustment"> | number
+    beforePending?: FloatFilter<"LeaveAdjustment"> | number
+    beforeRemaining?: FloatFilter<"LeaveAdjustment"> | number
+    afterAllocated?: FloatFilter<"LeaveAdjustment"> | number
+    afterUsed?: FloatFilter<"LeaveAdjustment"> | number
+    afterPending?: FloatFilter<"LeaveAdjustment"> | number
+    afterRemaining?: FloatFilter<"LeaveAdjustment"> | number
+    delta?: FloatFilter<"LeaveAdjustment"> | number
+    reason?: StringFilter<"LeaveAdjustment"> | string
+    asOfDate?: DateTimeFilter<"LeaveAdjustment"> | Date | string
+    bulkUploadId?: StringNullableFilter<"LeaveAdjustment"> | string | null
+    createdById?: StringFilter<"LeaveAdjustment"> | string
+    createdAt?: DateTimeFilter<"LeaveAdjustment"> | Date | string
+  }
+
+  export type BulkLeaveUploadUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: BulkLeaveUploadWhereUniqueInput
+    update: XOR<BulkLeaveUploadUpdateWithoutCompanyInput, BulkLeaveUploadUncheckedUpdateWithoutCompanyInput>
+    create: XOR<BulkLeaveUploadCreateWithoutCompanyInput, BulkLeaveUploadUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BulkLeaveUploadUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: BulkLeaveUploadWhereUniqueInput
+    data: XOR<BulkLeaveUploadUpdateWithoutCompanyInput, BulkLeaveUploadUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type BulkLeaveUploadUpdateManyWithWhereWithoutCompanyInput = {
+    where: BulkLeaveUploadScalarWhereInput
+    data: XOR<BulkLeaveUploadUpdateManyMutationInput, BulkLeaveUploadUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type BulkLeaveUploadScalarWhereInput = {
+    AND?: BulkLeaveUploadScalarWhereInput | BulkLeaveUploadScalarWhereInput[]
+    OR?: BulkLeaveUploadScalarWhereInput[]
+    NOT?: BulkLeaveUploadScalarWhereInput | BulkLeaveUploadScalarWhereInput[]
+    id?: StringFilter<"BulkLeaveUpload"> | string
+    companyId?: StringFilter<"BulkLeaveUpload"> | string
+    token?: StringFilter<"BulkLeaveUpload"> | string
+    fileName?: StringFilter<"BulkLeaveUpload"> | string
+    uploadedBy?: StringFilter<"BulkLeaveUpload"> | string
+    status?: StringFilter<"BulkLeaveUpload"> | string
+    mode?: StringFilter<"BulkLeaveUpload"> | string
+    asOfDate?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    rowsJson?: StringFilter<"BulkLeaveUpload"> | string
+    totalRows?: IntFilter<"BulkLeaveUpload"> | number
+    matchedCount?: IntFilter<"BulkLeaveUpload"> | number
+    unmatchedCount?: IntFilter<"BulkLeaveUpload"> | number
+    warningCount?: IntFilter<"BulkLeaveUpload"> | number
+    expiresAt?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkLeaveUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkLeaveUpload"> | Date | string
+  }
+
   export type PayslipUpsertWithWhereUniqueWithoutCompanyInput = {
     where: PayslipWhereUniqueInput
     update: XOR<PayslipUpdateWithoutCompanyInput, PayslipUncheckedUpdateWithoutCompanyInput>
@@ -100926,6 +106250,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -100985,6 +106312,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -101097,6 +106427,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -101164,6 +106496,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -101413,6 +106747,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -101472,6 +106809,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -101596,6 +106936,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -101663,6 +107005,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -101832,6 +107176,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -101891,6 +107238,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -101979,6 +107329,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -102046,6 +107398,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -102146,6 +107500,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -102205,6 +107562,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -102296,6 +107656,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -102355,6 +107718,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -102745,6 +108111,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutLeaveBalancesInput
+    adjustments?: LeaveAdjustmentCreateNestedManyWithoutLeaveBalanceInput
   }
 
   export type LeaveBalanceUncheckedCreateWithoutEmployeeInput = {
@@ -102760,6 +108127,7 @@ export namespace Prisma {
     year?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    adjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutLeaveBalanceInput
   }
 
   export type LeaveBalanceCreateOrConnectWithoutEmployeeInput = {
@@ -102769,6 +108137,88 @@ export namespace Prisma {
 
   export type LeaveBalanceCreateManyEmployeeInputEnvelope = {
     data: LeaveBalanceCreateManyEmployeeInput | LeaveBalanceCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LeaveAccrualLogCreateWithoutEmployeeInput = {
+    id?: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveAccrualLogsInput
+  }
+
+  export type LeaveAccrualLogUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAccrualLogCreateOrConnectWithoutEmployeeInput = {
+    where: LeaveAccrualLogWhereUniqueInput
+    create: XOR<LeaveAccrualLogCreateWithoutEmployeeInput, LeaveAccrualLogUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type LeaveAccrualLogCreateManyEmployeeInputEnvelope = {
+    data: LeaveAccrualLogCreateManyEmployeeInput | LeaveAccrualLogCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LeaveAdjustmentCreateWithoutEmployeeInput = {
+    id?: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveAdjustmentsInput
+    leaveBalance: LeaveBalanceCreateNestedOneWithoutAdjustmentsInput
+    bulkUpload?: BulkLeaveUploadCreateNestedOneWithoutAdjustmentsInput
+  }
+
+  export type LeaveAdjustmentUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentCreateOrConnectWithoutEmployeeInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    create: XOR<LeaveAdjustmentCreateWithoutEmployeeInput, LeaveAdjustmentUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type LeaveAdjustmentCreateManyEmployeeInputEnvelope = {
+    data: LeaveAdjustmentCreateManyEmployeeInput | LeaveAdjustmentCreateManyEmployeeInput[]
     skipDuplicates?: boolean
   }
 
@@ -104001,6 +109451,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -104060,6 +109513,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -104404,6 +109860,38 @@ export namespace Prisma {
   export type LeaveBalanceUpdateManyWithWhereWithoutEmployeeInput = {
     where: LeaveBalanceScalarWhereInput
     data: XOR<LeaveBalanceUpdateManyMutationInput, LeaveBalanceUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type LeaveAccrualLogUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: LeaveAccrualLogWhereUniqueInput
+    update: XOR<LeaveAccrualLogUpdateWithoutEmployeeInput, LeaveAccrualLogUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<LeaveAccrualLogCreateWithoutEmployeeInput, LeaveAccrualLogUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type LeaveAccrualLogUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: LeaveAccrualLogWhereUniqueInput
+    data: XOR<LeaveAccrualLogUpdateWithoutEmployeeInput, LeaveAccrualLogUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type LeaveAccrualLogUpdateManyWithWhereWithoutEmployeeInput = {
+    where: LeaveAccrualLogScalarWhereInput
+    data: XOR<LeaveAccrualLogUpdateManyMutationInput, LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type LeaveAdjustmentUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    update: XOR<LeaveAdjustmentUpdateWithoutEmployeeInput, LeaveAdjustmentUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<LeaveAdjustmentCreateWithoutEmployeeInput, LeaveAdjustmentUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type LeaveAdjustmentUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    data: XOR<LeaveAdjustmentUpdateWithoutEmployeeInput, LeaveAdjustmentUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type LeaveAdjustmentUpdateManyWithWhereWithoutEmployeeInput = {
+    where: LeaveAdjustmentScalarWhereInput
+    data: XOR<LeaveAdjustmentUpdateManyMutationInput, LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeInput>
   }
 
   export type PayslipUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -105114,6 +110602,9 @@ export namespace Prisma {
     departments?: DepartmentCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -105173,6 +110664,9 @@ export namespace Prisma {
     departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -105261,6 +110755,8 @@ export namespace Prisma {
     shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -105328,6 +110824,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -105387,6 +110885,9 @@ export namespace Prisma {
     departments?: DepartmentUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -105446,6 +110947,9 @@ export namespace Prisma {
     departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -105540,6 +111044,8 @@ export namespace Prisma {
     shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -105607,6 +111113,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -105651,6 +111159,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -105710,6 +111221,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -105798,6 +111312,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -105865,6 +111381,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -105924,6 +111442,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -105983,6 +111504,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -106077,6 +111601,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -106144,6 +111670,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -106186,6 +111714,9 @@ export namespace Prisma {
     departments?: DepartmentCreateNestedManyWithoutCompanyInput
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -106245,6 +111776,9 @@ export namespace Prisma {
     departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -106333,6 +111867,8 @@ export namespace Prisma {
     shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -106400,6 +111936,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -106431,6 +111969,60 @@ export namespace Prisma {
     create: XOR<EmployeeCreateWithoutLeaveBalancesInput, EmployeeUncheckedCreateWithoutLeaveBalancesInput>
   }
 
+  export type LeaveAdjustmentCreateWithoutLeaveBalanceInput = {
+    id?: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveAdjustmentsInput
+    employee: EmployeeCreateNestedOneWithoutLeaveAdjustmentsInput
+    bulkUpload?: BulkLeaveUploadCreateNestedOneWithoutAdjustmentsInput
+  }
+
+  export type LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentCreateOrConnectWithoutLeaveBalanceInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    create: XOR<LeaveAdjustmentCreateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput>
+  }
+
+  export type LeaveAdjustmentCreateManyLeaveBalanceInputEnvelope = {
+    data: LeaveAdjustmentCreateManyLeaveBalanceInput | LeaveAdjustmentCreateManyLeaveBalanceInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutLeaveBalancesInput = {
     update: XOR<CompanyUpdateWithoutLeaveBalancesInput, CompanyUncheckedUpdateWithoutLeaveBalancesInput>
     create: XOR<CompanyCreateWithoutLeaveBalancesInput, CompanyUncheckedCreateWithoutLeaveBalancesInput>
@@ -106459,6 +112051,9 @@ export namespace Prisma {
     departments?: DepartmentUpdateManyWithoutCompanyNestedInput
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -106518,6 +112113,9 @@ export namespace Prisma {
     departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -106612,6 +112210,8 @@ export namespace Prisma {
     shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -106679,6 +112279,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -106705,6 +112307,22 @@ export namespace Prisma {
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
+  export type LeaveAdjustmentUpsertWithWhereUniqueWithoutLeaveBalanceInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    update: XOR<LeaveAdjustmentUpdateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedUpdateWithoutLeaveBalanceInput>
+    create: XOR<LeaveAdjustmentCreateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedCreateWithoutLeaveBalanceInput>
+  }
+
+  export type LeaveAdjustmentUpdateWithWhereUniqueWithoutLeaveBalanceInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    data: XOR<LeaveAdjustmentUpdateWithoutLeaveBalanceInput, LeaveAdjustmentUncheckedUpdateWithoutLeaveBalanceInput>
+  }
+
+  export type LeaveAdjustmentUpdateManyWithWhereWithoutLeaveBalanceInput = {
+    where: LeaveAdjustmentScalarWhereInput
+    data: XOR<LeaveAdjustmentUpdateManyMutationInput, LeaveAdjustmentUncheckedUpdateManyWithoutLeaveBalanceInput>
+  }
+
   export type CompanyCreateWithoutLeavesInput = {
     id?: string
     name: string
@@ -106722,6 +112340,9 @@ export namespace Prisma {
     departments?: DepartmentCreateNestedManyWithoutCompanyInput
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -106781,6 +112402,9 @@ export namespace Prisma {
     departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -106869,6 +112493,8 @@ export namespace Prisma {
     shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -106936,6 +112562,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -106995,6 +112623,9 @@ export namespace Prisma {
     departments?: DepartmentUpdateManyWithoutCompanyNestedInput
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -107054,6 +112685,9 @@ export namespace Prisma {
     departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -107148,6 +112782,8 @@ export namespace Prisma {
     shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -107215,6 +112851,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -107241,6 +112879,1624 @@ export namespace Prisma {
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
+  export type CompanyCreateWithoutLeaveAccrualLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutLeaveAccrualLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutLeaveAccrualLogsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutLeaveAccrualLogsInput, CompanyUncheckedCreateWithoutLeaveAccrualLogsInput>
+  }
+
+  export type EmployeeCreateWithoutLeaveAccrualLogsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutLeaveAccrualLogsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutLeaveAccrualLogsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutLeaveAccrualLogsInput, EmployeeUncheckedCreateWithoutLeaveAccrualLogsInput>
+  }
+
+  export type CompanyUpsertWithoutLeaveAccrualLogsInput = {
+    update: XOR<CompanyUpdateWithoutLeaveAccrualLogsInput, CompanyUncheckedUpdateWithoutLeaveAccrualLogsInput>
+    create: XOR<CompanyCreateWithoutLeaveAccrualLogsInput, CompanyUncheckedCreateWithoutLeaveAccrualLogsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutLeaveAccrualLogsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutLeaveAccrualLogsInput, CompanyUncheckedUpdateWithoutLeaveAccrualLogsInput>
+  }
+
+  export type CompanyUpdateWithoutLeaveAccrualLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutLeaveAccrualLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutLeaveAccrualLogsInput = {
+    update: XOR<EmployeeUpdateWithoutLeaveAccrualLogsInput, EmployeeUncheckedUpdateWithoutLeaveAccrualLogsInput>
+    create: XOR<EmployeeCreateWithoutLeaveAccrualLogsInput, EmployeeUncheckedCreateWithoutLeaveAccrualLogsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutLeaveAccrualLogsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutLeaveAccrualLogsInput, EmployeeUncheckedUpdateWithoutLeaveAccrualLogsInput>
+  }
+
+  export type EmployeeUpdateWithoutLeaveAccrualLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutLeaveAccrualLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutBulkLeaveUploadsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutBulkLeaveUploadsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutBulkLeaveUploadsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutBulkLeaveUploadsInput, CompanyUncheckedCreateWithoutBulkLeaveUploadsInput>
+  }
+
+  export type LeaveAdjustmentCreateWithoutBulkUploadInput = {
+    id?: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveAdjustmentsInput
+    employee: EmployeeCreateNestedOneWithoutLeaveAdjustmentsInput
+    leaveBalance: LeaveBalanceCreateNestedOneWithoutAdjustmentsInput
+  }
+
+  export type LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentCreateOrConnectWithoutBulkUploadInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    create: XOR<LeaveAdjustmentCreateWithoutBulkUploadInput, LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput>
+  }
+
+  export type LeaveAdjustmentCreateManyBulkUploadInputEnvelope = {
+    data: LeaveAdjustmentCreateManyBulkUploadInput | LeaveAdjustmentCreateManyBulkUploadInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyUpsertWithoutBulkLeaveUploadsInput = {
+    update: XOR<CompanyUpdateWithoutBulkLeaveUploadsInput, CompanyUncheckedUpdateWithoutBulkLeaveUploadsInput>
+    create: XOR<CompanyCreateWithoutBulkLeaveUploadsInput, CompanyUncheckedCreateWithoutBulkLeaveUploadsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutBulkLeaveUploadsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutBulkLeaveUploadsInput, CompanyUncheckedUpdateWithoutBulkLeaveUploadsInput>
+  }
+
+  export type CompanyUpdateWithoutBulkLeaveUploadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutBulkLeaveUploadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    update: XOR<LeaveAdjustmentUpdateWithoutBulkUploadInput, LeaveAdjustmentUncheckedUpdateWithoutBulkUploadInput>
+    create: XOR<LeaveAdjustmentCreateWithoutBulkUploadInput, LeaveAdjustmentUncheckedCreateWithoutBulkUploadInput>
+  }
+
+  export type LeaveAdjustmentUpdateWithWhereUniqueWithoutBulkUploadInput = {
+    where: LeaveAdjustmentWhereUniqueInput
+    data: XOR<LeaveAdjustmentUpdateWithoutBulkUploadInput, LeaveAdjustmentUncheckedUpdateWithoutBulkUploadInput>
+  }
+
+  export type LeaveAdjustmentUpdateManyWithWhereWithoutBulkUploadInput = {
+    where: LeaveAdjustmentScalarWhereInput
+    data: XOR<LeaveAdjustmentUpdateManyMutationInput, LeaveAdjustmentUncheckedUpdateManyWithoutBulkUploadInput>
+  }
+
+  export type CompanyCreateWithoutLeaveAdjustmentsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutLeaveAdjustmentsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutLeaveAdjustmentsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutLeaveAdjustmentsInput, CompanyUncheckedCreateWithoutLeaveAdjustmentsInput>
+  }
+
+  export type EmployeeCreateWithoutLeaveAdjustmentsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutLeaveAdjustmentsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutLeaveAdjustmentsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutLeaveAdjustmentsInput, EmployeeUncheckedCreateWithoutLeaveAdjustmentsInput>
+  }
+
+  export type LeaveBalanceCreateWithoutAdjustmentsInput = {
+    id?: string
+    type: string
+    name: string
+    allocated?: number
+    used?: number
+    pending?: number
+    remaining?: number
+    monthlyAccrual?: number
+    year?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutLeaveBalancesInput
+    employee: EmployeeCreateNestedOneWithoutLeaveBalancesInput
+  }
+
+  export type LeaveBalanceUncheckedCreateWithoutAdjustmentsInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    type: string
+    name: string
+    allocated?: number
+    used?: number
+    pending?: number
+    remaining?: number
+    monthlyAccrual?: number
+    year?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type LeaveBalanceCreateOrConnectWithoutAdjustmentsInput = {
+    where: LeaveBalanceWhereUniqueInput
+    create: XOR<LeaveBalanceCreateWithoutAdjustmentsInput, LeaveBalanceUncheckedCreateWithoutAdjustmentsInput>
+  }
+
+  export type BulkLeaveUploadCreateWithoutAdjustmentsInput = {
+    id?: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBulkLeaveUploadsInput
+  }
+
+  export type BulkLeaveUploadUncheckedCreateWithoutAdjustmentsInput = {
+    id?: string
+    companyId: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type BulkLeaveUploadCreateOrConnectWithoutAdjustmentsInput = {
+    where: BulkLeaveUploadWhereUniqueInput
+    create: XOR<BulkLeaveUploadCreateWithoutAdjustmentsInput, BulkLeaveUploadUncheckedCreateWithoutAdjustmentsInput>
+  }
+
+  export type CompanyUpsertWithoutLeaveAdjustmentsInput = {
+    update: XOR<CompanyUpdateWithoutLeaveAdjustmentsInput, CompanyUncheckedUpdateWithoutLeaveAdjustmentsInput>
+    create: XOR<CompanyCreateWithoutLeaveAdjustmentsInput, CompanyUncheckedCreateWithoutLeaveAdjustmentsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutLeaveAdjustmentsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutLeaveAdjustmentsInput, CompanyUncheckedUpdateWithoutLeaveAdjustmentsInput>
+  }
+
+  export type CompanyUpdateWithoutLeaveAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutLeaveAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutLeaveAdjustmentsInput = {
+    update: XOR<EmployeeUpdateWithoutLeaveAdjustmentsInput, EmployeeUncheckedUpdateWithoutLeaveAdjustmentsInput>
+    create: XOR<EmployeeCreateWithoutLeaveAdjustmentsInput, EmployeeUncheckedCreateWithoutLeaveAdjustmentsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutLeaveAdjustmentsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutLeaveAdjustmentsInput, EmployeeUncheckedUpdateWithoutLeaveAdjustmentsInput>
+  }
+
+  export type EmployeeUpdateWithoutLeaveAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutLeaveAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type LeaveBalanceUpsertWithoutAdjustmentsInput = {
+    update: XOR<LeaveBalanceUpdateWithoutAdjustmentsInput, LeaveBalanceUncheckedUpdateWithoutAdjustmentsInput>
+    create: XOR<LeaveBalanceCreateWithoutAdjustmentsInput, LeaveBalanceUncheckedCreateWithoutAdjustmentsInput>
+    where?: LeaveBalanceWhereInput
+  }
+
+  export type LeaveBalanceUpdateToOneWithWhereWithoutAdjustmentsInput = {
+    where?: LeaveBalanceWhereInput
+    data: XOR<LeaveBalanceUpdateWithoutAdjustmentsInput, LeaveBalanceUncheckedUpdateWithoutAdjustmentsInput>
+  }
+
+  export type LeaveBalanceUpdateWithoutAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    allocated?: FloatFieldUpdateOperationsInput | number
+    used?: FloatFieldUpdateOperationsInput | number
+    pending?: FloatFieldUpdateOperationsInput | number
+    remaining?: FloatFieldUpdateOperationsInput | number
+    monthlyAccrual?: FloatFieldUpdateOperationsInput | number
+    year?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveBalancesNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
+  }
+
+  export type LeaveBalanceUncheckedUpdateWithoutAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    allocated?: FloatFieldUpdateOperationsInput | number
+    used?: FloatFieldUpdateOperationsInput | number
+    pending?: FloatFieldUpdateOperationsInput | number
+    remaining?: FloatFieldUpdateOperationsInput | number
+    monthlyAccrual?: FloatFieldUpdateOperationsInput | number
+    year?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkLeaveUploadUpsertWithoutAdjustmentsInput = {
+    update: XOR<BulkLeaveUploadUpdateWithoutAdjustmentsInput, BulkLeaveUploadUncheckedUpdateWithoutAdjustmentsInput>
+    create: XOR<BulkLeaveUploadCreateWithoutAdjustmentsInput, BulkLeaveUploadUncheckedCreateWithoutAdjustmentsInput>
+    where?: BulkLeaveUploadWhereInput
+  }
+
+  export type BulkLeaveUploadUpdateToOneWithWhereWithoutAdjustmentsInput = {
+    where?: BulkLeaveUploadWhereInput
+    data: XOR<BulkLeaveUploadUpdateWithoutAdjustmentsInput, BulkLeaveUploadUncheckedUpdateWithoutAdjustmentsInput>
+  }
+
+  export type BulkLeaveUploadUpdateWithoutAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBulkLeaveUploadsNestedInput
+  }
+
+  export type BulkLeaveUploadUncheckedUpdateWithoutAdjustmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CompanyCreateWithoutPayslipsInput = {
     id?: string
     name: string
@@ -107259,6 +114515,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
     expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
@@ -107318,6 +114577,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
@@ -107406,6 +114668,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
@@ -107473,6 +114737,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
@@ -107558,6 +114824,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
@@ -107617,6 +114886,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
@@ -107711,6 +114983,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
@@ -107778,6 +115052,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -107849,6 +115125,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -107908,6 +115187,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -107996,6 +115278,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -108063,6 +115347,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -108122,6 +115408,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -108181,6 +115470,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -108275,6 +115567,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -108342,6 +115636,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -108385,6 +115681,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -108444,6 +115743,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -108532,6 +115834,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -108599,6 +115903,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -108658,6 +115964,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -108717,6 +116026,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -108811,6 +116123,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -108878,6 +116192,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -108921,6 +116237,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -108980,6 +116299,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -109093,6 +116415,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -109152,6 +116477,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -109227,6 +116555,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -109286,6 +116617,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -109374,6 +116708,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -109441,6 +116777,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -109545,6 +116883,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -109604,6 +116945,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -109698,6 +117042,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -109765,6 +117111,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -109859,6 +117207,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -109918,6 +117269,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -110006,6 +117360,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -110073,6 +117429,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -110158,6 +117516,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -110217,6 +117578,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -110311,6 +117675,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -110378,6 +117744,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -110677,6 +118045,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
     expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
@@ -110736,6 +118107,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
@@ -110947,6 +118321,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
@@ -111006,6 +118383,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
@@ -111097,6 +118477,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
@@ -111156,6 +118539,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
@@ -111364,6 +118750,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
@@ -111423,6 +118812,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
@@ -111569,6 +118961,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -111628,6 +119023,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -111955,6 +119353,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -112014,6 +119415,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112263,6 +119667,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -112322,6 +119729,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -112523,6 +119933,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -112582,6 +119995,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112779,6 +120195,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -112838,6 +120257,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -113016,6 +120438,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -113075,6 +120500,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113217,6 +120645,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -113276,6 +120707,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -113407,6 +120841,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -113474,6 +120910,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -113533,6 +120971,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -113592,6 +121033,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113735,6 +121179,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -113802,6 +121248,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -113845,6 +121293,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -113904,6 +121355,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -114035,6 +121489,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -114102,6 +121558,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -114161,6 +121619,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -114220,6 +121681,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114363,6 +121827,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -114430,6 +121896,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -114473,6 +121941,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -114532,6 +122003,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -114665,6 +122139,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -114732,6 +122208,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -114791,6 +122269,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -114850,6 +122331,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114995,6 +122479,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -115062,6 +122548,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -115105,6 +122593,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -115164,6 +122655,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -115239,6 +122733,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -115298,6 +122795,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115357,6 +122857,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -115416,6 +122919,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -115504,6 +123010,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
@@ -115571,6 +123079,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
@@ -115630,6 +123140,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -115689,6 +123202,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115783,6 +123299,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
@@ -115850,6 +123368,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -115893,6 +123413,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -115952,6 +123475,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -116040,6 +123566,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
@@ -116107,6 +123635,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
@@ -116166,6 +123696,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -116225,6 +123758,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116319,6 +123855,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
@@ -116386,6 +123924,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -116429,6 +123969,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -116488,6 +124031,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -116576,6 +124122,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -116643,6 +124191,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -116795,6 +124345,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -116854,6 +124407,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116948,6 +124504,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -117015,6 +124573,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -117151,6 +124711,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -117210,6 +124773,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -117373,6 +124939,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -117432,6 +125001,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -117590,6 +125162,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -117657,6 +125231,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -117789,6 +125365,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -117856,6 +125434,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -117982,6 +125562,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -118049,6 +125631,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -118197,6 +125781,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -118264,6 +125850,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -118431,6 +126019,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -118490,6 +126081,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -118614,6 +126208,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -118673,6 +126270,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118786,6 +126386,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -118845,6 +126448,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -118969,6 +126575,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -119028,6 +126637,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119191,6 +126803,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -119250,6 +126865,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -119380,6 +126998,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -119439,6 +127060,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119603,6 +127227,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -119662,6 +127289,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -119749,6 +127379,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -119816,6 +127448,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -119921,6 +127555,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -119980,6 +127617,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120071,6 +127711,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -120130,6 +127773,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -120217,6 +127863,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -120284,6 +127932,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -120349,6 +127999,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -120408,6 +128061,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120483,6 +128139,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -120542,6 +128201,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -120664,6 +128326,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -120731,6 +128395,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -120796,6 +128462,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -120855,6 +128524,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120971,6 +128643,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -121030,6 +128705,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -121118,6 +128796,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -121185,6 +128865,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -121244,6 +128926,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -121303,6 +128988,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121397,6 +129085,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -121464,6 +129154,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -121507,6 +129199,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -121566,6 +129261,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -121654,6 +129352,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -121721,6 +129421,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -121780,6 +129482,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -121839,6 +129544,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121933,6 +129641,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -122000,6 +129710,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -122147,6 +129859,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -122206,6 +129921,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -122293,6 +130011,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -122360,6 +130080,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -122425,6 +130147,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -122484,6 +130209,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122583,6 +130311,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -122650,6 +130380,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -122733,6 +130465,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -122800,6 +130534,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -122843,6 +130579,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -122902,6 +130641,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -123020,6 +130762,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -123079,6 +130824,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123187,6 +130935,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -123246,6 +130997,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -123334,6 +131088,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -123401,6 +131157,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -123460,6 +131218,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -123519,6 +131280,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123613,6 +131377,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -123680,6 +131446,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -123723,6 +131491,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -123782,6 +131553,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -123857,6 +131631,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -123916,6 +131693,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123975,6 +131755,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -124034,6 +131817,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -124122,6 +131908,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -124189,6 +131977,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -124248,6 +132038,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -124307,6 +132100,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124401,6 +132197,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -124468,6 +132266,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -124511,6 +132311,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -124570,6 +132373,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -124694,6 +132500,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -124753,6 +132562,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124867,6 +132679,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -124926,6 +132741,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -125141,6 +132959,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -125200,6 +133021,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125307,6 +133131,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -125366,6 +133193,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -125538,6 +133368,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -125597,6 +133430,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125733,6 +133569,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -125792,6 +133631,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -125967,6 +133809,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -126026,6 +133871,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126197,6 +134045,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -126256,6 +134107,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -126344,6 +134198,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -126411,6 +134267,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -126525,6 +134383,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -126584,6 +134445,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126678,6 +134542,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -126745,6 +134611,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -126849,6 +134717,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -126908,6 +134779,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -126996,6 +134870,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -127063,6 +134939,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -127122,6 +135000,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -127181,6 +135062,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127275,6 +135159,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -127342,6 +135228,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -127385,6 +135273,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -127444,6 +135335,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -127532,6 +135426,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -127599,6 +135495,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -127658,6 +135556,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -127717,6 +135618,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127811,6 +135715,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -127878,6 +135784,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -127921,6 +135829,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -127980,6 +135891,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -128068,6 +135982,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -128135,6 +136051,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128194,6 +136112,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -128253,6 +136174,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128347,6 +136271,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -128414,6 +136340,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -128457,6 +136385,9 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
     payslips?: PayslipCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
     candidates?: CandidateCreateNestedManyWithoutCompanyInput
@@ -128516,6 +136447,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
     leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
     jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
     candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
@@ -128604,6 +136538,8 @@ export namespace Prisma {
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
     assets?: AssetCreateNestedManyWithoutEmployeeInput
@@ -128671,6 +136607,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
     expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128730,6 +136668,9 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUpdateManyWithoutCompanyNestedInput
@@ -128789,6 +136730,9 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
     leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
     jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
     candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128883,6 +136827,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -128950,6 +136896,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -129125,6 +137073,55 @@ export namespace Prisma {
     year?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type LeaveAccrualLogCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type BulkLeaveUploadCreateManyCompanyInput = {
+    id?: string
+    token: string
+    fileName: string
+    uploadedBy: string
+    status?: string
+    mode?: string
+    asOfDate: Date | string
+    rowsJson: string
+    totalRows?: number
+    matchedCount?: number
+    unmatchedCount?: number
+    warningCount?: number
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
   }
 
   export type PayslipCreateManyCompanyInput = {
@@ -129988,6 +137985,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -130055,6 +138054,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -130312,6 +138313,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employee?: EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
+    adjustments?: LeaveAdjustmentUpdateManyWithoutLeaveBalanceNestedInput
   }
 
   export type LeaveBalanceUncheckedUpdateWithoutCompanyInput = {
@@ -130327,6 +138329,7 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    adjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutLeaveBalanceNestedInput
   }
 
   export type LeaveBalanceUncheckedUpdateManyWithoutCompanyInput = {
@@ -130342,6 +138345,155 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveAccrualLogsNestedInput
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    leaveBalance?: LeaveBalanceUpdateOneRequiredWithoutAdjustmentsNestedInput
+    bulkUpload?: BulkLeaveUploadUpdateOneWithoutAdjustmentsNestedInput
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkLeaveUploadUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    adjustments?: LeaveAdjustmentUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkLeaveUploadUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    adjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkLeaveUploadUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    uploadedBy?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    rowsJson?: StringFieldUpdateOperationsInput | string
+    totalRows?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    unmatchedCount?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PayslipUpdateWithoutCompanyInput = {
@@ -132828,6 +140980,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -132895,6 +141049,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -133057,6 +141213,37 @@ export namespace Prisma {
     year?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type LeaveAccrualLogCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    periodKey: string
+    days?: number
+    source?: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
   }
 
   export type PayslipCreateManyEmployeeInput = {
@@ -133541,6 +141728,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutLeaveBalancesNestedInput
+    adjustments?: LeaveAdjustmentUpdateManyWithoutLeaveBalanceNestedInput
   }
 
   export type LeaveBalanceUncheckedUpdateWithoutEmployeeInput = {
@@ -133556,6 +141744,7 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    adjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutLeaveBalanceNestedInput
   }
 
   export type LeaveBalanceUncheckedUpdateManyWithoutEmployeeInput = {
@@ -133571,6 +141760,99 @@ export namespace Prisma {
     year?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveAccrualLogsNestedInput
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    days?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    leaveBalance?: LeaveBalanceUpdateOneRequiredWithoutAdjustmentsNestedInput
+    bulkUpload?: BulkLeaveUploadUpdateOneWithoutAdjustmentsNestedInput
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PayslipUpdateWithoutEmployeeInput = {
@@ -134583,6 +142865,182 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type LeaveAdjustmentCreateManyLeaveBalanceInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    bulkUploadId?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentUpdateWithoutLeaveBalanceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    bulkUpload?: BulkLeaveUploadUpdateOneWithoutAdjustmentsNestedInput
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateWithoutLeaveBalanceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutLeaveBalanceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentCreateManyBulkUploadInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    leaveBalanceId: string
+    type: string
+    mode: string
+    beforeAllocated: number
+    beforeUsed: number
+    beforePending: number
+    beforeRemaining: number
+    afterAllocated: number
+    afterUsed: number
+    afterPending: number
+    afterRemaining: number
+    delta?: number
+    reason: string
+    asOfDate: Date | string
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type LeaveAdjustmentUpdateWithoutBulkUploadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutLeaveAdjustmentsNestedInput
+    leaveBalance?: LeaveBalanceUpdateOneRequiredWithoutAdjustmentsNestedInput
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateWithoutBulkUploadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeaveAdjustmentUncheckedUpdateManyWithoutBulkUploadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    leaveBalanceId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    beforeAllocated?: FloatFieldUpdateOperationsInput | number
+    beforeUsed?: FloatFieldUpdateOperationsInput | number
+    beforePending?: FloatFieldUpdateOperationsInput | number
+    beforeRemaining?: FloatFieldUpdateOperationsInput | number
+    afterAllocated?: FloatFieldUpdateOperationsInput | number
+    afterUsed?: FloatFieldUpdateOperationsInput | number
+    afterPending?: FloatFieldUpdateOperationsInput | number
+    afterRemaining?: FloatFieldUpdateOperationsInput | number
+    delta?: FloatFieldUpdateOperationsInput | number
+    reason?: StringFieldUpdateOperationsInput | string
+    asOfDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type LoanRepaymentCreateManyPayslipInput = {
     id?: string
     loanId: string
@@ -135591,6 +144049,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -135658,6 +144118,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -135850,6 +144312,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -135917,6 +144381,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -136064,6 +144530,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -136131,6 +144599,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -136278,6 +144748,8 @@ export namespace Prisma {
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
@@ -136345,6 +144817,8 @@ export namespace Prisma {
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
     expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -136719,6 +145193,14 @@ export namespace Prisma {
      */
     export type EmployeeCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = EmployeeCountOutputTypeDefaultArgs<ExtArgs>
     /**
+     * @deprecated Use LeaveBalanceCountOutputTypeDefaultArgs instead
+     */
+    export type LeaveBalanceCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = LeaveBalanceCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use BulkLeaveUploadCountOutputTypeDefaultArgs instead
+     */
+    export type BulkLeaveUploadCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BulkLeaveUploadCountOutputTypeDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use PayslipCountOutputTypeDefaultArgs instead
      */
     export type PayslipCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PayslipCountOutputTypeDefaultArgs<ExtArgs>
@@ -136814,6 +145296,18 @@ export namespace Prisma {
      * @deprecated Use LeaveRequestDefaultArgs instead
      */
     export type LeaveRequestArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = LeaveRequestDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use LeaveAccrualLogDefaultArgs instead
+     */
+    export type LeaveAccrualLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = LeaveAccrualLogDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use BulkLeaveUploadDefaultArgs instead
+     */
+    export type BulkLeaveUploadArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BulkLeaveUploadDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use LeaveAdjustmentDefaultArgs instead
+     */
+    export type LeaveAdjustmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = LeaveAdjustmentDefaultArgs<ExtArgs>
     /**
      * @deprecated Use PayslipDefaultArgs instead
      */

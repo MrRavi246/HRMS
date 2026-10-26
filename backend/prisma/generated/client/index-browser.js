@@ -296,6 +296,58 @@ exports.Prisma.LeaveRequestScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.LeaveAccrualLogScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  periodKey: 'periodKey',
+  days: 'days',
+  source: 'source',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.BulkLeaveUploadScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  token: 'token',
+  fileName: 'fileName',
+  uploadedBy: 'uploadedBy',
+  status: 'status',
+  mode: 'mode',
+  asOfDate: 'asOfDate',
+  rowsJson: 'rowsJson',
+  totalRows: 'totalRows',
+  matchedCount: 'matchedCount',
+  unmatchedCount: 'unmatchedCount',
+  warningCount: 'warningCount',
+  expiresAt: 'expiresAt',
+  appliedAt: 'appliedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.LeaveAdjustmentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  leaveBalanceId: 'leaveBalanceId',
+  type: 'type',
+  mode: 'mode',
+  beforeAllocated: 'beforeAllocated',
+  beforeUsed: 'beforeUsed',
+  beforePending: 'beforePending',
+  beforeRemaining: 'beforeRemaining',
+  afterAllocated: 'afterAllocated',
+  afterUsed: 'afterUsed',
+  afterPending: 'afterPending',
+  afterRemaining: 'afterRemaining',
+  delta: 'delta',
+  reason: 'reason',
+  asOfDate: 'asOfDate',
+  bulkUploadId: 'bulkUploadId',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.PayslipScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
@@ -1240,6 +1292,9 @@ exports.Prisma.ModelName = {
   AttendancePermission: 'AttendancePermission',
   LeaveBalance: 'LeaveBalance',
   LeaveRequest: 'LeaveRequest',
+  LeaveAccrualLog: 'LeaveAccrualLog',
+  BulkLeaveUpload: 'BulkLeaveUpload',
+  LeaveAdjustment: 'LeaveAdjustment',
   Payslip: 'Payslip',
   SalaryStructure: 'SalaryStructure',
   SalaryRevision: 'SalaryRevision',
