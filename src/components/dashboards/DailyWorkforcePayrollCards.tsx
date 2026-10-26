@@ -62,7 +62,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
           {Array.from({ length: hideTotalEmployees ? 5 : 6 }).map((_, i) => (
             <div
               key={i}
-              className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs animate-pulse min-h-[140px] flex flex-col justify-between"
+              className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs animate-pulse min-h-[140px] flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
                 <div className="w-9 h-9 rounded-2xl bg-slate-200 dark:bg-slate-700/50" />
@@ -194,7 +194,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         {!hideTotalEmployees && (
           <div
             onClick={() => handleCardClick('total')}
-            className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+            className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
             title="Click to view full workforce list"
           >
             <div className="flex items-center justify-between mb-2">
@@ -229,7 +229,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         {/* 2. PRESENT EMPLOYEES */}
         <div
           onClick={() => handleCardClick('present')}
-          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
           title="Click to view present employees"
         >
           <div className="flex items-center justify-between mb-2">
@@ -263,7 +263,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         {/* 3. LATE EMPLOYEES */}
         <div
           onClick={() => handleCardClick('late')}
-          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
           title="Click to view today's late employees"
         >
           <div className="flex items-center justify-between mb-2">
@@ -297,7 +297,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         {/* 4. ON LEAVE EMPLOYEES */}
         <div
           onClick={() => handleCardClick('on_leave')}
-          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
           title="Click to view today's on-leave employees"
         >
           <div className="flex items-center justify-between mb-2">
@@ -331,7 +331,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         {/* 5. ABSENT EMPLOYEES */}
         <div
           onClick={() => handleCardClick('absent')}
-          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
           title="Click to view today's absent employees"
         >
           <div className="flex items-center justify-between mb-2">
@@ -365,7 +365,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         {/* 6. THAT DAY OF PAYROLL (WORKING SALARY ACCRUAL) */}
         <div
           onClick={() => handleCardClick('payroll')}
-          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
           title="Click to open Payroll management"
         >
           <div className="flex items-center justify-between mb-2">

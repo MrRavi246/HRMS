@@ -1083,30 +1083,30 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* 3 Top Financial Highlight Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               {/* 1. Monthly CTC */}
-              <div className="p-4.5 rounded-xl bg-slate-900 text-white dark:bg-zinc-800/90 border border-slate-800 shadow-sm flex flex-col justify-between">
+              <div className="p-5 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-200/80 dark:border-indigo-800/60 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-slate-300">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Monthly CTC</span>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-white/10 text-emerald-400">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">TOTAL MONTHLY CTC</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
                       Gross + ER PF
                     </span>
                   </div>
-                  <p className="text-2xl sm:text-3xl font-black mt-2 tabular-nums tracking-tight">
+                  <p className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2 tabular-nums tracking-tight">
                     ₹{financeData.ctc.toLocaleString('en-IN')}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-white/10 mt-3 flex items-center justify-between text-xs text-slate-300">
+                <div className="pt-3 border-t border-indigo-200/60 dark:border-indigo-800/40 mt-3 flex items-center justify-between text-xs text-indigo-900 dark:text-indigo-300 font-medium">
                   <span>Annualized Run</span>
-                  <span className="font-bold text-white">₹{((financeData.ctc * 12) / 10000000).toFixed(2)} Cr</span>
+                  <span className="font-bold text-slate-900 dark:text-white">₹{((financeData.ctc * 12) / 10000000).toFixed(2)} Cr</span>
                 </div>
               </div>
 
               {/* 2. Total Deductions */}
-              <div className="p-4.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/60 shadow-xs flex flex-col justify-between">
+              <div className="p-5 rounded-xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/60 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-amber-800 dark:text-amber-300">
-                    <span className="text-[11px] font-bold uppercase tracking-wider">Total Deductions</span>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-amber-900 dark:text-amber-300">TOTAL DEDUCTIONS</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">
                       Statutory & Funds
                     </span>
                   </div>
@@ -1114,20 +1114,20 @@ export const SuperAdminDashboard: React.FC = () => {
                     ₹{financeData.totalDeductions.toLocaleString('en-IN')}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-amber-200/60 dark:border-amber-800/40 mt-3 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300 font-medium">
+                <div className="pt-3 border-t border-amber-200/60 dark:border-amber-800/40 mt-3 flex items-center justify-between text-xs text-amber-900 dark:text-amber-300 font-medium">
                   <span>Deduction Rate</span>
-                  <span className="font-bold tabular-nums">
+                  <span className="font-bold text-slate-900 dark:text-white tabular-nums">
                     {financeData.gross > 0 ? ((financeData.totalDeductions / financeData.gross) * 100).toFixed(1) : 0}% of Gross
                   </span>
                 </div>
               </div>
 
               {/* 3. Net Take-Home */}
-              <div className="p-4.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs flex flex-col justify-between">
+              <div className="p-5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-300">
-                    <span className="text-[11px] font-bold uppercase tracking-wider">Net Take-Home Pay</span>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">NET TAKE-HOME PAY</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
                       Disbursed
                     </span>
                   </div>
@@ -1135,9 +1135,9 @@ export const SuperAdminDashboard: React.FC = () => {
                     ₹{financeData.net.toLocaleString('en-IN')}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-emerald-200/60 dark:border-emerald-800/40 mt-3 flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+                <div className="pt-3 border-t border-emerald-200/60 dark:border-emerald-800/40 mt-3 flex items-center justify-between text-xs text-emerald-900 dark:text-emerald-300 font-medium">
                   <span>Take-Home Ratio</span>
-                  <span className="font-bold tabular-nums">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {financeData.gross > 0 ? ((financeData.net / financeData.gross) * 100).toFixed(1) : 0}% of Gross
                   </span>
                 </div>
@@ -1153,8 +1153,8 @@ export const SuperAdminDashboard: React.FC = () => {
                     Itemized Workforce Deduction Audit Table
                   </h3>
                 </div>
-                <span className="text-xs text-slate-500 font-medium">
-                  Active Headcount: <strong className="text-slate-900 dark:text-white font-mono">{financeData.headcount}</strong> personnel
+                <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                  Active Headcount: <strong className="text-slate-900 dark:text-white font-semibold">{financeData.headcount}</strong> personnel
                 </span>
               </div>
 
@@ -1165,9 +1165,9 @@ export const SuperAdminDashboard: React.FC = () => {
                       <th className="py-3 px-3.5">Deduction Component</th>
                       <th className="py-3 px-3">Classification</th>
                       <th className="py-3 px-3">Statutory Benchmark & Policy</th>
-                      <th className="py-3 px-3.5 text-right font-mono">Monthly Amount</th>
-                      <th className="py-3 px-3 text-right">% of CTC</th>
-                      <th className="py-3 px-3 text-center">Audit Status</th>
+                      <th className="py-3 px-3.5 text-right font-semibold">Monthly Amount</th>
+                      <th className="py-3 px-3 text-right font-semibold">% of CTC</th>
+                      <th className="py-3 px-3 text-center font-semibold">Audit Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
@@ -1181,17 +1181,17 @@ export const SuperAdminDashboard: React.FC = () => {
                         <p className="text-[11px] text-slate-400 mt-0.5">EPF (3.67%) + EPS (8.33%) statutory company contribution</p>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800">
+                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800">
                           Employer Statutory
                         </span>
                       </td>
                       <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
                         12% of Basic Salary (Statutory Mandate)
                       </td>
-                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                      <td className="py-3 px-3.5 text-right font-bold text-slate-900 dark:text-white tabular-nums text-sm tracking-tight">
                         ₹{financeData.employerPf.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                      <td className="py-3 px-3 text-right font-medium text-slate-600 dark:text-zinc-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.employerPf / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -1212,17 +1212,17 @@ export const SuperAdminDashboard: React.FC = () => {
                         <p className="text-[11px] text-slate-400 mt-0.5">Deducted from gross salary for employee PF account</p>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800">
+                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800">
                           Employee Statutory
                         </span>
                       </td>
                       <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
                         12% of Basic Salary (Withheld & Remitted)
                       </td>
-                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                      <td className="py-3 px-3.5 text-right font-bold text-slate-900 dark:text-white tabular-nums text-sm tracking-tight">
                         ₹{financeData.employeePf.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                      <td className="py-3 px-3 text-right font-medium text-slate-600 dark:text-zinc-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.employeePf / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -1243,17 +1243,17 @@ export const SuperAdminDashboard: React.FC = () => {
                         <p className="text-[11px] text-slate-400 mt-0.5">Monthly allocation / deduction for annual festive payout</p>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800">
+                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800">
                           Festive Savings Fund
                         </span>
                       </td>
                       <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
                         8.33% Basic Accrual / Configured Monthly Cut
                       </td>
-                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                      <td className="py-3 px-3.5 text-right font-bold text-slate-900 dark:text-white tabular-nums text-sm tracking-tight">
                         ₹{financeData.diwaliBonus.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                      <td className="py-3 px-3 text-right font-medium text-slate-600 dark:text-zinc-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.diwaliBonus / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -1274,17 +1274,17 @@ export const SuperAdminDashboard: React.FC = () => {
                         <p className="text-[11px] text-slate-400 mt-0.5">State tax deduction under Indian state tax slabs</p>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800">
+                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800">
                           State Statutory
                         </span>
                       </td>
                       <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
                         ₹200 / Month Standard Statutory Slab
                       </td>
-                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                      <td className="py-3 px-3.5 text-right font-bold text-slate-900 dark:text-white tabular-nums text-sm tracking-tight">
                         ₹{financeData.pt.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                      <td className="py-3 px-3 text-right font-medium text-slate-600 dark:text-zinc-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.pt / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -1305,17 +1305,17 @@ export const SuperAdminDashboard: React.FC = () => {
                         <p className="text-[11px] text-slate-400 mt-0.5">TDS income tax withholding, active loan EMIs, and unapproved absence LOP</p>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700">
+                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700">
                           Tax, Loans & Recoveries
                         </span>
                       </td>
                       <td className="py-3 px-3 text-slate-600 dark:text-zinc-400">
                         Income Tax Act TDS + Active Loan EMIs + Unapproved Absences
                       </td>
-                      <td className="py-3 px-3.5 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums text-sm">
+                      <td className="py-3 px-3.5 text-right font-bold text-slate-900 dark:text-white tabular-nums text-sm tracking-tight">
                         ₹{financeData.otherDeductions.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-400 tabular-nums">
+                      <td className="py-3 px-3 text-right font-medium text-slate-600 dark:text-zinc-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.otherDeductions / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -1327,34 +1327,36 @@ export const SuperAdminDashboard: React.FC = () => {
                     </tr>
 
                     {/* Summary Row 1: TOTAL DEDUCTIONS */}
-                    <tr className="bg-amber-50/40 dark:bg-amber-950/20 font-bold border-t-2 border-slate-200 dark:border-zinc-700">
-                      <td className="py-3.5 px-3.5 text-slate-900 dark:text-white text-sm" colSpan={3}>
+                    <tr className="bg-amber-50/50 dark:bg-amber-950/20 font-bold border-t-2 border-slate-200 dark:border-zinc-700">
+                      <td className="py-3.5 px-3.5 text-slate-900 dark:text-white text-xs font-bold uppercase tracking-wider" colSpan={3}>
                         TOTAL DEDUCTIONS FROM PAYROLL
                       </td>
-                      <td className="py-3.5 px-3.5 text-right font-mono font-black text-amber-700 dark:text-amber-400 tabular-nums text-base">
+                      <td className="py-3.5 px-3.5 text-right font-bold text-amber-700 dark:text-amber-400 tabular-nums text-base tracking-tight">
                         ₹{financeData.totalDeductions.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3.5 px-3 text-right font-mono text-amber-700 dark:text-amber-400 font-bold tabular-nums">
+                      <td className="py-3.5 px-3 text-right font-bold text-amber-700 dark:text-amber-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.totalDeductions / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
-                      <td className="py-3.5 px-3 text-center text-[11px] font-bold text-amber-700 dark:text-amber-400">
-                        Verified
+                      <td className="py-3.5 px-3 text-center">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+                          Verified
+                        </span>
                       </td>
                     </tr>
 
                     {/* Summary Row 2: NET TAKE-HOME PAY */}
-                    <tr className="bg-emerald-50 dark:bg-emerald-950/40 font-bold border-t border-emerald-200 dark:border-emerald-800">
-                      <td className="py-3.5 px-3.5 text-emerald-900 dark:text-emerald-300 text-sm" colSpan={3}>
+                    <tr className="bg-emerald-50/70 dark:bg-emerald-950/30 font-bold border-t border-emerald-200/80 dark:border-emerald-800/60">
+                      <td className="py-3.5 px-3.5 text-emerald-950 dark:text-emerald-200 text-xs font-bold uppercase tracking-wider" colSpan={3}>
                         NET TAKE-HOME SALARY (DISBURSED TO WORKFORCE)
                       </td>
-                      <td className="py-3.5 px-3.5 text-right font-mono font-black text-emerald-700 dark:text-emerald-400 tabular-nums text-lg">
+                      <td className="py-3.5 px-3.5 text-right font-black text-emerald-700 dark:text-emerald-400 tabular-nums text-base sm:text-lg tracking-tight">
                         ₹{financeData.net.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3.5 px-3 text-right font-mono text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
+                      <td className="py-3.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                         {financeData.ctc > 0 ? ((financeData.net / financeData.ctc) * 100).toFixed(1) : 0}%
                       </td>
                       <td className="py-3.5 px-3 text-center">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
                           100% Payout
                         </span>
                       </td>
