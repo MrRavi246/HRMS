@@ -123,6 +123,24 @@ app.use((req, res, next) => {
 // API Routes
 app.use('/api/v1', apiRoutes);
 
+// Public CMK Card Logo endpoint
+app.get(['/cmk-card-logo.png', '/api/v1/cmk-card-logo.png'], (_req, res) => {
+  const candidatePaths = [
+    path.resolve(__dirname, '../../uploads/CMK LOGO (1).png'),
+    path.resolve(__dirname, '../uploads/cmk-card-logo.png'),
+    path.resolve(process.cwd(), 'uploads/cmk-card-logo.png'),
+    path.resolve(process.cwd(), 'cmk-card-logo.png'),
+    path.resolve(process.cwd(), '../uploads/CMK LOGO (1).png'),
+  ];
+  const target = candidatePaths.find((p) => fs.existsSync(p));
+  if (target) {
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.sendFile(target);
+  }
+  return res.status(404).send('Logo not found');
+});
+
 // Block direct static access to private storage (e.g. /uploads/private/resumes)
 app.use('/uploads/private', (_req, res) => {
   res.status(403).json({ success: false, message: 'Access denied: private files cannot be accessed directly' });
