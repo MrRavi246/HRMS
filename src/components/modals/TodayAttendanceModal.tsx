@@ -42,6 +42,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
   const [activeTab, setActiveTab] = useState<AttendanceTabType>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState<string>('all');
+  const [absentSubFilter, setAbsentSubFilter] = useState<'all' | 'remaining' | 'absent'>('all');
 
   React.useEffect(() => {
     if (isOpen && initialTab) {
@@ -59,21 +60,40 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
     return Array.from(set).sort();
   }, [metrics.breakdown]);
 
+  const absentCounts = useMemo(() => {
+    const list = metrics.absentList || [];
+    const remaining = list.filter((i) => i.status === 'not_punched' || i.subStatus === 'remaining_punch').length;
+    const absent = list.filter((i) => i.status === 'absent' || i.subStatus === 'absent').length;
+    return {
+      total: list.length,
+      remaining: metrics.remainingPunchEmployees ?? remaining,
+      absent: metrics.absentEmployees ?? absent,
+    };
+  }, [metrics.absentList, metrics.remainingPunchEmployees, metrics.absentEmployees]);
+
   const rawList: DailyEmployeeStatusItem[] = useMemo(() => {
     switch (activeTab) {
       case 'late':
         return metrics.lateList || [];
       case 'on_leave':
         return metrics.onLeaveList || [];
-      case 'absent':
-        return metrics.absentList || [];
+      case 'absent': {
+        const fullAbsentList = metrics.absentList || [];
+        if (absentSubFilter === 'remaining') {
+          return fullAbsentList.filter((i) => i.status === 'not_punched' || i.subStatus === 'remaining_punch');
+        }
+        if (absentSubFilter === 'absent') {
+          return fullAbsentList.filter((i) => i.status === 'absent' || i.subStatus === 'absent');
+        }
+        return fullAbsentList;
+      }
       case 'present':
         return metrics.presentList || [];
       case 'total':
       default:
         return metrics.breakdown || [];
     }
-  }, [activeTab, metrics]);
+  }, [activeTab, metrics, absentSubFilter]);
 
   const filteredList = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -125,8 +145,8 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
       `"${item.employee.designation || ''}"`,
       `"${item.employee.branch || ''}"`,
       `"${item.employee.phone || ''}"`,
-      `"${item.status.toUpperCase()}"`,
-      `"${item.punchIn || '-'}"`,
+      `"${item.status === 'not_punched' ? 'REMAINING PUNCH (NOT PUNCHED YET)' : item.status.toUpperCase()}"`,
+      `"${item.punchIn || (item.status === 'not_punched' ? 'Pending In-Punch' : '-')}"`,
       `"${item.lateMinutes ? `${item.lateMinutes} mins late` : '-'}"`,
       `"${item.leaveType ? `${item.leaveType} (${item.leaveReason || ''})` : '-'}"`,
       `"₹${item.dailyWage}"`,
@@ -149,7 +169,12 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
   const tabsConfig = [
     { id: 'late' as AttendanceTabType, label: 'Late Arrivals', icon: Clock, count: metrics.lateEmployees },
     { id: 'on_leave' as AttendanceTabType, label: 'On Leave Today', icon: Palmtree, count: metrics.onLeaveEmployees },
-    { id: 'absent' as AttendanceTabType, label: 'Absent Today', icon: UserX, count: metrics.absentEmployees },
+    {
+      id: 'absent' as AttendanceTabType,
+      label: 'Absent / Remaining Punch',
+      icon: UserX,
+      count: metrics.absentAndRemainingCount ?? metrics.absentEmployees,
+    },
     { id: 'present' as AttendanceTabType, label: 'Present On-Time', icon: UserCheck, count: metrics.presentEmployees },
     { id: 'total' as AttendanceTabType, label: 'All Staff', icon: Users, count: metrics.totalEmployees },
   ];
@@ -216,6 +241,8 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
           <span>•</span>
           <span>Absent: <strong className="text-red-700">{metrics.absentEmployees}</strong></span>
           <span>•</span>
+          <span>Remaining: <strong className="text-amber-700">{metrics.remainingPunchEmployees ?? absentCounts.remaining}</strong></span>
+          <span>•</span>
           <span>Present: <strong className="text-emerald-700">{metrics.presentEmployees}</strong></span>
           <span>•</span>
           <span>Total: <strong className="text-[#18191E] dark:text-white">{metrics.totalEmployees}</strong></span>
@@ -271,6 +298,74 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
           </div>
         </div>
 
+        {/* Absent & Remaining Punch Sub-Category Filter & Summary Banner */}
+        {activeTab === 'absent' && (
+          <div className="p-3 bg-gradient-to-r from-rose-50/70 via-amber-50/50 to-slate-50 dark:from-rose-950/20 dark:via-amber-950/10 dark:to-zinc-900 rounded-[10px] border border-rose-200/60 dark:border-rose-900/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                Filter Roster:
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setAbsentSubFilter('all')}
+                  className={cn(
+                    'h-7 px-2.5 rounded-[6px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border',
+                    absentSubFilter === 'all'
+                      ? 'bg-[#18191E] text-white border-[#18191E] shadow-2xs'
+                      : 'bg-white dark:bg-[#16171B] text-[#4F525B] dark:text-zinc-300 hover:bg-[#FAF9F5] border-[#E5E3DC] dark:border-[#282A33]'
+                  )}
+                >
+                  <span>All Unmarked</span>
+                  <span className={cn('px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold', absentSubFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300')}>
+                    {absentCounts.total}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAbsentSubFilter('remaining')}
+                  className={cn(
+                    'h-7 px-2.5 rounded-[6px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border',
+                    absentSubFilter === 'remaining'
+                      ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                      : 'bg-white dark:bg-[#16171B] text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 border-amber-200 dark:border-amber-900/50'
+                  )}
+                >
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span>Remaining Punch</span>
+                  <span className={cn('px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold', absentSubFilter === 'remaining' ? 'bg-white/20 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300')}>
+                    {absentCounts.remaining}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAbsentSubFilter('absent')}
+                  className={cn(
+                    'h-7 px-2.5 rounded-[6px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer border',
+                    absentSubFilter === 'absent'
+                      ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                      : 'bg-white dark:bg-[#16171B] text-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900/50'
+                  )}
+                >
+                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  <span>Marked Absent</span>
+                  <span className={cn('px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold', absentSubFilter === 'absent' ? 'bg-white/20 text-white' : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300')}>
+                    {absentCounts.absent}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
+              <span>Remaining: <strong className="text-amber-700 dark:text-amber-400">{absentCounts.remaining}</strong> unpunched</span>
+              <span className="mx-1.5">•</span>
+              <span>Absent: <strong className="text-rose-700 dark:text-rose-400">{absentCounts.absent}</strong> LOP</span>
+            </div>
+          </div>
+        )}
+
         {/* Roster Cards List */}
         <div className="space-y-2.5">
           {filteredList.length > 0 ? (
@@ -278,7 +373,8 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
               const emp = item.employee;
               const isLate = item.status === 'late';
               const isOnLeave = item.status === 'on_leave';
-              const isAbsent = item.status === 'absent';
+              const isAbsent = item.status === 'absent' || item.subStatus === 'absent';
+              const isNotPunched = item.status === 'not_punched' || item.subStatus === 'remaining_punch';
               const isPresent = item.status === 'present';
 
               return (
@@ -303,9 +399,11 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                             ? 'bg-sky-500'
                             : isAbsent
                             ? 'bg-red-500'
+                            : isNotPunched
+                            ? 'bg-amber-500'
                             : 'bg-emerald-500'
                         )}
-                        title={item.status}
+                        title={isNotPunched ? 'Remaining Punch (Not Punched Yet)' : isAbsent ? 'Marked Absent (LOP)' : item.status}
                       />
                     </div>
 
@@ -365,15 +463,43 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                       </div>
                     )}
 
+                    {isNotPunched && (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-[#6E7079] font-medium">Status:</span>
+                          <span className="font-bold text-amber-700 dark:text-amber-400 text-xs flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            Remaining Punch
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-[#8A8C94]">Punch In:</span>
+                          <span className="font-mono text-amber-600 dark:text-amber-400 font-semibold">
+                            Pending
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[#8A8C94] truncate max-w-[190px]">
+                          {item.shiftName || 'General Shift (09:30 AM – 06:30 PM)'}
+                        </p>
+                      </div>
+                    )}
+
                     {isAbsent && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-[#6E7079] font-medium">Status:</span>
-                          <span className="font-bold text-red-700 dark:text-red-400 text-xs">
-                            Absent / Unpunched
+                          <span className="font-bold text-red-700 dark:text-red-400 text-xs flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                            Marked Absent
                           </span>
                         </div>
-                        <p className="text-[10px] text-[#8A8C94]">No punch registered today</p>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-[#8A8C94]">LOP Deduction:</span>
+                          <span className="font-mono text-red-700 dark:text-red-400 font-bold">
+                            ₹{item.dailyWage}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[#8A8C94]">No check-in log recorded today</p>
                       </div>
                     )}
 

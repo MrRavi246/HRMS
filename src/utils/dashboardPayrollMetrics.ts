@@ -5,6 +5,9 @@ import { getISTDateString } from './istDate';
 export interface DailyEmployeeStatusItem {
   employee: BackendEmployee;
   status: 'present' | 'late' | 'half_day' | 'on_leave' | 'absent' | 'weekly_off' | 'holiday' | 'not_punched';
+  subStatus?: 'absent' | 'remaining_punch' | 'yet_to_start' | 'past_shift_start';
+  shiftName?: string;
+  shiftTimes?: string;
   punchIn?: string | null;
   punchOut?: string | null;
   lateMinutes?: number;
@@ -24,6 +27,8 @@ export interface DailyWorkforcePayrollMetrics {
   lateEmployees: number;
   halfDayEmployees?: number;
   absentEmployees: number;
+  remainingPunchEmployees?: number;
+  absentAndRemainingCount?: number;
   onLeaveEmployees: number;
   outdoorDutyEmployees?: number;
   weeklyOffEmployees?: number;
@@ -49,6 +54,8 @@ export interface DailyWorkforcePayrollMetrics {
   lateList: DailyEmployeeStatusItem[];
   onLeaveList: DailyEmployeeStatusItem[];
   absentList: DailyEmployeeStatusItem[];
+  markedAbsentList?: DailyEmployeeStatusItem[];
+  remainingPunchList?: DailyEmployeeStatusItem[];
   presentList: DailyEmployeeStatusItem[];
   weeklyOffList?: DailyEmployeeStatusItem[];
   holidayList?: DailyEmployeeStatusItem[];
@@ -196,6 +203,9 @@ export function calculateDailyWorkforceMetrics(
         leaveEndDate = leave.endDate || todayStr;
         location = 'Approved Leave';
       }
+    } else if (log && (log.status === 'absent' || (log.status as any) === 'ABSENT')) {
+      status = 'absent';
+      location = 'Marked Absent';
     } else if (log && (log.status === 'weekly_off' || log.status === 'holiday' || log.status === 'on_leave')) {
       // Scheduled off / holiday from DB row
       status = log.status as any;
@@ -207,12 +217,16 @@ export function calculateDailyWorkforceMetrics(
     } else {
       // Real unpunched employee on a working day
       status = 'not_punched';
-      location = 'Not Punched Yet';
+      location = 'Remaining Punch (Not Punched Yet)';
     }
 
+    const assignedShift = ext.shift || (emp as any).shift || 'General Shift (09:30 AM – 06:30 PM)';
     const item: DailyEmployeeStatusItem = {
       employee: emp,
       status,
+      subStatus: status === 'absent' ? 'absent' : status === 'not_punched' ? 'remaining_punch' : undefined,
+      shiftName: assignedShift,
+      shiftTimes: assignedShift.includes('(') ? assignedShift.split('(')[1]?.replace(')', '') : undefined,
       punchIn,
       punchOut,
       lateMinutes,
@@ -259,7 +273,16 @@ export function calculateDailyWorkforceMetrics(
   const finalOutdoorDuty = backendStats?.outdoorDuty ?? backendStats?.outdoorDutyCount ?? 0;
   const finalWeeklyOff = backendStats?.weeklyOff ?? backendStats?.weeklyOffCount ?? (isSunday ? finalTotal - finalPresent : weeklyOffList.length);
   const finalHoliday = backendStats?.holiday ?? backendStats?.holidayCount ?? holidayList.length;
-  const finalAbsent = backendStats?.absentCount ?? backendStats?.absentEmployees ?? (backendStats?.notPunched ? backendStats.notPunched.pastShiftStart : absentList.length);
+  const finalAbsent = backendStats?.absentCount ?? backendStats?.absentEmployees ?? absentList.length;
+  const finalRemainingPunchCount = backendStats?.notPunched
+    ? (backendStats.notPunched.yetToStart + backendStats.notPunched.pastShiftStart)
+    : notPunchedList.length;
+
+  const combinedAbsentAndRemainingList = [...absentList, ...notPunchedList];
+  const finalAbsentAndRemainingCount = Math.max(
+    combinedAbsentAndRemainingList.length,
+    finalAbsent + finalRemainingPunchCount
+  );
   const finalWorkingCount = backendStats?.workingEmployeesCount ?? (finalPresent + finalLate + finalHalfDay);
 
   const finalWorkingPayroll = backendStats?.dailyWorkingPayroll ?? calculatedDailyWorkingPayroll;
@@ -274,6 +297,8 @@ export function calculateDailyWorkforceMetrics(
     lateEmployees: finalLate,
     halfDayEmployees: finalHalfDay,
     absentEmployees: finalAbsent,
+    remainingPunchEmployees: finalRemainingPunchCount,
+    absentAndRemainingCount: finalAbsentAndRemainingCount,
     onLeaveEmployees: finalOnLeave,
     outdoorDutyEmployees: finalOutdoorDuty,
     weeklyOffEmployees: finalWeeklyOff,
@@ -295,7 +320,9 @@ export function calculateDailyWorkforceMetrics(
     breakdown,
     lateList,
     onLeaveList,
-    absentList,
+    absentList: combinedAbsentAndRemainingList,
+    markedAbsentList: absentList,
+    remainingPunchList: notPunchedList,
     presentList,
     weeklyOffList,
     holidayList,

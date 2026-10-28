@@ -684,26 +684,29 @@ export const SuperAdminDashboard: React.FC = () => {
               <div
                 onClick={() => setAttendanceModalTab('absent')}
                 className="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer group"
+                title="Click to inspect absent & remaining punch staff"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-rose-800 dark:text-rose-300">ABSENT / UNPUNCHED</span>
+                  <span className="text-xs font-bold text-rose-800 dark:text-rose-300">ABSENT / REMAINING PUNCH</span>
                   <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-105 transition-transform">
                     <UserX className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="mt-2">
                   <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
-                    {absentEmployeesCount}
+                    {dailyWorkforceMetrics.absentAndRemainingCount ?? absentEmployeesCount}
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
-                    unpunched
+                    unmarked staff
                   </span>
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px]">
                   <span className="font-bold text-rose-600 dark:text-rose-400">
-                    {((absentEmployeesCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}% Absent
+                    {absentEmployeesCount} Absent • {dailyWorkforceMetrics.remainingPunchEmployees ?? 0} Remaining
                   </span>
-                  <span className="text-slate-400">No Check-in Log</span>
+                  <span className="text-slate-400">
+                    {(((dailyWorkforceMetrics.absentAndRemainingCount ?? absentEmployeesCount) / (totalEmployeesCount || 1)) * 100).toFixed(1)}%
+                  </span>
                 </div>
               </div>
 

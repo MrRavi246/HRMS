@@ -188,25 +188,25 @@ export const WorkforceOverview: React.FC<WorkforceOverviewProps> = React.memo(({
               </div>
             </div>
 
-            {/* Col 4: Absent */}
+            {/* Col 4: Absent & Remaining Punch */}
             <div
               onClick={() => handleCardClick('absent')}
               className="p-4 sm:p-5 flex flex-col justify-between hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 cursor-pointer transition-colors group"
-              title="Click to inspect absent / unpunched staff"
+              title="Click to inspect absent & remaining punch staff"
             >
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-[2px] bg-rose-600 shrink-0" />
                 <span className="text-xs font-medium text-slate-700 dark:text-zinc-300">
-                  Absent
+                  Absent / Remaining Punch
                 </span>
               </div>
               <div className="my-3">
                 <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
-                  {metrics.absentEmployees}
+                  {metrics.absentAndRemainingCount ?? metrics.absentEmployees}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs text-slate-400 dark:text-zinc-500 font-normal">
-                <span>Not punched in</span>
+                <span>{metrics.absentEmployees} Absent • {metrics.remainingPunchEmployees || 0} Remaining</span>
                 <span className="tabular-nums">{absentPct}%</span>
               </div>
             </div>

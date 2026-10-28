@@ -489,7 +489,7 @@ export const AttendanceView: React.FC = () => {
         return emp.stats.leave > 0;
       } else if (filterStatus === "late") {
         return emp.stats.late > 0;
-      } else if (filterStatus === "absent") {
+      } else if (filterStatus === "absent" || filterStatus === "remaining_punch") {
         return emp.stats.absent > 0;
       } else if (filterStatus === "half_day") {
         return emp.stats.halfDay > 0;
@@ -570,7 +570,11 @@ export const AttendanceView: React.FC = () => {
               ? Boolean(log.missedPunchOut || log.punchState === "missed_punch_out")
               : filterStatus === "pending_regularization"
                 ? Boolean(log.regularizationStatus === "pending" || log.regularizationStatus === "PENDING")
-                : status === filterStatus;
+                : filterStatus === "remaining_punch"
+                  ? log.status === "not_punched" || log.status === "unpunched" || !log.punchIn || log.punchIn === "--:--"
+                  : filterStatus === "absent"
+                    ? log.status === "absent" || log.status === "not_punched" || log.status === "unpunched" || !log.punchIn || log.punchIn === "--:--"
+                    : status === filterStatus;
       const matchesDept = filterDept === "all" || dept === filterDept;
       const matchesSource =
         filterSource === "all" || resolvedSource === filterSource;
@@ -1593,7 +1597,8 @@ export const AttendanceView: React.FC = () => {
               <option value="missed_punch_out">⚠️ Missed Punch Out</option>
               <option value="on_leave">On Leave</option>
               <option value="half_day">Half Day</option>
-              <option value="absent">Absent</option>
+              <option value="absent">Absent / Unpunched</option>
+              <option value="remaining_punch">Remaining Punch (Not Punched)</option>
               <option value="weekly_off">Weekly Off</option>
             </select>
           </div>

@@ -328,36 +328,38 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
           </div>
         </div>
 
-        {/* 5. ABSENT EMPLOYEES */}
+        {/* 5. ABSENT & REMAINING PUNCH EMPLOYEES */}
         <div
           onClick={() => handleCardClick('absent')}
           className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
-          title="Click to view today's absent employees"
+          title="Click to view today's absent & remaining punch staff"
         >
           <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-800 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform duration-180 ease-out">
+            <div className="w-9 h-9 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-800/40 flex items-center justify-center text-rose-700 dark:text-rose-300 group-hover:scale-105 transition-transform duration-180 ease-out">
               <UserX className="w-4.5 h-4.5" />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-[var(--color-text-secondary)] border border-slate-200/60 dark:border-[var(--color-border)] group-hover:bg-slate-200 dark:group-hover:bg-[var(--surface-3)] transition-colors duration-150">
-              Absent Emp
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/40 group-hover:bg-rose-100 dark:group-hover:bg-rose-900/50 transition-colors duration-150">
+              Unmarked Staff
             </span>
           </div>
 
           <div>
             <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
-              Absent Today
+              Absent / Remaining Punch
             </p>
             <h3 className="text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-              {metrics.absentEmployees}{' '}
+              {metrics.absentAndRemainingCount ?? metrics.absentEmployees}{' '}
               <span className="text-[11px] font-extrabold text-slate-400 dark:text-[var(--color-text-muted)] uppercase">Staff</span>
             </h3>
           </div>
 
           <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
-            <span className="text-slate-500 dark:text-[var(--color-text-muted)]">Unpunched / Off</span>
+            <span className="text-slate-500 dark:text-[var(--color-text-muted)]">
+              {metrics.absentEmployees} Absent • {metrics.remainingPunchEmployees ?? 0} Remaining
+            </span>
             <span className="text-slate-700 dark:text-[var(--color-text-secondary)] flex items-center gap-1 tabular-nums">
-              <AlertCircle className="w-3.5 h-3.5 text-slate-500 dark:text-[var(--color-text-muted)]" />
-              {absentPct}% Off
+              <AlertCircle className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
+              {absentPct}%
             </span>
           </div>
         </div>
