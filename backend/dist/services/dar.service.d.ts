@@ -52,6 +52,7 @@ export declare class DARService {
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -130,6 +131,7 @@ export declare class DARService {
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;

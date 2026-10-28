@@ -17,7 +17,7 @@ const defaultConfig: PunchRulesConfig = {
   LUNCH_WINDOW_START: '12:00',
   LUNCH_WINDOW_END: '14:00',
   FACE_PUNCH_COOLDOWN_SECONDS: 60,
-  LATE_GRACE_MINUTES: 10,
+  LATE_GRACE_MINUTES: 5,
   MIN_GAP_AFTER_LUNCH_IN_MINUTES: 5,
   SHIFT_END_EARLY_TOLERANCE_MINUTES: 30,
 };
@@ -208,18 +208,41 @@ assert.strictEqual(res9.message.includes('Please wait 3 more minutes'), true);
 console.log('✅ Test 9 passed');
 
 // -------------------------------------------------------------
-// Test 10: Late check-in detection past LATE_GRACE_MINUTES
+// Test 10: Late check-in detection past 5-minute LATE_GRACE_MINUTES
 // -------------------------------------------------------------
-console.log('Test 10: Late arrival check (09:30 + 10m = 09:40 cutoff)');
-// Scan at 09:39 -> On time
-const res10a = determinePunchType([], makeISTDate(9, 39), generalShift, defaultConfig);
+console.log('Test 10: Late arrival check with 5-minute grace period');
+// General Shift (09:30 AM start):
+// Scan at 09:35 -> On time
+const res10a = determinePunchType([], makeISTDate(9, 35), generalShift, defaultConfig);
 assert.strictEqual(res10a.late, false);
 assert.strictEqual(res10a.status, 'present');
 
-// Scan at 09:42 -> Late
-const res10b = determinePunchType([], makeISTDate(9, 42), generalShift, defaultConfig);
+// Scan at 09:36 -> Late
+const res10b = determinePunchType([], makeISTDate(9, 36), generalShift, defaultConfig);
 assert.strictEqual(res10b.late, true);
 assert.strictEqual(res10b.status, 'late');
+
+// 9:00 AM shift:
+const shift9am = resolveEmployeeShift(null, 'Morning Shift (09:00 AM - 06:00 PM)');
+// 09:05 -> On time
+const res905 = determinePunchType([], makeISTDate(9, 5), shift9am, defaultConfig);
+assert.strictEqual(res905.late, false);
+assert.strictEqual(res905.status, 'present');
+// 09:06 -> Late
+const res906 = determinePunchType([], makeISTDate(9, 6), shift9am, defaultConfig);
+assert.strictEqual(res906.late, true);
+assert.strictEqual(res906.status, 'late');
+
+// 10:00 AM shift:
+const shift10am = resolveEmployeeShift(null, 'Office Shift (10:00 AM - 07:00 PM)');
+// 10:05 -> On time
+const res1005 = determinePunchType([], makeISTDate(10, 5), shift10am, defaultConfig);
+assert.strictEqual(res1005.late, false);
+assert.strictEqual(res1005.status, 'present');
+// 10:06 -> Late
+const res1006 = determinePunchType([], makeISTDate(10, 6), shift10am, defaultConfig);
+assert.strictEqual(res1006.late, true);
+assert.strictEqual(res1006.status, 'late');
 console.log('✅ Test 10 passed');
 
 // -------------------------------------------------------------

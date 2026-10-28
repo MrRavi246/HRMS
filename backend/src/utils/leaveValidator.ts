@@ -1,4 +1,5 @@
 import { isHolidayForEmployee } from './attendanceResolver.js';
+import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from './weeklyOff.js';
 
 export interface LeaveRequestRecord {
   id?: string;
@@ -25,6 +26,10 @@ export interface EmployeeValidationInfo {
   confirmedAt?: Date | string | null;
   branchId?: string | null;
   branch?: string | null;
+  weeklyOff?: string | null;
+  workingSite?: string | null;
+  department?: string | null;
+  master?: { weeklyOff?: string | null; workMode?: string | null } | null;
 }
 
 export interface BalanceValidationInfo {
@@ -65,11 +70,14 @@ export interface ValidateLeaveResult {
     | 'INVALID_DATE_RANGE'
     | 'NO_WORKING_DAYS_IN_RANGE'
     | 'OVERLAPPING_LEAVE'
+    | 'MAX_CONSECUTIVE_DAYS_EXCEEDED'
     | 'MONTHLY_LEAVE_LIMIT_EXCEEDED'
     | 'SANDWICH_LEAVE_NOT_ALLOWED'
     | 'INSUFFICIENT_LEAVE_BALANCE';
   errorMessage?: string;
   isOutdoorDuty: boolean;
+  isLwp: boolean;
+  calendarDays?: number;
   computedDays: number;
   sandwichedOffDaysCount: number;
   sandwichedOffDays: string[];
@@ -98,7 +106,25 @@ export function addDaysStr(dateStr: string, days: number): string {
 }
 
 /**
- * Returns true if date is Sunday
+ * Helper to identify whether a leave type represents Leave Without Pay (LWP / LOP).
+ */
+export function isLeaveWithoutPay(type?: string | null): boolean {
+  if (!type) return false;
+  const t = type.trim().toLowerCase();
+  return (
+    t.includes('without pay') ||
+    t.includes('unpaid') ||
+    t === 'lwp' ||
+    t.includes('(lwp)') ||
+    t.includes('loss of pay') ||
+    t === 'lop' ||
+    t.includes('(lop)')
+  );
+}
+
+/**
+ * Legacy Sunday checker - kept for backwards compatibility.
+ * Prefer `isWeeklyOffForEmployee` for per-employee weekly off resolution.
  */
 export function isSundayStr(dateStr: string): boolean {
   const d = new Date(`${dateStr}T00:00:00.000Z`);
@@ -125,10 +151,12 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
   const isOutdoorDuty =
     (type || '').toLowerCase().includes('outdoor') ||
     (type || '').trim().toUpperCase() === 'OD';
+  const isLwp = isLeaveWithoutPay(type);
 
   const defaultResult: ValidateLeaveResult = {
     valid: true,
     isOutdoorDuty,
+    isLwp,
     computedDays: 0,
     sandwichedOffDaysCount: 0,
     sandwichedOffDays: [],
@@ -147,9 +175,30 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     };
   }
 
-  // 2. Probation rule: probationary employees cannot take paid leaves
+  // Calculate calendar days
+  const startD = new Date(`${startDate}T00:00:00.000Z`);
+  const endD = new Date(`${endDate}T00:00:00.000Z`);
+  const calendarDays = Math.round((endD.getTime() - startD.getTime()) / (1000 * 3600 * 24)) + 1;
+  defaultResult.calendarDays = calendarDays;
+
+  // 2. Maximum consecutive calendar days for Paid Leave:
+  // Paid leave applications are strictly capped at 3 consecutive calendar days.
+  // Leave Without Pay (LWP) and Outdoor Duty (OD) are exempt from this limit.
+  if (!isOutdoorDuty && !isLwp) {
+    if (calendarDays > 3) {
+      return {
+        ...defaultResult,
+        valid: false,
+        errorCode: 'MAX_CONSECUTIVE_DAYS_EXCEEDED',
+        errorMessage: `Paid leave applications cannot exceed 3 consecutive calendar days (requested: ${calendarDays} days). For longer leaves, please apply for Leave Without Pay (LWP).`,
+      };
+    }
+  }
+
+  // 3. Probation rule: probationary employees cannot take paid leaves.
+  // LWP and Outdoor Duty are permitted on probation.
   const isProbation = employee.confirmationStatus === 'probation';
-  if (isProbation && !isOutdoorDuty) {
+  if (isProbation && !isOutdoorDuty && !isLwp) {
     const hasConfirmed = employee.confirmedAt && new Date(employee.confirmedAt) <= new Date();
     if (!hasConfirmed) {
       const endDateStr = employee.probationEndDate
@@ -159,7 +208,7 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
         ...defaultResult,
         valid: false,
         errorCode: 'PROBATION_NO_LEAVE',
-        errorMessage: `Employees on probation are not eligible for paid leave until confirmation (${endDateStr}). Outdoor Duty (OD) is permitted.`,
+        errorMessage: `Employees on probation are not eligible for paid leave until confirmation (${endDateStr}). Outdoor Duty (OD) and Leave Without Pay (LWP) are permitted.`,
       };
     }
   }
@@ -172,10 +221,11 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     }
   }
 
-  // Helper function to check if a specific date is an off-day (Sunday or holiday)
+  // Helper function to check if a specific date is an off-day (employee-specific weekly off or holiday)
   const isOffDay = (dateStr: string): { isOff: boolean; reason?: 'weekly_off' | 'holiday'; name?: string } => {
-    if (isSundayStr(dateStr)) {
-      return { isOff: true, reason: 'weekly_off', name: 'Sunday Weekly Off' };
+    if (isWeeklyOffForEmployee(dateStr, employee)) {
+      const offName = getEmployeeWeeklyOffDay(employee);
+      return { isOff: true, reason: 'weekly_off', name: `${offName} Weekly Off` };
     }
     const hol = holidayDateMap.get(dateStr);
     if (hol) {
@@ -184,7 +234,7 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     return { isOff: false };
   };
 
-  // 3. Classify all dates in the requested range
+  // 4. Classify all dates in the requested range
   const workingDates: string[] = [];
   const offDates: Array<{ date: string; reason: 'weekly_off' | 'holiday'; name?: string }> = [];
 
@@ -207,11 +257,11 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
       workingDates,
       offDates,
       errorCode: 'NO_WORKING_DAYS_IN_RANGE',
-      errorMessage: 'The selected date range contains only Sundays or public holidays. No leave deduction is required.',
+      errorMessage: 'The selected date range contains only weekly offs or public holidays. No leave deduction is required.',
     };
   }
 
-  // 4. Overlap check against existing active leaves (pending or approved)
+  // 5. Overlap check against existing active leaves (pending or approved)
   const activeExistingLeaves = existingLeaves.filter((l) => {
     if (excludeRequestId && l.id === excludeRequestId) return false;
     return ['pending_manager', 'pending_hr', 'approved'].includes(l.status);
@@ -245,9 +295,9 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     }
   }
 
-  // 5. Sandwich Leave Detection (Applies only to regular leaves, not Outdoor Duty)
+  // 6. Sandwich Leave Detection (Applies only to regular paid leaves, not Outdoor Duty or LWP)
   const sandwichedOffDays: string[] = [];
-  if (!isOutdoorDuty) {
+  if (!isOutdoorDuty && !isLwp) {
     // Helper to check if a working day is on leave (either in current request OR in existing active leave)
     const isDayOnLeave = (dateStr: string): boolean => {
       if (workingDates.includes(dateStr)) return true;
@@ -322,7 +372,7 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     }
   }
 
-  // 6. Compute total leave days
+  // 7. Compute total leave days
   let baseWorkingDays = workingDates.length;
   // If single-day half day session
   if (workingDates.length === 1 && (session === 'first_half' || session === 'second_half')) {
@@ -332,11 +382,11 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
   const sandwichedOffDaysCount = sandwichPolicy === 'count_off_days' ? sandwichedOffDays.length : 0;
   const computedDays = Math.round((baseWorkingDays + sandwichedOffDaysCount) * 10) / 10;
 
-  // 7. Monthly 3-Day Cap Check (Calendar Month)
-  // Outdoor Duty is exempt from the 3-day monthly cap
+  // 8. Monthly Cap Check (Calendar Month)
+  // Outdoor Duty and Leave Without Pay (LWP) are exempt from the 3-day monthly cap
   const monthBreakdown: Record<string, MonthBreakdownItem> = {};
 
-  if (!isOutdoorDuty) {
+  if (!isOutdoorDuty && !isLwp) {
     // Map requested days to their calendar months (YYYY-MM)
     const requestDaysPerMonth: Record<string, number> = {};
     for (const wDate of workingDates) {
@@ -359,9 +409,10 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
       let existingPending = 0;
 
       for (const el of activeExistingLeaves) {
-        // Skip OD
+        // Skip OD and LWP
         const isElOd = (el.type || '').toLowerCase().includes('outdoor') || (el.type || '').trim().toUpperCase() === 'OD';
-        if (isElOd) continue;
+        const isElLwp = isLeaveWithoutPay(el.type);
+        if (isElOd || isElLwp) continue;
 
         // Iterate working days of this existing leave in this month
         let d = toISODateStr(el.startDate);
@@ -402,14 +453,14 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
           offDates,
           monthBreakdown,
           errorCode: 'MONTHLY_LEAVE_LIMIT_EXCEEDED',
-          errorMessage: `Monthly leave limit exceeded for ${mKey}. Employees can take at most 3 leave days in any calendar month (Used: ${existingUsed}, Pending: ${existingPending}, Requested: ${reqDays}, Total: ${totalAfterRequest} > 3.0).`,
+          errorMessage: `Monthly leave limit exceeded for ${mKey}. Employees can take at most 3 paid leave days in any calendar month (Used: ${existingUsed}, Pending: ${existingPending}, Requested: ${reqDays}, Total: ${totalAfterRequest} > 3.0). For additional days, please apply for Leave Without Pay (LWP).`,
         };
       }
     }
   }
 
-  // 8. Balance Sufficiency Check (Outdoor Duty does not consume balance)
-  if (!isOutdoorDuty && balance) {
+  // 9. Balance Sufficiency Check (Outdoor Duty and LWP do not consume paid leave balance)
+  if (!isOutdoorDuty && !isLwp && balance) {
     if (computedDays > balance.remaining) {
       return {
         ...defaultResult,
@@ -429,6 +480,7 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
   return {
     valid: true,
     isOutdoorDuty,
+    isLwp,
     computedDays,
     sandwichedOffDaysCount,
     sandwichedOffDays,

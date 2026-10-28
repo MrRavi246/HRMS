@@ -544,6 +544,20 @@ export class FingerprintRecognitionService {
           });
         } else {
           const initialStatus = decision.status || 'present';
+          let punchStatus = initialStatus;
+          if (punchStatus === 'late') {
+            const approvedPerm = await tx.attendancePermission.findFirst({
+              where: {
+                employeeId,
+                date: normalizedDate,
+                type: 'late_coming',
+                status: 'approved',
+              },
+            });
+            if (approvedPerm) {
+              punchStatus = 'present';
+            }
+          }
           const meta = {
             source: punchSource,
             deviceId,
@@ -566,7 +580,7 @@ export class FingerprintRecognitionService {
               punchIn: nowDisplay,
               punchOut: null,
               workingHours: '0 hrs',
-              status: initialStatus,
+              status: punchStatus,
               location,
               geofenceValid: true,
               regularizationReason: AttendanceService.serializeMetadata(meta),
@@ -574,7 +588,7 @@ export class FingerprintRecognitionService {
             update: {
               punchIn: nowDisplay,
               punchOut: null,
-              status: initialStatus,
+              status: punchStatus,
               location,
               regularizationReason: AttendanceService.serializeMetadata(meta),
             },

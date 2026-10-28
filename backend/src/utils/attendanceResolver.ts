@@ -1,7 +1,8 @@
 import { isEmployedOn, normalizeToISTMidnight } from './employmentWindow.js';
 import { logger } from './logger.js';
+import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from './weeklyOff.js';
 
-export const LATE_GRACE_MINUTES = Number(process.env.LATE_GRACE_MINUTES) || 15;
+export const LATE_GRACE_MINUTES = Number(process.env.LATE_GRACE_MINUTES) || 5;
 
 export interface ShiftInfoResolved {
   name: string;
@@ -371,7 +372,8 @@ export function resolveDayStatus(input: ResolveDayStatusInput): DayStatusResult 
   }
 
   const shift = resolveEmployeeShift(employee.shiftRel, employee.shift);
-  const isOffDay = Boolean(isWeeklyOff || (holiday && isHolidayForEmployee(holiday, employee)));
+  const resolvedIsWeeklyOff = isWeeklyOff !== undefined ? isWeeklyOff : isWeeklyOffForEmployee(targetDateStr, employee);
+  const isOffDay = Boolean(resolvedIsWeeklyOff || (holiday && isHolidayForEmployee(holiday, employee)));
 
   // 2. Real punch row check (MUST have a real, non-empty punchIn to count as punch)
   const hasRealPunchIn = Boolean(
@@ -485,14 +487,15 @@ export function resolveDayStatus(input: ResolveDayStatusInput): DayStatusResult 
   }
 
   // 5. Weekly Off check
-  if (isWeeklyOff) {
+  if (resolvedIsWeeklyOff) {
+    const offDayName = getEmployeeWeeklyOffDay(employee);
     return {
       status: 'weekly_off',
       punchIn: null,
       punchOut: null,
       workingHours: '0 hrs',
       workedOnOffDay: false,
-      location: 'Scheduled Weekly Off',
+      location: `Weekly Off (${offDayName})`,
       isEmployed: true,
     };
   }
@@ -674,7 +677,7 @@ export function computeAttendanceSnapshot(input: ComputeSnapshotInput): Attendan
         ? weeklyOff(emp, dateStr)
         : typeof weeklyOff === 'boolean'
         ? weeklyOff
-        : defaultIsSunday;
+        : isWeeklyOffForEmployee(dateStr, emp);
 
     // 5. Pure status resolution
     const resolved = resolveDayStatus({

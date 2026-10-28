@@ -5,6 +5,7 @@ import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
+import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, } from '../utils/attendanceResolver.js';
 export class AttendanceService {
     /**
@@ -106,19 +107,28 @@ export class AttendanceService {
         };
     }
     /**
-     * Determine whether an arrival is Late based on shift grace period
+     * Determine whether an arrival is Late based on shift 5-minute grace period.
+     * Resolves employee's assigned shift start time dynamically.
+     * Boundary:
+     * - 09:00 shift -> 09:05 on time / present, 09:06 late.
+     * - 10:00 shift -> 10:05 on time / present, 10:06 late.
      */
-    static determineStatusFromShift(punchInStr, shift = 'General Shift (09:30 AM - 06:30 PM)') {
+    static determineStatusFromShift(punchInStr, shift = 'General Shift (09:30 AM - 06:30 PM)', graceMinutes = Number(process.env.LATE_GRACE_MINUTES) || 5) {
         const inMinutes = this.parseTimeToMinutes(punchInStr);
-        // Default general shift starts at 09:30 AM (570 minutes), with 15-minute grace period to 09:45 AM (585 minutes)
-        let graceCutoffMinutes = 9 * 60 + 45; // 09:45 AM
-        if (shift.includes('09:00 AM')) {
-            graceCutoffMinutes = 9 * 60 + 15; // 09:15 AM
+        if (inMinutes === null)
+            return 'present';
+        const shiftEntity = typeof shift === 'object' && shift !== null ? shift : null;
+        const legacyShiftString = typeof shift === 'string' ? shift : null;
+        const shiftInfo = resolveEmployeeShift(shiftEntity, legacyShiftString);
+        if (shiftInfo.isNightShift) {
+            const lateCutoff = (shiftInfo.inMinutes + graceMinutes) % 1440;
+            if (inMinutes > lateCutoff && (inMinutes < shiftInfo.outMinutes || inMinutes > shiftInfo.inMinutes)) {
+                return 'late';
+            }
+            return 'present';
         }
-        else if (shift.includes('08:00 AM')) {
-            graceCutoffMinutes = 8 * 60 + 15; // 08:15 AM
-        }
-        return inMinutes > graceCutoffMinutes ? 'late' : 'present';
+        const lateCutoff = shiftInfo.inMinutes + graceMinutes;
+        return inMinutes > lateCutoff ? 'late' : 'present';
     }
     /**
      * Debounce check to prevent duplicate punches within N minutes
@@ -609,13 +619,14 @@ export class AttendanceService {
                 const att = attByDate.get(cDay.date);
                 const matchedLeave = leaveByDate.get(cDay.date);
                 const matchedHoliday = holidayByDate.get(cDay.date);
+                const isEmpWeeklyOff = isWeeklyOffForEmployee(cDay.date, emp);
                 const resolved = resolveDayStatus({
                     employee: emp,
                     date: cDay.date,
                     realRow: att,
                     approvedLeave: matchedLeave,
                     holiday: matchedHoliday,
-                    isWeeklyOff: cDay.isWeeklyOff,
+                    isWeeklyOff: isEmpWeeklyOff,
                     now: new Date(),
                 });
                 const status = resolved.status;
@@ -846,7 +857,7 @@ export class AttendanceService {
         const nowTimeStr = this.getISTTimeString();
         const emp = await prisma.employee.findUnique({
             where: { id: employeeId },
-            include: { lifecycleEvents: true },
+            include: { lifecycleEvents: true, shiftRel: true },
         });
         if (!emp || !isEmployedOn(emp, today)) {
             throw new Error('Employee has exited the company');
@@ -863,7 +874,21 @@ export class AttendanceService {
         if (type === 'in') {
             if (!record) {
                 // Initial morning punch in
-                const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shift);
+                const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shiftRel || emp?.shift);
+                let punchStatus = initialStatus;
+                if (punchStatus === 'late') {
+                    const approvedPerm = await prisma.attendancePermission.findFirst({
+                        where: {
+                            employeeId,
+                            date: today,
+                            type: 'late_coming',
+                            status: 'approved',
+                        },
+                    });
+                    if (approvedPerm) {
+                        punchStatus = 'present';
+                    }
+                }
                 const meta = {
                     source: 'mobile',
                     sessions: [{ in: nowTimeStr }],
@@ -876,7 +901,7 @@ export class AttendanceService {
                         date: today,
                         punchIn: nowTimeStr,
                         punchOut: null,
-                        status: initialStatus,
+                        status: punchStatus,
                         location: punchLocation,
                         geofenceValid: true,
                         regularizationReason: this.serializeMetadata(meta),
@@ -1003,7 +1028,7 @@ export class AttendanceService {
         const normalizedTarget = this.getISTDate(targetDate);
         const emp = await prisma.employee.findUnique({
             where: { id: employeeId },
-            include: { lifecycleEvents: true },
+            include: { lifecycleEvents: true, shiftRel: true },
         });
         if (!emp || !isEmployedOn(emp, normalizedTarget)) {
             throw new Error('Cannot regularize attendance for dates after employee exit');
@@ -1405,12 +1430,12 @@ export class AttendanceService {
         else if (currentYear > today.getUTCFullYear() || (currentYear === today.getUTCFullYear() && currentMonth > today.getUTCMonth())) {
             daysElapsed = 0;
         }
-        // 1. Calculate weekly offs (Sundays) in the current month & to-date
+        // 1. Calculate weekly offs in the current month & to-date
         let weeklyOffDays = 0;
         let weeklyOffDaysToDate = 0;
         for (let d = 1; d <= daysInMonth; d++) {
             const dt = new Date(Date.UTC(currentYear, currentMonth, d));
-            if (dt.getUTCDay() === 0) {
+            if (isWeeklyOffForEmployee(dt, employee)) {
                 weeklyOffDays++;
                 if (d <= daysElapsed) {
                     weeklyOffDaysToDate++;
@@ -1789,13 +1814,15 @@ export class AttendanceService {
                 const existing = recordMap.get(emp.id);
                 if (!existing) {
                     const matchedHoliday = holidaysToday.find((h) => isHolidayForEmployee(h, emp)) || null;
+                    const isEmpWeeklyOff = isWeeklyOffForEmployee(normalizedTarget, emp);
+                    const offDayName = getEmployeeWeeklyOffDay(emp);
                     const resolved = resolveDayStatus({
                         employee: emp,
                         date: targetDateStr,
                         realRow: null,
                         approvedLeave: leaveMap.get(emp.id) || null,
                         holiday: matchedHoliday,
-                        isWeeklyOff: isSunday,
+                        isWeeklyOff: isEmpWeeklyOff,
                         now: normalizedTarget,
                     });
                     if (resolved.status === 'outdoor_duty') {
@@ -1853,7 +1880,7 @@ export class AttendanceService {
                             punchOut: null,
                             workingHours: '0 hrs',
                             status: 'weekly_off',
-                            location: 'Weekly Off (Sunday)',
+                            location: `Weekly Off (${offDayName})`,
                             geofenceValid: true,
                             regularizationStatus: 'none',
                         });

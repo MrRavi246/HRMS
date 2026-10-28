@@ -15,15 +15,22 @@ model Company {
   slug        String       @unique @db.VarChar(191)
   domain      String?      @db.VarChar(191)
   status      String       @default("active") @db.VarChar(50)
+  notifyHrOnPunch Boolean @default(false)
+  hrPunchNotificationCopy String? @db.Text
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
   users       User[]
+  notifications Notification[]
+  pushDevices   PushDevice[]
   employees   Employee[]
   departments Department[]
   attendances Attendance[]
   leaves      LeaveRequest[]
   leaveBalances LeaveBalance[]
+  leaveAccrualLogs LeaveAccrualLog[]
+  leaveAdjustments LeaveAdjustment[]
+  bulkLeaveUploads BulkLeaveUpload[]
   payslips    Payslip[]
   jobs        JobOpening[]
   candidates  Candidate[]
@@ -103,6 +110,9 @@ model User {
   auditLogs     AuditLog[]
   preference    UserPreference?
   personalTodos PersonalTodo[]
+  notifications Notification[]
+  pushDevices   PushDevice[]
+  notificationPreference NotificationPreference?
 
   @@index([companyId])
   @@index([roleId])
@@ -144,6 +154,7 @@ model Employee {
   branch              String         @default("Bengaluru Tech Park (HQ)") @db.VarChar(100)
   workingSite         String         @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
   workingSiteId       String?
+  weeklyOff           String         @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
   reportingManagerId  String?
   reportingManagerName String?       @db.VarChar(100)
   joiningDate         DateTime       @default(now())
@@ -181,6 +192,8 @@ model Employee {
   attendances         Attendance[]
   leaveRequests       LeaveRequest[]
   leaveBalances       LeaveBalance[]
+  leaveAccrualLogs    LeaveAccrualLog[]
+  leaveAdjustments    LeaveAdjustment[]
   payslips            Payslip[]
   expenses            ExpenseClaim[]
   assets              Asset[]
@@ -292,6 +305,7 @@ model LeaveBalance {
 
   company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  adjustments    LeaveAdjustment[]
 
   @@unique([employeeId, type, year])
   @@index([companyId])
@@ -328,6 +342,85 @@ model LeaveRequest {
   @@index([employeeId])
   @@index([status])
   @@map("leave_requests")
+}
+
+model LeaveAccrualLog {
+  id          String    @id @default(uuid())
+  companyId   String
+  employeeId  String
+  periodKey   String    @db.VarChar(20) // 'YYYY-MM'
+  days        Float     @default(1.5)
+  source      String    @default("monthly_job") @db.VarChar(50) // 'monthly_job', 'manual', 'catch_up'
+  createdAt   DateTime  @default(now())
+
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, periodKey])
+  @@index([companyId])
+  @@index([companyId, periodKey])
+  @@map("leave_accrual_logs")
+}
+
+model BulkLeaveUpload {
+  id             String    @id @default(uuid())
+  companyId      String
+  token          String    @unique @db.VarChar(191)
+  fileName       String    @db.VarChar(255)
+  uploadedBy     String    @db.VarChar(191)
+  status         String    @default("scanned") @db.VarChar(50) // 'scanned', 'applied', 'expired', 'rejected'
+  mode           String    @default("set_balance") @db.VarChar(50) // 'set_balance', 'adjust'
+  asOfDate       DateTime  @db.Date
+  rowsJson       String    @db.LongText
+  totalRows      Int       @default(0)
+  matchedCount   Int       @default(0)
+  unmatchedCount Int       @default(0)
+  warningCount   Int       @default(0)
+  expiresAt      DateTime
+  appliedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  adjustments    LeaveAdjustment[]
+
+  @@index([companyId])
+  @@index([status])
+  @@map("bulk_leave_uploads")
+}
+
+model LeaveAdjustment {
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  leaveBalanceId String
+  type           String    @db.VarChar(50) // 'bulk_upload', 'manual', 'migration_baseline', 'carry_forward'
+  mode           String    @db.VarChar(50) // 'set_balance', 'adjust'
+  beforeAllocated Float
+  beforeUsed      Float
+  beforePending   Float
+  beforeRemaining Float
+  afterAllocated  Float
+  afterUsed       Float
+  afterPending    Float
+  afterRemaining  Float
+  delta          Float     @default(0)
+  reason         String    @db.Text
+  asOfDate       DateTime  @db.Date
+  bulkUploadId   String?   @db.VarChar(191)
+  createdById    String    @db.VarChar(191)
+  createdAt      DateTime  @default(now())
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveBalance   LeaveBalance @relation(fields: [leaveBalanceId], references: [id], onDelete: Cascade)
+  bulkUpload     BulkLeaveUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([leaveBalanceId])
+  @@index([bulkUploadId])
+  @@index([type])
+  @@map("leave_adjustments")
 }
 
 model Payslip {
@@ -949,22 +1042,74 @@ model AuditLog {
 
 /// Persistent in-app notification for the web bell (complements Expo push).
 model Notification {
-  id         String   @id @default(uuid())
+  id         String    @id @default(uuid())
   companyId  String
-  userId     String   // recipient User id
-  type       String   @db.VarChar(50) // task_assigned, task_review_requested, task_approved, task_changes_requested, task_due_soon, mention
-  title      String   @db.VarChar(200)
-  body       String?  @db.Text
-  entityType String?  @db.VarChar(50) // task, project
-  entityId   String?  @db.VarChar(100)
-  actorName  String?  @db.VarChar(100)
-  isRead     Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  userId     String    // recipient User id
+  type       String    @db.VarChar(50) // task_assigned, leave_applied, punch_in, ...
+  title      String    @db.VarChar(200)
+  body       String?   @db.Text
+  data       Json?
+  entityType String?   @db.VarChar(50) // task, project, leave, attendance
+  entityId   String?   @db.VarChar(100)
+  actorName  String?   @db.VarChar(100)
+  isRead     Boolean   @default(false)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([companyId, userId, isRead])
   @@index([userId, createdAt])
   @@index([entityId])
   @@map("notifications")
+}
+
+model PushDevice {
+  id        String   @id @default(uuid())
+  userId    String
+  companyId String
+  token     String   @unique @db.VarChar(255)
+  platform  String   @default("android") @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([companyId])
+  @@map("push_devices")
+}
+
+model NotificationPreference {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  waterReminders       Boolean  @default(true)
+  engagementMessages   Boolean  @default(true)
+  punchConfirmations   Boolean  @default(true)
+  leaveUpdates         Boolean  @default(true)
+  soundEnabled         Boolean  @default(true)
+  waterIntervalMinutes Int      @default(90)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model AppReleaseConfig {
+  id                  String   @id @default(uuid())
+  platform            String   @unique @db.VarChar(20)
+  latestVersion       String   @db.VarChar(20)
+  minSupportedVersion String   @db.VarChar(20)
+  storeUrl            String   @db.VarChar(500)
+  message             String?  @db.Text
+  updatedAt           DateTime @updatedAt
+  createdAt           DateTime @default(now())
+
+  @@map("app_release_configs")
 }
 
 model Branch {

@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from './attendance.service.js';
+import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { computeAttendanceSnapshot, resolveDayStatus, isHolidayForEmployee, } from '../utils/attendanceResolver.js';
 /**
  * DashboardService
@@ -457,18 +458,17 @@ export class DashboardService {
             nowIst: today,
         });
         const leaveMap = new Map(teamLeaves.map((l) => [l.employeeId, l]));
-        const dayOfWeek = today.getUTCDay();
-        const isSunday = dayOfWeek === 0;
         const members = team.map((m) => {
             const att = m.attendances[0] || null;
             const matchedHoliday = holidays.find((h) => isHolidayForEmployee(h, m)) || null;
+            const isEmpOff = isWeeklyOffForEmployee(today, m);
             const res = resolveDayStatus({
                 employee: m,
                 date: today,
                 realRow: att,
                 approvedLeave: leaveMap.get(m.id) || null,
                 holiday: matchedHoliday,
-                isWeeklyOff: isSunday,
+                isWeeklyOff: isEmpOff,
                 now: today,
             });
             return {

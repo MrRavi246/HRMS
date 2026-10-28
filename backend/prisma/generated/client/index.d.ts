@@ -12558,6 +12558,7 @@ export namespace Prisma {
     branch: string | null
     workingSite: string | null
     workingSiteId: string | null
+    weeklyOff: string | null
     reportingManagerId: string | null
     reportingManagerName: string | null
     joiningDate: Date | null
@@ -12599,6 +12600,7 @@ export namespace Prisma {
     branch: string | null
     workingSite: string | null
     workingSiteId: string | null
+    weeklyOff: string | null
     reportingManagerId: string | null
     reportingManagerName: string | null
     joiningDate: Date | null
@@ -12640,6 +12642,7 @@ export namespace Prisma {
     branch: number
     workingSite: number
     workingSiteId: number
+    weeklyOff: number
     reportingManagerId: number
     reportingManagerName: number
     joiningDate: number
@@ -12691,6 +12694,7 @@ export namespace Prisma {
     branch?: true
     workingSite?: true
     workingSiteId?: true
+    weeklyOff?: true
     reportingManagerId?: true
     reportingManagerName?: true
     joiningDate?: true
@@ -12732,6 +12736,7 @@ export namespace Prisma {
     branch?: true
     workingSite?: true
     workingSiteId?: true
+    weeklyOff?: true
     reportingManagerId?: true
     reportingManagerName?: true
     joiningDate?: true
@@ -12773,6 +12778,7 @@ export namespace Prisma {
     branch?: true
     workingSite?: true
     workingSiteId?: true
+    weeklyOff?: true
     reportingManagerId?: true
     reportingManagerName?: true
     joiningDate?: true
@@ -12901,6 +12907,7 @@ export namespace Prisma {
     branch: string
     workingSite: string
     workingSiteId: string | null
+    weeklyOff: string
     reportingManagerId: string | null
     reportingManagerName: string | null
     joiningDate: Date
@@ -12961,6 +12968,7 @@ export namespace Prisma {
     branch?: boolean
     workingSite?: boolean
     workingSiteId?: boolean
+    weeklyOff?: boolean
     reportingManagerId?: boolean
     reportingManagerName?: boolean
     joiningDate?: boolean
@@ -13040,6 +13048,7 @@ export namespace Prisma {
     branch?: boolean
     workingSite?: boolean
     workingSiteId?: boolean
+    weeklyOff?: boolean
     reportingManagerId?: boolean
     reportingManagerName?: boolean
     joiningDate?: boolean
@@ -13161,6 +13170,7 @@ export namespace Prisma {
       branch: string
       workingSite: string
       workingSiteId: string | null
+      weeklyOff: string
       reportingManagerId: string | null
       reportingManagerName: string | null
       joiningDate: Date
@@ -13604,6 +13614,7 @@ export namespace Prisma {
     readonly branch: FieldRef<"Employee", 'String'>
     readonly workingSite: FieldRef<"Employee", 'String'>
     readonly workingSiteId: FieldRef<"Employee", 'String'>
+    readonly weeklyOff: FieldRef<"Employee", 'String'>
     readonly reportingManagerId: FieldRef<"Employee", 'String'>
     readonly reportingManagerName: FieldRef<"Employee", 'String'>
     readonly joiningDate: FieldRef<"Employee", 'DateTime'>
@@ -73129,6 +73140,7 @@ export namespace Prisma {
     branch: 'branch',
     workingSite: 'workingSite',
     workingSiteId: 'workingSiteId',
+    weeklyOff: 'weeklyOff',
     reportingManagerId: 'reportingManagerId',
     reportingManagerName: 'reportingManagerName',
     joiningDate: 'joiningDate',
@@ -74981,6 +74993,7 @@ export namespace Prisma {
     branch?: StringFilter<"Employee"> | string
     workingSite?: StringFilter<"Employee"> | string
     workingSiteId?: StringNullableFilter<"Employee"> | string | null
+    weeklyOff?: StringFilter<"Employee"> | string
     reportingManagerId?: StringNullableFilter<"Employee"> | string | null
     reportingManagerName?: StringNullableFilter<"Employee"> | string | null
     joiningDate?: DateTimeFilter<"Employee"> | Date | string
@@ -75058,6 +75071,7 @@ export namespace Prisma {
     branch?: SortOrder
     workingSite?: SortOrder
     workingSiteId?: SortOrderInput | SortOrder
+    weeklyOff?: SortOrder
     reportingManagerId?: SortOrderInput | SortOrder
     reportingManagerName?: SortOrderInput | SortOrder
     joiningDate?: SortOrder
@@ -75138,6 +75152,7 @@ export namespace Prisma {
     branch?: StringFilter<"Employee"> | string
     workingSite?: StringFilter<"Employee"> | string
     workingSiteId?: StringNullableFilter<"Employee"> | string | null
+    weeklyOff?: StringFilter<"Employee"> | string
     reportingManagerId?: StringNullableFilter<"Employee"> | string | null
     reportingManagerName?: StringNullableFilter<"Employee"> | string | null
     joiningDate?: DateTimeFilter<"Employee"> | Date | string
@@ -75215,6 +75230,7 @@ export namespace Prisma {
     branch?: SortOrder
     workingSite?: SortOrder
     workingSiteId?: SortOrderInput | SortOrder
+    weeklyOff?: SortOrder
     reportingManagerId?: SortOrderInput | SortOrder
     reportingManagerName?: SortOrderInput | SortOrder
     joiningDate?: SortOrder
@@ -75264,6 +75280,7 @@ export namespace Prisma {
     branch?: StringWithAggregatesFilter<"Employee"> | string
     workingSite?: StringWithAggregatesFilter<"Employee"> | string
     workingSiteId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    weeklyOff?: StringWithAggregatesFilter<"Employee"> | string
     reportingManagerId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     reportingManagerName?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     joiningDate?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
@@ -82274,6 +82291,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -82350,6 +82368,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -82414,6 +82433,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -82490,6 +82510,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -82560,6 +82581,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -82595,6 +82617,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -82635,6 +82658,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -90944,6 +90968,7 @@ export namespace Prisma {
     branch?: SortOrder
     workingSite?: SortOrder
     workingSiteId?: SortOrder
+    weeklyOff?: SortOrder
     reportingManagerId?: SortOrder
     reportingManagerName?: SortOrder
     joiningDate?: SortOrder
@@ -90989,6 +91014,7 @@ export namespace Prisma {
     branch?: SortOrder
     workingSite?: SortOrder
     workingSiteId?: SortOrder
+    weeklyOff?: SortOrder
     reportingManagerId?: SortOrder
     reportingManagerName?: SortOrder
     joiningDate?: SortOrder
@@ -91030,6 +91056,7 @@ export namespace Prisma {
     branch?: SortOrder
     workingSite?: SortOrder
     workingSiteId?: SortOrder
+    weeklyOff?: SortOrder
     reportingManagerId?: SortOrder
     reportingManagerName?: SortOrder
     joiningDate?: SortOrder
@@ -101962,6 +101989,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -102036,6 +102064,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -104384,6 +104413,7 @@ export namespace Prisma {
     branch?: StringFilter<"Employee"> | string
     workingSite?: StringFilter<"Employee"> | string
     workingSiteId?: StringNullableFilter<"Employee"> | string | null
+    weeklyOff?: StringFilter<"Employee"> | string
     reportingManagerId?: StringNullableFilter<"Employee"> | string | null
     reportingManagerName?: StringNullableFilter<"Employee"> | string | null
     joiningDate?: DateTimeFilter<"Employee"> | Date | string
@@ -106393,6 +106423,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -106467,6 +106498,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -106902,6 +106934,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106976,6 +107009,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107295,6 +107329,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -107369,6 +107404,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -110721,6 +110757,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -110796,6 +110833,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -111010,6 +111048,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111085,6 +111124,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111277,6 +111317,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -111352,6 +111393,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -111566,6 +111608,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111641,6 +111684,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111833,6 +111877,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -111908,6 +111953,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -112176,6 +112222,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112251,6 +112298,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112459,6 +112507,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -112534,6 +112583,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -112748,6 +112798,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112823,6 +112874,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -113015,6 +113067,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -113090,6 +113143,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -113304,6 +113358,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -113379,6 +113434,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -113905,6 +113961,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -113980,6 +114037,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -114274,6 +114332,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114349,6 +114408,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114633,6 +114693,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -114708,6 +114769,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -114948,6 +115010,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115023,6 +115086,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115243,6 +115307,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -115318,6 +115383,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -115532,6 +115598,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115607,6 +115674,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115799,6 +115867,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -115874,6 +115943,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -116088,6 +116158,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -116163,6 +116234,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -116673,6 +116745,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -116748,6 +116821,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -117007,6 +117081,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117082,6 +117157,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117325,6 +117401,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -117400,6 +117477,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -117640,6 +117718,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117715,6 +117794,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -120806,6 +120886,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -120881,6 +120962,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -121144,6 +121226,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -121219,6 +121302,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -121454,6 +121538,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -121529,6 +121614,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -121792,6 +121878,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -121867,6 +121954,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -122104,6 +122192,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -122179,6 +122268,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -122444,6 +122534,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -122519,6 +122610,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -122975,6 +123067,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -123050,6 +123143,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -123264,6 +123358,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -123339,6 +123434,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -123531,6 +123627,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -123606,6 +123703,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -123820,6 +123918,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -123895,6 +123994,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124087,6 +124187,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -124162,6 +124263,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -124469,6 +124571,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124544,6 +124647,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125127,6 +125231,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -125202,6 +125307,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -125330,6 +125436,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125405,6 +125512,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125527,6 +125635,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -125602,6 +125711,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -125746,6 +125856,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125821,6 +125932,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -127345,6 +127457,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -127419,6 +127532,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -127829,6 +127943,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -127903,6 +128018,7 @@ export namespace Prisma {
     branchId?: string | null
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -128292,6 +128408,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -128366,6 +128483,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -128761,6 +128879,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -128836,6 +128955,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -129050,6 +129170,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -129125,6 +129246,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -129317,6 +129439,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -129392,6 +129515,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -129606,6 +129730,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -129681,6 +129806,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -129977,6 +130103,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -130052,6 +130179,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -130276,6 +130404,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -130351,6 +130480,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -130430,6 +130560,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -130505,6 +130636,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131053,6 +131185,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -131128,6 +131261,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -131342,6 +131476,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131417,6 +131552,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -131873,6 +132009,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -131948,6 +132085,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -132162,6 +132300,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -132237,6 +132376,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -134163,6 +134303,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -134238,6 +134379,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -134507,6 +134649,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -134582,6 +134725,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -134835,6 +134979,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -134910,6 +135055,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -135124,6 +135270,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135199,6 +135346,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135391,6 +135539,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -135466,6 +135615,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -135680,6 +135830,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135755,6 +135906,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135947,6 +136099,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -136022,6 +136175,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -136236,6 +136390,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -136311,6 +136466,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -136503,6 +136659,7 @@ export namespace Prisma {
     designation: string
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -136578,6 +136735,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -136792,6 +136950,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -136867,6 +137026,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -136974,6 +137134,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -137951,6 +138112,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138025,6 +138187,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138094,6 +138257,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140899,6 +141063,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -140946,6 +141111,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -141020,6 +141186,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -141089,6 +141256,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143965,6 +144133,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -144015,6 +144184,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144089,6 +144259,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144158,6 +144329,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144243,6 +144415,7 @@ export namespace Prisma {
     branchId?: string | null
     branch?: string
     workingSite?: string
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -144278,6 +144451,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144352,6 +144526,7 @@ export namespace Prisma {
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144421,6 +144596,7 @@ export namespace Prisma {
     branchId?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144461,6 +144637,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -144496,6 +144673,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144570,6 +144748,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144639,6 +144818,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144680,6 +144860,7 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     workingSiteId?: string | null
+    weeklyOff?: string
     reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
@@ -144714,6 +144895,7 @@ export namespace Prisma {
     designation?: StringFieldUpdateOperationsInput | string
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144789,6 +144971,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144858,6 +145041,7 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string

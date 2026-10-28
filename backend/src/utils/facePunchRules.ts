@@ -24,7 +24,7 @@ export interface PunchRulesConfig {
   LUNCH_WINDOW_START: string; // default "12:00"
   LUNCH_WINDOW_END: string; // default "14:00"
   FACE_PUNCH_COOLDOWN_SECONDS: number; // default 60
-  LATE_GRACE_MINUTES: number; // default 10
+  LATE_GRACE_MINUTES: number; // default 5
   MIN_GAP_AFTER_LUNCH_IN_MINUTES: number; // default 5
   SHIFT_END_EARLY_TOLERANCE_MINUTES: number; // default 30
 }
@@ -144,7 +144,7 @@ export function getPunchRulesConfig(): PunchRulesConfig {
     LUNCH_WINDOW_START: process.env.LUNCH_WINDOW_START || '12:00',
     LUNCH_WINDOW_END: process.env.LUNCH_WINDOW_END || '14:00',
     FACE_PUNCH_COOLDOWN_SECONDS: parseNum(process.env.FACE_PUNCH_COOLDOWN_SECONDS, 60),
-    LATE_GRACE_MINUTES: parseNum(process.env.LATE_GRACE_MINUTES, 10),
+    LATE_GRACE_MINUTES: parseNum(process.env.LATE_GRACE_MINUTES, 5),
     MIN_GAP_AFTER_LUNCH_IN_MINUTES: parseNum(process.env.MIN_GAP_AFTER_LUNCH_IN_MINUTES, 5),
     SHIFT_END_EARLY_TOLERANCE_MINUTES: parseNum(process.env.SHIFT_END_EARLY_TOLERANCE_MINUTES, 30),
   };
@@ -642,13 +642,14 @@ export function evaluateKioskToggleDecision(
 
     if (!isResumingShift) {
       // First punch of the day: evaluate late grace
+      const graceMinutes = config.LATE_GRACE_MINUTES ?? 5;
       if (shift.isNightShift) {
-        const lateCutoff = (shift.inMinutes + (config.LATE_GRACE_MINUTES || 10)) % 1440;
+        const lateCutoff = (shift.inMinutes + graceMinutes) % 1440;
         if (nowMinutes > lateCutoff && (nowMinutes < shift.outMinutes || nowMinutes > shift.inMinutes)) {
           isLate = true;
         }
       } else {
-        const lateCutoff = shift.inMinutes + (config.LATE_GRACE_MINUTES || 10);
+        const lateCutoff = shift.inMinutes + graceMinutes;
         if (nowMinutes > lateCutoff) {
           isLate = true;
         }

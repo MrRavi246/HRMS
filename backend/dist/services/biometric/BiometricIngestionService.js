@@ -65,13 +65,26 @@ export class BiometricIngestionService {
                 const terminalLocation = log.terminalLocation || 'Realtime PRO1100B Terminal';
                 if (!existingRecord) {
                     // First punch of the day -> Clock In
+                    let status = AttendanceService.determineStatusFromShift(punchTimeFormatted, emp.shift);
+                    if (status === 'late') {
+                        const approvedPerm = await prisma.attendancePermission.findFirst({
+                            where: {
+                                employeeId: emp.id,
+                                date: dayNormalized,
+                                type: 'late_coming',
+                                status: 'approved',
+                            },
+                        });
+                        if (approvedPerm)
+                            status = 'present';
+                    }
                     await prisma.attendance.create({
                         data: {
                             companyId,
                             employeeId: emp.id,
                             date: dayNormalized,
                             punchIn: punchTimeFormatted,
-                            status: AttendanceService.determineStatusFromShift(punchTimeFormatted, emp.shift),
+                            status,
                             location: terminalLocation,
                             geofenceValid: true,
                         },

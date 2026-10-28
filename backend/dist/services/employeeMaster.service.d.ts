@@ -32,6 +32,7 @@ export declare class EmployeeMasterService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -99,7 +100,6 @@ export declare class EmployeeMasterService {
             probationPeriod: string | null;
             confirmationDate: Date | null;
             employmentCategory: string | null;
-            weeklyOff: string | null;
             workMode: string | null;
             companyName: string | null;
             division: string | null;
@@ -151,6 +151,7 @@ export declare class EmployeeMasterService {
         branchId: string | null;
         branch: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -203,6 +204,7 @@ export declare class EmployeeMasterService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -269,7 +271,6 @@ export declare class EmployeeMasterService {
             probationPeriod: string | null;
             confirmationDate: Date | null;
             employmentCategory: string | null;
-            weeklyOff: string | null;
             workMode: string | null;
             companyName: string | null;
             division: string | null;
@@ -314,6 +315,7 @@ export declare class EmployeeMasterService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;
@@ -380,7 +382,6 @@ export declare class EmployeeMasterService {
         probationPeriod: string | null;
         confirmationDate: Date | null;
         employmentCategory: string | null;
-        weeklyOff: string | null;
         workMode: string | null;
         companyName: string | null;
         division: string | null;
@@ -504,6 +505,7 @@ export declare class EmployeeMasterService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;
@@ -571,7 +573,6 @@ export declare class EmployeeMasterService {
         probationPeriod: string | null;
         confirmationDate: Date | null;
         employmentCategory: string | null;
-        weeklyOff: string | null;
         workMode: string | null;
         companyName: string | null;
         division: string | null;

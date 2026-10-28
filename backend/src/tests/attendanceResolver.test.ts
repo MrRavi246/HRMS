@@ -24,6 +24,8 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
     shiftRel: opts.shiftRel ?? null,
     salaryStructure: opts.salaryStructure || { grossSalary: 60000 },
     lifecycleEvents: opts.lifecycleEvents || [],
+    weeklyOff: opts.weeklyOff ?? 'Sunday',
+    workingSite: opts.workingSite ?? 'Office',
     ...opts,
   };
 }
@@ -55,13 +57,13 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
 
 // =========================================================================
 // TEST 2: 08:35 IST with an 08:30 and an 09:30 shift
-// Grace period = 15 mins.
+// Grace period = 5 mins.
 // At 08:35:
-//   - 08:30 shift cutoff is 08:45 -> 08:35 <= 08:45 -> yetToStart
-//   - 09:30 shift cutoff is 09:45 -> 08:35 <= 09:45 -> yetToStart
+//   - 08:30 shift cutoff is 08:35 -> 08:35 <= 08:35 -> yetToStart
+//   - 09:30 shift cutoff is 09:35 -> 08:35 <= 09:35 -> yetToStart
 // At 08:50:
-//   - 08:30 shift (cutoff 08:45) is now past shift start -> pastShiftStart
-//   - 09:30 shift (cutoff 09:45) is still yetToStart
+//   - 08:30 shift (cutoff 08:35) is now past shift start -> pastShiftStart
+//   - 09:30 shift (cutoff 09:35) is still yetToStart
 // =========================================================================
 {
   const clock835 = new Date('2026-10-28T08:35:00+05:30');
@@ -85,41 +87,79 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
   });
   assert.strictEqual(snap850.notPunched.yetToStart, 1, 'Test 2b: at 08:50 only general shift is yetToStart');
   assert.strictEqual(snap850.notPunched.pastShiftStart, 1, 'Test 2b: at 08:50 08:30 shift is pastShiftStart');
-  console.log('✔ Test 2 passed: 08:35 vs 08:50 shift boundary evaluation');
+  console.log('✔ Test 2 passed: 08:35 vs 08:50 shift boundary evaluation (5-min grace)');
 }
 
 // =========================================================================
-// TEST 3: Late vs Present boundaries (09:30 AM shift with 15-min grace)
-// Cutoff: 09:45 AM (585 min).
-// 09:44 AM -> Present
-// 09:45 AM -> Present
-// 09:46 AM -> Late
+// TEST 3: Late vs Present boundaries (5-min grace period across shifts)
+// 09:00 AM shift:
+//   09:05 AM -> Present
+//   09:06 AM -> Late
+// 10:00 AM shift:
+//   10:05 AM -> Present
+//   10:06 AM -> Late
+// 09:30 AM shift:
+//   09:35 AM -> Present
+//   09:36 AM -> Late
 // =========================================================================
 {
-  const emp = createMockEmployee('emp3', { shift: 'General Shift (09:30 AM - 06:30 PM)' });
   const date = '2026-10-28';
 
-  const resOnTime = resolveDayStatus({
-    employee: emp,
+  // 1. 09:00 AM Shift
+  const emp9am = createMockEmployee('emp9am', { shift: 'Morning Shift (09:00 AM - 06:00 PM)' });
+  const res905 = resolveDayStatus({
+    employee: emp9am,
     date,
-    realRow: { punchIn: '09:44 AM', punchOut: '06:30 PM', workingHours: '8h 46m' },
+    realRow: { punchIn: '09:05 AM', punchOut: '06:00 PM', workingHours: '8h 55m' },
   });
-  assert.strictEqual(resOnTime.status, 'present', 'Test 3: 09:44 AM punch must resolve to present');
+  assert.strictEqual(res905.status, 'present', 'Test 3a: 09:00 shift at 09:05 AM is present (on time)');
 
-  const resCutoff = resolveDayStatus({
-    employee: emp,
+  const res906 = resolveDayStatus({
+    employee: emp9am,
     date,
-    realRow: { punchIn: '09:45 AM', punchOut: '06:30 PM', workingHours: '8h 45m' },
+    realRow: { punchIn: '09:06 AM', punchOut: '06:00 PM', workingHours: '8h 54m' },
   });
-  assert.strictEqual(resCutoff.status, 'present', 'Test 3: 09:45 AM punch must resolve to present');
+  assert.strictEqual(res906.status, 'late', 'Test 3b: 09:00 shift at 09:06 AM is late');
 
-  const resLate = resolveDayStatus({
-    employee: emp,
+  // 2. 10:00 AM Shift
+  const emp10am = createMockEmployee('emp10am', { shift: 'Office Shift (10:00 AM - 07:00 PM)' });
+  const res1005 = resolveDayStatus({
+    employee: emp10am,
     date,
-    realRow: { punchIn: '09:46 AM', punchOut: '06:30 PM', workingHours: '8h 44m' },
+    realRow: { punchIn: '10:05 AM', punchOut: '07:00 PM', workingHours: '8h 55m' },
   });
-  assert.strictEqual(resLate.status, 'late', 'Test 3: 09:46 AM punch must resolve to late');
-  console.log('✔ Test 3 passed: Late vs present exact boundaries');
+  assert.strictEqual(res1005.status, 'present', 'Test 3c: 10:00 shift at 10:05 AM is present (on time)');
+
+  const res1006 = resolveDayStatus({
+    employee: emp10am,
+    date,
+    realRow: { punchIn: '10:06 AM', punchOut: '07:00 PM', workingHours: '8h 54m' },
+  });
+  assert.strictEqual(res1006.status, 'late', 'Test 3d: 10:00 shift at 10:06 AM is late');
+
+  // 3. 09:30 AM Shift
+  const emp930 = createMockEmployee('emp3', { shift: 'General Shift (09:30 AM - 06:30 PM)' });
+  const res934 = resolveDayStatus({
+    employee: emp930,
+    date,
+    realRow: { punchIn: '09:34 AM', punchOut: '06:30 PM', workingHours: '8h 56m' },
+  });
+  assert.strictEqual(res934.status, 'present', 'Test 3e: 09:34 AM punch must resolve to present');
+
+  const res935 = resolveDayStatus({
+    employee: emp930,
+    date,
+    realRow: { punchIn: '09:35 AM', punchOut: '06:30 PM', workingHours: '8h 55m' },
+  });
+  assert.strictEqual(res935.status, 'present', 'Test 3f: 09:35 AM punch must resolve to present');
+
+  const res936 = resolveDayStatus({
+    employee: emp930,
+    date,
+    realRow: { punchIn: '09:36 AM', punchOut: '06:30 PM', workingHours: '8h 54m' },
+  });
+  assert.strictEqual(res936.status, 'late', 'Test 3g: 09:36 AM punch must resolve to late');
+  console.log('✔ Test 3 passed: 5-minute grace period boundaries (9:00, 10:00, and 9:30 shifts)');
 }
 
 // =========================================================================
@@ -382,4 +422,102 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
   console.log('✔ Test 12 passed: Punch on Sunday (counts as present, workedOnOffDay=true)');
 }
 
-console.log('\n🎉 ALL 12 ATTENDANCE RESOLVER & SNAPSHOT SUITE TESTS PASSED WITH 100% SUCCESS!');
+// =========================================================================
+// TEST 13: Plant (Wednesday) vs Office (Sunday) Weekly-Off Policy
+// Plant employees have Wednesday off, Office staff have Sunday off.
+// Weekly-off must NEVER mark employees as absent.
+// =========================================================================
+{
+  const wednesdayDate = '2026-10-28'; // Wednesday
+  const sundayDate = '2026-10-25';    // Sunday
+  const wednesdayClock = new Date('2026-10-28T18:00:00+05:30');
+  const sundayClock = new Date('2026-10-25T18:00:00+05:30');
+
+  const plantEmp = createMockEmployee('empPlant', {
+    workingSite: 'Plant',
+    weeklyOff: 'Wednesday',
+    department: 'PRODUCTION',
+  });
+
+  const officeEmp = createMockEmployee('empOffice', {
+    workingSite: 'Office',
+    weeklyOff: 'Sunday',
+    department: 'ADMIN',
+  });
+
+  // On Wednesday: Plant employee is on weekly off; Office employee is working day
+  const resPlantWed = resolveDayStatus({
+    employee: plantEmp,
+    date: wednesdayDate,
+    now: wednesdayClock,
+  });
+  assert.strictEqual(resPlantWed.status, 'weekly_off', 'Test 13a: Plant employee status must be weekly_off on Wednesday');
+  assert.strictEqual(resPlantWed.location, 'Weekly Off (Wednesday)', 'Test 13b: Location shows Wednesday weekly off');
+  assert.notStrictEqual(resPlantWed.status, 'absent', 'Test 13c: Plant employee must NOT be marked absent on Wednesday');
+
+  // Past Wednesday (e.g. 2026-10-21):
+  // Plant employee was on weekly off -> status: weekly_off
+  const resPlantPastWed = resolveDayStatus({
+    employee: plantEmp,
+    date: '2026-10-21',
+    now: wednesdayClock,
+  });
+  assert.strictEqual(resPlantPastWed.status, 'weekly_off', 'Test 13d: Plant employee is weekly_off on past Wednesday');
+
+  // Office employee on past Wednesday (unpunched) -> status: absent
+  const resOfficePastWed = resolveDayStatus({
+    employee: officeEmp,
+    date: '2026-10-21',
+    now: wednesdayClock,
+  });
+  assert.strictEqual(resOfficePastWed.status, 'absent', 'Test 13e: Office employee is absent on past unpunched Wednesday');
+
+  // On Sunday (2026-10-25): Office employee is on weekly off; Plant employee is working day
+  const resOfficeSun = resolveDayStatus({
+    employee: officeEmp,
+    date: sundayDate,
+    now: sundayClock,
+  });
+  assert.strictEqual(resOfficeSun.status, 'weekly_off', 'Test 13f: Office employee status must be weekly_off on Sunday');
+  assert.strictEqual(resOfficeSun.location, 'Weekly Off (Sunday)', 'Test 13g: Location shows Sunday weekly off');
+  assert.notStrictEqual(resOfficeSun.status, 'absent', 'Test 13h: Office employee must NOT be marked absent on Sunday');
+
+  // Past Sunday (e.g. 2026-10-18):
+  // Office employee was on weekly off -> status: weekly_off
+  const resOfficePastSun = resolveDayStatus({
+    employee: officeEmp,
+    date: '2026-10-18',
+    now: wednesdayClock,
+  });
+  assert.strictEqual(resOfficePastSun.status, 'weekly_off', 'Test 13i: Office employee is weekly_off on past Sunday');
+
+  // Plant employee on past Sunday (unpunched) -> status: absent
+  const resPlantPastSun = resolveDayStatus({
+    employee: plantEmp,
+    date: '2026-10-18',
+    now: wednesdayClock,
+  });
+  assert.strictEqual(resPlantPastSun.status, 'absent', 'Test 13j: Plant employee is absent on past unpunched Sunday');
+
+  // Snapshot on Wednesday:
+  const snapWed = computeAttendanceSnapshot({
+    employees: [plantEmp, officeEmp],
+    rowsForDate: [],
+    nowIst: wednesdayClock,
+  });
+  assert.strictEqual(snapWed.weeklyOff, 1, 'Test 13k: Wednesday snapshot counts Plant employee as weeklyOff');
+  assert.strictEqual(snapWed.notPunched.pastShiftStart, 1, 'Test 13l: Wednesday snapshot counts unpunched Office employee as pastShiftStart');
+
+  // Snapshot on Sunday:
+  const snapSun = computeAttendanceSnapshot({
+    employees: [plantEmp, officeEmp],
+    rowsForDate: [],
+    nowIst: sundayClock,
+  });
+  assert.strictEqual(snapSun.weeklyOff, 1, 'Test 13m: Sunday snapshot counts Office employee as weeklyOff');
+  assert.strictEqual(snapSun.notPunched.pastShiftStart, 1, 'Test 13n: Sunday snapshot counts unpunched Plant employee as pastShiftStart');
+
+  console.log('✔ Test 13 passed: Plant (Wednesday) vs Office (Sunday) weekly-off resolution & no false absence');
+}
+
+console.log('\n🎉 ALL 13 ATTENDANCE RESOLVER & SNAPSHOT SUITE TESTS PASSED WITH 100% SUCCESS!');

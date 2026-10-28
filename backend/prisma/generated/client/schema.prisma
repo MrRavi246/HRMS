@@ -154,6 +154,7 @@ model Employee {
   branch               String    @default("Bengaluru Tech Park (HQ)") @db.VarChar(100)
   workingSite          String    @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
   workingSiteId        String?
+  weeklyOff            String    @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
   reportingManagerId   String?
   reportingManagerName String?   @db.VarChar(100)
   joiningDate          DateTime  @default(now())

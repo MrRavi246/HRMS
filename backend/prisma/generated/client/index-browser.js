@@ -187,6 +187,7 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   branch: 'branch',
   workingSite: 'workingSite',
   workingSiteId: 'workingSiteId',
+  weeklyOff: 'weeklyOff',
   reportingManagerId: 'reportingManagerId',
   reportingManagerName: 'reportingManagerName',
   joiningDate: 'joiningDate',

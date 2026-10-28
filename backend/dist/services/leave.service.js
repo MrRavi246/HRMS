@@ -1,7 +1,8 @@
 import { prisma } from '../config/prisma.js';
 import { assertBalanceInvariant } from '../utils/balanceInvariant.js';
-import { validateLeaveRequest, toISODateStr, addDaysStr, isSundayStr } from '../utils/leaveValidator.js';
+import { validateLeaveRequest, toISODateStr, addDaysStr, isLeaveWithoutPay, } from '../utils/leaveValidator.js';
 import { isHolidayForEmployee, getISTDateString } from '../utils/attendanceResolver.js';
+import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 export class LeaveService {
     /**
      * Get leave balance using stored counters as the single source of truth.
@@ -62,7 +63,7 @@ export class LeaveService {
         });
         const holidays = await prisma.holiday.findMany({ where: { companyId } });
         const isOffDay = (dateStr) => {
-            if (isSundayStr(dateStr))
+            if (isWeeklyOffForEmployee(dateStr, employee))
                 return true;
             return holidays.some((h) => toISODateStr(h.date) === dateStr &&
                 isHolidayForEmployee(h, employee || { branchId: null, branch: null }));
@@ -72,7 +73,8 @@ export class LeaveService {
         for (const req of activeLeaves) {
             const isOd = (req.type || '').toLowerCase().includes('outdoor') ||
                 (req.type || '').trim().toUpperCase() === 'OD';
-            if (isOd)
+            const isLwp = isLeaveWithoutPay(req.type);
+            if (isOd || isLwp)
                 continue;
             let d = toISODateStr(req.startDate);
             const reqEnd = toISODateStr(req.endDate);
@@ -295,13 +297,14 @@ export class LeaveService {
         }
         const chargedDays = validation.computedDays;
         const isOutdoorDuty = validation.isOutdoorDuty;
+        const isLwp = validation.isLwp;
         // Execute atomic creation & balance hold
         const result = await prisma.$transaction(async (tx) => {
             const newLeave = await tx.leaveRequest.create({
                 data: {
                     companyId,
                     employeeId: employee.id,
-                    type: payload.type || 'Paid Leave (PL)',
+                    type: payload.type || (isLwp ? 'Leave Without Pay (LWP)' : 'Paid Leave (PL)'),
                     startDate: new Date(payload.startDate),
                     endDate: new Date(payload.endDate),
                     days: chargedDays,
@@ -312,8 +315,9 @@ export class LeaveService {
                     hrApprovalStatus: 'pending',
                 },
             });
-            // Regular leaves hold pending balance and decrement remaining
-            if (!isOutdoorDuty && balance) {
+            // Regular paid leaves hold pending balance and decrement remaining.
+            // Outdoor Duty and Leave Without Pay (LWP) do NOT hold or deduct paid leave balances.
+            if (!isOutdoorDuty && !isLwp && balance) {
                 const updatedBal = await tx.leaveBalance.update({
                     where: { id: balance.id },
                     data: {
@@ -343,6 +347,7 @@ export class LeaveService {
         }
         const isOutdoorDuty = (existing.type || '').toLowerCase().includes('outdoor') ||
             (existing.type || '').trim().toUpperCase() === 'OD';
+        const isLwp = isLeaveWithoutPay(existing.type);
         const updateData = {};
         // Determine workflow step based on role or status
         if (status === 'pending_hr' || (status === 'approved' && approverRole === 'department_manager')) {
@@ -364,8 +369,9 @@ export class LeaveService {
             updateData.hrApprovedAt = new Date();
             updateData.hrApprovedById = approverId;
             updateData.approvedById = approverId;
-            // Finalize leave balance: transfer from pending to used (remaining was already decremented upon application)
-            if (!isOutdoorDuty) {
+            // Finalize leave balance: transfer from pending to used (remaining was already decremented upon application).
+            // Outdoor Duty and LWP do not consume or alter paid leave balances.
+            if (!isOutdoorDuty && !isLwp) {
                 const balance = await prisma.leaveBalance.findFirst({
                     where: {
                         companyId: existing.companyId,
@@ -442,7 +448,7 @@ export class LeaveService {
                             date: istDate,
                             status: 'on_leave',
                             workingHours: '0 hrs',
-                            location: 'Approved Leave',
+                            location: isLwp ? 'Approved Leave (LWP)' : 'Approved Leave',
                             geofenceValid: true,
                             regularizationStatus: 'approved',
                             regularizationReason: `${existing.type}: ${existing.reason}`,
@@ -461,7 +467,9 @@ export class LeaveService {
             else {
                 updateData.hrApprovalStatus = 'rejected';
             }
-            if (!isOutdoorDuty) {
+            // Release pending hold or revoke used balance for regular paid leaves.
+            // Outdoor Duty and LWP do not alter paid leave balances.
+            if (!isOutdoorDuty && !isLwp) {
                 const balance = await prisma.leaveBalance.findFirst({
                     where: {
                         companyId: existing.companyId,

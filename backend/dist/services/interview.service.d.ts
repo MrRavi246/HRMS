@@ -60,6 +60,7 @@ export declare class InterviewService {
         branchId: string | null;
         branch: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;

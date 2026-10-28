@@ -49,9 +49,13 @@ export declare class AttendanceService {
         overtimeMinutes: number;
     };
     /**
-     * Determine whether an arrival is Late based on shift grace period
+     * Determine whether an arrival is Late based on shift 5-minute grace period.
+     * Resolves employee's assigned shift start time dynamically.
+     * Boundary:
+     * - 09:00 shift -> 09:05 on time / present, 09:06 late.
+     * - 10:00 shift -> 10:05 on time / present, 10:06 late.
      */
-    static determineStatusFromShift(punchInStr: string, shift?: string): string;
+    static determineStatusFromShift(punchInStr: string, shift?: any, graceMinutes?: number): string;
     /**
      * Debounce check to prevent duplicate punches within N minutes
      */
@@ -314,6 +318,7 @@ export declare class AttendanceService {
             branchId: string | null;
             branch: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;

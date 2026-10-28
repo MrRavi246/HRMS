@@ -73,6 +73,13 @@ export const ApplyLeaveModal: React.FC = () => {
       (leaveType.toLowerCase().includes('outdoor') || leaveType.trim().toUpperCase() === 'OD')
   );
 
+  const isLwp = Boolean(
+    leaveType &&
+      (leaveType.toLowerCase().includes('without pay') ||
+        leaveType.trim().toUpperCase() === 'LWP' ||
+        leaveType.toLowerCase().includes('lop'))
+  );
+
   // Live Server Validation State
   const [isValidating, setIsValidating] = useState(false);
   const [validationResult, setValidationResult] = useState<any | null>(null);
@@ -244,13 +251,29 @@ export const ApplyLeaveModal: React.FC = () => {
             </SelectTrigger>
             <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
               <SelectItem value="Paid Leave (PL)" disabled={isEmployeeOnProbation}>
-                Paid Leave (PL) {isEmployeeOnProbation ? '(Disabled on Probation)' : '(1.5 Days/Mo Accrual)'}
+                Paid Leave (PL) {isEmployeeOnProbation ? '(Disabled on Probation)' : '(Max 3 Days • 1.5d/Mo Accrual)'}
+              </SelectItem>
+              <SelectItem value="Leave Without Pay (LWP)">
+                Leave Without Pay (LWP - Permitted &gt; 3 Days)
               </SelectItem>
               <SelectItem value="Outdoor Duty">Outdoor Duty (OD - Counts as Present)</SelectItem>
             </SelectContent>
           </Select>
           {errors.type && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.type.message}</p>}
         </div>
+
+        {/* LWP Notice Banner */}
+        {isLwp && (
+          <div className="p-3 rounded-[8px] border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/40 flex items-start gap-2.5 text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
+            <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-[11px] leading-relaxed">
+              <strong className="font-bold text-amber-950 dark:text-amber-100 block mb-0.5">
+                Leave Without Pay (LWP / LOP)
+              </strong>
+              You may apply for more than 3 consecutive days of LWP. <strong className="font-semibold">LWP does not deduct from your paid leave balance</strong>, but will be processed as unpaid days (loss of pay) during monthly payroll. Subject to approval.
+            </div>
+          </div>
+        )}
 
         {/* Outdoor Duty Notice Banner */}
         {isOutdoorDuty && (

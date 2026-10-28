@@ -3,6 +3,7 @@ import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
 import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
+import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 
 export interface ReportDefinition {
   key: string;
@@ -1404,13 +1405,11 @@ export class ReportsService {
           const attMap = new Map(attendances.map((a) => [a.employeeId, a]));
           const todayISTStr = formatDateIST(new Date());
           const isFuture = targetDateStr > todayISTStr;
-          const dayOfWeek = targetDateUtc.getUTCDay();
-          const isSunday = dayOfWeek === 0;
-
           rows = emps.map((e) => {
             const att = attMap.get(e.id);
             const isExec = isDirectorOrCeo(e);
-            let status = att ? att.status : (isFuture ? '—' : isSunday ? 'weekly_off' : 'absent');
+            const isEmpOff = isWeeklyOffForEmployee(targetDateUtc, e);
+            let status = att ? att.status : (isFuture ? '—' : isEmpOff ? 'weekly_off' : 'absent');
             let punchIn = att?.punchIn || '—';
             let punchOut = att?.punchOut || '—';
             let workingHours = att?.workingHours || '0 hrs';
@@ -1869,7 +1868,7 @@ export class ReportsService {
           orderBy: { date: 'desc' },
         });
 
-        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee));
+        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee) && !isWeeklyOffForEmployee(a.date, a.employee));
 
         rows = filteredAtts.map((a) => {
           let minutesLate = 15;
@@ -1936,7 +1935,7 @@ export class ReportsService {
           orderBy: [{ employeeId: 'asc' }, { date: 'asc' }],
         });
 
-        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee));
+        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee) && !isWeeklyOffForEmployee(a.date, a.employee));
 
         const consecutiveMap = new Map<string, number>();
         rows = filteredAtts.map((a) => {

@@ -258,7 +258,19 @@ export class IntegrationService {
                 });
                 if (!attRecord) {
                     // First punch of the day: create attendance record
-                    const status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
+                    let status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
+                    if (status === 'late') {
+                        const approvedPerm = await prisma.attendancePermission.findFirst({
+                            where: {
+                                employeeId: emp.id,
+                                date: dayNormalized,
+                                type: 'late_coming',
+                                status: 'approved',
+                            },
+                        });
+                        if (approvedPerm)
+                            status = 'present';
+                    }
                     const meta = {
                         source: 'biometric',
                         deviceId: device.deviceId,
@@ -286,7 +298,19 @@ export class IntegrationService {
                     const outMin = attRecord.punchOut ? AttendanceService.parseTimeToMinutes(attRecord.punchOut) : null;
                     if (isClockIn && inMin !== null && punchMin < inMin) {
                         // Earlier punch in detected: update punchIn
-                        const status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
+                        let status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
+                        if (status === 'late') {
+                            const approvedPerm = await prisma.attendancePermission.findFirst({
+                                where: {
+                                    employeeId: emp.id,
+                                    date: dayNormalized,
+                                    type: 'late_coming',
+                                    status: 'approved',
+                                },
+                            });
+                            if (approvedPerm)
+                                status = 'present';
+                        }
                         attRecord = await prisma.attendance.update({
                             where: { id: attRecord.id },
                             data: {

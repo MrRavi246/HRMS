@@ -2008,6 +2008,20 @@ export class FaceRecognitionService {
         } else {
           // First punch of the day
           const initialStatus = decision.status || 'present';
+          let punchStatus = initialStatus;
+          if (punchStatus === 'late') {
+            const approvedPerm = await tx.attendancePermission.findFirst({
+              where: {
+                employeeId,
+                date: normalizedDate,
+                type: 'late_coming',
+                status: 'approved',
+              },
+            });
+            if (approvedPerm) {
+              punchStatus = 'present';
+            }
+          }
           const meta = {
             source: 'face_kiosk',
             deviceId: usedDeviceId,
@@ -2033,7 +2047,7 @@ export class FaceRecognitionService {
               lunchIn: null,
               lunchMinutes: null,
               workingHours: '0 hrs',
-              status: initialStatus,
+              status: punchStatus,
               location: punchLocation,
               geofenceValid: true,
               regularizationReason: AttendanceService.serializeMetadata(meta),
@@ -2041,7 +2055,7 @@ export class FaceRecognitionService {
             update: {
               punchIn: nowDisplay,
               punchOut: null,
-              status: initialStatus,
+              status: punchStatus,
               location: punchLocation,
               regularizationReason: AttendanceService.serializeMetadata(meta),
             },

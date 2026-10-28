@@ -3,6 +3,8 @@ import { LoanService } from './loan.service.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
+import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
+import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
 
 export interface GeneratePayrollParams {
   month: string; // e.g. "September" or "September 2026"
@@ -335,13 +337,11 @@ export class PayrollService {
       }),
     ]);
 
-    // Set of non-Sunday holiday dates in this month
+    // Set of holiday dates in this month
     const holidayDateSet = new Set<string>();
     for (const h of monthHolidays) {
       const hDate = new Date(h.date);
-      if (hDate.getUTCDay() !== 0) {
-        holidayDateSet.add(hDate.toISOString().split('T')[0]);
-      }
+      holidayDateSet.add(hDate.toISOString().split('T')[0]);
     }
 
     const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
@@ -422,7 +422,9 @@ export class PayrollService {
             continue; // guard against attendance outside employment window
           }
           const dStr = new Date(a.date).toISOString().split('T')[0];
-          attendedDates.add(dStr);
+          if (a.status !== 'on_leave' && a.status !== 'absent' && a.status !== 'weekly_off') {
+            attendedDates.add(dStr);
+          }
 
           const loc = (a.location || '').toLowerCase();
           const metaStr = (a.regularizationReason || '').toLowerCase();
@@ -440,35 +442,38 @@ export class PayrollService {
           else if (a.status === 'holiday') holidayAttDays++;
         }
 
-        // Count approved paid leave days within this month (excluding Sundays, holidays, and dates already attended)
+        // Count approved paid leave days within this month (excluding weekly offs, holidays, and dates already attended)
+        // Leave Without Pay (LWP / LOP) is excluded here so it flows into unpaidDays / LOP deductions correctly.
         let paidLeaveDays = 0;
         for (const l of empLeaves) {
+          if (isLeaveWithoutPay(l.type)) continue;
+
           const cur = new Date(Math.max(new Date(l.startDate).getTime(), empEffectiveStart.getTime()));
           const end = new Date(Math.min(new Date(l.endDate).getTime(), empEffectiveEnd.getTime()));
           const leaveCreditPerDay = typeof l.days === 'number' && l.days < 1.0 ? l.days : 1.0;
           while (cur <= end) {
             const dStr = cur.toISOString().split('T')[0];
-            if (cur.getUTCDay() !== 0 && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
+            if (!isWeeklyOffForEmployee(cur, emp) && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
               paidLeaveDays += leaveCreditPerDay;
             }
             cur.setUTCDate(cur.getUTCDate() + 1);
           }
         }
 
-        // Public holidays falling on non-Sundays within employment period
+        // Public holidays falling on non-weekly-off days within employment period
         let applicableHolidays = 0;
         for (const hStr of holidayDateSet) {
           const hDate = new Date(`${hStr}T00:00:00.000Z`);
-          if (hDate >= empEffectiveStart && hDate <= empEffectiveEnd && !attendedDates.has(hStr)) {
+          if (hDate >= empEffectiveStart && hDate <= empEffectiveEnd && !attendedDates.has(hStr) && !isWeeklyOffForEmployee(hDate, emp)) {
             applicableHolidays++;
           }
         }
 
-        // Scheduled Sundays during employment period
-        let applicableSundays = 0;
+        // Scheduled weekly offs during employment period (Wednesday for Plant, Sunday for Office)
+        let applicableWeeklyOffs = 0;
         for (let d = firstPaidDay; d <= lastPaidDay; d++) {
           const dt = new Date(Date.UTC(year, monthIdx, d));
-          if (dt.getUTCDay() === 0) applicableSundays++;
+          if (isWeeklyOffForEmployee(dt, emp)) applicableWeeklyOffs++;
         }
 
         // Late penalty: 3 unapproved late marks = 0.5 day LOP deduction
@@ -490,7 +495,7 @@ export class PayrollService {
           lateDays = 0;
           halfDays = 0;
         } else if (monthAttendances.length > 0 && !isFutureCycle) {
-          const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableSundays - latePenaltyDays;
+          const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableWeeklyOffs - latePenaltyDays;
           payableDays = Math.max(0, Math.min(scheduledEmploymentDays, Math.round(dutyCredits * 10) / 10));
           unpaidDays = Math.max(0, Math.round((scheduledEmploymentDays - payableDays) * 10) / 10);
         } else if (isFutureCycle) {
@@ -612,9 +617,9 @@ export class PayrollService {
         } else if (empWindow.isJoinMonth && joinDateObj) {
           remarks = `Joined on ${formatISTDate(joinDateObj)}: salary prorated for ${payableDays} of ${totalDaysInMonth} days.`;
         } else if (totalUnpaidDays > 0) {
-          remarks = `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays). ${totalUnpaidDays} day(s) deduction applied.`;
+          remarks = `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${applicableWeeklyOffs} Offs, ${applicableHolidays} Holidays). ${totalUnpaidDays} day(s) deduction applied.`;
         } else {
-          remarks = `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays).`;
+          remarks = `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${paidLeaveDays} Leave, ${applicableWeeklyOffs} Offs, ${applicableHolidays} Holidays).`;
         }
 
         const payslipData = {

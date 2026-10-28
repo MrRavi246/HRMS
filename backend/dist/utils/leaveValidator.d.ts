@@ -21,6 +21,13 @@ export interface EmployeeValidationInfo {
     confirmedAt?: Date | string | null;
     branchId?: string | null;
     branch?: string | null;
+    weeklyOff?: string | null;
+    workingSite?: string | null;
+    department?: string | null;
+    master?: {
+        weeklyOff?: string | null;
+        workMode?: string | null;
+    } | null;
 }
 export interface BalanceValidationInfo {
     allocated: number;
@@ -52,9 +59,11 @@ export interface MonthBreakdownItem {
 }
 export interface ValidateLeaveResult {
     valid: boolean;
-    errorCode?: 'PROBATION_NO_LEAVE' | 'INVALID_DATE_RANGE' | 'NO_WORKING_DAYS_IN_RANGE' | 'OVERLAPPING_LEAVE' | 'MONTHLY_LEAVE_LIMIT_EXCEEDED' | 'SANDWICH_LEAVE_NOT_ALLOWED' | 'INSUFFICIENT_LEAVE_BALANCE';
+    errorCode?: 'PROBATION_NO_LEAVE' | 'INVALID_DATE_RANGE' | 'NO_WORKING_DAYS_IN_RANGE' | 'OVERLAPPING_LEAVE' | 'MAX_CONSECUTIVE_DAYS_EXCEEDED' | 'MONTHLY_LEAVE_LIMIT_EXCEEDED' | 'SANDWICH_LEAVE_NOT_ALLOWED' | 'INSUFFICIENT_LEAVE_BALANCE';
     errorMessage?: string;
     isOutdoorDuty: boolean;
+    isLwp: boolean;
+    calendarDays?: number;
     computedDays: number;
     sandwichedOffDaysCount: number;
     sandwichedOffDays: string[];
@@ -75,7 +84,12 @@ export declare function toISODateStr(d: Date | string): string;
  */
 export declare function addDaysStr(dateStr: string, days: number): string;
 /**
- * Returns true if date is Sunday
+ * Helper to identify whether a leave type represents Leave Without Pay (LWP / LOP).
+ */
+export declare function isLeaveWithoutPay(type?: string | null): boolean;
+/**
+ * Legacy Sunday checker - kept for backwards compatibility.
+ * Prefer `isWeeklyOffForEmployee` for per-employee weekly off resolution.
  */
 export declare function isSundayStr(dateStr: string): boolean;
 /**
