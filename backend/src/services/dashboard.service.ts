@@ -306,7 +306,20 @@ export class DashboardService {
       prisma.branch.findMany({
         where: { companyId },
         orderBy: { name: 'asc' },
-        select: { id: true, name: true, code: true, city: true, status: true, _count: { select: { employees: true } } },
+        select: {
+          id: true,
+          name: true,
+          code: true,
+          city: true,
+          status: true,
+          _count: {
+            select: {
+              employees: {
+                where: { status: 'active' },
+              },
+            },
+          },
+        },
       }),
       prisma.employee.findMany({
         where: { companyId, status: 'active', joiningDate: { gte: monthStart } },
@@ -365,8 +378,8 @@ export class DashboardService {
       scope: 'company',
       workforce, // present/late/absent/onLeave/payroll (AttendanceService.getStats)
       headcount: {
-        total: headcountByStatus.reduce((s, x) => s + x._count._all, 0),
-        active: statusCounts['active'] || 0,
+        total: (statusCounts['active'] || 0) + (statusCounts['probation'] || 0) + (statusCounts['on_leave'] || 0),
+        active: (statusCounts['active'] || 0) + (statusCounts['probation'] || 0) + (statusCounts['on_leave'] || 0),
         onLeave: statusCounts['on_leave'] || 0,
         probation: statusCounts['probation'] || 0,
         byStatus: statusCounts,

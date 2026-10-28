@@ -15,6 +15,7 @@ import {
   DEPARTMENT_DISPLAY_NAMES,
   DepartmentGroup,
   canViewEmployeeProfile,
+  getActiveEmployees,
 } from '../../utils/employeeScoping';
 import {
   GitFork,
@@ -441,9 +442,11 @@ export const HierarchyView: React.FC = () => {
 
   const isFullEnterprise = activeRole === 'super_admin' || activeRole === 'hr_manager';
 
+  const activeEmployees = useMemo(() => getActiveEmployees(employees), [employees]);
+
   // Counts for KPI Metric Cards
   const totalVisibleCount = isFullEnterprise
-    ? employees.length
+    ? activeEmployees.length
     : activeRole === 'department_manager'
     ? managerData?.totalSquadCount || 0
     : employeeData?.totalTeamCount || 0;
@@ -1395,7 +1398,7 @@ export const HierarchyView: React.FC = () => {
                   onChange={(e) => setSelectedDeptFilter(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
                 >
-                  <option value="all">All Departments ({employees.length})</option>
+                  <option value="all">All Departments ({activeEmployees.length})</option>
                   {fullDepartmentGroups.map((d) => (
                     <option key={d.normalizedDept} value={d.normalizedDept}>
                       {d.displayName} ({d.totalCount})
@@ -1455,7 +1458,7 @@ export const HierarchyView: React.FC = () => {
                     : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[var(--surface-3)]'
                 }`}
               >
-                All ({employees.length})
+                All ({activeEmployees.length})
               </button>
               {fullDepartmentGroups.map((d) => {
                 const isSelected = selectedDeptFilter === d.normalizedDept;

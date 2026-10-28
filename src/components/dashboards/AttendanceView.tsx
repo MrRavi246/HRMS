@@ -2,6 +2,7 @@ import { useLiveSocket } from "../../services/socket";
 import React, { useState, useEffect, useMemo } from "react";
 import { useHRMS } from "../../context/HRMSContext";
 import { attendanceService, exportService } from "../../services/api";
+import { getActiveEmployeeCount, isEmployeeActive } from "../../utils/employeeScoping";
 import {
   Clock,
   MapPin,
@@ -1210,11 +1211,11 @@ export const AttendanceView: React.FC = () => {
             value={
               <span className="tabular-nums font-black">
                 {monthlyData?.companyMetrics?.totalEmployees ??
-                  employees?.length ??
+                  getActiveEmployeeCount(employees) ??
                   110}
               </span>
             }
-            subtitle={`${filterMonth} ${filterYear} Master Roster`}
+            subtitle={`${filterMonth} ${filterYear} Active Roster`}
             icon={Users}
             accentColor="brand"
           />

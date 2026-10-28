@@ -49,7 +49,7 @@ import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 import { LetterWizardModal } from '../modals/LetterWizardModal';
 
-import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
+import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile, getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
 
 function formatJoinDate(dateStr?: string): string {
@@ -355,11 +355,24 @@ export const AdminDashboard: React.FC = () => {
     [employees]
   );
 
+  const activeCompanyEmployees = useMemo(
+    () => getActiveEmployees(employees),
+    [employees]
+  );
+  const activeTeamEmployees = useMemo(
+    () => getActiveEmployees(teamEmployees),
+    [teamEmployees]
+  );
+  const activeColleagueEmployees = useMemo(
+    () => getActiveEmployees(colleagueEmployees),
+    [colleagueEmployees]
+  );
+
   const headerMeta = useMemo(() => {
     if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
       return {
         title: 'Enterprise Workforce & HR Operations',
-        badge: `${employees.length} Active Employees`,
+        badge: `${activeCompanyEmployees.length} Active Employees`,
         subtitle: 'Centralized directory, company departments, live attendance tracking, and HR approvals',
       };
     }
@@ -371,8 +384,8 @@ export const AdminDashboard: React.FC = () => {
             : 'Enterprise Staff Directory',
         badge:
           viewScope === 'my_team'
-            ? `${teamEmployees.length} Direct Reports`
-            : `${employees.length} Personnel`,
+            ? `${activeTeamEmployees.length} Direct Reports`
+            : `${activeCompanyEmployees.length} Personnel`,
         subtitle:
           viewScope === 'my_team'
             ? `Direct reports and employees managed under ${currentUser.name} in ${currentUser.department || 'department'}`
@@ -386,14 +399,14 @@ export const AdminDashboard: React.FC = () => {
           : 'Company Colleagues & Directory',
       badge:
         viewScope === 'my_colleagues'
-          ? `${colleagueEmployees.length} Teammates`
-          : `${employees.length} Personnel`,
+          ? `${activeColleagueEmployees.length} Teammates`
+          : `${activeCompanyEmployees.length} Personnel`,
       subtitle:
         viewScope === 'my_colleagues'
           ? `Teammates in ${currentUser.department || 'your department'} • View colleagues, desk contacts, and roles`
           : 'Company contacts and peer directory across all branches',
     };
-  }, [activeRole, viewScope, employees.length, teamEmployees.length, colleagueEmployees.length, currentUser]);
+  }, [activeRole, viewScope, activeCompanyEmployees.length, activeTeamEmployees.length, activeColleagueEmployees.length, currentUser]);
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
@@ -428,7 +441,7 @@ export const AdminDashboard: React.FC = () => {
                     : 'text-slate-500 dark:text-[var(--color-text-secondary)] hover:text-slate-800 dark:hover:text-white'
                 }`}
               >
-                My Department Team ({teamEmployees.length})
+                My Department Team ({activeTeamEmployees.length})
               </button>
               <button
                 onClick={() => {
@@ -441,7 +454,7 @@ export const AdminDashboard: React.FC = () => {
                     : 'text-slate-500 dark:text-[var(--color-text-secondary)] hover:text-slate-800 dark:hover:text-white'
                 }`}
               >
-                All Company ({employees.length})
+                All Company ({activeCompanyEmployees.length})
               </button>
             </>
           ) : activeRole === 'employee' ? (
@@ -457,7 +470,7 @@ export const AdminDashboard: React.FC = () => {
                     : 'text-slate-500 dark:text-[var(--color-text-secondary)] hover:text-slate-800 dark:hover:text-white'
                 }`}
               >
-                My Department ({colleagueEmployees.length})
+                My Department ({activeColleagueEmployees.length})
               </button>
               <button
                 onClick={() => {
@@ -470,7 +483,7 @@ export const AdminDashboard: React.FC = () => {
                     : 'text-slate-500 dark:text-[var(--color-text-secondary)] hover:text-slate-800 dark:hover:text-white'
                 }`}
               >
-                All Colleagues ({employees.length})
+                All Colleagues ({activeCompanyEmployees.length})
               </button>
             </>
           ) : (
@@ -686,7 +699,7 @@ export const AdminDashboard: React.FC = () => {
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Active ({baseEmployees.filter((e) => e.status !== 'resigned' && e.status !== 'terminated' && !isEmployeeProbation(e)).length})
+                  Active ({baseEmployees.filter((e) => isEmployeeActive(e) && !isEmployeeProbation(e)).length})
                 </button>
                 <button
                   type="button"
@@ -698,7 +711,7 @@ export const AdminDashboard: React.FC = () => {
                   }`}
                 >
                   <Clock className="w-3 h-3 text-amber-500" />
-                  Probation ({baseEmployees.filter((e) => isEmployeeProbation(e)).length})
+                  Probation ({baseEmployees.filter((e) => isEmployeeActive(e) && isEmployeeProbation(e)).length})
                 </button>
                 <button
                   type="button"
@@ -725,7 +738,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div className="text-[11px] font-bold text-slate-400">
-                Showing <strong className="text-slate-800 dark:text-slate-200">{filteredEmployees.length}</strong> of {baseEmployees.length} Personnel
+                Showing <strong className="text-slate-800 dark:text-slate-200">{filteredEmployees.length}</strong> of {activeCompanyEmployees.length} Active Personnel
               </div>
             </div>
           </div>

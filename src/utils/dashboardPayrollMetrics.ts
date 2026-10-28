@@ -1,6 +1,7 @@
 import { BackendEmployee } from '../services/api';
 import { getExtendedEmployeeDetails } from './employeeExtendedData';
 import { getISTDateString } from './istDate';
+import { getActiveEmployees, isEmployeeActive } from './employeeScoping';
 
 export interface DailyEmployeeStatusItem {
   employee: BackendEmployee;
@@ -80,10 +81,13 @@ export function calculateDailyWorkforceMetrics(
   backendStats?: any,
   leaveRequests: any[] = []
 ): DailyWorkforcePayrollMetrics {
-  const totalEmployees = employees.length;
   const todayStr = getISTDateString();
   const todayDateObj = new Date();
   const isSunday = todayDateObj.getDay() === 0;
+
+  // Filter roster strictly to active employees (exclude terminated and resigned employees after their resign day)
+  const activeEmployees = getActiveEmployees(employees, todayStr);
+  const totalEmployees = activeEmployees.length;
 
   // Build lookup map for approved leaves today
   const leaveMap: Record<string, any> = {};
@@ -138,7 +142,7 @@ export function calculateDailyWorkforceMetrics(
   let calculatedDailyWorkingPayroll = 0;
   let calculatedTotalDailyPayrollBudget = 0;
 
-  employees.forEach((emp) => {
+  activeEmployees.forEach((emp) => {
     const ext = getExtendedEmployeeDetails(emp);
     const gross = ext.grossSalary || (emp as any).salaryStructure?.grossSalary || 35000;
     const dailyWage = Math.round(gross / 30);

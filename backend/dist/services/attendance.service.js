@@ -3,7 +3,7 @@ import { PayrollConfigService } from './payrollConfig.service.js';
 import { PayrollService } from './payroll.service.js';
 import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
-import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo } from '../utils/employmentWindow.js';
+import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, } from '../utils/attendanceResolver.js';
@@ -818,7 +818,29 @@ export class AttendanceService {
                 dailyStatus,
             };
         });
-        const empCount = Math.max(1, employees.length);
+        const nowUtc = new Date();
+        const isCurrentMonth = nowUtc.getUTCFullYear() === targetYear && nowUtc.getUTCMonth() === monthIdx;
+        const activeEmployedInMonth = employees.filter((emp) => {
+            const exitInfo = resolveEmployeeExitInfo(emp);
+            if (exitInfo.isActive)
+                return true;
+            if (!exitInfo.lastShownDate)
+                return true;
+            return exitInfo.lastShownDate.getTime() >= startOfMonth.getTime();
+        });
+        const currentlyActiveCount = employees.filter((emp) => {
+            const exitInfo = resolveEmployeeExitInfo(emp);
+            if (exitInfo.isActive)
+                return true;
+            if (!exitInfo.lastShownDate)
+                return true;
+            const today = normalizeToISTMidnight(nowUtc);
+            return today ? today.getTime() <= exitInfo.lastShownDate.getTime() : false;
+        }).length;
+        const resolvedTotalEmployees = isCurrentMonth
+            ? currentlyActiveCount
+            : activeEmployedInMonth.length;
+        const empCount = Math.max(1, resolvedTotalEmployees);
         const avgAttendance = Math.round(employeeSummaries.reduce((acc, curr) => acc + curr.stats.attendanceRate, 0) / empCount);
         return {
             month: monthName,
@@ -827,7 +849,8 @@ export class AttendanceService {
             daysInMonth: totalDaysInMonth,
             calendarDays,
             companyMetrics: {
-                totalEmployees: employees.length,
+                totalEmployees: resolvedTotalEmployees,
+                activeEmployees: currentlyActiveCount,
                 avgAttendancePercentage: avgAttendance,
                 totalPresentDays: companyTotalPresent,
                 totalLateDays: companyTotalLate,

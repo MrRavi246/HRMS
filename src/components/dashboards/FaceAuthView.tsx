@@ -30,6 +30,7 @@ import { useFaceSummaryQuery, useFaceEmployeesQuery } from '../../hooks/useHRMSQ
 import { faceService, fingerprintService, FingerprintEnrolledItem } from '../../services/api';
 import { FaceEmployeeItem } from '../../types/hrms';
 import { Avatar } from '../common/Avatar';
+import { getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
 
 export const FaceAuthView: React.FC = () => {
   const queryClient = useQueryClient();
@@ -204,15 +205,16 @@ export const FaceAuthView: React.FC = () => {
     return Array.from(set).sort();
   }, [employees]);
 
-  // Counts
-  const enrolledCount = useMemo(() => employees.filter((e) => e.hasFaceLinked).length, [employees]);
-  const unenrolledCount = useMemo(() => employees.filter((e) => !e.hasFaceLinked).length, [employees]);
-  const totalCount = employees.length;
+  // Counts (strictly active employees, excluding terminated or post-resignation personnel)
+  const activeEmployees = useMemo(() => getActiveEmployees(employees), [employees]);
+  const enrolledCount = useMemo(() => activeEmployees.filter((e) => e.hasFaceLinked).length, [activeEmployees]);
+  const unenrolledCount = useMemo(() => activeEmployees.filter((e) => !e.hasFaceLinked).length, [activeEmployees]);
+  const totalCount = activeEmployees.length;
   const enrollmentRate = totalCount > 0 ? Math.round((enrolledCount / totalCount) * 100) : 0;
 
-  // Filtered employees list
+  // Filtered employees list (derived from active roster)
   const filteredEmployees = useMemo(() => {
-    return employees.filter((emp) => {
+    return activeEmployees.filter((emp) => {
       // Tab filter
       if (activeTab === 'enrolled' && !emp.hasFaceLinked) return false;
       if (activeTab === 'unenrolled' && emp.hasFaceLinked) return false;

@@ -151,6 +151,7 @@ export declare class AttendanceService {
         }[];
         companyMetrics: {
             totalEmployees: number;
+            activeEmployees: number;
             avgAttendancePercentage: number;
             totalPresentDays: number;
             totalLateDays: number;

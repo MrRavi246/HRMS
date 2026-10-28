@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MasterModal } from '../common/MasterModal';
 import { Avatar } from '../common/Avatar';
 import { useHRMS } from '../../context/HRMSContext';
+import { getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
 import { attendanceService } from '../../services/api';
 import {
   Clock,
@@ -131,16 +132,9 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   // Filtered employees list based on search query and employment status on selected date
   const filteredEmployees = useMemo(() => {
     if (!employees || employees.length === 0) return [];
+    const activeOnDate = getActiveEmployees(employees, date);
     const q = employeeSearchQuery.toLowerCase().trim();
-    return employees.filter((emp: any) => {
-      // Do not offer exited employees for dates after their exit date
-      if (emp.status === 'resigned' || emp.status === 'terminated') {
-        const exitDate = emp.exitDate || emp.updatedAt?.split('T')[0];
-        if (exitDate && date > exitDate) {
-          return false;
-        }
-      }
-
+    return activeOnDate.filter((emp: any) => {
       if (!q) return true;
       const name = (emp.name || '').toLowerCase();
       const code = (emp.employee_code || '').toLowerCase();
@@ -677,7 +671,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
               <User className="w-3.5 h-3.5 text-slate-500" />
               <span>Target Employee</span>
               <span className="text-[11px] text-slate-400 font-normal">
-                ({employees.length} Personnel)
+                ({getActiveEmployees(employees, date).length} Active Personnel)
               </span>
             </label>
             {currentEmp && !record?.employeeId && (

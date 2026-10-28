@@ -34,6 +34,108 @@ export const managerDeptOverrides: Record<string, string[]> = {
 };
 
 /**
+ * Evaluates whether an employee is currently active.
+ *
+ * Rules:
+ * 1. An employee with status 'terminated', 'inactive', or 'suspended' is NEVER active.
+ * 2. An employee with status 'resigned':
+ *    - If an exit date / last working date is specified:
+ *      - If asOfDate (IST) > lastWorkingDate, their resign day has arrived/passed, so they are NOT active.
+ *      - If asOfDate (IST) <= lastWorkingDate, they are actively serving their notice period, so they are ACTIVE.
+ *    - If no exit date is specified, they have already exited, so they are NOT active.
+ * 3. An employee with status 'active' whose exitDate is in the past is NOT active.
+ * 4. Normal working statuses ('active', 'probation', 'on_leave', etc.) are ACTIVE.
+ */
+export const isEmployeeActive = (
+  emp: BackendEmployee | any,
+  asOfDate?: string | Date
+): boolean => {
+  if (!emp) return false;
+  const status = (emp.status || '').toLowerCase().trim();
+
+  // 1. Terminated, inactive, or suspended employees are never active
+  if (status === 'terminated' || status === 'inactive' || status === 'suspended') {
+    return false;
+  }
+
+  // 2. Extract exit date / last working date
+  let exitDateStr =
+    emp.exitDate ||
+    emp.lastWorkingDate ||
+    emp.resignationDate ||
+    emp.last_working_date ||
+    emp.exit_date;
+
+  // Check lifecycleEvents if available
+  if (!exitDateStr && Array.isArray(emp.lifecycleEvents) && emp.lifecycleEvents.length > 0) {
+    const exitEvt = emp.lifecycleEvents.find(
+      (ev: any) =>
+        ev &&
+        ['resignation', 'termination', 'exit_clearance'].includes(
+          String(ev.eventType || '').toLowerCase()
+        )
+    );
+    if (exitEvt) {
+      exitDateStr =
+        exitEvt.newValue?.lastWorkingDate ||
+        exitEvt.lastWorkingDate ||
+        exitEvt.effectiveDate ||
+        exitEvt.eventDate ||
+        exitEvt.createdAt;
+    }
+  }
+
+  const todayStr = asOfDate
+    ? typeof asOfDate === 'string'
+      ? asOfDate.split('T')[0]
+      : asOfDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+    : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+  // 3. Resigned employee check
+  if (status === 'resigned') {
+    if (!exitDateStr) {
+      // Resigned with immediate effect / no future date -> not active
+      return false;
+    }
+    const cleanExitStr = String(exitDateStr).split('T')[0];
+    // Active only on or before their resign day (serving notice period)
+    return todayStr <= cleanExitStr;
+  }
+
+  // 4. If status is active but has an exit date in the past
+  if (exitDateStr) {
+    const cleanExitStr = String(exitDateStr).split('T')[0];
+    if (todayStr > cleanExitStr) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+/**
+ * Returns only active employees from an employee list
+ */
+export const getActiveEmployees = <T extends BackendEmployee | any>(
+  employees: T[],
+  asOfDate?: string | Date
+): T[] => {
+  if (!Array.isArray(employees)) return [];
+  return employees.filter((emp) => isEmployeeActive(emp, asOfDate));
+};
+
+/**
+ * Returns the active employee count from an employee list
+ */
+export const getActiveEmployeeCount = (
+  employees?: (BackendEmployee | any)[] | null,
+  asOfDate?: string | Date
+): number => {
+  if (!Array.isArray(employees)) return 0;
+  return getActiveEmployees(employees, asOfDate).length;
+};
+
+/**
  * Checks if an employee is under a given department manager
  * (Restricts strictly to their department only)
  */
@@ -78,10 +180,12 @@ export const isEmployeeUnderManager = (
  */
 export const getEmployeesUnderManager = (
   employees: BackendEmployee[],
-  manager: { name?: string; department?: string; employeeCode?: string }
+  manager: { name?: string; department?: string; employeeCode?: string },
+  activeOnly = true
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
-  return employees.filter((emp) => isEmployeeUnderManager(emp, manager));
+  const list = employees.filter((emp) => isEmployeeUnderManager(emp, manager));
+  return activeOnly ? list.filter((emp) => isEmployeeActive(emp)) : list;
 };
 
 /**
@@ -90,25 +194,27 @@ export const getEmployeesUnderManager = (
 export const getColleaguesForEmployee = (
   employees: BackendEmployee[],
   employee: { id?: string; name?: string; department?: string; employeeCode?: string },
-  includeSelf = true
+  includeSelf = true,
+  activeOnly = true
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
   const normEmpDept = normalizeDeptName(employee.department);
-  if (!normEmpDept) return employees;
+  if (!normEmpDept) return activeOnly ? employees.filter((emp) => isEmployeeActive(emp)) : employees;
 
-  return employees.filter((emp) => {
+  const list = employees.filter((emp) => {
     if (!includeSelf && (emp.employee_code === employee.employeeCode || emp.name === employee.name)) {
       return false;
     }
     return normalizeDeptName(emp.department) === normEmpDept;
   });
+  return activeOnly ? list.filter((emp) => isEmployeeActive(emp)) : list;
 };
 
 /**
  * Returns role-scoped employee list and descriptive metadata:
- * - Super Admin & HR: All 107 employees across all departments
- * - Department Manager: Employees under manager (squad / department)
- * - Employee: Department colleagues / teammates
+ * - Super Admin & HR: All active employees across all departments
+ * - Department Manager: Active employees under manager (squad / department)
+ * - Employee: Department active colleagues / teammates
  */
 export const getScopedEmployees = (
   employees: BackendEmployee[],
@@ -125,7 +231,8 @@ export const getScopedEmployees = (
   isScoped: boolean;
   totalCompanyCount: number;
 } => {
-  const totalCount = employees?.length || 107;
+  const activeList = getActiveEmployees(employees);
+  const totalCount = activeList.length || 107;
   const role = currentUser?.role;
 
   if (role === 'super_admin' || role === 'hr_manager') {
@@ -139,7 +246,7 @@ export const getScopedEmployees = (
   }
 
   if (role === 'department_manager') {
-    const squad = getEmployeesUnderManager(employees, currentUser);
+    const squad = getEmployeesUnderManager(employees, currentUser, true);
     const deptName = currentUser.department || 'Department';
     return {
       scopedEmployees: squad,
@@ -151,10 +258,10 @@ export const getScopedEmployees = (
   }
 
   if (role === 'employee') {
-    const colleagues = getColleaguesForEmployee(employees, currentUser, true);
+    const colleagues = getColleaguesForEmployee(employees, currentUser, true, true);
     const deptName = currentUser.department || 'Team';
     return {
-      scopedEmployees: colleagues.length > 0 ? colleagues : employees,
+      scopedEmployees: colleagues.length > 0 ? colleagues : activeList,
       scopeTitle: `${deptName} Colleagues Directory`,
       scopeBadge: `${colleagues.length} Teammates`,
       isScoped: true,
@@ -397,9 +504,12 @@ export const buildEnterpriseHierarchy = (employees: BackendEmployee[]): Departme
   // Codes of Level 1 Apex Executive Leaders so they are not duplicated in Level 2 department lists
   const apexCodes = new Set(['DIR-111', '111', '1001', '112', 'DIR-112']);
 
-  // Group employees by normalized department (excluding apex leaders from department level 2)
+  // Group active employees by normalized department (excluding apex leaders from department level 2)
   const deptMap: Record<string, { rawDept: string; list: BackendEmployee[] }> = {};
   for (const emp of employees) {
+    if (!isEmployeeActive(emp)) {
+      continue;
+    }
     const code = emp.employee_code || '';
     const des = (emp.designation || '').toUpperCase();
     const nameLower = (emp.name || '').toLowerCase();

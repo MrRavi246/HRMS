@@ -34,6 +34,7 @@ import { Badge } from '../common/Badge';
 import { Avatar } from '../common/Avatar';
 import { BackendEmployee, holidayService } from '../../services/api';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
+import { getActiveEmployees } from '../../utils/employeeScoping';
 import { useHRMS } from '../../context/HRMSContext';
 import { useMonthlyAttendanceSummaryQuery } from '../../hooks/useHRMSQueries';
 import { useISTDate, getISTDateString } from '../../utils/istDate';
@@ -78,6 +79,9 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
 
   // Selected Employee for Punctuality Inspection Modal
   const [inspectedEmployee, setInspectedEmployee] = useState<any | null>(null);
+
+  // Active employees filter (excludes terminated and post-resignation personnel)
+  const activeEmployees = useMemo(() => getActiveEmployees(employees), [employees]);
 
   // Context & Operational Data for Executive Overview Cards
   const {
@@ -673,7 +677,7 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
                 </span>
               </div>
               <p className="text-xs text-secondaryText mt-0.5">
-                Track punctuality, chronic late arrivals, absenteeism, and payroll impact across all {employees.length} company employees.
+                Track punctuality, chronic late arrivals, absenteeism, and payroll impact across all {activeEmployees.length} company employees.
               </p>
             </div>
 
@@ -718,7 +722,7 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              All Staff ({employees.length})
+              All Staff ({activeEmployees.length})
             </button>
 
             <button
