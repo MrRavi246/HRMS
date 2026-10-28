@@ -462,6 +462,7 @@ export class AttendanceService {
                     user: true,
                     lifecycleEvents: true,
                     shiftRel: { select: { outTime: true } },
+                    branchRel: true,
                     leaveRequests: {
                         where: {
                             status: 'approved',
@@ -1737,6 +1738,7 @@ export class AttendanceService {
                     salaryStructure: true,
                     lifecycleEvents: true,
                     shiftRel: true,
+                    branchRel: true,
                 },
             }),
             prisma.attendance.findMany({
@@ -1804,7 +1806,7 @@ export class AttendanceService {
                     companyId: cid,
                     OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
                 },
-                include: { lifecycleEvents: true },
+                include: { lifecycleEvents: true, branchRel: true },
             });
             if (employees.length === 0)
                 continue;

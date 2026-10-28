@@ -6,6 +6,13 @@ export interface EmployeeWeeklyOffContext {
     weeklyOff?: string | null;
     workingSite?: string | null;
     department?: string | null;
+    branchId?: string | null;
+    branch?: string | any | null;
+    branchRel?: {
+        weeklyOff?: string | null;
+        name?: string | null;
+        id?: string | null;
+    } | null;
     master?: {
         weeklyOff?: string | null;
         workMode?: string | null;
@@ -14,10 +21,13 @@ export interface EmployeeWeeklyOffContext {
 /**
  * Authoritative resolver for employee weekly-off day name.
  * Rules:
- * 1. Explicit per-employee `employee.weeklyOff` or `employee.master.weeklyOff`.
- * 2. If workingSite is 'Office', weekly off is 'Sunday'.
- * 3. If workingSite is 'Plant' or department is 'PRODUCTION', weekly off is 'Wednesday'.
- * 4. Default: 'Wednesday' for all remaining employees per business policy.
+ * 1. Explicit per-branch `employee.branchRel.weeklyOff` or `employee.branch.weeklyOff`.
+ * 2. Explicit field on `employee.weeklyOff`.
+ * 3. Explicit field on `employee.master.weeklyOff`.
+ * 4. Classification from workingSite or department:
+ *    - If workingSite is 'Office', weekly off is 'Sunday'.
+ *    - If workingSite is 'Plant' or department is 'PRODUCTION', weekly off is 'Wednesday'.
+ * 5. Default: 'Wednesday' for all remaining employees per business policy.
  */
 export declare function getEmployeeWeeklyOffDay(emp?: EmployeeWeeklyOffContext | null): WeekdayName;
 /**

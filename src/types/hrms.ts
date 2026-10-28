@@ -57,6 +57,7 @@ export interface BranchItem {
   geofenceLng?: number | null;
   geofenceRadius?: number;
   status: string;
+  weeklyOff?: string;
   employeeCount: number;
   holidayCount?: number;
   createdAt?: string;

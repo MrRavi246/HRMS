@@ -19,15 +19,27 @@ export const INDEX_TO_WEEKDAY = [
 /**
  * Authoritative resolver for employee weekly-off day name.
  * Rules:
- * 1. Explicit per-employee `employee.weeklyOff` or `employee.master.weeklyOff`.
- * 2. If workingSite is 'Office', weekly off is 'Sunday'.
- * 3. If workingSite is 'Plant' or department is 'PRODUCTION', weekly off is 'Wednesday'.
- * 4. Default: 'Wednesday' for all remaining employees per business policy.
+ * 1. Explicit per-branch `employee.branchRel.weeklyOff` or `employee.branch.weeklyOff`.
+ * 2. Explicit field on `employee.weeklyOff`.
+ * 3. Explicit field on `employee.master.weeklyOff`.
+ * 4. Classification from workingSite or department:
+ *    - If workingSite is 'Office', weekly off is 'Sunday'.
+ *    - If workingSite is 'Plant' or department is 'PRODUCTION', weekly off is 'Wednesday'.
+ * 5. Default: 'Wednesday' for all remaining employees per business policy.
  */
 export function getEmployeeWeeklyOffDay(emp) {
     if (!emp)
         return 'Wednesday';
-    // 1. Explicit field on employee
+    // 1. Explicit field on employee's branch (branchRel or branch object)
+    const branchObj = emp.branchRel ||
+        (typeof emp.branch === 'object' && emp.branch !== null ? emp.branch : null);
+    if (branchObj?.weeklyOff && typeof branchObj.weeklyOff === 'string') {
+        const cleaned = branchObj.weeklyOff.trim().toLowerCase();
+        if (cleaned in WEEKDAY_MAP) {
+            return (cleaned.charAt(0).toUpperCase() + cleaned.slice(1));
+        }
+    }
+    // 2. Explicit field on employee
     if (emp.weeklyOff && typeof emp.weeklyOff === 'string') {
         const cleaned = emp.weeklyOff.trim().toLowerCase();
         if (cleaned === 'sunday')
@@ -38,7 +50,7 @@ export function getEmployeeWeeklyOffDay(emp) {
             return (cleaned.charAt(0).toUpperCase() + cleaned.slice(1));
         }
     }
-    // 2. Explicit field on employee.master
+    // 3. Explicit field on employee.master
     if (emp.master?.weeklyOff && typeof emp.master.weeklyOff === 'string') {
         const cleaned = emp.master.weeklyOff.trim().toLowerCase();
         if (cleaned === 'sunday')
@@ -49,7 +61,7 @@ export function getEmployeeWeeklyOffDay(emp) {
             return (cleaned.charAt(0).toUpperCase() + cleaned.slice(1));
         }
     }
-    // 3. Classification from workingSite or department
+    // 4. Classification from workingSite or department
     const site = (emp.workingSite || '').trim().toLowerCase();
     const dept = (emp.department || '').trim().toLowerCase();
     if (site === 'office') {
@@ -58,7 +70,7 @@ export function getEmployeeWeeklyOffDay(emp) {
     if (site === 'plant' || dept === 'production') {
         return 'Wednesday';
     }
-    // 4. Policy fallback default: Wednesday
+    // 5. Policy fallback default: Wednesday
     return 'Wednesday';
 }
 /**

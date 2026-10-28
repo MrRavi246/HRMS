@@ -1126,6 +1126,7 @@ model Branch {
   geofenceLng    Float?
   geofenceRadius Int        @default(250) // in meters
   status         String     @default("active") @db.VarChar(50)
+  weeklyOff      String     @default("Sunday") @db.VarChar(50) // Sunday, Wednesday, etc.
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 

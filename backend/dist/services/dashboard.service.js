@@ -428,6 +428,7 @@ export class DashboardService {
                 salaryStructure: true,
                 lifecycleEvents: true,
                 shiftRel: true,
+                branchRel: true,
             },
         });
         const teamIds = team.map((t) => t.id);

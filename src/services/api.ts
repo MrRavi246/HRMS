@@ -165,6 +165,8 @@ export interface BackendEmployee {
   department: string;
   designation: string;
   branch: string;
+  branchId?: string;
+  weeklyOff?: string;
   reporting_manager: string;
   reportingManager?: string;
   reportingManagerName?: string;
@@ -521,8 +523,29 @@ export const adminService = {
     geofenceLat?: number;
     geofenceLng?: number;
     geofenceRadius?: number;
+    weeklyOff?: string;
   }): Promise<ApiResponse<BranchItem>> {
     const response = await api.post<ApiResponse<BranchItem>>('/admin/branches', payload);
+    return response.data;
+  },
+
+  async updateBranch(
+    id: string,
+    payload: {
+      code?: string;
+      name?: string;
+      address?: string;
+      city?: string;
+      state?: string;
+      timezone?: string;
+      geofenceLat?: number;
+      geofenceLng?: number;
+      geofenceRadius?: number;
+      weeklyOff?: string;
+      status?: string;
+    }
+  ): Promise<ApiResponse<BranchItem & { syncedEmployeesCount?: number }>> {
+    const response = await api.put<ApiResponse<BranchItem & { syncedEmployeesCount?: number }>>(`/admin/branches/${id}`, payload);
     return response.data;
   },
 

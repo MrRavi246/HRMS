@@ -298,6 +298,7 @@ export declare class AdminService {
         geofenceLng: number | null;
         geofenceRadius: number;
         status: string;
+        weeklyOff: string;
         employeeCount: number;
         holidayCount: number;
         createdAt: string;
@@ -312,6 +313,7 @@ export declare class AdminService {
         geofenceLat?: number;
         geofenceLng?: number;
         geofenceRadius?: number;
+        weeklyOff?: string;
     }): Promise<{
         code: string;
         status: string;
@@ -321,6 +323,38 @@ export declare class AdminService {
         address: string | null;
         createdAt: Date;
         updatedAt: Date;
+        weeklyOff: string;
+        city: string | null;
+        state: string | null;
+        country: string;
+        timezone: string;
+        geofenceLat: number | null;
+        geofenceLng: number | null;
+        geofenceRadius: number;
+    }>;
+    static updateBranch(companyId: string, branchId: string, payload: {
+        code?: string;
+        name?: string;
+        address?: string;
+        city?: string;
+        state?: string;
+        timezone?: string;
+        geofenceLat?: number;
+        geofenceLng?: number;
+        geofenceRadius?: number;
+        weeklyOff?: string;
+        status?: string;
+    }): Promise<{
+        syncedEmployeesCount: number;
+        code: string;
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        address: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        weeklyOff: string;
         city: string | null;
         state: string | null;
         country: string;
@@ -346,6 +380,7 @@ export declare class AdminService {
         phone: string;
         shift: string;
         status: string;
+        weeklyOff: string;
         allowMobilePunch: boolean;
         role: string;
         joining_date: string;

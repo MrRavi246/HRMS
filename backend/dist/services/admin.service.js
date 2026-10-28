@@ -612,7 +612,10 @@ export class AdminService {
                 if (matched) {
                     await prisma.employee.update({
                         where: { id: emp.id },
-                        data: { branchId: matched.id },
+                        data: {
+                            branchId: matched.id,
+                            weeklyOff: matched.weeklyOff || 'Sunday',
+                        },
                     }).catch(() => { });
                 }
             }
@@ -640,6 +643,7 @@ export class AdminService {
             geofenceLng: b.geofenceLng,
             geofenceRadius: b.geofenceRadius,
             status: b.status,
+            weeklyOff: b.weeklyOff || 'Sunday',
             employeeCount: b._count.employees,
             holidayCount: b._count.holidays,
             createdAt: b.createdAt.toISOString(),
@@ -658,6 +662,11 @@ export class AdminService {
         if (existing) {
             throw new Error(`A branch with code "${payload.code}" or name "${payload.name}" already exists.`);
         }
+        let normalizedWeeklyOff = 'Sunday';
+        if (payload.weeklyOff && typeof payload.weeklyOff === 'string') {
+            const raw = payload.weeklyOff.trim();
+            normalizedWeeklyOff = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+        }
         return await prisma.branch.create({
             data: {
                 companyId,
@@ -670,8 +679,71 @@ export class AdminService {
                 geofenceLat: payload.geofenceLat ? Number(payload.geofenceLat) : null,
                 geofenceLng: payload.geofenceLng ? Number(payload.geofenceLng) : null,
                 geofenceRadius: payload.geofenceRadius ? Number(payload.geofenceRadius) : 250,
+                weeklyOff: normalizedWeeklyOff,
             },
         });
+    }
+    static async updateBranch(companyId, branchId, payload) {
+        const branch = await prisma.branch.findFirst({
+            where: { id: branchId, companyId },
+        });
+        if (!branch) {
+            throw new Error('Branch location not found.');
+        }
+        const updateData = {};
+        if (payload.name !== undefined)
+            updateData.name = payload.name.trim();
+        if (payload.code !== undefined)
+            updateData.code = payload.code.toUpperCase().trim();
+        if (payload.address !== undefined)
+            updateData.address = payload.address;
+        if (payload.city !== undefined)
+            updateData.city = payload.city;
+        if (payload.state !== undefined)
+            updateData.state = payload.state;
+        if (payload.timezone !== undefined)
+            updateData.timezone = payload.timezone;
+        if (payload.geofenceLat !== undefined)
+            updateData.geofenceLat = payload.geofenceLat ? Number(payload.geofenceLat) : null;
+        if (payload.geofenceLng !== undefined)
+            updateData.geofenceLng = payload.geofenceLng ? Number(payload.geofenceLng) : null;
+        if (payload.geofenceRadius !== undefined)
+            updateData.geofenceRadius = payload.geofenceRadius ? Number(payload.geofenceRadius) : 250;
+        if (payload.status !== undefined)
+            updateData.status = payload.status;
+        let newWeeklyOff = undefined;
+        if (payload.weeklyOff !== undefined && payload.weeklyOff.trim() !== '') {
+            const cleanOff = payload.weeklyOff.trim();
+            const capitalized = cleanOff.charAt(0).toUpperCase() + cleanOff.slice(1).toLowerCase();
+            updateData.weeklyOff = capitalized;
+            newWeeklyOff = capitalized;
+        }
+        const updated = await prisma.branch.update({
+            where: { id: branchId },
+            data: updateData,
+        });
+        // When weeklyOff is updated, synchronize all employees belonging to this branch so their weekoff is respected
+        let syncedEmployeesCount = 0;
+        if (newWeeklyOff) {
+            const result = await prisma.employee.updateMany({
+                where: {
+                    companyId,
+                    OR: [
+                        { branchId },
+                        { branch: branch.name },
+                        ...(payload.name && payload.name !== branch.name ? [{ branch: payload.name }] : []),
+                    ],
+                },
+                data: {
+                    weeklyOff: newWeeklyOff,
+                },
+            });
+            syncedEmployeesCount = result.count;
+        }
+        return {
+            ...updated,
+            syncedEmployeesCount,
+        };
     }
     static async deleteBranch(companyId, branchId) {
         const branch = await prisma.branch.findFirst({
@@ -742,6 +814,7 @@ export class AdminService {
             phone: emp.phone || '+91 98765 43210',
             shift: emp.shift,
             status: emp.status,
+            weeklyOff: emp.weeklyOff || branch.weeklyOff || 'Sunday',
             allowMobilePunch: Boolean(emp.allowMobilePunch),
             role: emp.user.role.name,
             joining_date: emp.joiningDate.toISOString().split('T')[0],

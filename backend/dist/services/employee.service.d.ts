@@ -13,6 +13,10 @@ export declare class EmployeeService {
         department: string;
         designation: string;
         branch: string;
+        branchId: string | null;
+        weeklyOff: string;
+        workingSite: string;
+        workingSiteId: string | null;
         reporting_manager: string;
         reportingManager: string;
         reportingManagerName: string;
@@ -126,6 +130,8 @@ export declare class EmployeeService {
         department: string;
         designation: string;
         branch: string;
+        branchId: string | null;
+        weeklyOff: string;
         workingSite: string;
         workingSiteId: string | null;
         reporting_manager: string;

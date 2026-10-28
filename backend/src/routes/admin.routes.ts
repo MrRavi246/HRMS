@@ -28,6 +28,8 @@ router.get('/departments', AdminController.getDepartments);
 router.post('/departments', authorize(['super_admin', 'hr_manager']), AdminController.createDepartment);
 router.get('/branches', AdminController.getBranches);
 router.post('/branches', authorize(['super_admin', 'hr_manager']), AdminController.createBranch);
+router.put('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.updateBranch);
+router.patch('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.updateBranch);
 router.delete('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.deleteBranch);
 router.get('/branches/:id/employees', authorize(['super_admin', 'hr_manager']), AdminController.getBranchEmployees);
 router.get('/designations', AdminController.getDesignations);

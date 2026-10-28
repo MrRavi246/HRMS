@@ -828,6 +828,7 @@ exports.Prisma.BranchScalarFieldEnum = {
   geofenceLng: 'geofenceLng',
   geofenceRadius: 'geofenceRadius',
   status: 'status',
+  weeklyOff: 'weeklyOff',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

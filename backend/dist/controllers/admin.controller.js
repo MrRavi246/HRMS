@@ -179,6 +179,17 @@ export class AdminController {
             return sendError(res, error.message || 'Failed to create branch', 400, error.message);
         }
     }
+    static async updateBranch(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const id = String(req.params.id);
+            const branch = await AdminService.updateBranch(companyId, id, req.body);
+            return sendSuccess(res, branch, 'Branch updated successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to update branch', 400, error.message);
+        }
+    }
     static async deleteBranch(req, res) {
         try {
             const companyId = req.user.companyId;

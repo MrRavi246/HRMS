@@ -394,15 +394,24 @@ async function runLeavePolicyTests() {
   assert.strictEqual(getEmployeeWeeklyOffDay({ workingSite: 'Office' }), 'Sunday');
   assert.strictEqual(getEmployeeWeeklyOffDay({ weeklyOff: 'Wednesday' }), 'Wednesday');
   assert.strictEqual(getEmployeeWeeklyOffDay({ weeklyOff: 'Sunday' }), 'Sunday');
+  assert.strictEqual(getEmployeeWeeklyOffDay({ branchRel: { weeklyOff: 'Sunday' } }), 'Sunday');
+  assert.strictEqual(getEmployeeWeeklyOffDay({ branchRel: { weeklyOff: 'Saturday' } }), 'Saturday');
+  assert.strictEqual(getEmployeeWeeklyOffDay({ branchRel: { weeklyOff: 'Friday' }, weeklyOff: 'Wednesday' }), 'Friday');
   assert.strictEqual(getEmployeeWeeklyOffDay(null), 'Wednesday', 'Defaults to Wednesday for unclassified');
 
   // Wednesday date: 2026-10-28
   assert.strictEqual(isWeeklyOffForEmployee('2026-10-28', { weeklyOff: 'Wednesday' }), true);
   assert.strictEqual(isWeeklyOffForEmployee('2026-10-28', { weeklyOff: 'Sunday' }), false);
+  assert.strictEqual(isWeeklyOffForEmployee('2026-10-28', { branchRel: { weeklyOff: 'Wednesday' } }), true);
 
   // Sunday date: 2026-10-25
   assert.strictEqual(isWeeklyOffForEmployee('2026-10-25', { weeklyOff: 'Sunday' }), true);
   assert.strictEqual(isWeeklyOffForEmployee('2026-10-25', { weeklyOff: 'Wednesday' }), false);
+  assert.strictEqual(isWeeklyOffForEmployee('2026-10-25', { branchRel: { weeklyOff: 'Sunday' } }), true);
+
+  // Saturday date: 2026-10-31
+  assert.strictEqual(isWeeklyOffForEmployee('2026-10-31', { branchRel: { weeklyOff: 'Saturday' } }), true);
+  assert.strictEqual(isWeeklyOffForEmployee('2026-10-31', { branchRel: { weeklyOff: 'Sunday' } }), false);
   console.log('✔ Test 10 passed: Weekly-Off resolution rules verified\n');
 
   console.log('================================================================');

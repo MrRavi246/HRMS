@@ -50688,6 +50688,7 @@ export namespace Prisma {
     geofenceLng: number | null
     geofenceRadius: number | null
     status: string | null
+    weeklyOff: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -50706,6 +50707,7 @@ export namespace Prisma {
     geofenceLng: number | null
     geofenceRadius: number | null
     status: string | null
+    weeklyOff: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -50724,6 +50726,7 @@ export namespace Prisma {
     geofenceLng: number
     geofenceRadius: number
     status: number
+    weeklyOff: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -50756,6 +50759,7 @@ export namespace Prisma {
     geofenceLng?: true
     geofenceRadius?: true
     status?: true
+    weeklyOff?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -50774,6 +50778,7 @@ export namespace Prisma {
     geofenceLng?: true
     geofenceRadius?: true
     status?: true
+    weeklyOff?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -50792,6 +50797,7 @@ export namespace Prisma {
     geofenceLng?: true
     geofenceRadius?: true
     status?: true
+    weeklyOff?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -50897,6 +50903,7 @@ export namespace Prisma {
     geofenceLng: number | null
     geofenceRadius: number
     status: string
+    weeklyOff: string
     createdAt: Date
     updatedAt: Date
     _count: BranchCountAggregateOutputType | null
@@ -50934,6 +50941,7 @@ export namespace Prisma {
     geofenceLng?: boolean
     geofenceRadius?: boolean
     status?: boolean
+    weeklyOff?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -50957,6 +50965,7 @@ export namespace Prisma {
     geofenceLng?: boolean
     geofenceRadius?: boolean
     status?: boolean
+    weeklyOff?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -50989,6 +50998,7 @@ export namespace Prisma {
       geofenceLng: number | null
       geofenceRadius: number
       status: string
+      weeklyOff: string
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["branch"]>
@@ -51376,6 +51386,7 @@ export namespace Prisma {
     readonly geofenceLng: FieldRef<"Branch", 'Float'>
     readonly geofenceRadius: FieldRef<"Branch", 'Int'>
     readonly status: FieldRef<"Branch", 'String'>
+    readonly weeklyOff: FieldRef<"Branch", 'String'>
     readonly createdAt: FieldRef<"Branch", 'DateTime'>
     readonly updatedAt: FieldRef<"Branch", 'DateTime'>
   }
@@ -73889,6 +73900,7 @@ export namespace Prisma {
     geofenceLng: 'geofenceLng',
     geofenceRadius: 'geofenceRadius',
     status: 'status',
+    weeklyOff: 'weeklyOff',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -79057,6 +79069,7 @@ export namespace Prisma {
     geofenceLng?: FloatNullableFilter<"Branch"> | number | null
     geofenceRadius?: IntFilter<"Branch"> | number
     status?: StringFilter<"Branch"> | string
+    weeklyOff?: StringFilter<"Branch"> | string
     createdAt?: DateTimeFilter<"Branch"> | Date | string
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -79078,6 +79091,7 @@ export namespace Prisma {
     geofenceLng?: SortOrderInput | SortOrder
     geofenceRadius?: SortOrder
     status?: SortOrder
+    weeklyOff?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
@@ -79103,6 +79117,7 @@ export namespace Prisma {
     geofenceLng?: FloatNullableFilter<"Branch"> | number | null
     geofenceRadius?: IntFilter<"Branch"> | number
     status?: StringFilter<"Branch"> | string
+    weeklyOff?: StringFilter<"Branch"> | string
     createdAt?: DateTimeFilter<"Branch"> | Date | string
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -79124,6 +79139,7 @@ export namespace Prisma {
     geofenceLng?: SortOrderInput | SortOrder
     geofenceRadius?: SortOrder
     status?: SortOrder
+    weeklyOff?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: BranchCountOrderByAggregateInput
@@ -79150,6 +79166,7 @@ export namespace Prisma {
     geofenceLng?: FloatNullableWithAggregatesFilter<"Branch"> | number | null
     geofenceRadius?: IntWithAggregatesFilter<"Branch"> | number
     status?: StringWithAggregatesFilter<"Branch"> | string
+    weeklyOff?: StringWithAggregatesFilter<"Branch"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
   }
@@ -86888,6 +86905,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutBranchesInput
@@ -86909,6 +86927,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchRelInput
@@ -86928,6 +86947,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutBranchesNestedInput
@@ -86949,6 +86969,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput
@@ -86969,6 +86990,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -86986,6 +87008,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -87004,6 +87027,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -93506,6 +93530,7 @@ export namespace Prisma {
     geofenceLng?: SortOrder
     geofenceRadius?: SortOrder
     status?: SortOrder
+    weeklyOff?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -93530,6 +93555,7 @@ export namespace Prisma {
     geofenceLng?: SortOrder
     geofenceRadius?: SortOrder
     status?: SortOrder
+    weeklyOff?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -93548,6 +93574,7 @@ export namespace Prisma {
     geofenceLng?: SortOrder
     geofenceRadius?: SortOrder
     status?: SortOrder
+    weeklyOff?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -103165,6 +103192,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeCreateNestedManyWithoutBranchRelInput
@@ -103184,6 +103212,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchRelInput
@@ -105270,6 +105299,7 @@ export namespace Prisma {
     geofenceLng?: FloatNullableFilter<"Branch"> | number | null
     geofenceRadius?: IntFilter<"Branch"> | number
     status?: StringFilter<"Branch"> | string
+    weeklyOff?: StringFilter<"Branch"> | string
     createdAt?: DateTimeFilter<"Branch"> | Date | string
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
   }
@@ -107901,6 +107931,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutBranchesInput
@@ -107921,6 +107952,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     holidays?: HolidayUncheckedCreateNestedManyWithoutBranchInput
@@ -109714,6 +109746,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutBranchesNestedInput
@@ -109734,6 +109767,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     holidays?: HolidayUncheckedUpdateManyWithoutBranchNestedInput
@@ -130835,6 +130869,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutBranchesInput
@@ -130855,6 +130890,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchRelInput
@@ -131024,6 +131060,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutBranchesNestedInput
@@ -131044,6 +131081,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput
@@ -137571,6 +137609,7 @@ export namespace Prisma {
     geofenceLng?: number | null
     geofenceRadius?: number
     status?: string
+    weeklyOff?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -139514,6 +139553,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUpdateManyWithoutBranchRelNestedInput
@@ -139533,6 +139573,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput
@@ -139552,6 +139593,7 @@ export namespace Prisma {
     geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
     geofenceRadius?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

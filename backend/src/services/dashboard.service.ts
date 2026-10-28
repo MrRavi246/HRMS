@@ -467,6 +467,7 @@ export class DashboardService {
         salaryStructure: true,
         lifecycleEvents: true,
         shiftRel: true,
+        branchRel: true,
       },
     });
 

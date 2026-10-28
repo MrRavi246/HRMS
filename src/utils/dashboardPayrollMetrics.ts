@@ -83,7 +83,25 @@ export function calculateDailyWorkforceMetrics(
 ): DailyWorkforcePayrollMetrics {
   const todayStr = getISTDateString();
   const todayDateObj = new Date();
-  const isSunday = todayDateObj.getDay() === 0;
+  const todayDayName = todayDateObj.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Asia/Kolkata' }).toLowerCase();
+  const isSunday = todayDayName === 'sunday';
+
+  // Helper: Evaluates whether today is an employee's scheduled weekly off day (branch-level, employee-level, or policy-based)
+  const isEmployeeOffDay = (empObj: any): boolean => {
+    let offDay = 'Sunday';
+    if (empObj.weeklyOff && typeof empObj.weeklyOff === 'string') {
+      offDay = empObj.weeklyOff.trim();
+    } else if (empObj.branchRel?.weeklyOff && typeof empObj.branchRel.weeklyOff === 'string') {
+      offDay = empObj.branchRel.weeklyOff.trim();
+    } else if (empObj.master?.weeklyOff && typeof empObj.master.weeklyOff === 'string') {
+      offDay = empObj.master.weeklyOff.trim();
+    } else if ((empObj.workingSite || '').toLowerCase() === 'office') {
+      offDay = 'Sunday';
+    } else if ((empObj.workingSite || '').toLowerCase() === 'plant') {
+      offDay = 'Wednesday';
+    }
+    return offDay.toLowerCase() === todayDayName;
+  };
 
   // Filter roster strictly to active employees (exclude terminated and resigned employees after their resign day)
   const activeEmployees = getActiveEmployees(employees, todayStr);
@@ -178,6 +196,8 @@ export function calculateDailyWorkforceMetrics(
       log.punchIn.trim() !== '--:--'
     );
 
+    const isEmpWeeklyOff = isEmployeeOffDay(emp);
+
     if (hasRealPunchIn) {
       // Employee has a REAL punch row
       punchIn = log.punchIn;
@@ -185,7 +205,7 @@ export function calculateDailyWorkforceMetrics(
       workingHours = log.workingHours || '0 hrs';
       location = log.location || location;
       status = log.status === 'half_day' ? 'half_day' : log.status === 'late' ? 'late' : 'present';
-      if (isSunday || log.status === 'holiday') {
+      if (isEmpWeeklyOff || isSunday || log.status === 'holiday' || log.status === 'weekly_off') {
         workedOnOffDay = true;
       }
     } else if (leave) {
@@ -214,10 +234,10 @@ export function calculateDailyWorkforceMetrics(
       // Scheduled off / holiday from DB row
       status = log.status as any;
       location = log.location || (status === 'weekly_off' ? 'Scheduled Weekly Off' : 'Company Holiday');
-    } else if (isSunday) {
-      // Virtual Sunday off
+    } else if (isEmpWeeklyOff) {
+      // Scheduled Weekly Off (branch-level, employee-specific, or enterprise policy)
       status = 'weekly_off';
-      location = 'Scheduled Weekly Off';
+      location = `Scheduled Weekly Off (${emp.weeklyOff || (todayDayName.charAt(0).toUpperCase() + todayDayName.slice(1))})`;
     } else {
       // Real unpunched employee on a working day
       status = 'not_punched';
@@ -275,7 +295,7 @@ export function calculateDailyWorkforceMetrics(
   const finalHalfDay = backendStats?.halfDay ?? backendStats?.halfDayCount ?? 0;
   const finalOnLeave = backendStats?.onLeave ?? backendStats?.onLeaveCount ?? onLeaveList.length;
   const finalOutdoorDuty = backendStats?.outdoorDuty ?? backendStats?.outdoorDutyCount ?? 0;
-  const finalWeeklyOff = backendStats?.weeklyOff ?? backendStats?.weeklyOffCount ?? (isSunday ? finalTotal - finalPresent : weeklyOffList.length);
+  const finalWeeklyOff = backendStats?.weeklyOff ?? backendStats?.weeklyOffCount ?? weeklyOffList.length;
   const finalHoliday = backendStats?.holiday ?? backendStats?.holidayCount ?? holidayList.length;
   const finalAbsent = backendStats?.absentCount ?? backendStats?.absentEmployees ?? absentList.length;
   const finalRemainingPunchCount = backendStats?.notPunched
