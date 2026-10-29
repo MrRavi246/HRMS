@@ -493,6 +493,8 @@ model SalaryStructure {
   ptApplicable                Boolean  @default(true)
   ptAmount                    Float    @default(200) // Default ₹200 / month
   tdsMonthly                  Float    @default(0)
+  otherDeductions             Float    @default(0)
+  otherDeductionsRemarks      String?  @db.VarChar(255)
   gratuityApplicable          Boolean  @default(false)
   gratuityType                String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   gratuityValue               Float    @default(4.81) // 4.81% of basic (standard 15/26 days per year) or fixed monthly amount

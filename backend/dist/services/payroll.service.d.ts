@@ -63,6 +63,8 @@ export declare class PayrollService {
         ptApplicable: boolean;
         ptAmount: number;
         tdsMonthly: number;
+        otherDeductions: number;
+        otherDeductionsRemarks: string | null;
         gratuityApplicable: boolean;
         gratuityType: string;
         gratuityValue: number;
@@ -99,6 +101,8 @@ export declare class PayrollService {
         ptApplicable: boolean;
         ptAmount: number;
         tdsMonthly: number;
+        otherDeductions: number;
+        otherDeductionsRemarks: string | null;
         gratuityApplicable: boolean;
         gratuityType: string;
         gratuityValue: number;
@@ -247,6 +251,8 @@ export declare class PayrollService {
                 ptApplicable: boolean;
                 ptAmount: number;
                 tdsMonthly: number;
+                otherDeductions: number;
+                otherDeductionsRemarks: string | null;
                 gratuityApplicable: boolean;
                 gratuityType: string;
                 gratuityValue: number;

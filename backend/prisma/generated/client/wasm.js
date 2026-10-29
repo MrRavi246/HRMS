@@ -408,6 +408,8 @@ exports.Prisma.SalaryStructureScalarFieldEnum = {
   ptApplicable: 'ptApplicable',
   ptAmount: 'ptAmount',
   tdsMonthly: 'tdsMonthly',
+  otherDeductions: 'otherDeductions',
+  otherDeductionsRemarks: 'otherDeductionsRemarks',
   gratuityApplicable: 'gratuityApplicable',
   gratuityType: 'gratuityType',
   gratuityValue: 'gratuityValue',

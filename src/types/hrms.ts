@@ -308,6 +308,8 @@ export interface SalaryStructureItem {
   gratuityType?: 'percentage' | 'amount';
   gratuityValue?: number;
   tdsMonthly?: number;
+  otherDeductions?: number;
+  otherDeductionsRemarks?: string;
   diwaliBonusApplicable?: boolean;
   diwaliBonusType?: 'percentage' | 'amount';
   diwaliBonusValue?: number;

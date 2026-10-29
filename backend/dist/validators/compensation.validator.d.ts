@@ -23,6 +23,8 @@ export declare const updateCompensationSchema: z.ZodObject<{
     diwaliBonusType: z.ZodOptional<z.ZodEnum<["percentage", "amount"]>>;
     diwaliBonusValue: z.ZodOptional<z.ZodNumber>;
     tdsMonthly: z.ZodOptional<z.ZodNumber>;
+    otherDeductions: z.ZodOptional<z.ZodNumber>;
+    otherDeductionsRemarks: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     loanMonthlyEmi: z.ZodOptional<z.ZodNumber>;
     bankName: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     accountNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
@@ -44,6 +46,8 @@ export declare const updateCompensationSchema: z.ZodObject<{
     ptApplicable?: boolean | undefined;
     ptAmount?: number | undefined;
     tdsMonthly?: number | undefined;
+    otherDeductions?: number | undefined;
+    otherDeductionsRemarks?: string | null | undefined;
     gratuityApplicable?: boolean | undefined;
     gratuityType?: "amount" | "percentage" | undefined;
     gratuityValue?: number | undefined;
@@ -72,6 +76,8 @@ export declare const updateCompensationSchema: z.ZodObject<{
     ptApplicable?: boolean | undefined;
     ptAmount?: number | undefined;
     tdsMonthly?: number | undefined;
+    otherDeductions?: number | undefined;
+    otherDeductionsRemarks?: string | null | undefined;
     gratuityApplicable?: boolean | undefined;
     gratuityType?: "amount" | "percentage" | undefined;
     gratuityValue?: number | undefined;

@@ -19,10 +19,14 @@ import {
   Calculator,
   RotateCcw,
   CheckCircle,
+  CheckCircle2,
   AlertCircle,
   ArrowRight,
   Info,
   TrendingUp,
+  Layers,
+  Tag,
+  HelpCircle,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { loanService, employeeService } from '../../services/api';
@@ -80,6 +84,13 @@ export const EditCompensationModal: React.FC = () => {
   // Professional Tax (PT) settings - Default 200
   const [ptApplicable, setPtApplicable] = useState<boolean>(true);
   const [ptAmount, setPtAmount] = useState<number>(200);
+
+  // TDS (Income Tax) monthly deduction settings
+  const [tdsMonthly, setTdsMonthly] = useState<number>(0);
+
+  // Other / Discretionary Deductions settings (Canteen, Uniform, Advance, etc.)
+  const [otherDeductions, setOtherDeductions] = useState<number>(0);
+  const [otherDeductionsRemarks, setOtherDeductionsRemarks] = useState<string>('');
 
   // Gratuity settings - Fixed or Percentage
   const [gratuityApplicable, setGratuityApplicable] = useState<boolean>(false);
@@ -206,6 +217,14 @@ export const EditCompensationModal: React.FC = () => {
         setDiwaliBonusType(savedBonusType);
         setDiwaliBonusValue(savedBonusValue);
 
+        // TDS & Other Deductions
+        const tdsAmt = struct?.tdsMonthly !== undefined ? Number(struct.tdsMonthly) : 0;
+        const otherAmt = struct?.otherDeductions !== undefined ? Number(struct.otherDeductions) : 0;
+        const otherRemarks = struct?.otherDeductionsRemarks || '';
+        setTdsMonthly(tdsAmt);
+        setOtherDeductions(otherAmt);
+        setOtherDeductionsRemarks(otherRemarks);
+
         // Working site
         const site = freshEmp.workingSite || freshEmp.workMode || freshEmp.branch || 'Office';
         setSelectedSite(site);
@@ -229,6 +248,9 @@ export const EditCompensationModal: React.FC = () => {
           esicApplicable: gross <= 21000,
           ptApplicable: ptApp,
           ptAmount: ptAmt,
+          tdsMonthly: tdsAmt,
+          otherDeductions: otherAmt,
+          otherDeductionsRemarks: otherRemarks,
           gratuityApplicable: gratApp,
           gratuityType: gratType,
           gratuityValue: gratVal,
@@ -445,9 +467,24 @@ export const EditCompensationModal: React.FC = () => {
     : 0;
 
   const effectiveLoanEmi = activeLoan ? loanMonthlyEmi : 0;
+  const effectiveTds = Math.max(0, Number(tdsMonthly) || 0);
+  const effectiveOther = Math.max(0, Number(otherDeductions) || 0);
+
   // Both Employee PF and Employer PF are cut from Gross Salary alongside other deductions
   const totalMonthlyDeductions =
-    calculatedEmployeePF + calculatedEmployerPF + calculatedESIC + calculatedPT + calculatedDiwaliBonus + effectiveLoanEmi;
+    calculatedEmployeePF +
+    calculatedEmployerPF +
+    calculatedESIC +
+    calculatedPT +
+    calculatedDiwaliBonus +
+    effectiveLoanEmi +
+    effectiveTds +
+    effectiveOther;
+
+  // Sum of all other deductions (PT + Diwali bonus + Loan EMI + TDS + other custom)
+  const totalOtherStatutoryAndLoans =
+    calculatedPT + calculatedDiwaliBonus + effectiveLoanEmi + calculatedESIC + effectiveTds + effectiveOther;
+
   const estimatedNetPay = Math.max(0, grossSalary - totalMonthlyDeductions);
 
   // Total employer company cost for this employee
@@ -498,6 +535,9 @@ export const EditCompensationModal: React.FC = () => {
         diwaliBonusApplicable,
         diwaliBonusType,
         diwaliBonusValue,
+        tdsMonthly: effectiveTds,
+        otherDeductions: effectiveOther,
+        otherDeductionsRemarks: otherDeductionsRemarks || undefined,
         loanMonthlyEmi: activeLoan ? loanMonthlyEmi : undefined,
       };
 
@@ -1886,6 +1926,261 @@ export const EditCompensationModal: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {/* 3. Company Loan & Advance Deduction */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <span>Company Loan & Monthly Deduction</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                    Active company advances and loan monthly EMI recovered directly from payroll.
+                  </p>
+                </div>
+
+                {activeLoan ? (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1.5 self-start sm:self-auto">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Active EMI: ₹{loanMonthlyEmi.toLocaleString('en-IN')}/mo
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSection('loans_site');
+                      setIsAddingLoan(true);
+                    }}
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-[var(--surface-2)] dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[var(--color-border)] flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Loan / Advance</span>
+                  </button>
+                )}
+              </div>
+
+              {activeLoan ? (
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 uppercase">
+                        {activeLoan.loanType?.replace('_', ' ') || 'Personal Loan'}
+                      </span>
+                      <span className="text-xs text-slate-600 dark:text-slate-400">
+                        Tenure: {activeLoan.paidMonths || 0} / {activeLoan.tenureMonths || 12} months completed
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs">
+                      <span className="text-slate-500">Remaining Balance:</span>
+                      <span className="font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                        ₹{Number(activeLoan.balanceAmount || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Sanctioned Amount</span>
+                      <span className="text-xs font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+                        ₹{Number(activeLoan.amount || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Total Recovered</span>
+                      <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        ₹{Number(activeLoan.totalPaid || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                          Monthly Loan EMI (₹)
+                        </label>
+                        <span className="text-[9px] text-purple-600 font-medium">Included in Total</span>
+                      </div>
+                      <div className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                          ₹
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="100"
+                          value={loanMonthlyEmi}
+                          onChange={(e) => setLoanMonthlyEmi(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-[var(--surface-2)] pl-6 pr-2 py-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-purple-400 tabular-nums"
+                          placeholder="e.g. 2000"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-slate-50/60 dark:bg-[var(--surface-2)]/40 border border-dashed border-slate-200 dark:border-[var(--color-border)] flex items-center justify-between">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    No active company loan or salary advance deduction for this employee.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSection('loans_site');
+                      setIsAddingLoan(true);
+                    }}
+                    className="text-xs text-purple-600 hover:text-purple-700 dark:text-purple-400 font-semibold cursor-pointer"
+                  >
+                    Issue Loan / Advance →
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* 4. TDS & Other Custom Deductions */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Receipt className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <span>Other Deductions & Income Tax (TDS)</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                    Configure monthly Tax Deducted at Source (TDS) and custom recurring salary deductions (e.g. canteen, uniform, damages).
+                  </p>
+                </div>
+
+                {(effectiveTds > 0 || effectiveOther > 0) && (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1.5 self-start sm:self-auto">
+                    Total: -₹{(effectiveTds + effectiveOther).toLocaleString('en-IN')}/mo
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* TDS Monthly Deduction */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <span>Income Tax / TDS (Monthly)</span>
+                    </label>
+                    {effectiveTds > 0 && (
+                      <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                        ₹{effectiveTds.toLocaleString('en-IN')}/mo
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="100"
+                      value={tdsMonthly}
+                      onChange={(e) => setTdsMonthly(Number(e.target.value))}
+                      placeholder="0"
+                      className="w-full bg-white dark:bg-[var(--surface-1)] pl-7 pr-3 py-2 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500 tabular-nums"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] text-slate-400">Quick set:</span>
+                    {[0, 500, 1000, 2000, 5000].map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setTdsMonthly(amt)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-medium border transition-colors cursor-pointer ${
+                          tdsMonthly === amt
+                            ? 'bg-blue-100 dark:bg-blue-900/60 border-blue-300 text-blue-800 dark:text-blue-200 font-bold'
+                            : 'bg-white dark:bg-[var(--surface-1)] border-slate-200 dark:border-[var(--color-border)] text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {amt === 0 ? '₹0 (None)' : `₹${amt.toLocaleString('en-IN')}`}
+                      </button>
+                    ))}
+                  </div>
+
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                    Deducted from monthly pay and deposited against employee PAN towards Income Tax.
+                  </p>
+                </div>
+
+                {/* Other Custom Deductions */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <span>Other Recurring Deductions</span>
+                    </label>
+                    {effectiveOther > 0 && (
+                      <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                        ₹{effectiveOther.toLocaleString('en-IN')}/mo
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="50"
+                      value={otherDeductions}
+                      onChange={(e) => setOtherDeductions(Number(e.target.value))}
+                      placeholder="0"
+                      className="w-full bg-white dark:bg-[var(--surface-1)] pl-7 pr-3 py-2 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-purple-500 tabular-nums"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] text-slate-400">Quick set:</span>
+                    {[0, 300, 500, 1000, 1500].map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setOtherDeductions(amt)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-medium border transition-colors cursor-pointer ${
+                          otherDeductions === amt
+                            ? 'bg-purple-100 dark:bg-purple-900/60 border-purple-300 text-purple-800 dark:text-purple-200 font-bold'
+                            : 'bg-white dark:bg-[var(--surface-1)] border-slate-200 dark:border-[var(--color-border)] text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {amt === 0 ? '₹0 (None)' : `₹${amt.toLocaleString('en-IN')}`}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1 pt-1 border-t border-slate-200/60 dark:border-[var(--color-border)]">
+                    <label className="text-[10px] font-medium text-slate-600 dark:text-slate-400 block">
+                      Deduction Reason / Remarks
+                    </label>
+                    <input
+                      type="text"
+                      value={otherDeductionsRemarks}
+                      onChange={(e) => setOtherDeductionsRemarks(e.target.value)}
+                      placeholder="e.g. Canteen charges, Transport, Uniform, Damage recovery..."
+                      className="w-full bg-white dark:bg-[var(--surface-1)] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-purple-500"
+                    />
+                    <div className="flex items-center gap-1 flex-wrap pt-0.5">
+                      <span className="text-[9px] text-slate-400">Presets:</span>
+                      {['Canteen', 'Uniform', 'Transport', 'Tool Recovery', 'Advance Recovery'].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setOtherDeductionsRemarks(preset)}
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 hover:text-purple-600 cursor-pointer"
+                        >
+                          +{preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -2227,10 +2522,105 @@ export const EditCompensationModal: React.FC = () => {
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
-              <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium block">4. Other Deductions</span>
+              <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium block">4. Other Deductions & Loans</span>
               <span className="text-xs font-bold font-mono text-purple-600 dark:text-purple-400 tabular-nums">
-                -₹{(totalMonthlyDeductions - calculatedEmployeePF - calculatedEmployerPF).toLocaleString('en-IN')}
+                -₹{totalOtherStatutoryAndLoans.toLocaleString('en-IN')}
               </span>
+            </div>
+          </div>
+
+          {/* Complete Itemized Deduction Audit Breakdown */}
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)] space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-purple-500" />
+                <span>Complete Deductions Itemization (-₹{totalMonthlyDeductions.toLocaleString('en-IN')} Total)</span>
+              </span>
+              <span className="text-[10px] font-normal text-slate-500">
+                {grossSalary > 0 ? `${((totalMonthlyDeductions / grossSalary) * 100).toFixed(1)}% of Gross` : '0%'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {calculatedEmployeePF > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Employee PF:</span>
+                  <span className="font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                    -₹{calculatedEmployeePF.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {calculatedEmployerPF > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Employer PF:</span>
+                  <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                    -₹{calculatedEmployerPF.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {calculatedPT > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Prof. Tax (PT):</span>
+                  <span className="font-mono font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                    -₹{calculatedPT.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {calculatedDiwaliBonus > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Diwali Bonus:</span>
+                  <span className="font-mono font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                    -₹{calculatedDiwaliBonus.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {effectiveLoanEmi > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">
+                    Company Loan EMI ({activeLoan?.loanType?.replace('_', ' ') || 'Loan'}):
+                  </span>
+                  <span className="font-mono font-bold text-purple-700 dark:text-purple-300 tabular-nums">
+                    -₹{effectiveLoanEmi.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {effectiveTds > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">TDS (Tax):</span>
+                  <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">
+                    -₹{effectiveTds.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {effectiveOther > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">
+                    Other {otherDeductionsRemarks ? `(${otherDeductionsRemarks})` : ''}:
+                  </span>
+                  <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                    -₹{effectiveOther.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {calculatedESIC > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/40 text-[10px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">ESIC:</span>
+                  <span className="font-mono font-bold text-orange-600 dark:text-orange-400 tabular-nums">
+                    -₹{calculatedESIC.toLocaleString('en-IN')}
+                  </span>
+                </span>
+              )}
+
+              {totalMonthlyDeductions === 0 && (
+                <span className="text-[10px] text-slate-400 italic">No active deductions configured</span>
+              )}
             </div>
           </div>
 

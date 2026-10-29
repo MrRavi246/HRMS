@@ -24,6 +24,8 @@ export const updateCompensationSchema = z.object({
   diwaliBonusType: z.enum(['percentage', 'amount']).optional(),
   diwaliBonusValue: z.number().min(0).optional(),
   tdsMonthly: z.number().min(0).optional(),
+  otherDeductions: z.number().min(0).optional(),
+  otherDeductionsRemarks: z.string().optional().nullable(),
   loanMonthlyEmi: z.number().min(0).optional(),
   bankName: z.string().optional().nullable(),
   accountNumber: z.string().optional().nullable(),

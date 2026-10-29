@@ -126,6 +126,8 @@ export class PayrollService {
             'ptApplicable',
             'ptAmount',
             'tdsMonthly',
+            'otherDeductions',
+            'otherDeductionsRemarks',
             'gratuityApplicable',
             'gratuityType',
             'gratuityValue',

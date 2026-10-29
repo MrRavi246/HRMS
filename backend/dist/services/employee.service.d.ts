@@ -70,6 +70,8 @@ export declare class EmployeeService {
             ptApplicable: boolean;
             ptAmount: number;
             tdsMonthly: number;
+            otherDeductions: number;
+            otherDeductionsRemarks: string | null;
             gratuityApplicable: boolean;
             gratuityType: string;
             gratuityValue: number;
@@ -208,6 +210,8 @@ export declare class EmployeeService {
             ptApplicable: boolean;
             ptAmount: number;
             tdsMonthly: number;
+            otherDeductions: number;
+            otherDeductionsRemarks: string | null;
             gratuityApplicable: boolean;
             gratuityType: string;
             gratuityValue: number;
@@ -634,6 +638,8 @@ export declare class EmployeeService {
         diwaliBonusType?: 'percentage' | 'amount';
         diwaliBonusValue?: number;
         tdsMonthly?: number;
+        otherDeductions?: number;
+        otherDeductionsRemarks?: string | null;
         loanMonthlyEmi?: number;
         bankName?: string | null;
         accountNumber?: string | null;
@@ -660,6 +666,8 @@ export declare class EmployeeService {
         ptApplicable: boolean;
         ptAmount: number;
         tdsMonthly: number;
+        otherDeductions: number;
+        otherDeductionsRemarks: string | null;
         gratuityApplicable: boolean;
         gratuityType: string;
         gratuityValue: number;

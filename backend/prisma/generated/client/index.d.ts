@@ -23501,6 +23501,7 @@ export namespace Prisma {
     employerPfValue: number | null
     ptAmount: number | null
     tdsMonthly: number | null
+    otherDeductions: number | null
     gratuityValue: number | null
     diwaliBonusValue: number | null
     diwaliBonusMonthlyDeduction: number | null
@@ -23517,6 +23518,7 @@ export namespace Prisma {
     employerPfValue: number | null
     ptAmount: number | null
     tdsMonthly: number | null
+    otherDeductions: number | null
     gratuityValue: number | null
     diwaliBonusValue: number | null
     diwaliBonusMonthlyDeduction: number | null
@@ -23542,6 +23544,8 @@ export namespace Prisma {
     ptApplicable: boolean | null
     ptAmount: number | null
     tdsMonthly: number | null
+    otherDeductions: number | null
+    otherDeductionsRemarks: string | null
     gratuityApplicable: boolean | null
     gratuityType: string | null
     gratuityValue: number | null
@@ -23576,6 +23580,8 @@ export namespace Prisma {
     ptApplicable: boolean | null
     ptAmount: number | null
     tdsMonthly: number | null
+    otherDeductions: number | null
+    otherDeductionsRemarks: string | null
     gratuityApplicable: boolean | null
     gratuityType: string | null
     gratuityValue: number | null
@@ -23610,6 +23616,8 @@ export namespace Prisma {
     ptApplicable: number
     ptAmount: number
     tdsMonthly: number
+    otherDeductions: number
+    otherDeductionsRemarks: number
     gratuityApplicable: number
     gratuityType: number
     gratuityValue: number
@@ -23637,6 +23645,7 @@ export namespace Prisma {
     employerPfValue?: true
     ptAmount?: true
     tdsMonthly?: true
+    otherDeductions?: true
     gratuityValue?: true
     diwaliBonusValue?: true
     diwaliBonusMonthlyDeduction?: true
@@ -23653,6 +23662,7 @@ export namespace Prisma {
     employerPfValue?: true
     ptAmount?: true
     tdsMonthly?: true
+    otherDeductions?: true
     gratuityValue?: true
     diwaliBonusValue?: true
     diwaliBonusMonthlyDeduction?: true
@@ -23678,6 +23688,8 @@ export namespace Prisma {
     ptApplicable?: true
     ptAmount?: true
     tdsMonthly?: true
+    otherDeductions?: true
+    otherDeductionsRemarks?: true
     gratuityApplicable?: true
     gratuityType?: true
     gratuityValue?: true
@@ -23712,6 +23724,8 @@ export namespace Prisma {
     ptApplicable?: true
     ptAmount?: true
     tdsMonthly?: true
+    otherDeductions?: true
+    otherDeductionsRemarks?: true
     gratuityApplicable?: true
     gratuityType?: true
     gratuityValue?: true
@@ -23746,6 +23760,8 @@ export namespace Prisma {
     ptApplicable?: true
     ptAmount?: true
     tdsMonthly?: true
+    otherDeductions?: true
+    otherDeductionsRemarks?: true
     gratuityApplicable?: true
     gratuityType?: true
     gratuityValue?: true
@@ -23867,6 +23883,8 @@ export namespace Prisma {
     ptApplicable: boolean
     ptAmount: number
     tdsMonthly: number
+    otherDeductions: number
+    otherDeductionsRemarks: string | null
     gratuityApplicable: boolean
     gratuityType: string
     gratuityValue: number
@@ -23920,6 +23938,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: boolean
     tdsMonthly?: boolean
+    otherDeductions?: boolean
+    otherDeductionsRemarks?: boolean
     gratuityApplicable?: boolean
     gratuityType?: boolean
     gratuityValue?: boolean
@@ -23957,6 +23977,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: boolean
     tdsMonthly?: boolean
+    otherDeductions?: boolean
+    otherDeductionsRemarks?: boolean
     gratuityApplicable?: boolean
     gratuityType?: boolean
     gratuityValue?: boolean
@@ -24002,6 +24024,8 @@ export namespace Prisma {
       ptApplicable: boolean
       ptAmount: number
       tdsMonthly: number
+      otherDeductions: number
+      otherDeductionsRemarks: string | null
       gratuityApplicable: boolean
       gratuityType: string
       gratuityValue: number
@@ -24404,6 +24428,8 @@ export namespace Prisma {
     readonly ptApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly ptAmount: FieldRef<"SalaryStructure", 'Float'>
     readonly tdsMonthly: FieldRef<"SalaryStructure", 'Float'>
+    readonly otherDeductions: FieldRef<"SalaryStructure", 'Float'>
+    readonly otherDeductionsRemarks: FieldRef<"SalaryStructure", 'String'>
     readonly gratuityApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly gratuityType: FieldRef<"SalaryStructure", 'String'>
     readonly gratuityValue: FieldRef<"SalaryStructure", 'Float'>
@@ -74763,6 +74789,8 @@ export namespace Prisma {
     ptApplicable: 'ptApplicable',
     ptAmount: 'ptAmount',
     tdsMonthly: 'tdsMonthly',
+    otherDeductions: 'otherDeductions',
+    otherDeductionsRemarks: 'otherDeductionsRemarks',
     gratuityApplicable: 'gratuityApplicable',
     gratuityType: 'gratuityType',
     gratuityValue: 'gratuityValue',
@@ -77785,6 +77813,8 @@ export namespace Prisma {
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
+    otherDeductions?: FloatFilter<"SalaryStructure"> | number
+    otherDeductionsRemarks?: StringNullableFilter<"SalaryStructure"> | string | null
     gratuityApplicable?: BoolFilter<"SalaryStructure"> | boolean
     gratuityType?: StringFilter<"SalaryStructure"> | string
     gratuityValue?: FloatFilter<"SalaryStructure"> | number
@@ -77821,6 +77851,8 @@ export namespace Prisma {
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
+    otherDeductionsRemarks?: SortOrderInput | SortOrder
     gratuityApplicable?: SortOrder
     gratuityType?: SortOrder
     gratuityValue?: SortOrder
@@ -77860,6 +77892,8 @@ export namespace Prisma {
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
+    otherDeductions?: FloatFilter<"SalaryStructure"> | number
+    otherDeductionsRemarks?: StringNullableFilter<"SalaryStructure"> | string | null
     gratuityApplicable?: BoolFilter<"SalaryStructure"> | boolean
     gratuityType?: StringFilter<"SalaryStructure"> | string
     gratuityValue?: FloatFilter<"SalaryStructure"> | number
@@ -77896,6 +77930,8 @@ export namespace Prisma {
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
+    otherDeductionsRemarks?: SortOrderInput | SortOrder
     gratuityApplicable?: SortOrder
     gratuityType?: SortOrder
     gratuityValue?: SortOrder
@@ -77938,6 +77974,8 @@ export namespace Prisma {
     ptApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatWithAggregatesFilter<"SalaryStructure"> | number
+    otherDeductions?: FloatWithAggregatesFilter<"SalaryStructure"> | number
+    otherDeductionsRemarks?: StringNullableWithAggregatesFilter<"SalaryStructure"> | string | null
     gratuityApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     gratuityType?: StringWithAggregatesFilter<"SalaryStructure"> | string
     gratuityValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
@@ -85528,6 +85566,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -85564,6 +85604,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -85596,6 +85638,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -85632,6 +85676,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -85666,6 +85712,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -85698,6 +85746,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -85732,6 +85782,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -93750,6 +93802,8 @@ export namespace Prisma {
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
+    otherDeductionsRemarks?: SortOrder
     gratuityApplicable?: SortOrder
     gratuityType?: SortOrder
     gratuityValue?: SortOrder
@@ -93775,6 +93829,7 @@ export namespace Prisma {
     employerPfValue?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
     gratuityValue?: SortOrder
     diwaliBonusValue?: SortOrder
     diwaliBonusMonthlyDeduction?: SortOrder
@@ -93800,6 +93855,8 @@ export namespace Prisma {
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
+    otherDeductionsRemarks?: SortOrder
     gratuityApplicable?: SortOrder
     gratuityType?: SortOrder
     gratuityValue?: SortOrder
@@ -93834,6 +93891,8 @@ export namespace Prisma {
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
+    otherDeductionsRemarks?: SortOrder
     gratuityApplicable?: SortOrder
     gratuityType?: SortOrder
     gratuityValue?: SortOrder
@@ -93859,6 +93918,7 @@ export namespace Prisma {
     employerPfValue?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    otherDeductions?: SortOrder
     gratuityValue?: SortOrder
     diwaliBonusValue?: SortOrder
     diwaliBonusMonthlyDeduction?: SortOrder
@@ -105063,6 +105123,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -105097,6 +105159,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -107286,6 +107350,8 @@ export namespace Prisma {
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
+    otherDeductions?: FloatFilter<"SalaryStructure"> | number
+    otherDeductionsRemarks?: StringNullableFilter<"SalaryStructure"> | string | null
     gratuityApplicable?: BoolFilter<"SalaryStructure"> | boolean
     gratuityType?: StringFilter<"SalaryStructure"> | string
     gratuityValue?: FloatFilter<"SalaryStructure"> | number
@@ -110799,6 +110865,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -110833,6 +110901,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -112302,6 +112372,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -112336,6 +112408,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -140231,6 +140305,8 @@ export namespace Prisma {
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
+    otherDeductions?: number
+    otherDeductionsRemarks?: string | null
     gratuityApplicable?: boolean
     gratuityType?: string
     gratuityValue?: number
@@ -142061,6 +142137,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -142095,6 +142173,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number
@@ -142128,6 +142208,8 @@ export namespace Prisma {
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    otherDeductionsRemarks?: NullableStringFieldUpdateOperationsInput | string | null
     gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
     gratuityType?: StringFieldUpdateOperationsInput | string
     gratuityValue?: FloatFieldUpdateOperationsInput | number

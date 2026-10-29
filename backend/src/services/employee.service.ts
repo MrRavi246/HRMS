@@ -811,6 +811,8 @@ export class EmployeeService {
       diwaliBonusType?: 'percentage' | 'amount';
       diwaliBonusValue?: number;
       tdsMonthly?: number;
+      otherDeductions?: number;
+      otherDeductionsRemarks?: string | null;
       loanMonthlyEmi?: number;
       bankName?: string | null;
       accountNumber?: string | null;
@@ -901,6 +903,8 @@ export class EmployeeService {
         diwaliBonusValue: diwaliVal,
         diwaliBonusMonthlyDeduction: diwaliMonthly,
         tdsMonthly: data.tdsMonthly || 0,
+        otherDeductions: data.otherDeductions || 0,
+        otherDeductionsRemarks: data.otherDeductionsRemarks || null,
         bankName: data.bankName || emp.salaryStructure?.bankName || null,
         accountNumber: data.accountNumber || emp.salaryStructure?.accountNumber || null,
         ifscCode: data.ifscCode || emp.salaryStructure?.ifscCode || null,
@@ -929,6 +933,8 @@ export class EmployeeService {
         ...(data.diwaliBonusValue !== undefined ? { diwaliBonusValue: data.diwaliBonusValue } : {}),
         ...(data.diwaliBonusApplicable !== undefined || data.diwaliBonusValue !== undefined || data.basicSalary !== undefined ? { diwaliBonusMonthlyDeduction: diwaliMonthly } : {}),
         ...(data.tdsMonthly !== undefined ? { tdsMonthly: data.tdsMonthly } : {}),
+        ...(data.otherDeductions !== undefined ? { otherDeductions: data.otherDeductions } : {}),
+        ...(data.otherDeductionsRemarks !== undefined ? { otherDeductionsRemarks: data.otherDeductionsRemarks } : {}),
         ...(data.bankName !== undefined ? { bankName: data.bankName } : {}),
         ...(data.accountNumber !== undefined ? { accountNumber: data.accountNumber } : {}),
         ...(data.ifscCode !== undefined ? { ifscCode: data.ifscCode } : {}),
