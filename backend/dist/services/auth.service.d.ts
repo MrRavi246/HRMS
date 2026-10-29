@@ -29,6 +29,17 @@ export declare class AuthService {
             reporting_manager_id: string | null;
             joiningDate: string;
             shift: string;
+            shiftName: string;
+            shiftTiming: string;
+            shiftIn: string;
+            shiftOut: string;
+            shiftStart: string;
+            shiftEnd: string;
+            shiftDetails: {
+                name: string;
+                inTime: string;
+                outTime: string;
+            };
             allowMobilePunch: boolean;
             company: {
                 id: string;
@@ -55,6 +66,17 @@ export declare class AuthService {
         reporting_manager_id: string | null;
         joiningDate: string;
         shift: string;
+        shiftName: string;
+        shiftTiming: string;
+        shiftIn: string;
+        shiftOut: string;
+        shiftStart: string;
+        shiftEnd: string;
+        shiftDetails: {
+            name: string;
+            inTime: string;
+            outTime: string;
+        };
         allowMobilePunch: boolean;
         company: {
             id: string;
@@ -84,6 +106,17 @@ export declare class AuthService {
         reporting_manager_id: string | null;
         joiningDate: string;
         shift: string;
+        shiftName: string;
+        shiftTiming: string;
+        shiftIn: string;
+        shiftOut: string;
+        shiftStart: string;
+        shiftEnd: string;
+        shiftDetails: {
+            name: string;
+            inTime: string;
+            outTime: string;
+        };
         allowMobilePunch: boolean;
         company: {
             id: string;

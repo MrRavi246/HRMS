@@ -4,6 +4,7 @@ import { signToken } from '../utils/jwt.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
 import { AuditService } from './audit.service.js';
+import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 export class AuthService {
     static async login(credentials, meta) {
         const loginIdentifier = credentials.email.toLowerCase().trim();
@@ -20,6 +21,7 @@ export class AuthService {
                 company: true,
                 employee: {
                     include: {
+                        shiftRel: true,
                         faceEnrollment: {
                             select: { id: true, facePhotoUrl: true },
                         },
@@ -144,6 +146,10 @@ export class AuthService {
         const resolvedAvatar = hasManual
             ? user.avatar
             : (facePhotoUrl || user.avatar);
+        const resolvedShift = resolveEmployeeShift(user.employee?.shiftRel, user.employee?.shift);
+        const shiftTimingStr = resolvedShift.inTime && resolvedShift.outTime
+            ? `${resolvedShift.inTime} - ${resolvedShift.outTime}`
+            : '09:30 AM - 06:30 PM';
         const sanitizedUser = {
             id: user.id,
             name: user.name,
@@ -162,7 +168,18 @@ export class AuthService {
             reportingManagerId: user.employee?.reportingManagerId || null,
             reporting_manager_id: user.employee?.reportingManagerId || null,
             joiningDate: user.employee?.joiningDate ? user.employee.joiningDate.toISOString().split('T')[0] : '2024-01-01',
-            shift: user.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            shift: user.employee?.shift || `General Shift (${shiftTimingStr})`,
+            shiftName: resolvedShift.name,
+            shiftTiming: shiftTimingStr,
+            shiftIn: resolvedShift.inTime || '09:30 AM',
+            shiftOut: resolvedShift.outTime || '06:30 PM',
+            shiftStart: resolvedShift.inTime || '09:30 AM',
+            shiftEnd: resolvedShift.outTime || '06:30 PM',
+            shiftDetails: {
+                name: resolvedShift.name,
+                inTime: resolvedShift.inTime || '09:30 AM',
+                outTime: resolvedShift.outTime || '06:30 PM',
+            },
             allowMobilePunch: Boolean(user.employee?.allowMobilePunch),
             company: {
                 id: user.company.id,
@@ -184,6 +201,7 @@ export class AuthService {
                 company: true,
                 employee: {
                     include: {
+                        shiftRel: true,
                         faceEnrollment: {
                             select: { id: true, facePhotoUrl: true },
                         },
@@ -201,6 +219,10 @@ export class AuthService {
         const resolvedAvatar = hasManual
             ? user.avatar
             : (facePhotoUrl || user.avatar);
+        const resolvedShift = resolveEmployeeShift(user.employee?.shiftRel, user.employee?.shift);
+        const shiftTimingStr = resolvedShift.inTime && resolvedShift.outTime
+            ? `${resolvedShift.inTime} - ${resolvedShift.outTime}`
+            : '09:30 AM - 06:30 PM';
         return {
             id: user.id,
             name: user.name,
@@ -219,7 +241,18 @@ export class AuthService {
             reportingManagerId: user.employee?.reportingManagerId || null,
             reporting_manager_id: user.employee?.reportingManagerId || null,
             joiningDate: user.employee?.joiningDate ? user.employee.joiningDate.toISOString().split('T')[0] : '2024-01-01',
-            shift: user.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            shift: user.employee?.shift || `General Shift (${shiftTimingStr})`,
+            shiftName: resolvedShift.name,
+            shiftTiming: shiftTimingStr,
+            shiftIn: resolvedShift.inTime || '09:30 AM',
+            shiftOut: resolvedShift.outTime || '06:30 PM',
+            shiftStart: resolvedShift.inTime || '09:30 AM',
+            shiftEnd: resolvedShift.outTime || '06:30 PM',
+            shiftDetails: {
+                name: resolvedShift.name,
+                inTime: resolvedShift.inTime || '09:30 AM',
+                outTime: resolvedShift.outTime || '06:30 PM',
+            },
             allowMobilePunch: Boolean(user.employee?.allowMobilePunch),
             company: {
                 id: user.company.id,

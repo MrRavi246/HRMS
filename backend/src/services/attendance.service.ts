@@ -1653,6 +1653,10 @@ export class AttendanceService {
       true // getTodayStatus always queries today's row
     );
 
+    const shiftTimingStr = resolvedShift.inTime && resolvedShift.outTime
+      ? `${resolvedShift.inTime} - ${resolvedShift.outTime}`
+      : '09:30 AM - 06:30 PM';
+
     return {
       isCheckedIn: !!record && !record.punchOut,
       isOnBreak,
@@ -1660,7 +1664,18 @@ export class AttendanceService {
       punchOut: record?.punchOut || null,
       workingHours: record?.workingHours || '0 hrs',
       status: record?.status || 'not_punched',
-      shift: employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+      shift: employee?.shift || `General Shift (${shiftTimingStr})`,
+      shiftName: resolvedShift.name,
+      shiftTiming: shiftTimingStr,
+      shiftIn: resolvedShift.inTime || '09:30 AM',
+      shiftOut: resolvedShift.outTime || '06:30 PM',
+      shiftStart: resolvedShift.inTime || '09:30 AM',
+      shiftEnd: punchStateResult.shiftEndLabel || resolvedShift.outTime || '06:30 PM',
+      shiftDetails: {
+        name: resolvedShift.name,
+        inTime: resolvedShift.inTime || '09:30 AM',
+        outTime: resolvedShift.outTime || '06:30 PM',
+      },
       quotaSeconds: 9 * 3600,
       elapsedSeconds,
       station: record?.location || (employee ? `${employee.branch} (${employee.workingSite || 'Office'})` : 'Head Office'),
@@ -1668,7 +1683,6 @@ export class AttendanceService {
       sessions: meta.sessions || [],
       // Pending punch-out enrichment
       punchState: punchStateResult.state,
-      shiftEnd: punchStateResult.shiftEndLabel,
       missedPunchOut: (record as any)?.missedPunchOut ?? false,
       missedPunchOutAt: (record as any)?.missedPunchOutAt ?? null,
     };

@@ -7,6 +7,7 @@ import { WorkingSiteService } from './workingSite.service.js';
 import { getExitDate } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
 import { NotificationService } from './notification.service.js';
+import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 
 export function isManualPhoto(avatar: string | null | undefined): boolean {
   if (!avatar) return false;
@@ -50,6 +51,7 @@ export class EmployeeService {
           },
         },
         salaryStructure: true,
+        shiftRel: true,
         loans: { where: { status: 'active', balanceAmount: { gt: 0 } }, take: 1 },
         faceEnrollment: {
           select: {
@@ -111,6 +113,19 @@ export class EmployeeService {
         joining_date: emp.joiningDate.toISOString().split('T')[0],
         phone: emp.phone || emp.user.phone || '+91 98765 43210',
         shift: emp.shift,
+        shiftName: resolveEmployeeShift(emp.shiftRel, emp.shift).name,
+        shiftTiming: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime && resolveEmployeeShift(emp.shiftRel, emp.shift).outTime
+          ? `${resolveEmployeeShift(emp.shiftRel, emp.shift).inTime} - ${resolveEmployeeShift(emp.shiftRel, emp.shift).outTime}`
+          : '09:30 AM - 06:30 PM',
+        shiftIn: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime || '09:30 AM',
+        shiftOut: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
+        shiftStart: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime || '09:30 AM',
+        shiftEnd: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
+        shiftDetails: {
+          name: resolveEmployeeShift(emp.shiftRel, emp.shift).name,
+          inTime: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime || '09:30 AM',
+          outTime: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
+        },
         status: emp.status,
         confirmationStatus: emp.confirmationStatus,
         probationStatus: emp.confirmationStatus,
@@ -176,6 +191,7 @@ export class EmployeeService {
           },
         },
         salaryStructure: true,
+        shiftRel: true,
         attendances: { take: 10, orderBy: { date: 'desc' } },
         leaveBalances: true,
         payslips: { take: 6, orderBy: { year: 'desc' } },
@@ -206,6 +222,7 @@ export class EmployeeService {
             },
           },
           salaryStructure: true,
+          shiftRel: true,
           attendances: { take: 10, orderBy: { date: 'desc' } },
           leaveBalances: true,
           payslips: { take: 6, orderBy: { year: 'desc' } },
@@ -291,6 +308,19 @@ export class EmployeeService {
       joining_date: emp.joiningDate.toISOString().split('T')[0],
       phone: emp.phone || emp.user.phone || '+91 98765 43210',
       shift: emp.shift,
+      shiftName: resolveEmployeeShift(emp.shiftRel, emp.shift).name,
+      shiftTiming: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime && resolveEmployeeShift(emp.shiftRel, emp.shift).outTime
+        ? `${resolveEmployeeShift(emp.shiftRel, emp.shift).inTime} - ${resolveEmployeeShift(emp.shiftRel, emp.shift).outTime}`
+        : '09:30 AM - 06:30 PM',
+      shiftIn: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime || '09:30 AM',
+      shiftOut: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
+      shiftStart: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime || '09:30 AM',
+      shiftEnd: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
+      shiftDetails: {
+        name: resolveEmployeeShift(emp.shiftRel, emp.shift).name,
+        inTime: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime || '09:30 AM',
+        outTime: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
+      },
       status: emp.status,
       confirmationStatus: emp.confirmationStatus,
       probationStatus: emp.confirmationStatus,

@@ -397,13 +397,23 @@ export declare class AttendanceService {
         workingHours: string;
         status: string;
         shift: string;
+        shiftName: string;
+        shiftTiming: string;
+        shiftIn: string;
+        shiftOut: string;
+        shiftStart: string;
+        shiftEnd: string;
+        shiftDetails: {
+            name: string;
+            inTime: string;
+            outTime: string;
+        };
         quotaSeconds: number;
         elapsedSeconds: number;
         station: string;
         breaks: AttendanceBreakSession[];
         sessions: AttendancePunchSession[];
         punchState: import("../utils/pendingPunchOut.js").PunchStateValue;
-        shiftEnd: string | null;
         missedPunchOut: any;
         missedPunchOutAt: any;
     }>;

@@ -25,6 +25,17 @@ export declare class EmployeeService {
         joining_date: string;
         phone: string;
         shift: string;
+        shiftName: string;
+        shiftTiming: string;
+        shiftIn: string;
+        shiftOut: string;
+        shiftStart: string;
+        shiftEnd: string;
+        shiftDetails: {
+            name: string;
+            inTime: string;
+            outTime: string;
+        };
         status: string;
         confirmationStatus: string;
         probationStatus: string;
@@ -142,6 +153,17 @@ export declare class EmployeeService {
         joining_date: string;
         phone: string;
         shift: string;
+        shiftName: string;
+        shiftTiming: string;
+        shiftIn: string;
+        shiftOut: string;
+        shiftStart: string;
+        shiftEnd: string;
+        shiftDetails: {
+            name: string;
+            inTime: string;
+            outTime: string;
+        };
         status: string;
         confirmationStatus: string;
         probationStatus: string;
