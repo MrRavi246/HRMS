@@ -496,12 +496,108 @@ export class AdminService {
     static async getAuditStats(companyId) {
         return await AuditService.getAuditStats(companyId);
     }
+    static matchesBranch(empBranchText, branch) {
+        if (!empBranchText)
+            return false;
+        const raw = empBranchText.toLowerCase().trim();
+        const bName = branch.name.toLowerCase().trim();
+        const bCode = (branch.code || '').toLowerCase().trim();
+        const bCity = (branch.city || '').toLowerCase().trim();
+        // Exact or normalized equals
+        if (raw === bName || raw === bCode || (bCity && raw === bCity))
+            return true;
+        if (bName && raw.includes(bName))
+            return true;
+        if (bCity && bCity.length > 2 && raw.includes(bCity))
+            return true;
+        // City & facility alias variations:
+        // 1. Bengaluru / Bangaluru / Bangalore / Bellandur
+        const isBlrBranch = bCity.includes('blr') ||
+            bCity.includes('bengalur') ||
+            bCity.includes('bangalur') ||
+            bCity.includes('bangalore') ||
+            bCode.includes('BLR');
+        const isBlrEmp = raw.includes('bengalur') ||
+            raw.includes('bangalur') ||
+            raw.includes('bangalore') ||
+            raw.includes('bellandur');
+        if (isBlrBranch && isBlrEmp)
+            return true;
+        // 2. Head Office / Rajkot / HQ / Corporate
+        const isHoBranch = bName.includes('head office') ||
+            bCode.includes('HQ') ||
+            (bCity && bCity.includes('rajkot'));
+        const isHoEmp = raw === 'hq' ||
+            raw === 'ho' ||
+            raw.includes('head office') ||
+            raw.includes('rajkot') ||
+            raw.includes('corporate');
+        if (isHoBranch && isHoEmp)
+            return true;
+        // 3. Indore / Sanwer Road
+        const isIndBranch = bCity.includes('indore') || bCode.includes('IND');
+        const isIndEmp = raw.includes('indore') || raw.includes('sanwer');
+        if (isIndBranch && isIndEmp)
+            return true;
+        // 4. Jaipur / Sitapura
+        const isJaiBranch = bCity.includes('jaipur') || bCode.includes('JAI');
+        const isJaiEmp = raw.includes('jaipur') || raw.includes('sitapura');
+        if (isJaiBranch && isJaiEmp)
+            return true;
+        // 5. Pune / Bhosari
+        const isPunBranch = bCity.includes('pune') || bCode.includes('PUN');
+        const isPunEmp = raw.includes('pune') || raw.includes('bhosari');
+        if (isPunBranch && isPunEmp)
+            return true;
+        // 6. Faridabad / Mathura
+        const isFarBranch = bCity.includes('faridabad') || bCode.includes('FAR');
+        const isFarEmp = raw.includes('faridabad') || raw.includes('mathura');
+        if (isFarBranch && isFarEmp)
+            return true;
+        return false;
+    }
+    static async syncBranchEmployees(companyId, branches) {
+        if (!branches || branches.length === 0)
+            return;
+        const employees = await prisma.employee.findMany({
+            where: { companyId },
+            select: { id: true, branch: true, branchId: true },
+        });
+        const branchMap = new Map(branches.map((b) => [b.id, b]));
+        for (const emp of employees) {
+            if (emp.branchId && branchMap.has(emp.branchId)) {
+                const canonicalBranch = branchMap.get(emp.branchId);
+                if (emp.branch !== canonicalBranch.name) {
+                    await prisma.employee
+                        .update({
+                        where: { id: emp.id },
+                        data: { branch: canonicalBranch.name },
+                    })
+                        .catch(() => { });
+                }
+                continue;
+            }
+            const matched = branches.find((b) => this.matchesBranch(emp.branch, b));
+            if (matched) {
+                await prisma.employee
+                    .update({
+                    where: { id: emp.id },
+                    data: {
+                        branchId: matched.id,
+                        branch: matched.name,
+                        weeklyOff: matched.weeklyOff || 'Sunday',
+                    },
+                })
+                    .catch(() => { });
+            }
+        }
+    }
     static async getBranches(companyId) {
         let branches = await prisma.branch.findMany({
             where: { companyId },
             include: {
                 _count: {
-                    select: { employees: true, holidays: true },
+                    select: { holidays: true },
                 },
             },
             orderBy: { name: 'asc' },
@@ -520,6 +616,7 @@ export class AdminService {
                         geofenceLat: 22.3039,
                         geofenceLng: 70.8022,
                         geofenceRadius: 300,
+                        weeklyOff: 'Sunday',
                     },
                     {
                         companyId,
@@ -532,6 +629,7 @@ export class AdminService {
                         geofenceLat: 22.7196,
                         geofenceLng: 75.8577,
                         geofenceRadius: 400,
+                        weeklyOff: 'Sunday',
                     },
                     {
                         companyId,
@@ -544,6 +642,7 @@ export class AdminService {
                         geofenceLat: 26.7758,
                         geofenceLng: 75.8456,
                         geofenceRadius: 350,
+                        weeklyOff: 'Sunday',
                     },
                     {
                         companyId,
@@ -556,6 +655,7 @@ export class AdminService {
                         geofenceLat: 18.6279,
                         geofenceLng: 73.8471,
                         geofenceRadius: 300,
+                        weeklyOff: 'Sunday',
                     },
                     {
                         companyId,
@@ -568,6 +668,7 @@ export class AdminService {
                         geofenceLat: 12.9279,
                         geofenceLng: 77.6271,
                         geofenceRadius: 250,
+                        weeklyOff: 'Sunday',
                     },
                     {
                         companyId,
@@ -580,6 +681,7 @@ export class AdminService {
                         geofenceLat: 28.4089,
                         geofenceLng: 77.3178,
                         geofenceRadius: 350,
+                        weeklyOff: 'Sunday',
                     },
                 ],
             });
@@ -587,49 +689,25 @@ export class AdminService {
                 where: { companyId },
                 include: {
                     _count: {
-                        select: { employees: true, holidays: true },
+                        select: { holidays: true },
                     },
                 },
                 orderBy: { name: 'asc' },
             });
         }
-        // Auto-link employees whose branch name matches but branchId was not linked yet
-        const unlinkedEmployees = await prisma.employee.findMany({
-            where: { companyId, branchId: null },
-            select: { id: true, branch: true },
+        // Auto-sync employee branch linkages & weekoffs
+        await this.syncBranchEmployees(companyId, branches);
+        // Filter to active workforce only: excludes terminated and post-resignation personnel
+        const activeBranchCounts = await prisma.employee.groupBy({
+            by: ['branchId'],
+            where: {
+                companyId,
+                status: { in: ['active', 'probation', 'notice'] },
+                branchId: { not: null },
+            },
+            _count: { id: true },
         });
-        if (unlinkedEmployees.length > 0) {
-            for (const emp of unlinkedEmployees) {
-                const empBranchLower = (emp.branch || '').toLowerCase().trim();
-                const matched = branches.find((b) => {
-                    const bName = b.name.toLowerCase();
-                    const bCity = (b.city || '').toLowerCase();
-                    return (empBranchLower.includes(bCity) ||
-                        bCity.includes(empBranchLower) ||
-                        empBranchLower.includes(bName) ||
-                        bName.includes(empBranchLower));
-                });
-                if (matched) {
-                    await prisma.employee.update({
-                        where: { id: emp.id },
-                        data: {
-                            branchId: matched.id,
-                            weeklyOff: matched.weeklyOff || 'Sunday',
-                        },
-                    }).catch(() => { });
-                }
-            }
-            // Re-fetch counts after auto-linking
-            branches = await prisma.branch.findMany({
-                where: { companyId },
-                include: {
-                    _count: {
-                        select: { employees: true, holidays: true },
-                    },
-                },
-                orderBy: { name: 'asc' },
-            });
-        }
+        const countMap = new Map(activeBranchCounts.map((c) => [c.branchId, c._count.id]));
         return branches.map((b) => ({
             id: b.id,
             code: b.code,
@@ -644,7 +722,7 @@ export class AdminService {
             geofenceRadius: b.geofenceRadius,
             status: b.status,
             weeklyOff: b.weeklyOff || 'Sunday',
-            employeeCount: b._count.employees,
+            employeeCount: countMap.get(b.id) || 0,
             holidayCount: b._count.holidays,
             createdAt: b.createdAt.toISOString(),
         }));
@@ -777,16 +855,15 @@ export class AdminService {
         if (!branch) {
             throw new Error('Branch location not found.');
         }
-        const bName = branch.name.toLowerCase();
-        const bCity = (branch.city || '').toLowerCase();
+        // Ensure all employees are synced with canonical branches
+        const allBranches = await prisma.branch.findMany({ where: { companyId } });
+        await this.syncBranchEmployees(companyId, allBranches);
+        // Strictly filter to active workforce matching this branch
         const employees = await prisma.employee.findMany({
             where: {
                 companyId,
-                OR: [
-                    { branchId },
-                    { branch: branch.name },
-                    ...(bCity ? [{ branch: { contains: bCity } }] : []),
-                ],
+                branchId: branch.id,
+                status: { in: ['active', 'probation', 'notice'] },
             },
             include: {
                 user: {
@@ -809,7 +886,7 @@ export class AdminService {
             avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
             department: emp.department,
             designation: emp.designation,
-            branch: emp.branch,
+            branch: emp.branch || branch.name,
             branchId: emp.branchId || branch.id,
             phone: emp.phone || '+91 98765 43210',
             shift: emp.shift,

@@ -162,10 +162,15 @@ export const BranchManagementView: React.FC = () => {
       }
     }
     setLoadingEmployees(true);
+    setBranchEmployees([]);
     try {
       const res = await adminService.getBranchEmployees(branchId);
       if (res.success && Array.isArray(res.data)) {
         setBranchEmployees(res.data);
+        // Keep branch employeeCount synchronized in real-time
+        setBranches((prev) =>
+          prev.map((b) => (b.id === branchId ? { ...b, employeeCount: res.data.length } : b))
+        );
       }
     } catch (err: any) {
       showToast('Error loading branch employees');
@@ -193,7 +198,7 @@ export const BranchManagementView: React.FC = () => {
         fetchBranchEmployees(branches[0].id);
       }
     }
-  }, [activeTab, selectedBranchId, branches]);
+  }, [activeTab, selectedBranchId, branches.length]);
 
   // Handle Create Branch
   const handleCreateBranch = async (e: React.FormEvent) => {
@@ -788,11 +793,16 @@ export const BranchManagementView: React.FC = () => {
         <Card className="dark:bg-[var(--surface-1)] dark:border-[var(--color-border)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-white/10">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Stationed Branch Workforce
-              </h3>
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Stationed Branch Workforce
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+                  {branchEmployees.length} Active Staff Stationed
+                </span>
+              </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Inspect employees currently deployed at selected enterprise facility
+                Inspect active personnel currently deployed at {selectedBranchObj?.name || 'selected facility'}
               </p>
             </div>
 
@@ -801,12 +811,16 @@ export const BranchManagementView: React.FC = () => {
               <label className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Filter Location:</label>
               <select
                 value={selectedBranchId}
-                onChange={(e) => setSelectedBranchId(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-slate-400 dark:focus:border-slate-500"
+                onChange={(e) => {
+                  const newBranchId = e.target.value;
+                  setSelectedBranchId(newBranchId);
+                  fetchBranchEmployees(newBranchId);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-slate-400 dark:focus:border-slate-500 cursor-pointer"
               >
                 {branches.map((b) => (
                   <option key={b.id} value={b.id} className="dark:bg-[#1C1C1E] dark:text-white">
-                    {b.name} ({b.code}) — {b.employeeCount} Employees
+                    {b.name} ({b.code}) — {b.employeeCount} Staff
                   </option>
                 ))}
               </select>
@@ -873,6 +887,7 @@ export const BranchManagementView: React.FC = () => {
                   <th className="pb-3">Department</th>
                   <th className="pb-3">Designation</th>
                   <th className="pb-3">Work Shift</th>
+                  <th className="pb-3 text-center">Status</th>
                   <th className="pb-3 text-center">Weekly Off</th>
                   <th className="pb-3 text-center">Mobile Punch</th>
                   <th className="pb-3 text-right pr-3">Dossier</th>
@@ -899,6 +914,17 @@ export const BranchManagementView: React.FC = () => {
                     <td className="py-3 font-medium text-slate-700 dark:text-slate-200">{emp.department}</td>
                     <td className="py-3 font-medium text-slate-600 dark:text-slate-300">{emp.designation}</td>
                     <td className="py-3 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">{emp.shift}</td>
+                    <td className="py-3 text-center">
+                      <span
+                        className={`text-[10px] font-medium px-2 py-0.5 rounded-full capitalize ${
+                          emp.status === 'active'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/60'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800/60'
+                        }`}
+                      >
+                        {emp.status || 'Active'}
+                      </span>
+                    </td>
                     <td className="py-3 text-center">
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60 inline-flex items-center gap-1">
                         <Clock className="w-2.5 h-2.5" />
@@ -933,10 +959,17 @@ export const BranchManagementView: React.FC = () => {
               </tbody>
             </table>
 
+            {loadingEmployees && (
+              <div className="text-center py-12 text-slate-400 text-xs flex items-center justify-center gap-2">
+                <RefreshCw className="w-4 h-4 animate-spin text-slate-400" />
+                <span>Loading stationed workforce roster...</span>
+              </div>
+            )}
+
             {filteredBranchEmployees.length === 0 && !loadingEmployees && (
               <div className="text-center py-12 text-slate-400 text-xs">
                 <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                No employee records found in this branch location matching search criteria.
+                No active employee records found in this branch location matching search criteria.
               </div>
             )}
           </div>

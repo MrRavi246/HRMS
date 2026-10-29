@@ -285,6 +285,8 @@ export declare class AdminService {
         payrollActions: number;
         securityEvents: number;
     }>;
+    private static matchesBranch;
+    private static syncBranchEmployees;
     static getBranches(companyId: string): Promise<{
         id: string;
         code: string;
