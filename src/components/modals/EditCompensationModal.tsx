@@ -121,7 +121,7 @@ export const EditCompensationModal: React.FC = () => {
     setIsLoadingRecord(true);
 
     employeeService
-      .getEmployee(emp.id)
+      .getEmployeeById(emp.id)
       .then((res) => {
         if (!isMounted) return;
         const freshEmp: any = res?.success && res.data ? res.data : emp;

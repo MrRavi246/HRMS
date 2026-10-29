@@ -289,6 +289,10 @@ export const employeeService = {
     return response.data;
   },
 
+  async getEmployee(id: string): Promise<ApiResponse<BackendEmployee>> {
+    return this.getEmployeeById(id);
+  },
+
   async getEmployeeById(id: string): Promise<ApiResponse<BackendEmployee>> {
     const response = await api.get<ApiResponse<BackendEmployee>>(`/employees/${id}`);
     if (response.data?.data) {

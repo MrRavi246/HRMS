@@ -190,7 +190,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
     setIsLoadingRecord(true);
 
     employeeService
-      .getEmployee(employee.id)
+      .getEmployeeById(employee.id)
       .then((res) => {
         if (!isMounted) return;
         const empToUse: any = res?.success && res.data ? res.data : employee;
