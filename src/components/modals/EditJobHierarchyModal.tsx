@@ -334,14 +334,11 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
       return;
     }
 
-    setIsSaving(true);
-    setErrorMessage(null);
-
     try {
       const resolvedBranch = branch.trim() || workingSite.trim();
       const resolvedWorkingSite = workingSite.trim() || branch.trim();
 
-      const currentValues: any = {
+      const payload: any = {
         department: department.trim(),
         designation: designation.trim(),
         branch: resolvedBranch,
@@ -359,8 +356,8 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
 
       // Compute diff payload against original snapshot
       const diffPayload = originalSnapshot
-        ? getDiffPayload(currentValues, originalSnapshot)
-        : currentValues;
+        ? getDiffPayload(payload, originalSnapshot)
+        : payload;
 
       if (Object.keys(diffPayload).length === 0) {
         showToast('ℹ️ No changes were made to save');
