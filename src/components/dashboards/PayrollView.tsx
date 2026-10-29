@@ -59,6 +59,11 @@ export interface PayrollRecordItem extends PayslipItem {
   payableDays: number;
   workingDays: number;
   unpaidDays: number;
+  payableDaysToDate?: number;
+  netSalaryTillToday?: number;
+  grossSalaryTillToday?: number;
+  daysElapsed?: number;
+  isCurrentCycle?: boolean;
   lopDeduction: number;
   totalDeductions: number;
   employerPf: number;
@@ -103,6 +108,38 @@ const PAYROLL_CYCLES = [
   'February 2026',
   'January 2026',
 ];
+
+const ALWAYS_PRESENT_CODES = new Set([
+  '1001',
+  '1101',
+  '10022',
+  '112',
+  '111',
+  'DIR-111',
+  'DIR-112',
+]);
+
+function isAlwaysPresentEmp(emp?: {
+  employee_code?: string | null;
+  employeeCode?: string | null;
+  id?: string | null;
+} | null): boolean {
+  if (!emp) return false;
+  const rawCode = String(emp.employeeCode || emp.employee_code || '').trim().toUpperCase();
+  const stripped = rawCode.replace(/^(?:EMP|DIR)[-_]?/i, '').trim();
+  if (ALWAYS_PRESENT_CODES.has(rawCode) || ALWAYS_PRESENT_CODES.has(stripped)) return true;
+  const rawId = String(emp.id || '').trim().toLowerCase();
+  if (
+    rawId.includes('1001') ||
+    rawId.includes('1101') ||
+    rawId.includes('10022') ||
+    rawId.includes('112') ||
+    rawId.includes('111')
+  ) {
+    return true;
+  }
+  return false;
+}
 
 export const PayrollView: React.FC = () => {
   const navigate = useNavigate();
@@ -434,6 +471,9 @@ export const PayrollView: React.FC = () => {
     const isFutureCycle =
       cycleYear > now.getFullYear() ||
       (cycleYear === now.getFullYear() && cycleMonthIdx > now.getMonth());
+    const isCurrentCycle =
+      cycleYear === now.getFullYear() && cycleMonthIdx === now.getMonth();
+    const daysElapsed = isCurrentCycle ? Math.min(30, now.getDate()) : 30;
     const hasCyclePunches = (cycleAttendanceSummary?.companyMetrics?.totalPresentDays || 0) > 0;
 
     const eligibleBaseEmployees = baseEmployees.filter((emp: any) => {
@@ -454,6 +494,9 @@ export const PayrollView: React.FC = () => {
       const ext = getExtendedEmployeeDetails(emp);
       const cleanCode = String(emp.employee_code).trim().toLowerCase();
       const existingSlip = cyclePayslipMap.get(cleanCode) || cyclePayslipMap.get(String(emp.id));
+      const attRecord = empAttendanceMap.get(cleanCode) || empAttendanceMap.get(String(emp.id));
+      const stats = attRecord?.stats || attRecord || {};
+      const isAlwaysPresent = isAlwaysPresentEmp(emp);
 
       if (existingSlip) {
         const grossSalary = Number(existingSlip.grossSalary) || 45000;
@@ -466,15 +509,33 @@ export const PayrollView: React.FC = () => {
           Number(existingSlip.salaryStructure?.ctc) ||
           (grossSalary + slipEmployerPf) * 12;
         const workingDays = existingSlip.workingDays || 30;
-        const unpaidDays = existingSlip.unpaidDays || 0;
-        const payableDays =
+
+        let unpaidDays = existingSlip.unpaidDays || 0;
+        let payableDays =
           existingSlip.payableDays !== undefined
             ? existingSlip.payableDays
             : workingDays - unpaidDays;
-        const attendanceRate =
+        let attendanceRate =
           existingSlip.attendanceRate !== undefined
             ? existingSlip.attendanceRate
             : Math.round((payableDays / workingDays) * 100);
+        let payableDaysToDate = isCurrentCycle ? daysElapsed : payableDays;
+
+        if (isAlwaysPresent) {
+          unpaidDays = 0;
+          payableDays = workingDays;
+          attendanceRate = 100;
+          payableDaysToDate = isCurrentCycle ? daysElapsed : workingDays;
+        } else if (isCurrentCycle && stats && stats.absent !== undefined) {
+          unpaidDays = Number(stats.absent);
+          payableDays = Math.max(0, workingDays - unpaidDays);
+          payableDaysToDate = Math.max(0, Math.min(daysElapsed, daysElapsed - unpaidDays));
+          attendanceRate = stats.attendanceRate !== undefined
+            ? Number(stats.attendanceRate)
+            : Math.round((payableDaysToDate / daysElapsed) * 100);
+        } else if (isCurrentCycle) {
+          payableDaysToDate = Math.max(0, Math.min(daysElapsed, daysElapsed - unpaidDays));
+        }
 
         const slipPf = Number(existingSlip.pf || 0);
         const slipEsic = Number(existingSlip.esic || 0);
@@ -482,12 +543,21 @@ export const PayrollView: React.FC = () => {
         const slipTds = Number(existingSlip.tds || 0);
         const slipLoanEmi = Number(existingSlip.loanEmi || 0);
         const slipDiwali = Number(existingSlip.diwaliBonusDeduction || 2499);
-        const slipLop = Number(existingSlip.lopDeduction || 0);
-        const totalDeductions =
-          Number(existingSlip.totalDeductions) ||
-          slipPf + slipEsic + slipPt + slipTds + slipLoanEmi + slipDiwali + slipLop;
-        const netSalary =
-          Number(existingSlip.netSalary) || Math.max(0, grossSalary - totalDeductions);
+        const perDayWage = grossSalary / workingDays;
+        const slipLop = isAlwaysPresent
+          ? 0
+          : (isCurrentCycle && stats && stats.absent !== undefined
+            ? Math.round(unpaidDays * perDayWage)
+            : Number(existingSlip.lopDeduction || 0));
+
+        const fixedDeductions = slipPf + slipEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
+        const totalDeductions = fixedDeductions + slipLop;
+        const netSalary = Math.max(0, grossSalary - totalDeductions);
+
+        const dailyNetRate = Math.max(0, (grossSalary - fixedDeductions) / workingDays);
+        const netSalaryTillToday = isCurrentCycle
+          ? Math.max(0, Math.round(dailyNetRate * payableDaysToDate))
+          : netSalary;
 
         const slipStatus = (
           existingSlip.status === 'paid' || existingSlip.status === 'processed' || existingSlip.status === 'pending'
@@ -529,9 +599,13 @@ export const PayrollView: React.FC = () => {
           payableDays,
           unpaidDays,
           attendanceRate,
+          payableDaysToDate,
+          daysElapsed,
+          isCurrentCycle,
           lopDeduction: slipLop,
           totalDeductions,
           netSalary,
+          netSalaryTillToday,
           month: existingSlip.month || cycleMonth,
           year: existingSlip.year || cycleYear,
           status: slipStatus,
@@ -552,28 +626,58 @@ export const PayrollView: React.FC = () => {
       let payableDays = 30;
       let unpaidDays = 0;
       let attendanceRate = 100;
+      let payableDaysToDate = isCurrentCycle ? daysElapsed : 30;
 
-      const attRecord = empAttendanceMap.get(cleanCode) || empAttendanceMap.get(String(emp.id));
-      if (attRecord && hasCyclePunches) {
-        payableDays = attRecord.presentDays || 0;
-        unpaidDays = Math.max(0, workingDays - payableDays);
-        attendanceRate = attRecord.attendanceRate || Math.round((payableDays / workingDays) * 100);
+      if (isAlwaysPresent) {
+        payableDays = 30;
+        unpaidDays = 0;
+        attendanceRate = 100;
+        payableDaysToDate = isCurrentCycle ? daysElapsed : 30;
       } else if (isFutureCycle) {
         payableDays = 30;
         unpaidDays = 0;
         attendanceRate = 100;
+        payableDaysToDate = 0;
+      } else if (attRecord && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0)) {
+        if (isCurrentCycle) {
+          // Current active cycle: future upcoming days are NOT penalized as absences.
+          // Only actual recorded absences up to today are treated as LOP.
+          unpaidDays = Number(stats?.absent ?? 0);
+          payableDays = Math.max(0, workingDays - unpaidDays);
+          payableDaysToDate = Math.max(0, Math.min(daysElapsed, daysElapsed - unpaidDays));
+          attendanceRate = stats?.attendanceRate !== undefined
+            ? Number(stats.attendanceRate)
+            : (daysElapsed > 0 ? Math.min(100, Math.round((payableDaysToDate / daysElapsed) * 100)) : 100);
+        } else {
+          // Completed past cycle
+          unpaidDays = stats?.absent !== undefined
+            ? Number(stats.absent)
+            : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
+          payableDays = Math.max(0, workingDays - unpaidDays);
+          payableDaysToDate = payableDays;
+          attendanceRate = stats?.attendanceRate !== undefined
+            ? Number(stats.attendanceRate)
+            : Math.round((payableDays / workingDays) * 100);
+        }
       }
 
       const perDayWage = grossSalary / workingDays;
-      const lopDeduction = Math.round(unpaidDays * perDayWage);
+      const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * perDayWage);
       const pf = ext.pfDeduction || Math.round(grossSalary * 0.6 * 0.12);
       const employerPf = ext.employerPfContribution || 0;
       const esic = ext.esicDeduction || 0;
       const pt = ext.ptDeduction || 200;
-      const diwaliBonusDeduction = 2499;
+      const diwaliBonusDeduction = ext.diwaliBonusDeduction !== undefined ? ext.diwaliBonusDeduction : (grossSalary >= 25000 ? Math.round(grossSalary * 0.6 * 0.0833) : 1125);
       const loanEmi = 0;
-      const totalDeductions = pf + esic + pt + diwaliBonusDeduction + lopDeduction + loanEmi;
+      const fixedDeductions = pf + esic + pt + diwaliBonusDeduction + loanEmi;
+      const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, grossSalary - totalDeductions);
+
+      // Live Net Take-Home Salary earned till today's date
+      const dailyNetRate = Math.max(0, (grossSalary - fixedDeductions) / workingDays);
+      const netSalaryTillToday = isCurrentCycle
+        ? Math.max(0, Math.round(dailyNetRate * payableDaysToDate))
+        : netSalary;
 
       return {
         id: `gen-${emp.id}-${cycleMonth}-${cycleYear}`,
@@ -607,9 +711,13 @@ export const PayrollView: React.FC = () => {
         payableDays,
         unpaidDays,
         attendanceRate,
+        payableDaysToDate,
+        daysElapsed,
+        isCurrentCycle,
         lopDeduction,
         totalDeductions,
         netSalary,
+        netSalaryTillToday,
         month: cycleMonth,
         year: cycleYear,
         status: 'processed' as const,
@@ -645,10 +753,11 @@ export const PayrollView: React.FC = () => {
         acc.allowances += (Number(p.hra) || 0) + (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
         acc.deductions += Number(p.totalDeductions) || 0;
         acc.net += Number(p.netSalary) || 0;
+        acc.netTillToday += Number(p.netSalaryTillToday ?? p.netSalary) || 0;
         acc.annualCtc += Number(p.annualCtc) || 0;
         return acc;
       },
-      { gross: 0, basic: 0, allowances: 0, deductions: 0, net: 0, annualCtc: 0 }
+      { gross: 0, basic: 0, allowances: 0, deductions: 0, net: 0, netTillToday: 0, annualCtc: 0 }
     );
   }, [filteredPayslips]);
 
@@ -667,6 +776,7 @@ export const PayrollView: React.FC = () => {
   const totalMonthlyPayroll = allPayrollRecords.reduce((sum, p) => sum + (p.grossSalary || 0), 0);
   const totalAnnualCtc = allPayrollRecords.reduce((sum, p) => sum + (p.annualCtc || 0), 0);
   const totalNetDisbursement = allPayrollRecords.reduce((sum, p) => sum + (p.netSalary || 0), 0);
+  const totalNetTillToday = allPayrollRecords.reduce((sum, p) => sum + (p.netSalaryTillToday ?? p.netSalary ?? 0), 0);
   const avgAttendanceRate =
     allPayrollRecords.length > 0
       ? Math.round(
@@ -977,7 +1087,11 @@ export const PayrollView: React.FC = () => {
           <MetricCard
             title="Net Bank Disbursement"
             value={totalNetDisbursement > 0 ? `₹${(totalNetDisbursement / 100000).toFixed(2)} Lakhs` : '₹44.8 Lakhs'}
-            subtitle="Auto-NEFT via HDFC Bank"
+            subtitle={
+              allPayrollRecords[0]?.isCurrentCycle
+                ? `Till Today (${allPayrollRecords[0]?.daysElapsed}th): ₹${(totalNetTillToday / 100000).toFixed(2)} Lakhs`
+                : 'Auto-NEFT via HDFC Bank'
+            }
             icon={CheckCircle}
             accentColor="blue"
           />
@@ -987,7 +1101,11 @@ export const PayrollView: React.FC = () => {
           <MetricCard
             title="Monthly Net Take-Home"
             value={myLatestPayslip ? `₹${myLatestPayslip.netSalary?.toLocaleString('en-IN')}` : '₹48,701'}
-            subtitle="Directly credited to bank"
+            subtitle={
+              myLatestPayslip?.isCurrentCycle && myLatestPayslip?.netSalaryTillToday
+                ? `Earned Till Today (${myLatestPayslip.daysElapsed}th): ₹${myLatestPayslip.netSalaryTillToday.toLocaleString('en-IN')}`
+                : 'Directly credited to bank'
+            }
             icon={CreditCard}
             accentColor="brand"
           />
@@ -1418,6 +1536,11 @@ export const PayrollView: React.FC = () => {
                                     Full Pay
                                   </span>
                                 )}
+                                {p.isCurrentCycle && p.payableDaysToDate !== undefined && (
+                                  <span className="text-[9px] text-slate-500 dark:text-slate-400 block mt-0.5 font-medium">
+                                    Till {p.daysElapsed}th: {p.payableDaysToDate}d
+                                  </span>
+                                )}
                               </button>
                             </td>
 
@@ -1444,8 +1567,16 @@ export const PayrollView: React.FC = () => {
                               </div>
                             </td>
 
-                            <td className="py-3 px-4 text-right tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
-                              ₹{p.netSalary?.toLocaleString('en-IN')}
+                            <td className="py-3 px-4 text-right tabular-nums">
+                              <div className="font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
+                                ₹{p.netSalary?.toLocaleString('en-IN')}
+                              </div>
+                              {p.isCurrentCycle && p.netSalaryTillToday !== undefined && (
+                                <div className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 whitespace-nowrap flex items-center justify-end gap-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                  <span>Till Today ({p.daysElapsed}th): ₹{p.netSalaryTillToday?.toLocaleString('en-IN')}</span>
+                                </div>
+                              )}
                             </td>
 
                             <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
@@ -1613,8 +1744,16 @@ export const PayrollView: React.FC = () => {
                                         </div>
                                         <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
                                           <span className="text-slate-500 dark:text-slate-400">Present / Payable Days:</span>
-                                          <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">{p.payableDays} Days</span>
+                                          <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                            {p.payableDays} Days {p.isCurrentCycle && p.payableDaysToDate !== undefined ? `(${p.payableDaysToDate}d to date)` : ''}
+                                          </span>
                                         </div>
+                                        {p.isCurrentCycle && (
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)] bg-blue-50/50 dark:bg-blue-950/20 px-1 rounded text-blue-800 dark:text-blue-300">
+                                            <span>Elapsed In Cycle (Till Today):</span>
+                                            <span className="font-mono font-bold">{p.daysElapsed} of {p.workingDays} Days</span>
+                                          </div>
+                                        )}
                                         <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
                                           <span className="text-slate-500 dark:text-slate-400">Unpaid Absences (LOP):</span>
                                           <span
@@ -1703,6 +1842,12 @@ export const PayrollView: React.FC = () => {
                                           <span className="text-xs">Net In-Hand Pay:</span>
                                           <span className="font-mono text-sm text-emerald-700 dark:text-emerald-300">₹{p.netSalary.toLocaleString('en-IN')}</span>
                                         </div>
+                                        {p.isCurrentCycle && p.netSalaryTillToday !== undefined && (
+                                          <div className="flex justify-between items-center font-bold bg-emerald-100/70 dark:bg-emerald-900/40 px-2 py-1 rounded-lg text-emerald-900 dark:text-emerald-200 text-[11px] mt-1 border border-emerald-300 dark:border-emerald-700">
+                                            <span>Earned Till Today ({p.daysElapsed}th):</span>
+                                            <span className="font-mono text-xs text-emerald-800 dark:text-emerald-300">₹{p.netSalaryTillToday.toLocaleString('en-IN')}</span>
+                                          </div>
+                                        )}
                                         <p className="text-[10px] text-slate-400 text-right pt-0.5">
                                           Account: {p.bankAccount}
                                         </p>
@@ -1740,8 +1885,15 @@ export const PayrollView: React.FC = () => {
                       <td className="py-3 px-4 text-right tabular-nums text-xs text-rose-600 dark:text-rose-400 font-bold">
                         -₹{payrollTotals.deductions.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums text-sm font-bold text-emerald-700 dark:text-emerald-400">
-                        ₹{payrollTotals.net.toLocaleString('en-IN')}
+                      <td className="py-3 px-4 text-right tabular-nums">
+                        <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                          ₹{payrollTotals.net.toLocaleString('en-IN')}
+                        </div>
+                        {allPayrollRecords[0]?.isCurrentCycle && (
+                          <div className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                            Till {allPayrollRecords[0]?.daysElapsed}th: ₹{payrollTotals.netTillToday.toLocaleString('en-IN')}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 px-4 text-right text-[10px] text-slate-400">
                         —
@@ -1843,9 +1995,16 @@ export const PayrollView: React.FC = () => {
                           )}
                           <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-white">
                             <span>Net Take-Home Salary:</span>
-                            <span className="font-mono text-emerald-600 dark:text-emerald-400 text-sm">
-                              ₹{p.netSalary?.toLocaleString('en-IN')}
-                            </span>
+                            <div className="text-right">
+                              <span className="font-mono text-emerald-600 dark:text-emerald-400 text-sm block">
+                                ₹{p.netSalary?.toLocaleString('en-IN')}
+                              </span>
+                              {p.isCurrentCycle && p.netSalaryTillToday !== undefined && (
+                                <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-300 font-semibold block">
+                                  Till {p.daysElapsed}th: ₹{p.netSalaryTillToday?.toLocaleString('en-IN')}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -2152,8 +2311,15 @@ export const PayrollView: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-3 px-4 text-right tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
-                          ₹{p.netSalary?.toLocaleString('en-IN')}
+                        <td className="py-3 px-4 text-right tabular-nums">
+                          <div className="font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
+                            ₹{p.netSalary?.toLocaleString('en-IN')}
+                          </div>
+                          {p.isCurrentCycle && p.netSalaryTillToday !== undefined && (
+                            <div className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 whitespace-nowrap">
+                              Till {p.daysElapsed}th: ₹{p.netSalaryTillToday?.toLocaleString('en-IN')}
+                            </div>
+                          )}
                         </td>
 
                         <td className="py-3 px-4 text-right">
@@ -2663,6 +2829,21 @@ export const PayrollView: React.FC = () => {
               <p className="text-[10px] text-slate-400 leading-relaxed">
                 Per-day wage rate of ₹{Math.round(inspectAttendanceEmp.grossSalary / inspectAttendanceEmp.workingDays).toLocaleString('en-IN')}/day applied to {inspectAttendanceEmp.unpaidDays} unapproved absence day(s).
               </p>
+              {inspectAttendanceEmp.isCurrentCycle && inspectAttendanceEmp.netSalaryTillToday !== undefined && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-between text-xs">
+                  <div className="space-y-0.5">
+                    <span className="font-bold text-emerald-900 dark:text-emerald-200 block">
+                      Earned Take-Home Till Today ({inspectAttendanceEmp.daysElapsed}th)
+                    </span>
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
+                      Based on {inspectAttendanceEmp.payableDaysToDate} payable days earned to date
+                    </span>
+                  </div>
+                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 text-sm">
+                    ₹{inspectAttendanceEmp.netSalaryTillToday.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Biometric & Regularization Status */}

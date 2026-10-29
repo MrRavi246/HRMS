@@ -488,8 +488,13 @@ export class PayrollService {
         let unpaidDays = 0;
 
         const isExec = isDirectorOrCeo(emp);
-        const isFutureCycle = (year > new Date().getFullYear()) ||
-          (year === new Date().getFullYear() && monthIdx > new Date().getMonth());
+        const now = new Date();
+        const isFutureCycle = (year > now.getFullYear()) ||
+          (year === now.getFullYear() && monthIdx > now.getMonth());
+        const isCurrentCycle = (year === now.getFullYear()) && (monthIdx === now.getMonth());
+        const daysElapsed = isCurrentCycle
+          ? Math.min(totalDaysInMonth, now.getDate())
+          : totalDaysInMonth;
 
         if (isExec) {
           payableDays = totalDaysInMonth;
@@ -499,8 +504,16 @@ export class PayrollService {
           halfDays = 0;
         } else if (monthAttendances.length > 0 && !isFutureCycle) {
           const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableWeeklyOffs - latePenaltyDays;
-          payableDays = Math.max(0, Math.min(scheduledEmploymentDays, Math.round(dutyCredits * 10) / 10));
-          unpaidDays = Math.max(0, Math.round((scheduledEmploymentDays - payableDays) * 10) / 10);
+          if (isCurrentCycle) {
+            // In an ongoing month, do not penalize upcoming unelapsed days as absences
+            const scheduledDaysToDate = Math.min(scheduledEmploymentDays, daysElapsed);
+            const actualAbsences = Math.max(0, Math.round((scheduledDaysToDate - dutyCredits) * 10) / 10);
+            payableDays = Math.max(0, Math.round((totalDaysInMonth - actualAbsences) * 10) / 10);
+            unpaidDays = actualAbsences;
+          } else {
+            payableDays = Math.max(0, Math.min(scheduledEmploymentDays, Math.round(dutyCredits * 10) / 10));
+            unpaidDays = Math.max(0, Math.round((scheduledEmploymentDays - payableDays) * 10) / 10);
+          }
         } else if (isFutureCycle) {
           payableDays = scheduledEmploymentDays;
           unpaidDays = 0;
