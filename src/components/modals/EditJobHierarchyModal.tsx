@@ -217,8 +217,14 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
         setReportingManagerId(mgrId);
         setReportingManagerName(mgrName);
 
+        const matchingShift = shifts.find(
+          (s) =>
+            s.id === empToUse.shiftId ||
+            (s.code && empToUse.shift?.toLowerCase().includes(`shift ${s.code.toLowerCase()}`)) ||
+            (s.name && empToUse.shift?.toLowerCase().includes(s.name.toLowerCase()))
+        );
         setShift(empToUse.shift || '');
-        setShiftId(empToUse.shiftId || '');
+        setShiftId(empToUse.shiftId || matchingShift?.id || '');
 
         const master = empToUse.master;
         const curCat =
@@ -313,7 +319,10 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
     const found = shifts.find((s) => s.id === val || s.code === val || s.name === val);
     if (found) {
       setShiftId(found.id);
-      setShift(`Shift ${found.code}: ${found.name} (${found.inTime} - ${found.outTime})`);
+      const cleanShiftName = found.name.includes(found.code)
+        ? found.name
+        : `Shift ${found.code}: ${found.name} (${found.inTime} - ${found.outTime})`;
+      setShift(cleanShiftName);
     } else {
       setShiftId('');
       setShift(val);
@@ -768,7 +777,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
                   <option value="">Select Official Shift Timing</option>
                   {shifts.map((s) => (
                     <option key={s.id} value={s.id}>
-                      Shift {s.code}: {s.name} ({s.inTime} - {s.outTime})
+                      {s.name.includes(s.code) ? s.name : `Shift ${s.code}: ${s.name} (${s.inTime} - ${s.outTime})`}
                     </option>
                   ))}
                   {/* Fallback to custom text if shift is not in shifts list */}
