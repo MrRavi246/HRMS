@@ -11,7 +11,7 @@ export class PayrollController {
       let employeeId: string | undefined;
 
       // IDOR Protection: Employees can strictly only query their own payslips
-      if (req.user!.role === 'employee') {
+      if (req.user!.role === 'employee' || req.query.employeeId === 'me') {
         employeeId = req.user!.employee?.id || req.user!.id;
       } else {
         const target = req.query.employeeId as string | undefined;

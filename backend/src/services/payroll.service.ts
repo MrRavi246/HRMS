@@ -806,7 +806,11 @@ export class PayrollService {
   static async getPayslips(companyId: string, filters?: { employeeId?: string; month?: string; year?: number; status?: string }) {
     const where: any = { companyId };
     if (filters?.employeeId) {
-      where.employeeId = filters.employeeId;
+      where.OR = [
+        { employeeId: filters.employeeId },
+        { employee: { employeeCode: filters.employeeId } },
+        { employee: { userId: filters.employeeId } },
+      ];
     }
     if (filters?.month) {
       where.month = { contains: filters.month };

@@ -8,7 +8,7 @@ export class PayrollController {
             const companyId = req.user.companyId;
             let employeeId;
             // IDOR Protection: Employees can strictly only query their own payslips
-            if (req.user.role === 'employee') {
+            if (req.user.role === 'employee' || req.query.employeeId === 'me') {
                 employeeId = req.user.employee?.id || req.user.id;
             }
             else {

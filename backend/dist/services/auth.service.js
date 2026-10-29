@@ -22,6 +22,7 @@ export class AuthService {
                 employee: {
                     include: {
                         shiftRel: true,
+                        salaryStructure: true,
                         faceEnrollment: {
                             select: { id: true, facePhotoUrl: true },
                         },
@@ -158,10 +159,27 @@ export class AuthService {
             avatar: resolvedAvatar,
             facePhotoUrl,
             phone: user.phone || user.employee?.phone || null,
+            employeeId: user.employee?.id || null,
             employeeCode: user.employee?.employeeCode || 'EMP-000',
             department: user.employee?.department || 'Executive Leadership',
             designation: user.employee?.designation || user.role.displayName,
             branch: user.employee?.branch || 'Bengaluru Tech Park (HQ)',
+            salaryStructure: user.employee?.salaryStructure
+                ? {
+                    ctc: user.employee.salaryStructure.ctc,
+                    grossSalary: user.employee.salaryStructure.grossSalary,
+                    basicSalary: user.employee.salaryStructure.basicSalary,
+                    hra: user.employee.salaryStructure.hra,
+                    conveyance: user.employee.salaryStructure.conveyance,
+                    specialAllowance: user.employee.salaryStructure.specialAllowance,
+                    pfValue: user.employee.salaryStructure.pfValue,
+                    ptAmount: user.employee.salaryStructure.ptAmount,
+                    tdsMonthly: user.employee.salaryStructure.tdsMonthly,
+                    bankName: user.employee.salaryStructure.bankName,
+                    accountNumber: user.employee.salaryStructure.accountNumber,
+                    ifscCode: user.employee.salaryStructure.ifscCode,
+                }
+                : null,
             reportingManager: user.employee?.reportingManagerName || 'Executive Board',
             reporting_manager: user.employee?.reportingManagerName || 'Executive Board',
             reportingManagerName: user.employee?.reportingManagerName || 'Executive Board',
@@ -202,6 +220,7 @@ export class AuthService {
                 employee: {
                     include: {
                         shiftRel: true,
+                        salaryStructure: true,
                         faceEnrollment: {
                             select: { id: true, facePhotoUrl: true },
                         },
@@ -231,10 +250,27 @@ export class AuthService {
             avatar: resolvedAvatar,
             facePhotoUrl,
             phone: user.phone || user.employee?.phone || null,
+            employeeId: user.employee?.id || null,
             employeeCode: user.employee?.employeeCode || 'EMP-000',
             department: user.employee?.department || 'Executive Leadership',
             designation: user.employee?.designation || user.role.displayName,
             branch: user.employee?.branch || 'Bengaluru Tech Park (HQ)',
+            salaryStructure: user.employee?.salaryStructure
+                ? {
+                    ctc: user.employee.salaryStructure.ctc,
+                    grossSalary: user.employee.salaryStructure.grossSalary,
+                    basicSalary: user.employee.salaryStructure.basicSalary,
+                    hra: user.employee.salaryStructure.hra,
+                    conveyance: user.employee.salaryStructure.conveyance,
+                    specialAllowance: user.employee.salaryStructure.specialAllowance,
+                    pfValue: user.employee.salaryStructure.pfValue,
+                    ptAmount: user.employee.salaryStructure.ptAmount,
+                    tdsMonthly: user.employee.salaryStructure.tdsMonthly,
+                    bankName: user.employee.salaryStructure.bankName,
+                    accountNumber: user.employee.salaryStructure.accountNumber,
+                    ifscCode: user.employee.salaryStructure.ifscCode,
+                }
+                : null,
             reportingManager: user.employee?.reportingManagerName || 'Executive Board',
             reporting_manager: user.employee?.reportingManagerName || 'Executive Board',
             reportingManagerName: user.employee?.reportingManagerName || 'Executive Board',

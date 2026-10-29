@@ -268,7 +268,7 @@ export const PayrollView: React.FC = () => {
 
       if (res.success) {
         showToast(
-          `✅ Generated payroll for ${res.data?.processedEmployeesCount || 107} staff with Loan & Diwali Bonus deductions!`
+          `✅ Generated and published payslips for ${res.data?.processedEmployeesCount || 107} staff for ${cycleMonth} ${cycleYear}! Employees can now view their payslips.`
         );
         if (
           (res.data?.skippedExitedCount && res.data.skippedExitedCount > 0) ||
@@ -970,10 +970,12 @@ export const PayrollView: React.FC = () => {
               variant="outline"
               onClick={handleGeneratePayroll}
               isLoading={isGenerating}
-              loadingText="Computing..."
-              className="text-xs rounded-xl"
+              loadingText="Generating Payslips..."
+              icon={<FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+              className="text-xs rounded-xl font-semibold border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 shadow-xs"
+              title={`Generate and publish official payslips for ${selectedCycle} so employees can view them in the mobile app and portal`}
             >
-              Run Payroll
+              Generate Payslips
             </Button>
 
             <Button
