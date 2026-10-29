@@ -10,6 +10,7 @@ const router = Router();
 router.post('/login', authLimiter, validate(loginSchema), AuthController.login);
 router.get('/me', authenticate, AuthController.me);
 router.put('/profile', authenticate, AuthController.updateProfile);
+router.patch('/profile', authenticate, AuthController.updateProfile);
 router.post('/change-password', authenticate, validate(changePasswordSchema), AuthController.changePassword);
 router.post('/logout', authenticate, AuthController.logout);
 

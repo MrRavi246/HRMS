@@ -254,7 +254,7 @@ export const authService = {
   },
 
   async updateProfile(data: { name?: string; phone?: string; avatar?: string }): Promise<ApiResponse<any>> {
-    const response = await api.put<ApiResponse<any>>('/auth/profile', data);
+    const response = await api.patch<ApiResponse<any>>('/auth/profile', data);
     if (response.data?.data?.avatar) {
       response.data.data.avatar = resolveAvatarUrl(response.data.data.avatar);
     }
@@ -307,7 +307,7 @@ export const employeeService = {
   },
 
   async updateEmployee(id: string, data: any): Promise<ApiResponse<BackendEmployee>> {
-    const response = await api.put<ApiResponse<BackendEmployee>>(`/employees/${id}`, data);
+    const response = await api.patch<ApiResponse<BackendEmployee>>(`/employees/${id}`, data);
     return response.data;
   },
 
@@ -335,7 +335,7 @@ export const employeeService = {
   },
 
   async updateCompensation(id: string, data: any): Promise<ApiResponse<any>> {
-    const response = await api.put<ApiResponse<any>>(`/employees/${id}/compensation`, data);
+    const response = await api.patch<ApiResponse<any>>(`/employees/${id}/compensation`, data);
     return response.data;
   },
 
@@ -398,7 +398,7 @@ export const shiftService = {
   },
 
   async updateShift(id: string, payload: Partial<ShiftItem>): Promise<ApiResponse<ShiftItem>> {
-    const response = await api.put<ApiResponse<ShiftItem>>(`/shifts/${id}`, payload);
+    const response = await api.patch<ApiResponse<ShiftItem>>(`/shifts/${id}`, payload);
     return response.data;
   },
 
@@ -448,7 +448,7 @@ export const adminService = {
       permissions?: Record<string, boolean> | null;
     }
   ): Promise<ApiResponse<any>> {
-    const response = await api.put<ApiResponse<any>>(`/admin/users/${id}/role`, payload);
+    const response = await api.patch<ApiResponse<any>>(`/admin/users/${id}/role`, payload);
     return response.data;
   },
 
@@ -545,7 +545,7 @@ export const adminService = {
       status?: string;
     }
   ): Promise<ApiResponse<BranchItem & { syncedEmployeesCount?: number }>> {
-    const response = await api.put<ApiResponse<BranchItem & { syncedEmployeesCount?: number }>>(`/admin/branches/${id}`, payload);
+    const response = await api.patch<ApiResponse<BranchItem & { syncedEmployeesCount?: number }>>(`/admin/branches/${id}`, payload);
     return response.data;
   },
 
@@ -1037,7 +1037,7 @@ export const recruitmentService = {
   },
 
   async updateCandidate(id: string, payload: any): Promise<ApiResponse<any>> {
-    const response = await api.put<ApiResponse<any>>(`/recruitment/candidates/${id}`, payload);
+    const response = await api.patch<ApiResponse<any>>(`/recruitment/candidates/${id}`, payload);
     return response.data;
   },
 
@@ -1082,7 +1082,7 @@ export const recruitmentService = {
   },
 
   async updateJob(id: string, payload: any): Promise<ApiResponse<any>> {
-    const response = await api.put<ApiResponse<any>>(`/recruitment/jobs/${id}`, payload);
+    const response = await api.patch<ApiResponse<any>>(`/recruitment/jobs/${id}`, payload);
     return response.data;
   },
 
@@ -1364,7 +1364,7 @@ export const taskService = {
   },
 
   async update(id: string, payload: Partial<TaskItem>): Promise<ApiResponse<any>> {
-    const response = await api.put<ApiResponse<any>>(`/tasks/${id}`, payload);
+    const response = await api.patch<ApiResponse<any>>(`/tasks/${id}`, payload);
     return response.data;
   },
 
@@ -1778,7 +1778,7 @@ export const employeeMasterService = {
   },
 
   async updateMaster(idOrCode: string, payload: Partial<EmployeeMasterData>): Promise<ApiResponse<EmployeeMasterData>> {
-    const response = await api.put<ApiResponse<EmployeeMasterData>>(
+    const response = await api.patch<ApiResponse<EmployeeMasterData>>(
       `/employee-masters/${encodeURIComponent(idOrCode)}`,
       payload
     );

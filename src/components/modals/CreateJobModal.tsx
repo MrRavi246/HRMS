@@ -9,9 +9,12 @@ import {
   HelpCircle,
   Layers,
   GraduationCap,
+  RefreshCw,
 } from 'lucide-react';
 import { JobOpening } from '../../types/hrms';
 import { ALL_CANONICAL_SKILLS, suggestSkillsFromText } from '../../data/skills';
+import { recruitmentService } from '../../services/api';
+import { getDiffPayload } from '../../utils/partialUpdate';
 
 interface CreateJobModalProps {
   isOpen: boolean;
@@ -51,21 +54,94 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
+  const [isLoadingRecord, setIsLoadingRecord] = useState(false);
 
   useEffect(() => {
-    if (initialJob) {
+    let isMounted = true;
+    if (initialJob && isOpen) {
+      const initMinExp = initialJob.minExperienceYears !== undefined && initialJob.minExperienceYears !== null ? String(initialJob.minExperienceYears) : '';
+      const initMaxExp = initialJob.maxExperienceYears !== undefined && initialJob.maxExperienceYears !== null ? String(initialJob.maxExperienceYears) : '';
+      const initReqSkills = Array.isArray(initialJob.requiredSkills) ? initialJob.requiredSkills : [];
+      const initPrefSkills = Array.isArray(initialJob.preferredSkills) ? initialJob.preferredSkills : [];
+
       setTitle(initialJob.title || '');
       setDepartment(initialJob.department || 'PRODUCTION');
       setLocation(initialJob.location || 'Head Office Plant');
       setExperience(initialJob.experience || '3-5 Years');
       setVacancies(initialJob.vacancies || 1);
       setSalaryRange(initialJob.salaryRange || '₹4,00,000 - ₹7,00,000 P.A.');
-      setMinExp(initialJob.minExperienceYears !== undefined && initialJob.minExperienceYears !== null ? String(initialJob.minExperienceYears) : '');
-      setMaxExp(initialJob.maxExperienceYears !== undefined && initialJob.maxExperienceYears !== null ? String(initialJob.maxExperienceYears) : '');
+      setMinExp(initMinExp);
+      setMaxExp(initMaxExp);
       setEducationRequired(initialJob.educationRequired || '');
       setDescription(initialJob.description || '');
-      setRequiredSkills(Array.isArray(initialJob.requiredSkills) ? initialJob.requiredSkills : []);
-      setPreferredSkills(Array.isArray(initialJob.preferredSkills) ? initialJob.preferredSkills : []);
+      setRequiredSkills(initReqSkills);
+      setPreferredSkills(initPrefSkills);
+
+      const snapshot = {
+        title: initialJob.title?.trim() || '',
+        department: initialJob.department || 'PRODUCTION',
+        location: initialJob.location || 'Head Office Plant',
+        vacancies: initialJob.vacancies || 1,
+        salaryRange: initialJob.salaryRange || '₹4,00,000 - ₹7,00,000 P.A.',
+        minExperienceYears: initMinExp !== '' ? Number(initMinExp) : null,
+        maxExperienceYears: initMaxExp !== '' ? Number(initMaxExp) : null,
+        educationRequired: initialJob.educationRequired?.trim() || '',
+        description: initialJob.description?.trim() || '',
+        requiredSkills: initReqSkills,
+        preferredSkills: initPrefSkills,
+      };
+      setOriginalSnapshot(snapshot);
+      setIsLoadingRecord(true);
+
+      // Auto-fetch fresh job record from database
+      recruitmentService
+        .getJobs()
+        .then((res) => {
+          if (!isMounted) return;
+          if (res.success && Array.isArray(res.data)) {
+            const fresh = res.data.find((j) => j.id === initialJob.id);
+            if (fresh) {
+              const freshMin = fresh.minExperienceYears !== undefined && fresh.minExperienceYears !== null ? String(fresh.minExperienceYears) : '';
+              const freshMax = fresh.maxExperienceYears !== undefined && fresh.maxExperienceYears !== null ? String(fresh.maxExperienceYears) : '';
+              const freshReq = Array.isArray(fresh.requiredSkills) ? fresh.requiredSkills : [];
+              const freshPref = Array.isArray(fresh.preferredSkills) ? fresh.preferredSkills : [];
+
+              setTitle(fresh.title || '');
+              setDepartment(fresh.department || 'PRODUCTION');
+              setLocation(fresh.location || 'Head Office Plant');
+              setExperience(fresh.experience || '3-5 Years');
+              setVacancies(fresh.vacancies || 1);
+              setSalaryRange(fresh.salaryRange || '₹4,00,000 - ₹7,00,000 P.A.');
+              setMinExp(freshMin);
+              setMaxExp(freshMax);
+              setEducationRequired(fresh.educationRequired || '');
+              setDescription(fresh.description || '');
+              setRequiredSkills(freshReq);
+              setPreferredSkills(freshPref);
+
+              setOriginalSnapshot({
+                title: fresh.title?.trim() || '',
+                department: fresh.department || 'PRODUCTION',
+                location: fresh.location || 'Head Office Plant',
+                vacancies: fresh.vacancies || 1,
+                salaryRange: fresh.salaryRange || '₹4,00,000 - ₹7,00,000 P.A.',
+                minExperienceYears: freshMin !== '' ? Number(freshMin) : null,
+                maxExperienceYears: freshMax !== '' ? Number(freshMax) : null,
+                educationRequired: fresh.educationRequired?.trim() || '',
+                description: fresh.description?.trim() || '',
+                requiredSkills: freshReq,
+                preferredSkills: freshPref,
+              });
+            }
+          }
+        })
+        .catch((err) => {
+          console.warn('Could not refresh job requisition from database:', err);
+        })
+        .finally(() => {
+          if (isMounted) setIsLoadingRecord(false);
+        });
     } else {
       setTitle('');
       setDepartment('PRODUCTION');
@@ -79,10 +155,15 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
       setDescription('');
       setRequiredSkills([]);
       setPreferredSkills([]);
+      setOriginalSnapshot(null);
     }
     setSuggestedSkills([]);
     setShowSuggestions(false);
     setErrorMsg(null);
+
+    return () => {
+      isMounted = false;
+    };
   }, [initialJob, isOpen]);
 
   // Autocomplete suggestions for required skills
@@ -163,6 +244,60 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
       return;
     }
 
+    if (isEditMode) {
+      const orig = originalSnapshot || {};
+      const origNorm = {
+        title: orig.title || '',
+        department: orig.department || '',
+        location: orig.location || '',
+        vacancies: Number(orig.vacancies) || 1,
+        salaryRange: orig.salaryRange || '',
+        minExperienceYears: orig.minExperienceYears,
+        maxExperienceYears: orig.maxExperienceYears,
+        educationRequired: orig.educationRequired || '',
+        description: orig.description || '',
+        requiredSkills: orig.requiredSkills || [],
+        preferredSkills: orig.preferredSkills || [],
+      };
+
+      const currNorm = {
+        title: title.trim(),
+        department,
+        location,
+        vacancies: Number(vacancies) || 1,
+        salaryRange,
+        minExperienceYears: minExpNum,
+        maxExperienceYears: maxExpNum,
+        educationRequired: educationRequired.trim(),
+        description: description.trim(),
+        requiredSkills,
+        preferredSkills,
+      };
+
+      const diff = getDiffPayload(origNorm, currNorm);
+
+      if (Object.keys(diff).length === 0) {
+        onClose();
+        return;
+      }
+
+      // If experience changed, ensure computed experience label is updated
+      if ('minExperienceYears' in diff || 'maxExperienceYears' in diff) {
+        (diff as any).experience = `${minExp || '0'}-${maxExp || '0'} Years`;
+      }
+
+      setIsSubmitting(true);
+      try {
+        await onSubmit(diff);
+        onClose();
+      } catch (err: any) {
+        setErrorMsg(err?.message || 'Failed to update job opening');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await onSubmit({
@@ -218,6 +353,12 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
 
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
+          {isLoadingRecord && (
+            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <span>Fetching latest job opening details from database...</span>
+            </div>
+          )}
           {errorMsg && (
             <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />

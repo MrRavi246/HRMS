@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { ShiftItem } from '../../types/hrms';
+import { shiftService } from '../../services/api';
+import { getDiffPayload } from '../../utils/partialUpdate';
 import {
   Clock,
   Plus,
@@ -75,6 +77,8 @@ export const ShiftManagementView: React.FC = () => {
   // Modal states
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<ShiftItem | null>(null);
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
+  const [isLoadingRecord, setIsLoadingRecord] = useState(false);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [selectedShiftForAssign, setSelectedShiftForAssign] = useState<ShiftItem | null>(null);
   const [deleteConfirmShift, setDeleteConfirmShift] = useState<ShiftItem | null>(null);
@@ -136,6 +140,7 @@ export const ShiftManagementView: React.FC = () => {
   // Handle open Add modal
   const handleOpenAddModal = () => {
     setEditingShift(null);
+    setOriginalSnapshot(null);
     setFormData({
       code: '',
       name: '',
@@ -148,22 +153,49 @@ export const ShiftManagementView: React.FC = () => {
     setIsAddEditModalOpen(true);
   };
 
-  // Handle open Edit modal
-  const handleOpenEditModal = (shift: ShiftItem) => {
+  // Handle open Edit modal with fresh DB fetching and snapshotting
+  const handleOpenEditModal = async (shift: ShiftItem) => {
     setEditingShift(shift);
-    setFormData({
-      code: shift.code,
-      name: shift.name,
-      inTime: shift.inTime,
-      outTime: shift.outTime,
-      cutoffTime: shift.cutoffTime,
-      status: shift.status,
-    });
+    const initialData = {
+      code: shift.code || '',
+      name: shift.name || '',
+      inTime: shift.inTime || '08:30 AM',
+      outTime: shift.outTime || '06:00 PM',
+      cutoffTime: shift.cutoffTime || '07:30 AM',
+      status: shift.status || 'active',
+    };
+    setFormData(initialData);
+    setOriginalSnapshot(initialData);
     setFormErrors({});
     setIsAddEditModalOpen(true);
+    setIsLoadingRecord(true);
+
+    try {
+      const res = await shiftService.getShifts();
+      if (res.success && Array.isArray(res.data)) {
+        const fresh = res.data.find((s) => s.id === shift.id);
+        if (fresh) {
+          setEditingShift(fresh);
+          const freshData = {
+            code: fresh.code || '',
+            name: fresh.name || '',
+            inTime: fresh.inTime || '08:30 AM',
+            outTime: fresh.outTime || '06:00 PM',
+            cutoffTime: fresh.cutoffTime || '07:30 AM',
+            status: fresh.status || 'active',
+          };
+          setFormData(freshData);
+          setOriginalSnapshot(freshData);
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to refresh shift from database:', err);
+    } finally {
+      setIsLoadingRecord(false);
+    }
   };
 
-  // Submit Add / Edit
+  // Submit Add / Edit (Partial diff update for edit)
   const handleSubmitShift = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
@@ -185,15 +217,42 @@ export const ShiftManagementView: React.FC = () => {
 
     try {
       if (editingShift) {
-        await updateShift(editingShift.id, {
-          code: formData.code.toUpperCase().trim(),
+        const orig = originalSnapshot || {};
+        const origHours = calculateDurationPreview(orig.inTime || '', orig.outTime || '');
+        const origGeneratedName =
+          orig.name?.trim() ||
+          `Shift ${orig.code?.toUpperCase()} (${orig.inTime} - ${orig.outTime})`;
+
+        const origNormalized = {
+          code: orig.code ? String(orig.code).toUpperCase().trim() : '',
+          name: origGeneratedName,
+          inTime: orig.inTime ? String(orig.inTime).trim() : '',
+          outTime: orig.outTime ? String(orig.outTime).trim() : '',
+          cutoffTime: orig.cutoffTime ? String(orig.cutoffTime).trim() : '',
+          status: orig.status || 'active',
+          workingHours: origHours,
+        };
+
+        const currentNormalized = {
+          code: formData.code ? String(formData.code).toUpperCase().trim() : '',
           name: generatedName,
-          inTime: formData.inTime.trim(),
-          outTime: formData.outTime.trim(),
-          cutoffTime: formData.cutoffTime.trim(),
+          inTime: formData.inTime ? String(formData.inTime).trim() : '',
+          outTime: formData.outTime ? String(formData.outTime).trim() : '',
+          cutoffTime: formData.cutoffTime ? String(formData.cutoffTime).trim() : '',
+          status: formData.status || 'active',
           workingHours: calculatedHours,
-          status: formData.status,
-        });
+        };
+
+        const diff = getDiffPayload(origNormalized, currentNormalized);
+
+        if (Object.keys(diff).length === 0) {
+          showToast('No modifications detected.');
+          setIsAddEditModalOpen(false);
+          setEditingShift(null);
+          return;
+        }
+
+        await updateShift(editingShift.id, diff);
       } else {
         await addShift({
           code: formData.code.toUpperCase().trim(),
@@ -206,6 +265,8 @@ export const ShiftManagementView: React.FC = () => {
         });
       }
       setIsAddEditModalOpen(false);
+      setEditingShift(null);
+      setOriginalSnapshot(null);
     } catch {
       // Toast handled in context
     }
@@ -584,6 +645,12 @@ export const ShiftManagementView: React.FC = () => {
 
             {/* Modal Form */}
             <form onSubmit={handleSubmitShift} className="p-5 space-y-4">
+              {isLoadingRecord && (
+                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Fetching latest shift configuration from database...</span>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 {/* Shift Code */}
                 <div>

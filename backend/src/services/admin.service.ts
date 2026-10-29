@@ -433,10 +433,10 @@ export class AdminService {
       }
     }
 
-    const updateData: any = {
-      roleId: newRoleId,
-    };
-
+    const updateData: any = {};
+    if (payload.role_id !== undefined || payload.role_name !== undefined) {
+      updateData.roleId = newRoleId;
+    }
     if (payload.permissions !== undefined) {
       updateData.customPermissions = payload.permissions;
     }

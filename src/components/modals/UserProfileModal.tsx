@@ -28,7 +28,8 @@ import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
 import { cn } from '@/lib/utils';
-import { resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
+import { authService, resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
+import { getDiffPayload } from '../../utils/partialUpdate';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -57,6 +58,8 @@ export const UserProfileModal: React.FC = () => {
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [activeSection, setActiveSection] = useState<'basic' | 'official' | 'security'>('basic');
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [showMasterModal, setShowMasterModal] = useState(false);
 
@@ -96,24 +99,57 @@ export const UserProfileModal: React.FC = () => {
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
+  // Automatically fetch fresh user profile from backend on modal open
   useEffect(() => {
-    if (currentUser) {
-      setFormData({
-        name: currentUser.name || '',
-        phone: currentUser.phone || '',
-        avatar: getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl) || currentUser.avatar || AVATAR_PRESETS[0],
-        address: currentUser.address || 'Near Plant Works, Ring Road',
-        emergencyContactName: currentUser.emergencyContactName || 'Family Contact',
-        emergencyContactPhone: currentUser.emergencyContactPhone || '+91 98000 12345',
+    if (!isOpen || !currentUser) return;
+
+    let isMounted = true;
+    setIsLoadingProfile(true);
+
+    authService
+      .getProfile()
+      .then((res) => {
+        if (!isMounted) return;
+        const u = res?.success && res.data ? res.data : currentUser;
+        const initialForm = {
+          name: u.name || '',
+          phone: u.phone || '',
+          avatar: getEffectiveAvatar(u.avatar, (u as any)?.facePhotoUrl) || u.avatar || AVATAR_PRESETS[0],
+          address: u.address || 'Near Plant Works, Ring Road',
+          emergencyContactName: u.emergencyContactName || 'Family Contact',
+          emergencyContactPhone: u.emergencyContactPhone || '+91 98000 12345',
+        };
+        setFormData(initialForm);
+        setOriginalSnapshot(initialForm);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        const initialForm = {
+          name: currentUser.name || '',
+          phone: currentUser.phone || '',
+          avatar: getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl) || currentUser.avatar || AVATAR_PRESETS[0],
+          address: currentUser.address || 'Near Plant Works, Ring Road',
+          emergencyContactName: currentUser.emergencyContactName || 'Family Contact',
+          emergencyContactPhone: currentUser.emergencyContactPhone || '+91 98000 12345',
+        };
+        setFormData(initialForm);
+        setOriginalSnapshot(initialForm);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingProfile(false);
       });
-      setShowAvatarPicker(false);
-      setActiveSection(modalState.profileTab || 'basic');
-      setUploadSuccess(false);
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setPasswordError(null);
-      setPasswordSuccess(false);
-    }
-  }, [currentUser, isOpen, modalState.profileTab]);
+
+    setShowAvatarPicker(false);
+    setActiveSection(modalState.profileTab || 'basic');
+    setUploadSuccess(false);
+    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    setPasswordError(null);
+    setPasswordSuccess(false);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser?.id, isOpen, modalState.profileTab]);
 
   if (!isOpen) return null;
 
@@ -155,20 +191,36 @@ export const UserProfileModal: React.FC = () => {
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    setIsSaving(true);
 
+    const currentValues = {
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      avatar: formData.avatar,
+      address: formData.address,
+      emergencyContactName: formData.emergencyContactName,
+      emergencyContactPhone: formData.emergencyContactPhone,
+    };
+
+    // Calculate diff against original database snapshot: send ONLY modified fields
+    const diffPayload = originalSnapshot
+      ? getDiffPayload(currentValues, originalSnapshot)
+      : currentValues;
+
+    if (Object.keys(diffPayload).length === 0) {
+      showToast('ℹ️ No profile changes detected to save');
+      handleClose();
+      return;
+    }
+
+    setIsSaving(true);
     try {
-      await updateCurrentUserData({
-        name: formData.name.trim() || currentUser.name,
-        phone: formData.phone.trim() || currentUser.phone,
-        avatar: formData.avatar || currentUser.avatar,
-        address: formData.address,
-        emergencyContactName: formData.emergencyContactName,
-        emergencyContactPhone: formData.emergencyContactPhone,
-      });
+      await updateCurrentUserData(diffPayload);
+      setOriginalSnapshot((prev: any) => ({ ...prev, ...diffPayload }));
+      showToast('✅ Profile updated successfully');
       handleClose();
     } catch (err: any) {
       console.error('Failed to save user profile:', err);
+      showToast(err?.message || 'Failed to save profile changes');
     } finally {
       setIsSaving(false);
     }

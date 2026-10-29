@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { TaskPriority } from '../../types/hrms';
+import { taskService } from '../../services/api';
+import { getDiffPayload } from '../../utils/partialUpdate';
 import {
   CheckSquare,
   UserCheck,
@@ -13,6 +15,7 @@ import {
   Paperclip,
   ShieldAlert,
   Search,
+  RefreshCw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -50,6 +53,8 @@ export const CreateTaskModal: React.FC = () => {
   const [newProjectName, setNewProjectName] = useState('');
   const [memberIds, setMemberIds] = useState<string[]>([]);
   const [memberSearch, setMemberSearch] = useState('');
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
+  const [isLoadingRecord, setIsLoadingRecord] = useState(false);
 
   // Normalize role helper
   const normalizeRoleName = (role?: string) => {
@@ -100,18 +105,21 @@ export const CreateTaskModal: React.FC = () => {
     });
   }, [employees, currentRoleNorm, userDept]);
 
-  // Pre-fill when editing or opening
+  // Pre-fill when editing or opening with DB sync
   useEffect(() => {
+    let isMounted = true;
     if (isEditing && editingTask) {
+      const initialDeadline = editingTask.deadline
+        ? editingTask.deadline.split('T')[0]
+        : editingTask.dueDate || new Date().toISOString().split('T')[0];
+
+      const initialAssignee = editingTask.assignedToId || editingTask.assignedTo;
+
       setTitle(editingTask.title);
       setDescription(editingTask.description || '');
       setPriority(editingTask.priority || 'medium');
-      setDeadline(
-        editingTask.deadline
-          ? editingTask.deadline.split('T')[0]
-          : editingTask.dueDate || new Date().toISOString().split('T')[0]
-      );
-      setAssigneeId(editingTask.assignedToId || editingTask.assignedTo);
+      setDeadline(initialDeadline);
+      setAssigneeId(initialAssignee);
       setAttachments(editingTask.attachments || []);
       setSubtasks((editingTask.subtasks || []).map((s) => s.title));
       setProjectId(editingTask.projectId || '');
@@ -119,6 +127,55 @@ export const CreateTaskModal: React.FC = () => {
       setMemberSearch('');
       setShowNewProject(false);
       setNewProjectName('');
+
+      const snapshot = {
+        title: editingTask.title?.trim() || '',
+        description: editingTask.description?.trim() || '',
+        priority: editingTask.priority || 'medium',
+        deadline: initialDeadline,
+        assigneeId: initialAssignee,
+        attachments: editingTask.attachments || [],
+      };
+      setOriginalSnapshot(snapshot);
+      setIsLoadingRecord(true);
+
+      // Fetch fresh database record
+      taskService
+        .getTask(editingTask.id)
+        .then((res) => {
+          if (!isMounted) return;
+          if (res.success && res.data) {
+            const t = res.data;
+            const freshDeadline = t.deadline
+              ? t.deadline.split('T')[0]
+              : t.dueDate || initialDeadline;
+            const freshAssignee = t.assignedToId || t.assignedTo || initialAssignee;
+
+            setTitle(t.title || '');
+            setDescription(t.description || '');
+            setPriority(t.priority || 'medium');
+            setDeadline(freshDeadline);
+            setAssigneeId(freshAssignee);
+            setAttachments(t.attachments || []);
+            setSubtasks((t.subtasks || []).map((s: any) => s.title));
+            setProjectId(t.projectId || '');
+
+            setOriginalSnapshot({
+              title: t.title?.trim() || '',
+              description: t.description?.trim() || '',
+              priority: t.priority || 'medium',
+              deadline: freshDeadline,
+              assigneeId: freshAssignee,
+              attachments: t.attachments || [],
+            });
+          }
+        })
+        .catch((err) => {
+          console.warn('Could not refresh task from database:', err);
+        })
+        .finally(() => {
+          if (isMounted) setIsLoadingRecord(false);
+        });
     } else {
       setTitle('');
       setDescription('');
@@ -136,7 +193,12 @@ export const CreateTaskModal: React.FC = () => {
       setMemberSearch('');
       setShowNewProject(false);
       setNewProjectName('');
+      setOriginalSnapshot(null);
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [isEditing, editingTask, allowedAssignees]);
 
   // Set default assignee if not set
@@ -192,17 +254,49 @@ export const CreateTaskModal: React.FC = () => {
     const dept = selectedEmployee?.department || currentUser.department || 'Operations';
 
     if (isEditing && editingTask) {
-      await editTaskItem(editingTask.id, {
+      const orig = originalSnapshot || {};
+      const origNorm = {
+        title: orig.title?.trim() || '',
+        description: orig.description?.trim() || '',
+        priority: orig.priority || 'medium',
+        deadline: orig.deadline || '',
+        assigneeId: orig.assigneeId || '',
+        attachments: orig.attachments || [],
+      };
+
+      const currNorm = {
         title: title.trim(),
         description: description.trim(),
         priority,
         deadline,
-        dueDate: deadline,
-        assignedTo: assignedName,
-        assignedToId: assigneeId,
-        department: dept,
+        assigneeId,
         attachments,
-      });
+      };
+
+      const diff = getDiffPayload(origNorm, currNorm);
+
+      if (Object.keys(diff).length === 0) {
+        showToast('No task modifications detected.');
+        setModalState((prev) => ({ ...prev, editTask: null }));
+        return;
+      }
+
+      const partialUpdates: any = {};
+      if ('title' in diff) partialUpdates.title = currNorm.title;
+      if ('description' in diff) partialUpdates.description = currNorm.description;
+      if ('priority' in diff) partialUpdates.priority = currNorm.priority;
+      if ('deadline' in diff) {
+        partialUpdates.deadline = currNorm.deadline;
+        partialUpdates.dueDate = currNorm.deadline;
+      }
+      if ('assigneeId' in diff) {
+        partialUpdates.assignedToId = assigneeId;
+        partialUpdates.assignedTo = assignedName;
+        partialUpdates.department = dept;
+      }
+      if ('attachments' in diff) partialUpdates.attachments = attachments;
+
+      await editTaskItem(editingTask.id, partialUpdates);
       setModalState((prev) => ({ ...prev, editTask: null }));
     } else {
       // Resolve the project: either a newly-created one or an existing selection
@@ -318,6 +412,12 @@ export const CreateTaskModal: React.FC = () => {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4.5 text-xs">
+        {isLoadingRecord && (
+          <div className="flex items-center gap-2 p-2.5 rounded-[8px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+            <span>Fetching latest task details from database...</span>
+          </div>
+        )}
         {/* Title */}
         <div>
           <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">

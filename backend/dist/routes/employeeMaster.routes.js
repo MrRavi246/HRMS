@@ -12,4 +12,5 @@ router.post('/:id/remind', authorize(['super_admin', 'hr_manager']), EmployeeMas
 // Single master dossier operations
 router.get('/:id', EmployeeMasterController.show);
 router.put('/:id', EmployeeMasterController.update);
+router.patch('/:id', EmployeeMasterController.update);
 export default router;

@@ -430,20 +430,20 @@ export class EmployeeService {
         const updated = await prisma.employee.update({
             where: { id: emp.id },
             data: {
-                department: data.department || undefined,
-                designation: data.designation || undefined,
-                branch: data.branch || undefined,
+                department: data.department !== undefined ? (data.department ? data.department.trim() : undefined) : undefined,
+                designation: data.designation !== undefined ? (data.designation ? data.designation.trim() : undefined) : undefined,
+                branch: data.branch !== undefined ? (data.branch ? data.branch.trim() : undefined) : undefined,
                 branchId: data.branchId !== undefined ? data.branchId : undefined,
-                weeklyOff: data.weeklyOff || undefined,
-                shift: data.shift || undefined,
-                shiftId: data.shiftId || undefined,
-                status: data.status || undefined,
+                weeklyOff: data.weeklyOff !== undefined ? data.weeklyOff : undefined,
+                shift: data.shift !== undefined ? (data.shift ? data.shift.trim() : undefined) : undefined,
+                shiftId: data.shiftId !== undefined ? data.shiftId : undefined,
+                status: data.status !== undefined ? data.status : undefined,
                 allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined,
                 reportingManagerName: resolvedManagerName !== undefined ? resolvedManagerName : undefined,
                 reportingManagerId: newManagerId !== undefined ? newManagerId : undefined,
-                workingSite: data.workingSite || undefined,
-                workingSiteId: data.workingSiteId || undefined,
-                joiningDate: parsedJoiningDate || undefined,
+                workingSite: data.workingSite !== undefined ? data.workingSite : undefined,
+                workingSiteId: data.workingSiteId !== undefined ? data.workingSiteId : undefined,
+                joiningDate: parsedJoiningDate !== undefined ? parsedJoiningDate : undefined,
                 panNumber: data.panNumber !== undefined ? data.panNumber : undefined,
                 aadharNumber: data.aadharNumber !== undefined ? data.aadharNumber : undefined,
                 uanNumber: data.uanNumber !== undefined ? data.uanNumber : undefined,
@@ -651,22 +651,26 @@ export class EmployeeService {
         if (!emp) {
             throw new Error('EMPLOYEE_NOT_FOUND');
         }
-        const basic = data.basicSalary || Math.round(data.grossSalary * 0.6);
-        const hra = data.hra ?? Math.round(data.grossSalary * 0.4);
-        const conveyance = data.conveyance ?? 0;
-        const special = data.specialAllowance ?? Math.max(0, data.grossSalary - (basic + hra + conveyance));
+        const existing = emp.salaryStructure;
+        const gross = data.grossSalary !== undefined ? data.grossSalary : (existing?.grossSalary ?? 45000);
+        const basic = data.basicSalary !== undefined ? data.basicSalary : (existing?.basicSalary ?? Math.round(gross * 0.6));
+        const hra = data.hra !== undefined ? data.hra : (existing?.hra ?? Math.round(gross * 0.4));
+        const conveyance = data.conveyance !== undefined ? data.conveyance : (existing?.conveyance ?? 0);
+        const special = data.specialAllowance !== undefined ? data.specialAllowance : (existing?.specialAllowance ?? Math.max(0, gross - (basic + hra + conveyance)));
         // Calculate monthly Employer PF contribution
-        // Calculate monthly Employer PF contribution (Basic >= 25,000: fixed ₹3,250; Basic < 25,000: 13%)
+        const empPfApp = data.employerPfApplicable !== undefined ? data.employerPfApplicable : (existing?.employerPfApplicable ?? true);
+        const empPfType = data.employerPfType || existing?.employerPfType || (basic >= 25000 ? 'amount' : 'percentage');
+        const empPfVal = data.employerPfValue !== undefined ? data.employerPfValue : (existing?.employerPfValue ?? (basic >= 25000 ? 3250 : 13));
         let employerPfMonthly = 0;
-        if (data.employerPfApplicable !== false) {
-            if (data.employerPfType === 'amount') {
-                employerPfMonthly = Math.round(data.employerPfValue || 0);
+        if (empPfApp !== false) {
+            if (empPfType === 'amount') {
+                employerPfMonthly = Math.round(empPfVal || 0);
             }
             else if (basic >= 25000) {
                 employerPfMonthly = 3250;
             }
             else {
-                const empPfRate = (data.employerPfValue || 13) / 100;
+                const empPfRate = (empPfVal || 13) / 100;
                 employerPfMonthly = Math.round(basic * empPfRate);
             }
         }
@@ -675,15 +679,18 @@ export class EmployeeService {
             ? data.ctc
             : (data.monthlyCtc !== undefined && data.monthlyCtc > 0)
                 ? data.monthlyCtc * 12
-                : (data.grossSalary + employerPfMonthly) * 12;
+                : (data.grossSalary !== undefined ? (gross + employerPfMonthly) * 12 : (existing?.ctc ?? (gross + employerPfMonthly) * 12));
         // Calculate monthly Diwali bonus deduction
+        const diwaliApp = data.diwaliBonusApplicable !== undefined ? data.diwaliBonusApplicable : (existing?.diwaliBonusApplicable ?? true);
+        const diwaliType = data.diwaliBonusType || existing?.diwaliBonusType || 'percentage';
+        const diwaliVal = data.diwaliBonusValue !== undefined ? data.diwaliBonusValue : (existing?.diwaliBonusValue ?? 8.33);
         let diwaliMonthly = 0;
-        if (data.diwaliBonusApplicable !== false) {
-            if (data.diwaliBonusType === 'amount') {
-                diwaliMonthly = Math.round(data.diwaliBonusValue || 0);
+        if (diwaliApp !== false) {
+            if (diwaliType === 'amount') {
+                diwaliMonthly = Math.round(diwaliVal || 0);
             }
             else {
-                const rate = (data.diwaliBonusValue || 8.33) / 100;
+                const rate = (diwaliVal || 8.33) / 100;
                 diwaliMonthly = Math.round(basic * rate);
             }
         }
@@ -692,7 +699,7 @@ export class EmployeeService {
             create: {
                 companyId,
                 employeeId: emp.id,
-                grossSalary: data.grossSalary,
+                grossSalary: gross,
                 basicSalary: basic,
                 hra,
                 conveyance,
@@ -701,18 +708,18 @@ export class EmployeeService {
                 pfApplicable: data.pfApplicable ?? true,
                 pfType: data.pfType || (basic >= 25000 ? 'amount' : 'percentage'),
                 pfValue: data.pfValue ?? (basic >= 25000 ? 3000 : 12),
-                employerPfApplicable: data.employerPfApplicable ?? true,
-                employerPfType: data.employerPfType || (basic >= 25000 ? 'amount' : 'percentage'),
-                employerPfValue: data.employerPfValue ?? (basic >= 25000 ? 3250 : 13),
+                employerPfApplicable: empPfApp,
+                employerPfType: empPfType,
+                employerPfValue: empPfVal,
                 esicApplicable: data.esicApplicable ?? false,
                 ptApplicable: data.ptApplicable ?? true,
                 ptAmount: data.ptAmount ?? 200,
                 gratuityApplicable: data.gratuityApplicable ?? false,
                 gratuityType: data.gratuityType || 'percentage',
                 gratuityValue: data.gratuityValue ?? 4.81,
-                diwaliBonusApplicable: data.diwaliBonusApplicable ?? true,
-                diwaliBonusType: data.diwaliBonusType || 'percentage',
-                diwaliBonusValue: data.diwaliBonusValue ?? 8.33,
+                diwaliBonusApplicable: diwaliApp,
+                diwaliBonusType: diwaliType,
+                diwaliBonusValue: diwaliVal,
                 diwaliBonusMonthlyDeduction: diwaliMonthly,
                 tdsMonthly: data.tdsMonthly || 0,
                 bankName: data.bankName || emp.salaryStructure?.bankName || null,
@@ -720,32 +727,32 @@ export class EmployeeService {
                 ifscCode: data.ifscCode || emp.salaryStructure?.ifscCode || null,
             },
             update: {
-                grossSalary: data.grossSalary,
-                basicSalary: basic,
-                hra,
-                conveyance,
-                specialAllowance: special,
-                ctc,
-                pfApplicable: data.pfApplicable ?? true,
-                pfType: data.pfType || (basic >= 25000 ? 'amount' : 'percentage'),
-                pfValue: data.pfValue ?? (basic >= 25000 ? 3000 : 12),
-                employerPfApplicable: data.employerPfApplicable ?? true,
-                employerPfType: data.employerPfType || (basic >= 25000 ? 'amount' : 'percentage'),
-                employerPfValue: data.employerPfValue ?? (basic >= 25000 ? 3250 : 13),
-                esicApplicable: data.esicApplicable ?? false,
-                ptApplicable: data.ptApplicable ?? true,
-                ptAmount: data.ptAmount ?? 200,
-                gratuityApplicable: data.gratuityApplicable ?? false,
-                gratuityType: data.gratuityType || 'percentage',
-                gratuityValue: data.gratuityValue ?? 4.81,
-                diwaliBonusApplicable: data.diwaliBonusApplicable ?? true,
-                diwaliBonusType: data.diwaliBonusType || 'percentage',
-                diwaliBonusValue: data.diwaliBonusValue ?? 8.33,
-                diwaliBonusMonthlyDeduction: diwaliMonthly,
-                tdsMonthly: data.tdsMonthly || 0,
-                bankName: data.bankName ?? undefined,
-                accountNumber: data.accountNumber ?? undefined,
-                ifscCode: data.ifscCode ?? undefined,
+                ...(data.grossSalary !== undefined ? { grossSalary: gross } : {}),
+                ...(data.basicSalary !== undefined ? { basicSalary: basic } : {}),
+                ...(data.hra !== undefined ? { hra } : {}),
+                ...(data.conveyance !== undefined ? { conveyance } : {}),
+                ...(data.specialAllowance !== undefined ? { specialAllowance: special } : {}),
+                ...(data.ctc !== undefined || data.monthlyCtc !== undefined || data.grossSalary !== undefined ? { ctc } : {}),
+                ...(data.pfApplicable !== undefined ? { pfApplicable: data.pfApplicable } : {}),
+                ...(data.pfType !== undefined ? { pfType: data.pfType } : {}),
+                ...(data.pfValue !== undefined ? { pfValue: data.pfValue } : {}),
+                ...(data.employerPfApplicable !== undefined ? { employerPfApplicable: data.employerPfApplicable } : {}),
+                ...(data.employerPfType !== undefined ? { employerPfType: data.employerPfType } : {}),
+                ...(data.employerPfValue !== undefined ? { employerPfValue: data.employerPfValue } : {}),
+                ...(data.esicApplicable !== undefined ? { esicApplicable: data.esicApplicable } : {}),
+                ...(data.ptApplicable !== undefined ? { ptApplicable: data.ptApplicable } : {}),
+                ...(data.ptAmount !== undefined ? { ptAmount: data.ptAmount } : {}),
+                ...(data.gratuityApplicable !== undefined ? { gratuityApplicable: data.gratuityApplicable } : {}),
+                ...(data.gratuityType !== undefined ? { gratuityType: data.gratuityType } : {}),
+                ...(data.gratuityValue !== undefined ? { gratuityValue: data.gratuityValue } : {}),
+                ...(data.diwaliBonusApplicable !== undefined ? { diwaliBonusApplicable: data.diwaliBonusApplicable } : {}),
+                ...(data.diwaliBonusType !== undefined ? { diwaliBonusType: data.diwaliBonusType } : {}),
+                ...(data.diwaliBonusValue !== undefined ? { diwaliBonusValue: data.diwaliBonusValue } : {}),
+                ...(data.diwaliBonusApplicable !== undefined || data.diwaliBonusValue !== undefined || data.basicSalary !== undefined ? { diwaliBonusMonthlyDeduction: diwaliMonthly } : {}),
+                ...(data.tdsMonthly !== undefined ? { tdsMonthly: data.tdsMonthly } : {}),
+                ...(data.bankName !== undefined ? { bankName: data.bankName } : {}),
+                ...(data.accountNumber !== undefined ? { accountNumber: data.accountNumber } : {}),
+                ...(data.ifscCode !== undefined ? { ifscCode: data.ifscCode } : {}),
             },
         });
         // Update active loan monthly deduction if provided
@@ -766,7 +773,7 @@ export class EmployeeService {
                 companyId,
                 employeeId: emp.id,
                 eventType: 'salary_revision',
-                reason: `Gross revised to ₹${data.grossSalary.toLocaleString()}. PF: ${data.pfType === 'amount' ? `₹${data.pfValue}/mo` : `${data.pfValue}%`}. PT: ₹${data.ptAmount ?? 200}. Gratuity: ${data.gratuityApplicable ? (data.gratuityType === 'amount' ? `₹${data.gratuityValue}/mo` : `${data.gratuityValue}%`) : 'Exempt'}.`,
+                reason: `Gross revised to ₹${gross.toLocaleString()}. PF: ${empPfApp ? (empPfType === 'amount' ? `₹${empPfVal}/mo` : `${empPfVal}%`) : 'Exempt'}. PT: ₹${data.ptAmount ?? 200}. Gratuity: ${data.gratuityApplicable ? (data.gratuityType === 'amount' ? `₹${data.gratuityValue}/mo` : `${data.gratuityValue}%`) : 'Exempt'}.`,
                 effectiveDate: new Date(),
                 approvedById: updaterId || null,
             },

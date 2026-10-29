@@ -16,4 +16,5 @@ router.get('/diwali-bonus', authorize(['super_admin', 'hr_manager']), PayrollCon
 // Salary Structure Management
 router.get('/structure/:employeeId', PayrollController.getSalaryStructure);
 router.put('/structure/:employeeId', authorize(['super_admin', 'hr_manager']), PayrollController.updateSalaryStructure);
+router.patch('/structure/:employeeId', authorize(['super_admin', 'hr_manager']), PayrollController.updateSalaryStructure);
 export default router;

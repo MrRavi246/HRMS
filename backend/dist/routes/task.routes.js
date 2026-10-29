@@ -11,6 +11,7 @@ router.get('/', TaskController.index);
 router.post('/', requireTaskCreationPermission, TaskController.create);
 router.get('/:id', TaskController.show);
 router.put('/:id', TaskController.update);
+router.patch('/:id', TaskController.update);
 router.delete('/:id', TaskController.delete);
 router.patch('/:id/status', TaskController.updateStatus);
 // Comments and attachments

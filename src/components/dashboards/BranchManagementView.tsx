@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { adminService, holidayService } from '../../services/api';
 import { BranchItem, HolidayItem } from '../../types/hrms';
+import { getDiffPayload } from '../../utils/partialUpdate';
 import {
   Building2,
   Users,
@@ -86,6 +87,8 @@ export const BranchManagementView: React.FC = () => {
   // Edit Branch Modal State
   const [isEditBranchModalOpen, setIsEditBranchModalOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<BranchItem | null>(null);
+  const [editBranchSnapshot, setEditBranchSnapshot] = useState<any>(null);
+  const [isLoadingBranch, setIsLoadingBranch] = useState(false);
   const [editBranchData, setEditBranchData] = useState({
     code: '',
     name: '',
@@ -247,22 +250,48 @@ export const BranchManagementView: React.FC = () => {
     }
   };
 
-  // Open Edit Branch Modal
-  const openEditBranchModal = (branch: BranchItem) => {
-    setEditingBranch(branch);
-    setEditBranchData({
-      code: branch.code || '',
-      name: branch.name || '',
-      city: branch.city || '',
-      state: branch.state || '',
-      address: branch.address || '',
-      timezone: branch.timezone || 'Asia/Kolkata',
-      geofenceLat: branch.geofenceLat !== undefined && branch.geofenceLat !== null ? String(branch.geofenceLat) : '',
-      geofenceLng: branch.geofenceLng !== undefined && branch.geofenceLng !== null ? String(branch.geofenceLng) : '',
-      geofenceRadius: branch.geofenceRadius ? String(branch.geofenceRadius) : '250',
-      weeklyOff: branch.weeklyOff || 'Sunday',
-    });
+  // Open Edit Branch Modal with automatic fresh DB fetch
+  const openEditBranchModal = async (branch: BranchItem) => {
     setIsEditBranchModalOpen(true);
+    setEditingBranch(branch);
+    setIsLoadingBranch(true);
+
+    const populateFromBranch = (b: BranchItem) => {
+      const data = {
+        code: b.code || '',
+        name: b.name || '',
+        city: b.city || '',
+        state: b.state || '',
+        address: b.address || '',
+        timezone: b.timezone || 'Asia/Kolkata',
+        geofenceLat: b.geofenceLat !== undefined && b.geofenceLat !== null ? String(b.geofenceLat) : '',
+        geofenceLng: b.geofenceLng !== undefined && b.geofenceLng !== null ? String(b.geofenceLng) : '',
+        geofenceRadius: b.geofenceRadius ? String(b.geofenceRadius) : '250',
+        weeklyOff: b.weeklyOff || 'Sunday',
+      };
+      setEditBranchData(data);
+      setEditBranchSnapshot(data);
+    };
+
+    // Prepopulate with current state
+    populateFromBranch(branch);
+
+    // Fetch fresh database record
+    try {
+      const res = await adminService.getBranches();
+      if (res.success && Array.isArray(res.data)) {
+        setBranches(res.data);
+        const fresh = res.data.find((item: BranchItem) => item.id === branch.id);
+        if (fresh) {
+          setEditingBranch(fresh);
+          populateFromBranch(fresh);
+        }
+      }
+    } catch (err: any) {
+      console.warn('Could not refresh branch from DB:', err);
+    } finally {
+      setIsLoadingBranch(false);
+    }
   };
 
   // Handle Quick / Inline Weekly Off Update for a Branch
@@ -283,28 +312,56 @@ export const BranchManagementView: React.FC = () => {
     }
   };
 
-  // Handle Update Branch Form Submission
+  // Handle Update Branch Form Submission (Partial Update)
   const handleUpdateBranch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingBranch) return;
+
+    // Normalizing snapshots for diff
+    const orig = editBranchSnapshot || {};
+    const originalNormalized = {
+      code: orig.code ? String(orig.code).toUpperCase().trim() : '',
+      name: orig.name ? String(orig.name).trim() : '',
+      city: orig.city ? String(orig.city).trim() : '',
+      state: orig.state ? String(orig.state).trim() : '',
+      address: orig.address ? String(orig.address).trim() : '',
+      timezone: orig.timezone || 'Asia/Kolkata',
+      geofenceLat: orig.geofenceLat ? parseFloat(orig.geofenceLat) : null,
+      geofenceLng: orig.geofenceLng ? parseFloat(orig.geofenceLng) : null,
+      geofenceRadius: orig.geofenceRadius ? parseInt(orig.geofenceRadius, 10) : 250,
+      weeklyOff: orig.weeklyOff || 'Sunday',
+    };
+
+    const currentNormalized = {
+      code: editBranchData.code ? String(editBranchData.code).toUpperCase().trim() : '',
+      name: editBranchData.name ? String(editBranchData.name).trim() : '',
+      city: editBranchData.city ? String(editBranchData.city).trim() : '',
+      state: editBranchData.state ? String(editBranchData.state).trim() : '',
+      address: editBranchData.address ? String(editBranchData.address).trim() : '',
+      timezone: editBranchData.timezone || 'Asia/Kolkata',
+      geofenceLat: editBranchData.geofenceLat ? parseFloat(editBranchData.geofenceLat) : null,
+      geofenceLng: editBranchData.geofenceLng ? parseFloat(editBranchData.geofenceLng) : null,
+      geofenceRadius: editBranchData.geofenceRadius ? parseInt(editBranchData.geofenceRadius, 10) : 250,
+      weeklyOff: editBranchData.weeklyOff || 'Sunday',
+    };
+
+    const diff = getDiffPayload(originalNormalized, currentNormalized);
+
+    if (Object.keys(diff).length === 0) {
+      showToast('No modifications detected.');
+      setIsEditBranchModalOpen(false);
+      setEditingBranch(null);
+      return;
+    }
+
     try {
       setIsUpdatingBranch(true);
-      const res = await adminService.updateBranch(editingBranch.id, {
-        code: editBranchData.code.toUpperCase().trim(),
-        name: editBranchData.name.trim(),
-        city: editBranchData.city.trim() || undefined,
-        state: editBranchData.state.trim() || undefined,
-        address: editBranchData.address.trim() || undefined,
-        timezone: editBranchData.timezone || 'Asia/Kolkata',
-        geofenceLat: editBranchData.geofenceLat ? parseFloat(editBranchData.geofenceLat) : undefined,
-        geofenceLng: editBranchData.geofenceLng ? parseFloat(editBranchData.geofenceLng) : undefined,
-        geofenceRadius: editBranchData.geofenceRadius ? parseInt(editBranchData.geofenceRadius, 10) : 250,
-        weeklyOff: editBranchData.weeklyOff || 'Sunday',
-      });
+      const res = await adminService.updateBranch(editingBranch.id, diff);
       if (res.success) {
-        showToast(`Saved branch "${editBranchData.name}" (weekly off: ${editBranchData.weeklyOff}, synced ${res.data?.syncedEmployeesCount ?? 'all'} staff)!`);
+        showToast(`Saved branch "${currentNormalized.name || editingBranch.name}" (weekly off: ${currentNormalized.weeklyOff}, synced ${res.data?.syncedEmployeesCount ?? 'all'} staff)!`);
         setIsEditBranchModalOpen(false);
         setEditingBranch(null);
+        setEditBranchSnapshot(null);
         await fetchBranches();
         if (selectedBranchId === editingBranch.id) {
           await fetchBranchEmployees(editingBranch.id);
@@ -1393,6 +1450,12 @@ export const BranchManagementView: React.FC = () => {
             </div>
 
             <form onSubmit={handleUpdateBranch} className="space-y-4 text-xs">
+              {isLoadingBranch && (
+                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Fetching latest branch configuration from database...</span>
+                </div>
+              )}
               <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-800/50 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-sky-600 dark:text-sky-400 mt-0.5 shrink-0" />
                 <p className="text-[11px] text-sky-800 dark:text-sky-300 leading-relaxed">

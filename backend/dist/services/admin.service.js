@@ -326,9 +326,10 @@ export class AdminService {
                 throw new Error('INVALID_ROLE_SPECIFIED');
             }
         }
-        const updateData = {
-            roleId: newRoleId,
-        };
+        const updateData = {};
+        if (payload.role_id !== undefined || payload.role_name !== undefined) {
+            updateData.roleId = newRoleId;
+        }
         if (payload.permissions !== undefined) {
             updateData.customPermissions = payload.permissions;
         }

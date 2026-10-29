@@ -23,11 +23,13 @@ import {
   ArrowRight,
   Info,
   TrendingUp,
+  Loader2,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
-import { loanService } from '../../services/api';
+import { loanService, employeeService } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
+import { getDiffPayload } from '../../utils/partialUpdate';
 
 export const EditCompensationModal: React.FC = () => {
   const {
@@ -108,110 +110,168 @@ export const EditCompensationModal: React.FC = () => {
   const [newSiteName, setNewSiteName] = useState<string>('');
   const [newSiteType, setNewSiteType] = useState<'plant' | 'office' | 'warehouse' | 'other'>('plant');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isLoadingRecord, setIsLoadingRecord] = useState<boolean>(false);
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
 
-  // Initialize values when modal opens
+  // Automatically fetch fresh compensation data from database when modal opens
   useEffect(() => {
-    if (emp) {
-      const struct = emp.salaryStructure;
-      const gross = struct?.grossSalary || emp.grossSalary || 45000;
-      let basic = struct?.basicSalary;
-      let computedHra = struct?.hra;
-      let special = struct?.specialAllowance;
-      const conv = struct?.conveyance || 0;
+    if (!emp?.id) return;
 
-      if (basic === undefined || basic === null) {
-        basic = Math.round(gross * 0.5);
-        computedHra = Math.round(gross * 0.3);
-        special = Math.max(0, gross - basic - computedHra);
-      } else if (computedHra === undefined || computedHra === null) {
-        computedHra = Math.round(gross * 0.3);
-        special = Math.max(0, gross - basic - computedHra);
-      } else if (special === undefined || special === null) {
-        special = Math.max(0, gross - basic - computedHra - conv);
-      }
+    let isMounted = true;
+    setIsLoadingRecord(true);
 
-      const bPct = gross > 0 ? Number(((basic / gross) * 100).toFixed(1)) : 50;
-      const hPct = gross > 0 ? Number(((computedHra / gross) * 100).toFixed(1)) : 30;
-      const sPct = gross > 0 ? Number(((special / gross) * 100).toFixed(1)) : 20;
+    employeeService
+      .getEmployee(emp.id)
+      .then((res) => {
+        if (!isMounted) return;
+        const freshEmp: any = res?.success && res.data ? res.data : emp;
+        const struct = freshEmp.salaryStructure || emp.salaryStructure;
+        const gross = struct?.grossSalary || freshEmp.grossSalary || emp.grossSalary || 45000;
+        let basic = struct?.basicSalary;
+        let computedHra = struct?.hra;
+        let special = struct?.specialAllowance;
+        const conv = struct?.conveyance || 0;
 
-      // Employee PF
-      const isEmpPf = struct?.pfApplicable ?? true;
-      const empPfT = (struct?.pfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
-      const empPfV = struct?.pfValue ?? (basic >= 25000 ? 3000 : 12);
+        if (basic === undefined || basic === null) {
+          basic = Math.round(gross * 0.5);
+          computedHra = Math.round(gross * 0.3);
+          special = Math.max(0, gross - basic - computedHra);
+        } else if (computedHra === undefined || computedHra === null) {
+          computedHra = Math.round(gross * 0.3);
+          special = Math.max(0, gross - basic - computedHra);
+        } else if (special === undefined || special === null) {
+          special = Math.max(0, gross - basic - computedHra - conv);
+        }
 
-      // Employer PF
-      const isErPf = struct?.employerPfApplicable ?? true;
-      const erPfT = (struct?.employerPfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
-      const erPfV = struct?.employerPfValue ?? (basic >= 25000 ? 3250 : 13);
+        const bPct = gross > 0 ? Number(((basic / gross) * 100).toFixed(1)) : 50;
+        const hPct = gross > 0 ? Number(((computedHra / gross) * 100).toFixed(1)) : 30;
+        const sPct = gross > 0 ? Number(((special / gross) * 100).toFixed(1)) : 20;
 
-      const aCtc = struct?.ctc && struct.ctc > 0 ? struct.ctc : gross * 12;
-      const mCtc = Math.round(aCtc / 12);
+        // Employee PF
+        const isEmpPf = struct?.pfApplicable ?? true;
+        const empPfT = (struct?.pfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
+        const empPfV = struct?.pfValue ?? (basic >= 25000 ? 3000 : 12);
 
-      setMonthlyCtc(mCtc);
-      setAnnualCtc(aCtc);
-      setGrossSalary(gross);
-      setBasicSalary(basic);
-      setHra(computedHra);
-      setSpecialAllowance(special);
-      setConveyance(conv);
-      setBasicPercent(bPct);
-      setHraPercent(hPct);
-      setSpecialAllowancePercent(sPct);
+        // Employer PF
+        const isErPf = struct?.employerPfApplicable ?? true;
+        const erPfT = (struct?.employerPfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
+        const erPfV = struct?.employerPfValue ?? (basic >= 25000 ? 3250 : 13);
 
-      setPfApplicable(isEmpPf);
-      setPfType(empPfT);
-      setPfValue(empPfV);
+        const aCtc = struct?.ctc && struct.ctc > 0 ? struct.ctc : gross * 12;
+        const mCtc = Math.round(aCtc / 12);
 
-      setEmployerPfApplicable(isErPf);
-      setEmployerPfType(erPfT);
-      setEmployerPfValue(erPfV);
+        setMonthlyCtc(mCtc);
+        setAnnualCtc(aCtc);
+        setGrossSalary(gross);
+        setBasicSalary(basic);
+        setHra(computedHra);
+        setSpecialAllowance(special);
+        setConveyance(conv);
+        setBasicPercent(bPct);
+        setHraPercent(hPct);
+        setSpecialAllowancePercent(sPct);
 
-      // Professional Tax (Default 200)
-      setPtApplicable(struct?.ptApplicable ?? (gross >= 12000));
-      setPtAmount(struct?.ptAmount !== undefined ? Number(struct.ptAmount) : 200);
+        setPfApplicable(isEmpPf);
+        setPfType(empPfT);
+        setPfValue(empPfV);
 
-      // Gratuity
-      setGratuityApplicable(struct?.gratuityApplicable ?? false);
-      setGratuityType((struct?.gratuityType as any) || 'percentage');
-      setGratuityValue(struct?.gratuityValue !== undefined ? Number(struct.gratuityValue) : 4.81);
+        setEmployerPfApplicable(isErPf);
+        setEmployerPfType(erPfT);
+        setEmployerPfValue(erPfV);
 
-      // Diwali Bonus (allows ANY custom amount or percentage)
-      setDiwaliBonusApplicable(struct?.diwaliBonusApplicable ?? true);
-      const savedBonusType = (struct?.diwaliBonusType as any) || (struct?.diwaliBonusMonthlyDeduction ? 'amount' : 'amount');
-      setDiwaliBonusType(savedBonusType);
-      setDiwaliBonusValue(
-        struct?.diwaliBonusValue !== undefined
-          ? Number(struct.diwaliBonusValue)
-          : (savedBonusType === 'amount' ? (struct?.diwaliBonusMonthlyDeduction || 2000) : 8.33)
-      );
+        // Professional Tax (Default 200)
+        const ptApp = struct?.ptApplicable ?? (gross >= 12000);
+        const ptAmt = struct?.ptAmount !== undefined ? Number(struct.ptAmount) : 200;
+        setPtApplicable(ptApp);
+        setPtAmount(ptAmt);
 
-      // Working Site
-      setSelectedSite(emp.workingSite || 'Office');
-      setSelectedSiteId(emp.workingSiteId);
+        // Gratuity
+        const gratApp = struct?.gratuityApplicable ?? false;
+        const gratType = (struct?.gratuityType as any) || 'percentage';
+        const gratVal = struct?.gratuityValue !== undefined ? Number(struct.gratuityValue) : 4.81;
+        setGratuityApplicable(gratApp);
+        setGratuityType(gratType);
+        setGratuityValue(gratVal);
 
-      // Fetch active loans for this employee to allow editing monthly deduction
-      setIsAddingLoan(false);
-      const targetEmpId = emp.id || emp.employee_code;
-      if (targetEmpId) {
-        loanService
-          .getLoans({ employeeId: targetEmpId, status: 'active' })
-          .then((res) => {
-            const runningLoan = res.data?.find((l: any) => l.status === 'active' && Number(l.balanceAmount) > 0);
-            if (runningLoan) {
-              setActiveLoan(runningLoan);
-              setLoanMonthlyEmi(Number(runningLoan.monthlyEmi) || 0);
-            } else {
-              setActiveLoan(null);
-              setLoanMonthlyEmi(0);
-            }
-          })
-          .catch(() => {
-            setActiveLoan(emp.activeLoan || null);
-            setLoanMonthlyEmi(Number(emp.activeLoan?.monthlyEmi) || 0);
-          });
-      }
+        // Diwali Bonus
+        const diwaliApp = struct?.diwaliBonusApplicable ?? true;
+        const savedBonusType = (struct?.diwaliBonusType as any) || (struct?.diwaliBonusMonthlyDeduction ? 'amount' : 'amount');
+        let savedBonusValue = 8.33;
+        if (struct?.diwaliBonusValue !== undefined && struct?.diwaliBonusValue !== null) {
+          savedBonusValue = Number(struct.diwaliBonusValue);
+        } else if (struct?.diwaliBonusMonthlyDeduction) {
+          savedBonusValue = Number(struct.diwaliBonusMonthlyDeduction);
+        }
+        setDiwaliBonusApplicable(diwaliApp);
+        setDiwaliBonusType(savedBonusType);
+        setDiwaliBonusValue(savedBonusValue);
+
+        // Working site
+        const site = freshEmp.workingSite || freshEmp.workMode || freshEmp.branch || 'Office';
+        setSelectedSite(site);
+        setSelectedSiteId(freshEmp.workingSiteId);
+
+        // Store authoritative baseline snapshot for partial updates
+        setOriginalSnapshot({
+          ctc: aCtc,
+          monthlyCtc: mCtc,
+          grossSalary: gross,
+          basicSalary: basic,
+          hra: computedHra,
+          conveyance: conv,
+          specialAllowance: special,
+          pfApplicable: isEmpPf,
+          pfType: empPfT,
+          pfValue: empPfV,
+          employerPfApplicable: isErPf,
+          employerPfType: erPfT,
+          employerPfValue: erPfV,
+          esicApplicable: gross <= 21000,
+          ptApplicable: ptApp,
+          ptAmount: ptAmt,
+          gratuityApplicable: gratApp,
+          gratuityType: gratType,
+          gratuityValue: gratVal,
+          diwaliBonusApplicable: diwaliApp,
+          diwaliBonusType: savedBonusType,
+          diwaliBonusValue: savedBonusValue,
+          workingSite: site,
+          workingSiteId: freshEmp.workingSiteId,
+        });
+      })
+      .catch((err) => {
+        console.warn('Could not fetch latest employee salary structure:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingRecord(false);
+      });
+
+    // Fetch active loans for this employee to allow editing monthly deduction
+    setIsAddingLoan(false);
+    const targetEmpId = emp?.id || emp?.employee_code;
+    if (targetEmpId) {
+      loanService
+        .getLoans({ employeeId: targetEmpId, status: 'active' })
+        .then((res) => {
+          const runningLoan = res.data?.find((l: any) => l.status === 'active' && Number(l.balanceAmount) > 0);
+          if (runningLoan) {
+            setActiveLoan(runningLoan);
+            setLoanMonthlyEmi(Number(runningLoan.monthlyEmi) || 0);
+          } else {
+            setActiveLoan(null);
+            setLoanMonthlyEmi(0);
+          }
+        })
+        .catch(() => {
+          setActiveLoan(emp?.activeLoan || null);
+          setLoanMonthlyEmi(Number(emp?.activeLoan?.monthlyEmi) || 0);
+        });
     }
-  }, [emp]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [emp?.id]);
 
   // Calculations for Employee PF (Basic >= 25,000: fixed ₹3,000; Basic < 25,000: 12% on Basic; or custom amount)
   const calculatedEmployeePF = pfApplicable
@@ -414,10 +474,8 @@ export const EditCompensationModal: React.FC = () => {
     e.preventDefault();
     if (!emp) return;
 
-    setIsSaving(true);
     try {
-      // 1. Update Compensation Structure with CTC, Employer PF, and Gratuity
-      await updateEmployeeCompensation(emp.id, {
+      const currentValues: any = {
         ctc: annualCtc,
         monthlyCtc,
         grossSalary,
@@ -441,7 +499,27 @@ export const EditCompensationModal: React.FC = () => {
         diwaliBonusType,
         diwaliBonusValue,
         loanMonthlyEmi: activeLoan ? loanMonthlyEmi : undefined,
-      });
+      };
+
+      const diffPayload = originalSnapshot
+        ? getDiffPayload(currentValues, originalSnapshot)
+        : currentValues;
+
+      const workingSiteChanged = selectedSite !== (originalSnapshot?.workingSite || emp.workingSite);
+
+      // If no compensation fields and no loans or site were modified, avoid unnecessary request
+      if (Object.keys(diffPayload).length === 0 && !isAddingLoan && !workingSiteChanged) {
+        showToast('ℹ️ No changes were made to compensation');
+        setModalState((prev) => ({ ...prev, editCompensation: null }));
+        return;
+      }
+
+      setIsSaving(true);
+
+      // 1. Partial update: only send changed compensation fields
+      if (Object.keys(diffPayload).length > 0) {
+        await updateEmployeeCompensation(emp.id, diffPayload);
+      }
 
       // 2. If HR edited active loan EMI, save to loan record
       if (activeLoan && loanMonthlyEmi !== Number(activeLoan.monthlyEmi)) {
@@ -462,8 +540,10 @@ export const EditCompensationModal: React.FC = () => {
         showToast(`Loan of ₹${newLoanAmount.toLocaleString('en-IN')} approved & activated for ${emp.name || 'employee'}`);
       }
 
-      // 4. Update Working Site
-      await updateEmployeeWorkingSite(emp.id, selectedSite, selectedSiteId);
+      // 4. Update Working Site only if modified
+      if (workingSiteChanged) {
+        await updateEmployeeWorkingSite(emp.id, selectedSite, selectedSiteId);
+      }
 
       setModalState((prev) => ({ ...prev, editCompensation: null }));
     } catch (err: any) {
@@ -579,6 +659,13 @@ export const EditCompensationModal: React.FC = () => {
       }
     >
       <form onSubmit={handleSave} className="space-y-5 text-xs">
+        {isLoadingRecord && (
+          <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 flex items-center gap-2.5 text-xs text-blue-700 dark:text-blue-300">
+            <Loader2 className="w-4 h-4 animate-spin shrink-0 text-blue-600 dark:text-blue-400" />
+            <span>Fetching latest compensation and wage records from database...</span>
+          </div>
+        )}
+
         {/* TOP SUMMARY KPI ROW (Persistent live calculation feedback) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs">
           <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-[var(--surface-2)]/60 border border-slate-200/60 dark:border-[var(--color-border)]">

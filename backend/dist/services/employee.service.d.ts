@@ -585,8 +585,8 @@ export declare class EmployeeService {
     static updateCompensation(companyId: string, id: string, data: {
         ctc?: number;
         monthlyCtc?: number;
-        grossSalary: number;
-        basicSalary: number;
+        grossSalary?: number;
+        basicSalary?: number;
         hra?: number;
         conveyance?: number;
         specialAllowance?: number;
@@ -607,9 +607,9 @@ export declare class EmployeeService {
         diwaliBonusValue?: number;
         tdsMonthly?: number;
         loanMonthlyEmi?: number;
-        bankName?: string;
-        accountNumber?: string;
-        ifscCode?: string;
+        bankName?: string | null;
+        accountNumber?: string | null;
+        ifscCode?: string | null;
     }, updaterId?: string): Promise<{
         id: string;
         companyId: string;

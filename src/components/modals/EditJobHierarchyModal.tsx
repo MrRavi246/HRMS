@@ -15,12 +15,14 @@ import {
   Check,
   AlertCircle,
   Sparkles,
+  Loader2,
 } from 'lucide-react';
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
 import { BackendEmployee, employeeService, adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { BranchItem } from '../../types/hrms';
+import { getDiffPayload } from '../../utils/partialUpdate';
 
 export interface EditJobHierarchyModalProps {
   isOpen: boolean;
@@ -135,6 +137,8 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
 
   // UI state
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingRecord, setIsLoadingRecord] = useState(false);
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Load department & branch lists
@@ -178,54 +182,94 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
     };
   }, [allEmployees]);
 
-  // Sync initial employee data when modal opens
+  // Automatically fetch fresh employee record from database when modal opens
   useEffect(() => {
-    if (isOpen && employee) {
-      const curDept = employee.department || '';
-      setDepartment(curDept);
-      setIsCustomDept(Boolean(curDept && !FALLBACK_DEPARTMENTS.includes(curDept)));
+    if (!isOpen || !employee?.id) return;
 
-      setDesignation(employee.designation || '');
+    let isMounted = true;
+    setIsLoadingRecord(true);
 
-      const curBranch = employee.branch || '';
-      setBranch(curBranch);
-      setIsCustomBranch(Boolean(curBranch && !FALLBACK_BRANCHES.includes(curBranch)));
+    employeeService
+      .getEmployee(employee.id)
+      .then((res) => {
+        if (!isMounted) return;
+        const empToUse: any = res?.success && res.data ? res.data : employee;
 
-      const rawWs = employee.workingSite || (employee as any)?.workMode || '';
-      const curWorkingSite = (rawWs && !['office', 'plant'].includes(rawWs.toLowerCase().trim()))
-        ? rawWs
-        : (curBranch || 'Head Office');
-      setWorkingSite(curWorkingSite);
+        const curDept = empToUse.department || '';
+        setDepartment(curDept);
+        setIsCustomDept(Boolean(curDept && !FALLBACK_DEPARTMENTS.includes(curDept)));
 
-      const mgrId = (employee as any).reportingManagerId || (employee as any).reporting_manager_id || '';
-      const mgrName = employee.reporting_manager || (employee as any).reportingManagerName || '';
-      setReportingManagerId(mgrId);
-      setReportingManagerName(mgrName);
+        setDesignation(empToUse.designation || '');
 
-      setShift(employee.shift || '');
-      setShiftId((employee as any).shiftId || '');
+        const curBranch = empToUse.branch || '';
+        setBranch(curBranch);
+        setIsCustomBranch(Boolean(curBranch && !FALLBACK_BRANCHES.includes(curBranch)));
 
-      const master = (employee as any)?.master;
-      const curCat = master?.employmentCategory || master?.employmentType || (employee as any)?.employmentCategory || 'Full-Time Permanent';
-      setEmploymentCategory(curCat);
+        const rawWs = empToUse.workingSite || empToUse.workMode || '';
+        const curWorkingSite =
+          rawWs && !['office', 'plant'].includes(rawWs.toLowerCase().trim())
+            ? rawWs
+            : curBranch || 'Head Office';
+        setWorkingSite(curWorkingSite);
 
-      const rawJoinDate = employee.joining_date || (employee as any).joiningDate || '';
-      if (rawJoinDate) {
-        try {
-          const dtStr = String(rawJoinDate).split('T')[0];
-          setJoiningDate(dtStr);
-        } catch {
-          setJoiningDate('');
+        const mgrId = empToUse.reportingManagerId || empToUse.reporting_manager_id || '';
+        const mgrName = empToUse.reporting_manager || empToUse.reportingManagerName || '';
+        setReportingManagerId(mgrId);
+        setReportingManagerName(mgrName);
+
+        setShift(empToUse.shift || '');
+        setShiftId(empToUse.shiftId || '');
+
+        const master = empToUse.master;
+        const curCat =
+          master?.employmentCategory ||
+          master?.employmentType ||
+          empToUse.employmentCategory ||
+          'Full-Time Permanent';
+        setEmploymentCategory(curCat);
+
+        const rawJoinDate = empToUse.joining_date || empToUse.joiningDate || '';
+        let joinDateStr = '';
+        if (rawJoinDate) {
+          try {
+            joinDateStr = String(rawJoinDate).split('T')[0];
+          } catch {}
         }
-      } else {
-        setJoiningDate('');
-      }
+        setJoiningDate(joinDateStr);
 
-      setRole(employee.role || 'employee');
-      setAllowMobilePunch(Boolean(employee.allowMobilePunch));
-      setErrorMessage(null);
-    }
-  }, [isOpen, employee]);
+        setRole(empToUse.role || 'employee');
+        setAllowMobilePunch(Boolean(empToUse.allowMobilePunch));
+        setErrorMessage(null);
+
+        // Store authoritative baseline snapshot for partial updates
+        setOriginalSnapshot({
+          department: curDept,
+          designation: empToUse.designation || '',
+          branch: curBranch,
+          workingSite: curWorkingSite,
+          reportingManager: mgrName || 'None',
+          reportingManagerId: mgrId || null,
+          shift: empToUse.shift || '',
+          shiftId: empToUse.shiftId || undefined,
+          employmentCategory: curCat,
+          employmentType: curCat,
+          joiningDate: joinDateStr || undefined,
+          role: empToUse.role || 'employee',
+          allowMobilePunch: Boolean(empToUse.allowMobilePunch),
+        });
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        console.warn('Could not fetch fresh employee, using prop:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingRecord(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, employee?.id]);
 
   // Filter eligible managers (exclude this employee)
   const eligibleManagers = useMemo(() => {
@@ -297,7 +341,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
       const resolvedBranch = branch.trim() || workingSite.trim();
       const resolvedWorkingSite = workingSite.trim() || branch.trim();
 
-      const payload: any = {
+      const currentValues: any = {
         department: department.trim(),
         designation: designation.trim(),
         branch: resolvedBranch,
@@ -313,7 +357,21 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
         allowMobilePunch,
       };
 
-      const res = await employeeService.updateEmployee(employee.id, payload);
+      // Compute diff payload against original snapshot
+      const diffPayload = originalSnapshot
+        ? getDiffPayload(currentValues, originalSnapshot)
+        : currentValues;
+
+      if (Object.keys(diffPayload).length === 0) {
+        showToast('ℹ️ No changes were made to save');
+        onClose();
+        return;
+      }
+
+      setIsSaving(true);
+      setErrorMessage(null);
+
+      const res = await employeeService.updateEmployee(employee.id, diffPayload);
 
       if (res.success && res.data) {
         const updated: BackendEmployee = {
@@ -383,6 +441,13 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
         )}
 
         <div className="px-6 sm:px-8 py-2 overflow-y-auto max-h-[calc(78vh-130px)] space-y-5">
+          {isLoadingRecord && (
+            <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 flex items-center gap-2.5 text-xs text-blue-700 dark:text-blue-300">
+              <Loader2 className="w-4 h-4 animate-spin shrink-0 text-blue-600 dark:text-blue-400" />
+              <span>Fetching latest hierarchy details from database...</span>
+            </div>
+          )}
+
           {/* Section 1: Department & Designation */}
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">

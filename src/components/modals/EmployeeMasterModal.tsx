@@ -43,6 +43,7 @@ import { employeeMasterService, BackendEmployee, employeeService, resolveAvatarU
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
+import { getDiffPayload } from '../../utils/partialUpdate';
 
 export interface EmployeeMasterModalProps {
   isOpen?: boolean;
@@ -240,6 +241,7 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
   });
 
   const targetIdentifier = employeeIdOrCode || initialEmployee?.id || initialEmployee?.employee_code || 'me';
+  const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
 
   // Sync initialEmployee changes or populate from currentUser if viewing own profile
   useEffect(() => {
@@ -294,12 +296,13 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
           }
           if (res.data.master) {
             const m = res.data.master;
-            setFormData((prev) => ({
-              ...prev,
+            const normalizedMaster: any = {
               ...m,
-              avatar: resolvedAvatar || prev.avatar || '',
+              avatar: resolvedAvatar || (m as any).avatar || '',
               dateOfBirth: m.dateOfBirth ? m.dateOfBirth.split('T')[0] : '',
               passportExpiryDate: m.passportExpiryDate ? m.passportExpiryDate.split('T')[0] : '',
+              marriageDate: (m as any).marriageDate ? (m as any).marriageDate.split('T')[0] : '',
+              marriageAnniversaryDate: (m as any).marriageAnniversaryDate ? (m as any).marriageAnniversaryDate.split('T')[0] : '',
               probationEndDate: m.probationEndDate ? m.probationEndDate.split('T')[0] : '',
               confirmationDate: m.confirmationDate ? m.confirmationDate.split('T')[0] : '',
               applicationDate: m.applicationDate ? m.applicationDate.split('T')[0] : '',
@@ -310,7 +313,13 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
               certificationsList: Array.isArray(m.certificationsList) ? m.certificationsList : [],
               previousEmployments: Array.isArray(m.previousEmployments) ? m.previousEmployments : [],
               joiningDocuments: m.joiningDocuments || {},
+            };
+            setFormData((prev) => ({
+              ...prev,
+              ...normalizedMaster,
+              avatar: resolvedAvatar || prev.avatar || (m as any).avatar || '',
             }));
+            setOriginalSnapshot(normalizedMaster);
           }
         }
       })
@@ -706,17 +715,42 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
         }
       }
 
-      const savePayload: any = {
+      const currentValues: any = {
         ...formData,
         avatar: formData.avatar,
       };
 
       if (formData.maritalStatus !== 'Married') {
-        delete savePayload.marriageDate;
-        delete savePayload.marriageAnniversaryDate;
+        delete currentValues.marriageDate;
+        delete currentValues.marriageAnniversaryDate;
       }
-      const res = await employeeMasterService.updateMaster(targetIdentifier, savePayload);
+
+      // Compute diff payload against original database snapshot: only modified fields sent to API
+      const diffPayload = originalSnapshot
+        ? getDiffPayload(currentValues, originalSnapshot)
+        : currentValues;
+
+      // If no fields were modified, perform clean no-op without unnecessary DB write
+      if (Object.keys(diffPayload).length === 0) {
+        setIsSaving(false);
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 2500);
+        if (advanceSection) {
+          const currentIndex = SECTIONS.findIndex((s) => s.id === activeSection);
+          if (currentIndex < SECTIONS.length - 1) {
+            setActiveSection(SECTIONS[currentIndex + 1].id);
+          }
+        }
+        return;
+      }
+
+      const res = await employeeMasterService.updateMaster(targetIdentifier, diffPayload);
       if (res.success && res.data) {
+        setOriginalSnapshot((prev: any) => ({
+          ...prev,
+          ...diffPayload,
+          ...res.data,
+        }));
         const savedAvatar = formData.avatar || (res.data as any).avatar;
         if (updateCurrentUserData && (targetIdentifier === 'me' || targetIdentifier === currentUser?.employeeCode || targetIdentifier === currentUser?.id)) {
           await updateCurrentUserData({

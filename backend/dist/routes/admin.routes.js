@@ -11,6 +11,7 @@ router.get('/roles', AdminController.getRoles);
 // Super Admin & HR Manager User Directory & Permissions Management
 router.get('/users', authorize(['super_admin', 'hr_manager']), AdminController.getUsers);
 router.put('/users/:id/role', authorize(['super_admin', 'hr_manager']), AdminController.updateUserRoleAndPermissions);
+router.patch('/users/:id/role', authorize(['super_admin', 'hr_manager']), AdminController.updateUserRoleAndPermissions);
 // User Provisioning (Super Admin & HR Manager)
 router.post('/users', authorize(['super_admin', 'hr_manager']), validate(createUserSchema), AdminController.createUser);
 router.post('/users/bulk', authorize(['super_admin', 'hr_manager']), AdminController.createBulkUsers);

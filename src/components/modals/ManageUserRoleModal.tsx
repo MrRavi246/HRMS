@@ -16,11 +16,13 @@ import {
   CreditCard,
   UserPlus,
   FileCheck,
+  RefreshCw,
 } from 'lucide-react';
 import { adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { Avatar } from '../common/Avatar';
+import { getDiffPayload } from '../../utils/partialUpdate';
 import { cn } from '@/lib/utils';
 
 export interface UserToManage {
@@ -205,25 +207,66 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
 
   const [selectedRole, setSelectedRole] = useState<string>('employee');
   const [permissions, setPermissions] = useState<Record<string, boolean>>({});
+  const [originalSnapshot, setOriginalSnapshot] = useState<{ role: string; permissions: Record<string, boolean> } | null>(null);
+  const [isLoadingRecord, setIsLoadingRecord] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) {
+    let isMounted = true;
+    if (user && isOpen) {
       const initialRole = user.role_name || user.role || 'employee';
       setSelectedRole(initialRole);
 
       const roleDef = ROLE_OPTIONS.find((r) => r.id === initialRole);
       const defaults = roleDef ? { ...roleDef.defaultPermissions } : {};
 
-      if (user.custom_permissions && typeof user.custom_permissions === 'object') {
-        setPermissions({ ...defaults, ...user.custom_permissions });
-      } else {
-        setPermissions(defaults);
-      }
+      const initialPerms =
+        user.custom_permissions && typeof user.custom_permissions === 'object'
+          ? { ...defaults, ...user.custom_permissions }
+          : defaults;
+
+      setPermissions(initialPerms);
+      setOriginalSnapshot({ role: initialRole, permissions: initialPerms });
       setErrorMsg(null);
+      setIsLoadingRecord(true);
+
+      // Automatically fetch fresh user record from DB
+      adminService
+        .getUsers()
+        .then((res) => {
+          if (!isMounted) return;
+          if (res.success && Array.isArray(res.data)) {
+            const freshUser = res.data.find(
+              (u: any) => u.id === user.id || u.email?.toLowerCase() === user.email?.toLowerCase()
+            );
+            if (freshUser) {
+              const freshRole = freshUser.role_name || freshUser.role || 'employee';
+              const freshRoleDef = ROLE_OPTIONS.find((r) => r.id === freshRole);
+              const freshDefaults = freshRoleDef ? { ...freshRoleDef.defaultPermissions } : {};
+              const freshPerms =
+                freshUser.custom_permissions && typeof freshUser.custom_permissions === 'object'
+                  ? { ...freshDefaults, ...freshUser.custom_permissions }
+                  : freshDefaults;
+
+              setSelectedRole(freshRole);
+              setPermissions(freshPerms);
+              setOriginalSnapshot({ role: freshRole, permissions: freshPerms });
+            }
+          }
+        })
+        .catch((err) => {
+          console.warn('Failed to refresh user permissions from database:', err);
+        })
+        .finally(() => {
+          if (isMounted) setIsLoadingRecord(false);
+        });
     }
-  }, [user]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user, isOpen]);
 
   if (!isOpen || !user) return null;
 
@@ -272,17 +315,33 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
       return;
     }
 
+    // Check dirty diff against original snapshot
+    const orig = originalSnapshot || { role: '', permissions: {} };
+    const diff = getDiffPayload(orig, { role: selectedRole, permissions });
+
+    if (Object.keys(diff).length === 0) {
+      showToast('No role or permission changes detected.');
+      onClose();
+      return;
+    }
+
+    const payload: { role_name?: string; permissions?: Record<string, boolean> } = {};
+    if ('role' in diff) {
+      payload.role_name = selectedRole;
+    }
+    if ('permissions' in diff) {
+      payload.permissions = permissions;
+    }
+
     setIsSubmitting(true);
     setErrorMsg(null);
 
     try {
-      const res = await adminService.updateUserRole(user.id, {
-        role_name: selectedRole,
-        permissions,
-      });
+      const res = await adminService.updateUserRole(user.id, payload);
 
       if (res.success) {
         showToast(`Permissions and role updated successfully for ${user.name}`);
+        setOriginalSnapshot({ role: selectedRole, permissions });
         onSuccess(res.data);
         onClose();
       } else {
@@ -346,6 +405,12 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
       }
     >
       <form onSubmit={handleSubmit} className="space-y-5 text-xs">
+        {isLoadingRecord && (
+          <div className="flex items-center gap-2 p-2.5 rounded-[8px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+            <span>Fetching latest permissions from database...</span>
+          </div>
+        )}
         {/* User Identity Banner */}
         <div className="p-3.5 bg-[#F4F3ED] dark:bg-[#1A1C22] rounded-[10px] border border-[#E5E3DC] dark:border-[#282A33] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">

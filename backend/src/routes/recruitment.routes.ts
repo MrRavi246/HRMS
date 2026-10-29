@@ -13,11 +13,13 @@ router.use(authenticate);
 router.get('/jobs', RecruitmentController.getJobs);
 router.post('/jobs', authorize(['super_admin', 'hr_manager']), RecruitmentController.createJob);
 router.put('/jobs/:id', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateJob);
+router.patch('/jobs/:id', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateJob);
 
 // Candidates
 router.get('/candidates', RecruitmentController.getCandidates);
 router.post('/candidates', authorize(['super_admin', 'hr_manager']), RecruitmentController.createCandidate);
 router.put('/candidates/:id', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateCandidate);
+router.patch('/candidates/:id', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateCandidate);
 router.patch('/candidates/:id/status', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateCandidateStatus);
 router.patch('/candidates/:id/archive', authorize(['super_admin', 'hr_manager']), RecruitmentController.archiveCandidate);
 router.delete('/candidates/:id', authorize(['super_admin', 'hr_manager']), RecruitmentController.archiveCandidate);
