@@ -290,7 +290,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
         aria-labelledby="bulk-attendance-modal-title"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center">
               <FileSpreadsheet className="w-5 h-5" />
@@ -307,9 +307,9 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {step === 1
-                  ? 'Upload Excel/CSV file to update attendance records across multiple employees and dates.'
+                  ? 'Upload Excel/CSV file with Daily Attendance statuses, punch timings & notes for workforce.'
                   : step === 2
-                  ? `Parsed ${summary.rowsInFile} rows against workforce database. Manual modifications are protected.`
+                  ? `Parsed ${summary.rowsInFile} rows against workforce database.`
                   : 'Bulk attendance operation complete. Database records synchronized.'}
               </p>
             </div>
@@ -365,8 +365,8 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
-                        <Calendar className="w-4 h-4 text-blue-600" />
-                        <span>Protect Manual (Default)</span>
+                        <ShieldCheck className="w-4 h-4 text-blue-600" />
+                        <span>Protect Manual Overrides</span>
                       </div>
                       <input
                         type="radio"
@@ -378,7 +378,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                       />
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                      Manual records created or modified by an admin take priority. They are preserved by default without accidental overwriting.
+                      Manual entries created or edited by an admin take priority. Preserved by default without accidental overwriting. Recommended.
                     </span>
                   </label>
 
@@ -393,7 +393,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
                         <Clock className="w-4 h-4 text-blue-600" />
-                        <span>Review Each Conflict</span>
+                        <span>Review & Select Overrides</span>
                       </div>
                       <input
                         type="radio"
@@ -405,7 +405,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                       />
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                      Presents a side-by-side preview of all manual conflicts for explicit row-by-row confirmation before updating.
+                      Flags all manual conflicts during preview, allowing an administrator to inspect before-and-after values and explicitly confirm row-by-row overrides.
                     </span>
                   </label>
 
@@ -432,7 +432,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                       />
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                      Pre-selects file values for all matched rows while recording audit trail of previous manual edits.
+                      Pre-selects file values for all matched rows while recording an immutable enterprise audit trail of previous manual edits.
                     </span>
                   </label>
                 </div>
@@ -610,10 +610,10 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
 
               {/* Sub-tabs Navigation */}
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => setActiveTab('matched')}
-                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer whitespace-nowrap ${
+                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer ${
                       activeTab === 'matched'
                         ? 'text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-600 dark:border-emerald-400'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -624,23 +624,18 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
 
                   <button
                     onClick={() => setActiveTab('conflicts')}
-                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer ${
                       activeTab === 'conflicts'
                         ? 'text-amber-600 dark:text-amber-400 border-b-2 border-amber-600 dark:border-amber-400'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
-                    <span>Manual Conflicts</span>
-                    {summary.conflictCount > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">
-                        {summary.conflictCount}
-                      </span>
-                    )}
+                    Manual Conflicts ({summary.conflictCount})
                   </button>
 
                   <button
                     onClick={() => setActiveTab('notInSystem')}
-                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer whitespace-nowrap ${
+                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer ${
                       activeTab === 'notInSystem'
                         ? 'text-rose-600 dark:text-rose-400 border-b-2 border-rose-600 dark:border-rose-400'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -651,7 +646,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
 
                   <button
                     onClick={() => setActiveTab('issues')}
-                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer whitespace-nowrap ${
+                    className={`pb-3 px-3 text-xs font-bold transition-all relative cursor-pointer ${
                       activeTab === 'issues'
                         ? 'text-red-600 dark:text-red-400 border-b-2 border-red-600 dark:border-red-400'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -668,7 +663,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>These records matched valid employees and will be updated upon confirmation.</span>
                     <span className="font-semibold text-emerald-600">
-                      Eligible Updates: {scanResult.readyToApply.length}
+                      Mode: {policy === 'protect_manual' ? 'Protect Manual' : policy === 'review_manual' ? 'Review Conflicts' : 'Overwrite with Audit'}
                     </span>
                   </div>
 
@@ -691,8 +686,11 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                             <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">
                               {r.code}
                             </td>
-                            <td className="py-2 px-3 text-slate-900 dark:text-white font-medium">
-                              {r.dbName || r.nameInFile || 'N/A'}
+                            <td className="py-2 px-3">
+                              <p className="font-medium text-slate-900 dark:text-white">{r.dbName || r.nameInFile || '—'}</p>
+                              {r.nameInFile && r.dbName && r.nameInFile !== r.dbName && (
+                                <p className="text-[10px] text-amber-600">File: {r.nameInFile}</p>
+                              )}
                             </td>
                             <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-400">
                               {r.date}
@@ -731,10 +729,10 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
               {activeTab === 'conflicts' && (
                 <div className="space-y-3">
                   <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
-                    <div className="flex items-start gap-2">
-                      <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-semibold">Manual Attendance Records Have Priority</p>
+                        <p className="font-semibold">Note: Manual Attendance Records Have Priority</p>
                         <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
                           By default, existing manual records are preserved. Select "Apply Uploaded" on any row you explicitly want to override.
                         </p>
@@ -768,12 +766,14 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                       <table className="w-full text-left text-xs">
                         <thead className="bg-slate-50 dark:bg-slate-900 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-bold text-slate-500">
                           <tr>
+                            <th className="py-2.5 px-3">Sheet</th>
+                            <th className="py-2.5 px-3">Row</th>
                             <th className="py-2.5 px-3">Code</th>
                             <th className="py-2.5 px-3">Employee Name</th>
                             <th className="py-2.5 px-3">Date</th>
                             <th className="py-2.5 px-3">Existing (Manual)</th>
                             <th className="py-2.5 px-3">Uploaded Value</th>
-                            <th className="py-2.5 px-3">Action</th>
+                            <th className="py-2.5 px-3">Decision</th>
                             <th className="py-2.5 px-3">Modifier / Note</th>
                           </tr>
                         </thead>
@@ -791,11 +791,13 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                                     : 'hover:bg-slate-50/50 dark:hover:bg-slate-900/30'
                                 }`}
                               >
+                                <td className="py-2 px-3 text-slate-500 font-medium">{r.sheet || 'Sheet1'}</td>
+                                <td className="py-2 px-3 font-mono text-slate-500">{r.rowNumber}</td>
                                 <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">
                                   {r.code}
                                 </td>
                                 <td className="py-2 px-3 text-slate-900 dark:text-white font-medium">
-                                  {r.dbName || r.nameInFile || 'N/A'}
+                                  {r.dbName || r.nameInFile || '—'}
                                 </td>
                                 <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-400">
                                   {r.date}
@@ -858,9 +860,9 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
               {/* TAB 3: NOT IN SYSTEM */}
               {activeTab === 'notInSystem' && (
                 <div className="space-y-2">
-                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800/40 text-xs text-red-900 dark:text-red-200">
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/40 text-xs text-rose-900 dark:text-rose-200">
                     <p className="font-semibold">Unmatched file records</p>
-                    <p className="text-[11px] text-red-800 dark:text-red-300 mt-0.5">
+                    <p className="text-[11px] text-rose-800 dark:text-rose-300 mt-0.5">
                       These employee codes in your spreadsheet do not correspond to any registered employee in HRMS. They will be skipped.
                     </p>
                   </div>
@@ -869,29 +871,31 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-50 dark:bg-slate-900 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-bold text-slate-500">
                         <tr>
+                          <th className="py-2.5 px-3">Sheet</th>
                           <th className="py-2.5 px-3">Row</th>
                           <th className="py-2.5 px-3">Code in File</th>
                           <th className="py-2.5 px-3">Name in File</th>
                           <th className="py-2.5 px-3">Date</th>
-                          <th className="py-2.5 px-3">Status</th>
+                          <th className="py-2.5 px-3">Status in File</th>
                           <th className="py-2.5 px-3">Reason</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {scanResult.notInSystem.map((r: any, idx: number) => (
                           <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors">
-                            <td className="py-2 px-3 text-slate-400">{r.rowNumber}</td>
-                            <td className="py-2 px-3 font-mono font-bold text-red-600 dark:text-red-400">
+                            <td className="py-2 px-3 text-slate-500 font-medium">{r.sheet || 'Sheet1'}</td>
+                            <td className="py-2 px-3 font-mono text-slate-500">{r.rowNumber}</td>
+                            <td className="py-2 px-3 font-mono font-bold text-rose-600 dark:text-rose-400">
                               {r.code}
                             </td>
-                            <td className="py-2 px-3 text-slate-700 dark:text-slate-300">
-                              {r.nameInFile || 'N/A'}
+                            <td className="py-2 px-3 text-slate-800 dark:text-slate-200">
+                              {r.nameInFile || '—'}
                             </td>
                             <td className="py-2 px-3 font-mono text-slate-500">{r.date}</td>
                             <td className="py-2 px-3 font-medium text-slate-600 dark:text-slate-400">
                               {r.uploadedStatus}
                             </td>
-                            <td className="py-2 px-3 text-red-600 dark:text-red-400 text-[11px]">
+                            <td className="py-2 px-3 text-rose-600 dark:text-rose-400 text-[11px]">
                               {r.reason}
                             </td>
                           </tr>
@@ -919,32 +923,32 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {scanResult.issues?.map((issue: any, idx: number) => (
-                          <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors">
+                          <tr
+                            key={idx}
+                            className={`transition-colors ${
+                              issue.severity === 'error'
+                                ? 'bg-red-50/30 dark:bg-red-950/10'
+                                : 'bg-amber-50/20 dark:bg-amber-950/10'
+                            }`}
+                          >
                             <td className="py-2 px-3">
-                              <span
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                  issue.severity === 'error'
-                                    ? 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
-                                    : 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                                }`}
-                              >
-                                {issue.severity === 'error' ? (
-                                  <AlertCircle className="w-3 h-3" />
-                                ) : (
-                                  <AlertTriangle className="w-3 h-3" />
-                                )}
-                                <span className="capitalize">{issue.severity}</span>
-                              </span>
+                              {issue.severity === 'error' ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 dark:text-red-400">
+                                  <XCircle className="w-3.5 h-3.5" /> Error
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                  <AlertTriangle className="w-3.5 h-3.5" /> Warning
+                                </span>
+                              )}
                             </td>
-                            <td className="py-2 px-3 text-slate-500">{issue.sheet}</td>
-                            <td className="py-2 px-3 text-slate-500 font-mono">{issue.row}</td>
+                            <td className="py-2 px-3 text-slate-500 font-medium">{issue.sheet}</td>
+                            <td className="py-2 px-3 font-mono text-slate-500">{issue.rowNumber || issue.row}</td>
                             <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">
-                              {issue.code || '--'}
+                              {issue.code || '—'}
                             </td>
-                            <td className="py-2 px-3 text-slate-700 dark:text-slate-300">
-                              {issue.name || '--'}
-                            </td>
-                            <td className="py-2 px-3 text-slate-700 dark:text-slate-300 text-[11px]">
+                            <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{issue.name || '—'}</td>
+                            <td className="py-2 px-3 font-medium text-slate-800 dark:text-slate-200">
                               {issue.message}
                             </td>
                           </tr>
@@ -1048,14 +1052,14 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
 
         {/* Modal Footer Controls */}
         {step !== 3 && (
-          <div className="flex items-center justify-between px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#15171C] shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40">
             <div>
               {step === 2 && (
                 <button
                   type="button"
                   onClick={() => setStep(1)}
                   disabled={isApplying}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                  className="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back to Upload</span>
