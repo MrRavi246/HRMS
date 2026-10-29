@@ -12,16 +12,16 @@ export declare class DocumentService {
      */
     static uploadDocument(companyId: string, file: Express.Multer.File, params: UploadDocumentParams, uploaderId?: string): Promise<{
         status: string;
+        createdAt: Date;
+        category: string;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
+        fileName: string;
         title: string;
         employeeId: string | null;
-        category: string;
         subCategory: string | null;
         filePath: string;
-        fileName: string;
         fileType: string;
         fileSize: number;
         uploadedById: string | null;
@@ -63,16 +63,16 @@ export declare class DocumentService {
      */
     static verifyDocument(companyId: string, id: string, status: 'verified' | 'rejected' | 'pending', verifierName?: string): Promise<{
         status: string;
+        createdAt: Date;
+        category: string;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
+        fileName: string;
         title: string;
         employeeId: string | null;
-        category: string;
         subCategory: string | null;
         filePath: string;
-        fileName: string;
         fileType: string;
         fileSize: number;
         uploadedById: string | null;
@@ -87,16 +87,16 @@ export declare class DocumentService {
     static getDocumentForDownload(companyId: string, id: string): Promise<{
         doc: {
             status: string;
+            createdAt: Date;
+            category: string;
             id: string;
             companyId: string;
-            createdAt: Date;
             updatedAt: Date;
+            fileName: string;
             title: string;
             employeeId: string | null;
-            category: string;
             subCategory: string | null;
             filePath: string;
-            fileName: string;
             fileType: string;
             fileSize: number;
             uploadedById: string | null;

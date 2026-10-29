@@ -55,12 +55,12 @@ export declare class RecruitmentService {
     static createJobOpening(companyId: string, data: any): Promise<{
         status: string;
         description: string | null;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        department: string;
+        companyId: string;
         updatedAt: Date;
         title: string;
-        department: string;
         location: string;
         experience: string;
         vacancies: number;
@@ -78,12 +78,12 @@ export declare class RecruitmentService {
     static updateJobOpening(companyId: string, jobId: string, data: any): Promise<{
         status: string;
         description: string | null;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        department: string;
+        companyId: string;
         updatedAt: Date;
         title: string;
-        department: string;
         location: string;
         experience: string;
         vacancies: number;
@@ -143,17 +143,17 @@ export declare class RecruitmentService {
      */
     static createCandidate(companyId: string, data: any): Promise<{
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
-        updatedAt: Date;
-        phone: string;
-        email: string;
-        avatar: string | null;
+        id: string;
         role: string;
-        employeeId: string | null;
         source: string;
+        email: string;
+        name: string;
+        companyId: string;
+        phone: string;
+        avatar: string | null;
+        updatedAt: Date;
+        employeeId: string | null;
         createdById: string | null;
         totalExperienceYears: number | null;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -182,17 +182,17 @@ export declare class RecruitmentService {
      */
     static updateCandidate(companyId: string, candidateId: string, data: any): Promise<{
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
-        updatedAt: Date;
-        phone: string;
-        email: string;
-        avatar: string | null;
+        id: string;
         role: string;
-        employeeId: string | null;
         source: string;
+        email: string;
+        name: string;
+        companyId: string;
+        phone: string;
+        avatar: string | null;
+        updatedAt: Date;
+        employeeId: string | null;
         createdById: string | null;
         totalExperienceYears: number | null;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -221,17 +221,17 @@ export declare class RecruitmentService {
      */
     static updateCandidateStatus(companyId: string, candidateId: string, status: string): Promise<{
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
-        updatedAt: Date;
-        phone: string;
-        email: string;
-        avatar: string | null;
+        id: string;
         role: string;
-        employeeId: string | null;
         source: string;
+        email: string;
+        name: string;
+        companyId: string;
+        phone: string;
+        avatar: string | null;
+        updatedAt: Date;
+        employeeId: string | null;
         createdById: string | null;
         totalExperienceYears: number | null;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -260,17 +260,17 @@ export declare class RecruitmentService {
      */
     static setCandidateArchived(companyId: string, candidateId: string, isArchived?: boolean): Promise<{
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
-        updatedAt: Date;
-        phone: string;
-        email: string;
-        avatar: string | null;
+        id: string;
         role: string;
-        employeeId: string | null;
         source: string;
+        email: string;
+        name: string;
+        companyId: string;
+        phone: string;
+        avatar: string | null;
+        updatedAt: Date;
+        employeeId: string | null;
         createdById: string | null;
         totalExperienceYears: number | null;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -339,9 +339,9 @@ export declare class RecruitmentService {
         notes?: string | null;
     }): Promise<{
         canScheduleInterview: boolean;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
         candidateId: string;
@@ -364,39 +364,19 @@ export declare class RecruitmentService {
         notes?: string | null;
     }): Promise<{
         canScheduleInterview: boolean;
-        jobOpening: {
-            status: string;
-            description: string | null;
-            id: string;
-            companyId: string;
-            createdAt: Date;
-            updatedAt: Date;
-            title: string;
-            department: string;
-            location: string;
-            experience: string;
-            vacancies: number;
-            applicantsCount: number;
-            salaryRange: string;
-            requiredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            preferredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            minExperienceYears: number | null;
-            maxExperienceYears: number | null;
-            educationRequired: string | null;
-        };
         candidate: {
             status: string;
-            id: string;
-            companyId: string;
-            name: string;
             createdAt: Date;
-            updatedAt: Date;
-            phone: string;
-            email: string;
-            avatar: string | null;
+            id: string;
             role: string;
-            employeeId: string | null;
             source: string;
+            email: string;
+            name: string;
+            companyId: string;
+            phone: string;
+            avatar: string | null;
+            updatedAt: Date;
+            employeeId: string | null;
             createdById: string | null;
             totalExperienceYears: number | null;
             education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -420,9 +400,29 @@ export declare class RecruitmentService {
             aiRecommendation: string | null;
             isArchived: boolean;
         };
+        jobOpening: {
+            status: string;
+            description: string | null;
+            createdAt: Date;
+            id: string;
+            department: string;
+            companyId: string;
+            updatedAt: Date;
+            title: string;
+            location: string;
+            experience: string;
+            vacancies: number;
+            applicantsCount: number;
+            salaryRange: string;
+            requiredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            preferredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            minExperienceYears: number | null;
+            maxExperienceYears: number | null;
+            educationRequired: string | null;
+        };
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
         candidateId: string;
@@ -437,9 +437,9 @@ export declare class RecruitmentService {
         callNotes: string | null;
     } | {
         canScheduleInterview: boolean;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
         candidateId: string;
@@ -534,9 +534,9 @@ export declare class RecruitmentService {
      * Records candidate decision for an offer ('offer_accepted' or 'offer_declined').
      */
     static recordOfferDecision(companyId: string, applicationId: string, decision: 'offer_accepted' | 'offer_declined', reason?: string, userId?: string): Promise<{
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
         candidateId: string;

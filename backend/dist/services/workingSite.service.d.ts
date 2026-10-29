@@ -7,12 +7,12 @@ export declare class WorkingSiteService {
         code: string | null;
         type: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
-        address: string | null;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
+        address: string | null;
     }[]>;
     /**
      * Add / create a new working site
@@ -26,11 +26,11 @@ export declare class WorkingSiteService {
         code: string | null;
         type: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
-        address: string | null;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
+        address: string | null;
     }>;
 }

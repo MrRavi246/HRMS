@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 import { isEmployedOn } from '../utils/employmentWindow.js';
 
 export type AttendanceConflictPolicy = 'protect_manual' | 'review_manual';
@@ -1333,26 +1334,43 @@ export class BulkAttendanceUploadService {
           });
 
           // Enterprise Audit Log for explicit override
-          await tx.auditLog.create({
-            data: {
-              companyId,
-              userId: actorUserId || 'SYSTEM',
-              event: 'ATTENDANCE_BULK_OVERRIDE',
-              payload: {
-                attendanceId: row.existingRecordId,
-                employeeId: row.employeeId,
-                employeeCode: row.code,
-                date: row.date,
-                previousStatus: row.existingStatus,
-                newStatus: row.uploadedStatus,
-                previousPunchIn: row.existingPunchIn,
-                newPunchIn: row.proposedPunchIn,
-                previousPunchOut: row.existingPunchOut,
-                newPunchOut: row.proposedPunchOut,
-                actorUserId,
-                token,
-                reason: 'Explicitly authorized manual override during bulk attendance import.',
-              },
+          await AuditService.record({
+            tx,
+            companyId,
+            actor: actorUserId ? { id: actorUserId } : undefined,
+            event: 'ATTENDANCE_BULK_OVERRIDE',
+            category: 'bulk_attendance',
+            action: 'override',
+            targetType: 'attendance',
+            targetId: row.existingRecordId,
+            targetName: `${row.dbName || row.nameInFile || row.code} (${row.date})`,
+            summary: `Authorized manual override via bulk import for ${row.code} on ${row.date}: ${row.existingStatus} -> ${row.uploadedStatus}`,
+            previousState: {
+              status: row.existingStatus,
+              punchIn: row.existingPunchIn,
+              punchOut: row.existingPunchOut,
+            },
+            newState: {
+              status: row.uploadedStatus,
+              punchIn: row.proposedPunchIn,
+              punchOut: row.proposedPunchOut,
+            },
+            result: 'success',
+            source: 'bulk_import',
+            payload: {
+              attendanceId: row.existingRecordId,
+              employeeId: row.employeeId,
+              employeeCode: row.code,
+              date: row.date,
+              previousStatus: row.existingStatus,
+              newStatus: row.uploadedStatus,
+              previousPunchIn: row.existingPunchIn,
+              newPunchIn: row.proposedPunchIn,
+              previousPunchOut: row.existingPunchOut,
+              newPunchOut: row.proposedPunchOut,
+              actorUserId,
+              token,
+              reason: 'Explicitly authorized manual override during bulk attendance import.',
             },
           });
 
@@ -1380,23 +1398,30 @@ export class BulkAttendanceUploadService {
       });
 
       // Master audit trail for the batch
-      await tx.auditLog.create({
-        data: {
-          companyId,
-          userId: actorUserId || 'SYSTEM',
-          event: 'BULK_ATTENDANCE_APPLIED',
-          payload: {
-            token,
-            fileName: uploadRecord.fileName,
-            totalRows: uploadRecord.rowsInFile,
-            createdCount,
-            updatedCount,
-            manualPreservedCount,
-            manualOverriddenCount,
-            unchangedCount: payload.summary.unchangedCount || 0,
-            actorUserId,
-            userRemarks: userRemarks || 'Bulk Attendance Import confirmation',
-          },
+      await AuditService.record({
+        tx,
+        companyId,
+        actor: actorUserId ? { id: actorUserId } : undefined,
+        event: 'BULK_ATTENDANCE_APPLIED',
+        category: 'bulk_attendance',
+        action: 'import',
+        targetType: 'bulk_attendance_upload',
+        targetId: uploadRecord.id,
+        targetName: uploadRecord.fileName,
+        summary: `Bulk attendance applied from '${uploadRecord.fileName}': ${createdCount} created, ${updatedCount} updated, ${manualOverriddenCount} manual overrides`,
+        result: 'success',
+        source: 'bulk_import',
+        payload: {
+          token,
+          fileName: uploadRecord.fileName,
+          totalRows: uploadRecord.rowsInFile,
+          createdCount,
+          updatedCount,
+          manualPreservedCount,
+          manualOverriddenCount,
+          unchangedCount: payload.summary.unchangedCount || 0,
+          actorUserId,
+          userRemarks: userRemarks || 'Bulk Attendance Import confirmation',
         },
       });
     });

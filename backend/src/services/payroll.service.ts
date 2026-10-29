@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 import { LoanService } from './loan.service.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
@@ -367,7 +368,7 @@ export class PayrollService {
     }
 
     // 4. Execute all writes inside an atomic database transaction
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const generatedPayslips = [];
       const loanDeductionsProcessed: any[] = [];
 
@@ -762,6 +763,26 @@ export class PayrollService {
         status: disburseNow ? 'paid' : 'processed',
       };
     });
+
+    await AuditService.record({
+      companyId,
+      event: 'PAYROLL_GENERATED',
+      category: 'payroll',
+      action: 'generate',
+      targetType: 'payroll_batch',
+      targetName: `${params.month} ${params.year}`,
+      summary: `Generated monthly payroll for ${params.month} ${params.year}: ${result.processedEmployeesCount} payslips processed`,
+      result: 'success',
+      source: 'ui',
+      payload: {
+        month: params.month,
+        year: params.year,
+        processedEmployeesCount: result.processedEmployeesCount,
+        status: result.status,
+      },
+    }).catch(() => {});
+
+    return result;
   }
 
   /**
@@ -921,6 +942,22 @@ export class PayrollService {
         paidOn: todayStr,
       },
     });
+
+    await AuditService.record({
+      companyId,
+      event: 'PAYROLL_DISBURSED',
+      category: 'payroll',
+      action: 'disburse',
+      targetType: 'payroll_disbursement',
+      targetName: `Disbursement on ${todayStr}`,
+      summary: `Disbursed salary payments for ${updated.count} payslips on ${todayStr}`,
+      result: 'success',
+      source: 'ui',
+      payload: {
+        disbursedCount: updated.count,
+        disbursementDate: todayStr,
+      },
+    }).catch(() => {});
 
     return {
       success: true,

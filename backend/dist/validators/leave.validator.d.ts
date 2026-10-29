@@ -10,15 +10,15 @@ export declare const validateLeaveSchema: z.ZodObject<{
     type: string;
     startDate: string;
     endDate: string;
-    employeeId?: string | undefined;
     reason?: string | undefined;
+    employeeId?: string | undefined;
     session?: "full" | "first_half" | "second_half" | undefined;
 }, {
     type: string;
     startDate: string;
     endDate: string;
-    employeeId?: string | undefined;
     reason?: string | undefined;
+    employeeId?: string | undefined;
     session?: "full" | "first_half" | "second_half" | undefined;
 }>;
 export declare const applyLeaveSchema: z.ZodObject<{
@@ -31,17 +31,17 @@ export declare const applyLeaveSchema: z.ZodObject<{
     employeeId: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     type: string;
+    reason: string;
     startDate: string;
     endDate: string;
-    reason: string;
     days?: number | undefined;
     employeeId?: string | undefined;
     session?: "full" | "first_half" | "second_half" | undefined;
 }, {
     type: string;
+    reason: string;
     startDate: string;
     endDate: string;
-    reason: string;
     days?: number | undefined;
     employeeId?: string | undefined;
     session?: "full" | "first_half" | "second_half" | undefined;
@@ -52,10 +52,10 @@ export declare const updateLeaveStatusSchema: z.ZodObject<{
     rejectionReason: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     status: "rejected" | "pending_hr" | "approved" | "cancelled" | "pending" | "pending_manager";
+    action?: "reject" | "cancel" | "approved" | "manager_approve" | "hr_approve" | undefined;
     rejectionReason?: string | undefined;
-    action?: "approved" | "manager_approve" | "hr_approve" | "cancel" | "reject" | undefined;
 }, {
     status: "rejected" | "pending_hr" | "approved" | "cancelled" | "pending" | "pending_manager";
+    action?: "reject" | "cancel" | "approved" | "manager_approve" | "hr_approve" | undefined;
     rejectionReason?: string | undefined;
-    action?: "approved" | "manager_approve" | "hr_approve" | "cancel" | "reject" | undefined;
 }>;

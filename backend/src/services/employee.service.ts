@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 import { WorkingSiteService } from './workingSite.service.js';
 import { getExitDate } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
@@ -546,6 +547,38 @@ export class EmployeeService {
       });
     }
 
+    await AuditService.record({
+      companyId,
+      actor: updaterId ? { id: updaterId } : undefined,
+      event: 'EMPLOYEE_UPDATED',
+      category: 'employee',
+      action: 'update',
+      targetType: 'employee',
+      targetId: emp.id,
+      targetName: `${updated.user.name} (${updated.employeeCode})`,
+      summary: `Updated employee profile for ${updated.user.name} (${updated.employeeCode})`,
+      previousState: {
+        name: emp.user?.name,
+        email: emp.user?.email,
+        department: emp.department,
+        designation: emp.designation,
+        branch: emp.branch,
+        status: emp.status,
+        shift: emp.shift,
+      },
+      newState: {
+        name: updated.user?.name,
+        email: updated.user?.email,
+        department: updated.department,
+        designation: updated.designation,
+        branch: updated.branch,
+        status: updated.status,
+        shift: updated.shift,
+      },
+      result: 'success',
+      source: 'ui',
+    }).catch(() => {});
+
     return {
       ...updated,
       employee_code: updated.employeeCode,
@@ -592,6 +625,22 @@ export class EmployeeService {
         approvedById: updaterId || null,
       },
     });
+
+    await AuditService.record({
+      companyId,
+      actor: updaterId ? { id: updaterId } : undefined,
+      event: 'EMPLOYEE_DEACTIVATED',
+      category: 'employee',
+      action: 'status_change',
+      targetType: 'employee',
+      targetId: emp.id,
+      targetName: `${emp.user?.name} (${emp.employeeCode})`,
+      summary: `Deactivated/Terminated employee ${emp.user?.name} (${emp.employeeCode})`,
+      previousState: { status: emp.status },
+      newState: { status: 'terminated' },
+      result: 'success',
+      source: 'ui',
+    }).catch(() => {});
 
     return updated;
   }
@@ -946,19 +995,25 @@ export class EmployeeService {
       data: { password: hashedPassword },
     });
 
-    await prisma.auditLog.create({
-      data: {
-        companyId,
-        userId: updaterId,
-        event: 'employee.password_reset',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: {
-          targetEmployeeId: emp.id,
-          employeeCode: emp.employeeCode,
-          employeeName: emp.user.name,
-          employeeEmail: emp.user.email,
-        },
+    await AuditService.record({
+      companyId,
+      actor: updaterId ? { id: updaterId } : undefined,
+      event: 'employee.password_reset',
+      category: 'security',
+      action: 'update',
+      targetType: 'employee',
+      targetId: emp.id,
+      targetName: `${emp.user?.name} (${emp.employeeCode})`,
+      summary: `Administrative password reset for ${emp.user?.name} (${emp.employeeCode})`,
+      result: 'success',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: {
+        targetEmployeeId: emp.id,
+        employeeCode: emp.employeeCode,
+        employeeName: emp.user?.name,
+        employeeEmail: emp.user?.email,
       },
     });
 

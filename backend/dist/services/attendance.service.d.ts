@@ -204,9 +204,10 @@ export declare class AttendanceService {
     static punch(companyId: string, employeeId: string, type: 'in' | 'out', location?: string): Promise<{
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        source: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
@@ -226,7 +227,6 @@ export declare class AttendanceService {
         manualModifiedAt: Date | null;
         manualModifiedById: string | null;
         manualRemarks: string | null;
-        source: string;
     }>;
     /**
      * Request attendance regularization for missed punches
@@ -239,9 +239,10 @@ export declare class AttendanceService {
     }): Promise<{
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        source: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
@@ -261,7 +262,6 @@ export declare class AttendanceService {
         manualModifiedAt: Date | null;
         manualModifiedById: string | null;
         manualRemarks: string | null;
-        source: string;
     }>;
     /**
      * Approve or reject an attendance regularization request (Manager / HR only).
@@ -272,9 +272,10 @@ export declare class AttendanceService {
     static updateRegularizationStatus(companyId: string, recordId: string, status: 'approved' | 'rejected', actorUserId?: string): Promise<{
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        source: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
@@ -294,7 +295,6 @@ export declare class AttendanceService {
         manualModifiedAt: Date | null;
         manualModifiedById: string | null;
         manualRemarks: string | null;
-        source: string;
     }>;
     /**
      * Modify attendance record by HR or Admin with mandatory remarks and audit trail
@@ -313,24 +313,25 @@ export declare class AttendanceService {
         employee: {
             user: {
                 id: string;
-                name: string;
                 email: string;
+                name: string;
                 avatar: string | null;
             };
         } & {
             shift: string;
             status: string;
-            branch: string;
-            id: string;
-            companyId: string;
-            weeklyOff: string;
             createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
             updatedAt: Date;
+            weeklyOff: string;
             workingSite: string;
             employeeCode: string;
-            userId: string;
             departmentId: string | null;
-            department: string;
             designationId: string | null;
             designation: string;
             branchId: string | null;
@@ -338,7 +339,6 @@ export declare class AttendanceService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
-            phone: string | null;
             shiftId: string | null;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -361,9 +361,10 @@ export declare class AttendanceService {
     } & {
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        source: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
@@ -383,7 +384,6 @@ export declare class AttendanceService {
         manualModifiedAt: Date | null;
         manualModifiedById: string | null;
         manualRemarks: string | null;
-        source: string;
     }>;
     /**
      * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)

@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 import { assertBalanceInvariant } from '../utils/balanceInvariant.js';
 import {
   validateLeaveRequest,
@@ -24,6 +25,7 @@ export class LeaveService {
       },
       select: {
         id: true,
+        userId: true,
         employeeCode: true,
         confirmationStatus: true,
         confirmedAt: true,
@@ -180,6 +182,7 @@ export class LeaveService {
       },
       select: {
         id: true,
+        userId: true,
         employeeCode: true,
         confirmationStatus: true,
         probationEndDate: true,
@@ -292,6 +295,7 @@ export class LeaveService {
       },
       select: {
         id: true,
+        userId: true,
         employeeCode: true,
         confirmationStatus: true,
         probationEndDate: true,
@@ -383,6 +387,28 @@ export class LeaveService {
 
       return newLeave;
     });
+
+    await AuditService.record({
+      companyId,
+      actor: { id: employee.userId },
+      event: 'LEAVE_APPLIED',
+      category: 'leave',
+      action: 'create',
+      targetType: 'leave_request',
+      targetId: result.id,
+      targetName: `${result.type} (${result.days}d)`,
+      summary: `Leave applied by ${employee.employeeCode}: ${result.type} for ${result.days} day(s) from ${toISODateStr(result.startDate)} to ${toISODateStr(result.endDate)}`,
+      result: 'success',
+      source: 'ui',
+      payload: {
+        leaveId: result.id,
+        employeeId: employee.id,
+        type: result.type,
+        days: result.days,
+        startDate: result.startDate,
+        endDate: result.endDate,
+      },
+    }).catch(() => {});
 
     return result;
   }
@@ -620,6 +646,40 @@ export class LeaveService {
       where: { id: leaveId },
       data: updateData,
     });
+
+    await AuditService.record({
+      companyId,
+      actor: { id: approverId },
+      actorRole: approverRole,
+      event: `LEAVE_${(status || 'updated').toUpperCase()}`,
+      category: 'leave',
+      action: status === 'approved' ? 'approve' : (status === 'rejected' ? 'reject' : 'status_change'),
+      targetType: 'leave_request',
+      targetId: updated.id,
+      targetName: `${updated.type} (${updated.days}d)`,
+      summary: `Leave request ${updated.id} status updated to '${status}' by ${approverRole || 'approver'}`,
+      previousState: {
+        status: existing.status,
+        managerApprovalStatus: existing.managerApprovalStatus,
+        hrApprovalStatus: existing.hrApprovalStatus,
+      },
+      newState: {
+        status: updated.status,
+        managerApprovalStatus: updated.managerApprovalStatus,
+        hrApprovalStatus: updated.hrApprovalStatus,
+        rejectionReason: updated.rejectionReason,
+      },
+      result: 'success',
+      source: 'ui',
+      payload: {
+        leaveId: updated.id,
+        employeeId: updated.employeeId,
+        status: updated.status,
+        approverId,
+        approverRole,
+        rejectionReason,
+      },
+    }).catch(() => {});
 
     return updated;
   }

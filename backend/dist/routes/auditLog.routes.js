@@ -7,5 +7,7 @@ router.use(authenticate);
 router.use(authorize(['super_admin', 'hr_manager']));
 // Enterprise Audit Logs & Telemetry
 router.get('/stats', AdminController.getAuditStats);
+router.get('/export', AdminController.exportAuditLogs);
+router.get('/:id', AdminController.getAuditLogDetail);
 router.get('/', AdminController.getAuditLogs);
 export default router;

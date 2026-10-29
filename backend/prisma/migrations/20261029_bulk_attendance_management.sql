@@ -67,3 +67,4 @@ WHERE
   OR `approvedById` IS NOT NULL
   OR `regularizationReason` IS NOT NULL
   OR `location` LIKE '%Manual Override%';
+

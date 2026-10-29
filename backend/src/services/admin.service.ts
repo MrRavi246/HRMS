@@ -99,19 +99,26 @@ export class AdminService {
         },
       });
 
-      await tx.auditLog.create({
-        data: {
-          companyId,
-          userId: adminUser.id,
-          event: 'user.created',
-          ipAddress: meta.ipAddress || '127.0.0.1',
-          userAgent: meta.userAgent || 'Unknown',
-          payload: {
-            created_user_id: newUser.id,
-            email: newUser.email,
-            role: payload.role_name,
-            employee_code: empCode,
-          },
+      await AuditService.record({
+        tx,
+        companyId,
+        actor: adminUser,
+        event: 'user.created',
+        category: 'employee',
+        action: 'create',
+        targetType: 'user',
+        targetId: newUser.id,
+        targetName: newUser.name,
+        summary: `Created employee user account for ${newUser.name} (${empCode})`,
+        result: 'success',
+        source: 'ui',
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+        payload: {
+          created_user_id: newUser.id,
+          email: newUser.email,
+          role: payload.role_name,
+          employee_code: empCode,
         },
       });
 
@@ -206,18 +213,21 @@ export class AdminService {
       }
     }
 
-    await prisma.auditLog.create({
-      data: {
-        companyId,
-        userId: adminUser.id,
-        event: 'user.bulk_imported',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: {
-          imported_count: createdCount,
-          total_submitted: employees.length,
-          errors_count: errors.length,
-        },
+    await AuditService.record({
+      companyId,
+      actor: adminUser,
+      event: 'user.bulk_imported',
+      category: 'employee',
+      action: 'import',
+      summary: `Bulk imported ${createdCount} employees (${errors.length} errors)`,
+      result: errors.length === 0 ? 'success' : 'partial',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: {
+        imported_count: createdCount,
+        total_submitted: employees.length,
+        errors_count: errors.length,
       },
     });
 
@@ -255,18 +265,24 @@ export class AdminService {
       },
     });
 
-    await prisma.auditLog.create({
-      data: {
-        companyId,
-        userId: adminUser.id,
-        event: 'department.created',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: {
-          department_id: newDept.id,
-          name: newDept.name,
-          code: newDept.code,
-        },
+    await AuditService.record({
+      companyId,
+      actor: adminUser,
+      event: 'department.created',
+      category: 'administration',
+      action: 'create',
+      targetType: 'department',
+      targetId: newDept.id,
+      targetName: newDept.name,
+      summary: `Created department ${newDept.name} (${newDept.code})`,
+      result: 'success',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: {
+        department_id: newDept.id,
+        name: newDept.name,
+        code: newDept.code,
       },
     });
 
@@ -327,18 +343,26 @@ export class AdminService {
       include: { role: true },
     });
 
-    await prisma.auditLog.create({
-      data: {
-        companyId,
-        userId: adminUserId,
-        event: 'user.status_toggled',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: {
-          target_user_id: targetUser.id,
-          target_email: targetUser.email,
-          new_status: newStatus,
-        },
+    await AuditService.record({
+      companyId,
+      actor: { id: adminUserId },
+      event: 'user.status_toggled',
+      category: 'security',
+      action: 'status_change',
+      targetType: 'user',
+      targetId: targetUser.id,
+      targetName: targetUser.name || targetUser.email,
+      summary: `User account ${targetUser.email} status changed to '${newStatus}'`,
+      previousState: { status: targetUser.status },
+      newState: { status: newStatus },
+      result: 'success',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: {
+        target_user_id: targetUser.id,
+        target_email: targetUser.email,
+        new_status: newStatus,
       },
     });
 
@@ -447,22 +471,31 @@ export class AdminService {
       include: { role: true, employee: true },
     });
 
-    await prisma.auditLog.create({
-      data: {
-        companyId,
-        userId: adminUser.id,
-        event: 'user.permissions_updated',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: {
-          target_user_id: targetUser.id,
-          target_email: targetUser.email,
-          previous_role: targetUser.role.name,
-          new_role: newRoleName,
-          custom_permissions: payload.permissions || null,
-          granted_by_user_id: adminUser.id,
-          granted_by_role: adminUser.role,
-        },
+    await AuditService.record({
+      companyId,
+      actor: adminUser,
+      actorRole: adminUser.role,
+      event: 'user.permissions_updated',
+      category: 'security',
+      action: 'permission_change',
+      targetType: 'user',
+      targetId: targetUser.id,
+      targetName: targetUser.name || targetUser.email,
+      summary: `Updated role & permissions for ${targetUser.email} to '${newRoleName}'`,
+      previousState: { role: targetUser.role.name, customPermissions: (targetUser as any).customPermissions },
+      newState: { role: newRoleName, customPermissions: payload.permissions || null },
+      result: 'success',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: {
+        target_user_id: targetUser.id,
+        target_email: targetUser.email,
+        previous_role: targetUser.role.name,
+        new_role: newRoleName,
+        custom_permissions: payload.permissions || null,
+        granted_by_user_id: adminUser.id,
+        granted_by_role: adminUser.role,
       },
     });
 
@@ -605,8 +638,12 @@ export class AdminService {
     };
   }
 
-  static async getAuditLogs(companyId: string, options?: AuditLogOptions) {
-    return await AuditService.getAuditLogs(companyId, options);
+  static async getAuditLogs(
+    companyId: string,
+    options?: AuditLogOptions,
+    viewerUser?: { role?: string; id?: string }
+  ) {
+    return await AuditService.getAuditLogs(companyId, options, viewerUser);
   }
 
   static async getAuditStats(companyId: string) {
@@ -1212,15 +1249,18 @@ export class AdminService {
     }
 
     if (adminUser) {
-      await prisma.auditLog.create({
-        data: {
-          companyId,
-          userId: adminUser.id,
-          event: 'system.settings_updated',
-          payload: {
-            updatedCategories: Object.keys(settings),
-            timestamp: new Date().toISOString(),
-          },
+      await AuditService.record({
+        companyId,
+        actor: adminUser,
+        event: 'system.settings_updated',
+        category: 'administration',
+        action: 'settings_update',
+        summary: `Updated system configuration (${Object.keys(settings).join(', ')})`,
+        result: 'success',
+        source: 'ui',
+        payload: {
+          updatedCategories: Object.keys(settings),
+          timestamp: new Date().toISOString(),
         },
       }).catch(() => {});
     }

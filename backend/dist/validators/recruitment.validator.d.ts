@@ -15,8 +15,8 @@ export declare const jobOpeningSchema: z.ZodEffects<z.ZodObject<{
     description: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     status: "active" | "closed" | "draft";
-    title: string;
     department: string;
+    title: string;
     location: string;
     experience: string;
     vacancies: number;
@@ -43,8 +43,8 @@ export declare const jobOpeningSchema: z.ZodEffects<z.ZodObject<{
     educationRequired?: string | null | undefined;
 }>, {
     status: "active" | "closed" | "draft";
-    title: string;
     department: string;
+    title: string;
     location: string;
     experience: string;
     vacancies: number;

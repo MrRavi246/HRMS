@@ -3,6 +3,7 @@ import { prisma } from '../config/prisma.js';
 import { signToken } from '../utils/jwt.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
+import { AuditService } from './audit.service.js';
 
 export class AuthService {
   static async login(credentials: { email: string; password: string; remember_me?: boolean }, meta: { ipAddress?: string; userAgent?: string }) {
@@ -30,10 +31,46 @@ export class AuthService {
     });
 
     if (!user) {
+      // Find fallback company to anchor the failed login attempt
+      const defaultCompany = await prisma.company.findFirst({ select: { id: true } });
+      if (defaultCompany) {
+        await AuditService.record({
+          companyId: defaultCompany.id,
+          actor: { email: loginIdentifier },
+          event: 'auth.login_failed',
+          category: 'security',
+          action: 'login',
+          targetType: 'user',
+          targetName: loginIdentifier,
+          summary: `Failed login attempt: User '${loginIdentifier}' not found`,
+          result: 'failed',
+          source: 'ui',
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+          payload: { identifier: loginIdentifier, reason: 'USER_NOT_FOUND' },
+        });
+      }
       throw new Error('INVALID_CREDENTIALS');
     }
 
     if (user.status !== 'active' || (user.employee && (user.employee.status === 'terminated' || user.employee.status === 'resigned'))) {
+      await AuditService.record({
+        companyId: user.companyId,
+        actor: user,
+        actorRole: user.role?.name,
+        event: 'auth.login_denied',
+        category: 'security',
+        action: 'login',
+        targetType: 'user',
+        targetId: user.id,
+        targetName: user.name || user.email,
+        summary: `Login denied: Account is suspended or inactive for ${user.email}`,
+        result: 'denied',
+        source: 'ui',
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+        payload: { email: user.email, status: user.status },
+      });
       throw new Error('ACCOUNT_SUSPENDED');
     }
 
@@ -54,6 +91,23 @@ export class AuthService {
     }
 
     if (!isPasswordValid) {
+      await AuditService.record({
+        companyId: user.companyId,
+        actor: user,
+        actorRole: user.role?.name,
+        event: 'auth.login_failed',
+        category: 'security',
+        action: 'login',
+        targetType: 'user',
+        targetId: user.id,
+        targetName: user.name || user.email,
+        summary: `Failed login attempt for ${user.email}: Invalid password`,
+        result: 'failed',
+        source: 'ui',
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+        payload: { email: user.email, reason: 'INVALID_PASSWORD' },
+      });
       throw new Error('INVALID_CREDENTIALS');
     }
 
@@ -63,16 +117,23 @@ export class AuthService {
       data: { lastLoginAt: new Date() },
     });
 
-    // Create Audit Log
-    await prisma.auditLog.create({
-      data: {
-        companyId: user.companyId,
-        userId: user.id,
-        event: 'auth.login_success',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: { email: user.email, role: user.role.name },
-      },
+    // Record Enterprise Login Audit Log
+    await AuditService.record({
+      companyId: user.companyId,
+      actor: user,
+      actorRole: user.role?.name,
+      event: 'auth.login_success',
+      category: 'security',
+      action: 'login',
+      targetType: 'user',
+      targetId: user.id,
+      targetName: user.name || user.email,
+      summary: `User logged in successfully (${user.email})`,
+      result: 'success',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: { email: user.email, role: user.role?.name },
     });
 
     const token = signToken({
@@ -315,31 +376,45 @@ export class AuthService {
       data: { password: hashedPassword },
     });
 
-    await prisma.auditLog.create({
-      data: {
-        companyId: user.companyId,
-        userId: user.id,
-        event: 'auth.password_changed',
-        ipAddress: meta.ipAddress || '127.0.0.1',
-        userAgent: meta.userAgent || 'Unknown',
-        payload: { email: user.email, role: user.role.name },
-      },
+    await AuditService.record({
+      companyId: user.companyId,
+      actor: user,
+      actorRole: user.role?.name,
+      event: 'auth.password_changed',
+      category: 'security',
+      action: 'update',
+      targetType: 'user',
+      targetId: user.id,
+      targetName: user.name || user.email,
+      summary: `User changed account password (${user.email})`,
+      result: 'success',
+      source: 'ui',
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      payload: { email: user.email, role: user.role?.name },
     });
 
     return { message: 'Password changed successfully' };
   }
 
   static async logout(userId: string, meta: { ipAddress?: string; userAgent?: string }) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: { role: true } });
     if (user) {
-      await prisma.auditLog.create({
-        data: {
-          companyId: user.companyId,
-          userId: user.id,
-          event: 'auth.logout',
-          ipAddress: meta.ipAddress || '127.0.0.1',
-          userAgent: meta.userAgent || 'Unknown',
-        },
+      await AuditService.record({
+        companyId: user.companyId,
+        actor: user,
+        actorRole: user.role?.name,
+        event: 'auth.logout',
+        category: 'security',
+        action: 'logout',
+        targetType: 'user',
+        targetId: user.id,
+        targetName: user.name || user.email,
+        summary: `User logged out (${user.email})`,
+        result: 'success',
+        source: 'ui',
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
       });
     }
     return true;

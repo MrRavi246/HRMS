@@ -50,10 +50,10 @@ export declare class HolidayService {
         date: Date;
         description: string | null;
         year: number;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         branchId: string | null;
         branchName: string | null;

@@ -39,24 +39,25 @@ export declare class InterviewService {
     static getEmployeeForUser(companyId: string, userId: string): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
             avatar: string | null;
         };
     } & {
         shift: string;
         status: string;
-        branch: string;
-        id: string;
-        companyId: string;
-        weeklyOff: string;
         createdAt: Date;
+        id: string;
+        department: string;
+        branch: string;
+        companyId: string;
+        userId: string;
+        phone: string | null;
         updatedAt: Date;
+        weeklyOff: string;
         workingSite: string;
         employeeCode: string;
-        userId: string;
         departmentId: string | null;
-        department: string;
         designationId: string | null;
         designation: string;
         branchId: string | null;
@@ -64,7 +65,6 @@ export declare class InterviewService {
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
-        phone: string | null;
         shiftId: string | null;
         allowMobilePunch: boolean;
         panNumber: string | null;
@@ -97,27 +97,27 @@ export declare class InterviewService {
         panelists: ({
             employee: {
                 id: string;
-                userId: string;
                 user: {
                     id: string;
                     name: string;
                     avatar: string | null;
                 };
                 department: string;
+                userId: string;
                 designation: string;
             };
         } & {
+            createdAt: Date;
             id: string;
             companyId: string;
-            createdAt: Date;
             employeeId: string;
             interviewId: string;
         })[];
     } & {
         status: string;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         location: string | null;
         durationMinutes: number;
@@ -137,27 +137,27 @@ export declare class InterviewService {
         panelists: ({
             employee: {
                 id: string;
-                userId: string;
                 user: {
                     id: string;
                     name: string;
                     avatar: string | null;
                 };
                 department: string;
+                userId: string;
                 designation: string;
             };
         } & {
+            createdAt: Date;
             id: string;
             companyId: string;
-            createdAt: Date;
             employeeId: string;
             interviewId: string;
         })[];
     } & {
         status: string;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         location: string | null;
         durationMinutes: number;
@@ -175,9 +175,9 @@ export declare class InterviewService {
      */
     static cancelInterview(companyId: string, userId: string, interviewId: string, reason?: string): Promise<{
         status: string;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         location: string | null;
         durationMinutes: number;
@@ -470,9 +470,9 @@ export declare class InterviewService {
      * Feedback is advisory only. Allowed strictly from 'interviewed' stage.
      */
     static submitFinalDecision(companyId: string, userId: string, applicationId: string, decision: 'selected' | 'rejected', remarks?: string): Promise<{
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         rejectionReason: string | null;
         candidateId: string;

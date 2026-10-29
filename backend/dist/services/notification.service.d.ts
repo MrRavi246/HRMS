@@ -21,10 +21,10 @@ export declare class NotificationService {
      * Get user notification preferences or default
      */
     static getPreferences(userId: string): Promise<{
-        id: string;
         createdAt: Date;
-        updatedAt: Date;
+        id: string;
         userId: string;
+        updatedAt: Date;
         waterReminders: boolean;
         engagementMessages: boolean;
         punchConfirmations: boolean;
@@ -43,10 +43,10 @@ export declare class NotificationService {
         soundEnabled?: boolean;
         waterIntervalMinutes?: number;
     }): Promise<{
-        id: string;
         createdAt: Date;
-        updatedAt: Date;
+        id: string;
         userId: string;
+        updatedAt: Date;
         waterReminders: boolean;
         engagementMessages: boolean;
         punchConfirmations: boolean;

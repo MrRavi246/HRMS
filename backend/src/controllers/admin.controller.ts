@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { AdminService } from '../services/admin.service.js';
+import { AuditService } from '../services/audit.service.js';
 import { sendSuccess, sendForbidden, sendNotFound, sendError, sendValidation } from '../utils/response.js';
 
 export class AdminController {
@@ -146,20 +147,113 @@ export class AdminController {
   static async getAuditLogs(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const { module, event, search, startDate, endDate, page, limit, paginated } = req.query;
-      const logs = await AdminService.getAuditLogs(companyId, {
-        module: module as string,
-        event: event as string,
-        search: search as string,
-        startDate: startDate as string,
-        endDate: endDate as string,
-        page: page ? Number(page) : undefined,
-        limit: limit ? Number(limit) : undefined,
-        paginated: paginated === 'true',
-      });
+      const {
+        category,
+        action,
+        actorId,
+        targetType,
+        targetId,
+        result,
+        source,
+        module,
+        event,
+        search,
+        startDate,
+        endDate,
+        page,
+        limit,
+        paginated,
+        sortBy,
+        sortOrder,
+      } = req.query;
+
+      const logs = await AdminService.getAuditLogs(
+        companyId,
+        {
+          category: (category as string) || (module as string),
+          action: (action as string) || (event as string),
+          actorId: actorId as string,
+          targetType: targetType as string,
+          targetId: targetId as string,
+          result: result as string,
+          source: source as string,
+          search: search as string,
+          startDate: startDate as string,
+          endDate: endDate as string,
+          page: page ? Number(page) : undefined,
+          limit: limit ? Number(limit) : undefined,
+          paginated: paginated === 'true' || paginated === undefined, // default to paginated for scale
+          sortBy: sortBy as any,
+          sortOrder: sortOrder as any,
+        },
+        req.user ? { role: req.user.role, id: req.user.id } : undefined
+      );
       return sendSuccess(res, logs, 'Audit logs retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch enterprise audit logs', 500, error.message);
+    }
+  }
+
+  static async getAuditLogDetail(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const logId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const log = await AuditService.getAuditLogById(
+        companyId,
+        logId,
+        req.user ? { role: req.user.role, id: req.user.id } : undefined
+      );
+      if (!log) {
+        return sendNotFound(res, 'Audit log record not found');
+      }
+      return sendSuccess(res, log, 'Audit log detail retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to retrieve audit log detail', 500, error.message);
+    }
+  }
+
+  static async exportAuditLogs(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const format = (req.query.format === 'csv' ? 'csv' : 'xlsx') as 'xlsx' | 'csv';
+      const {
+        category,
+        action,
+        actorId,
+        targetType,
+        targetId,
+        result,
+        source,
+        search,
+        startDate,
+        endDate,
+      } = req.query;
+
+      const exportResult = await AuditService.exportAuditLogs(
+        companyId,
+        {
+          category: category as string,
+          action: action as string,
+          actorId: actorId as string,
+          targetType: targetType as string,
+          targetId: targetId as string,
+          result: result as string,
+          source: source as string,
+          search: search as string,
+          startDate: startDate as string,
+          endDate: endDate as string,
+        },
+        req.user ? { role: req.user.role, id: req.user.id, email: req.user.email } : undefined,
+        format,
+        { ipAddress: req.ip, userAgent: req.headers['user-agent'] }
+      );
+
+      res.setHeader('Content-Type', exportResult.mimeType);
+      res.setHeader('Content-Disposition', `attachment; filename="${exportResult.fileName}"`);
+      res.setHeader('Content-Length', exportResult.buffer.length);
+      return res.end(exportResult.buffer);
+    } catch (error: any) {
+      return sendError(res, 'Failed to export audit logs', 500, error.message);
     }
   }
 

@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 const ALIASES = {
     employeeCode: [
         'code',
@@ -750,6 +751,28 @@ export class BulkCtcUploadService {
                 data: {
                     status: 'applied',
                     appliedAt: new Date(),
+                },
+            });
+            // Master audit trail for the bulk CTC upload batch
+            await AuditService.record({
+                tx,
+                companyId,
+                actor: appliedById ? { id: appliedById } : undefined,
+                event: 'BULK_CTC_APPLIED',
+                category: 'payroll',
+                action: 'bulk_upload',
+                targetType: 'bulk_ctc_upload',
+                targetId: uploadRecord.id,
+                targetName: uploadRecord.fileName,
+                summary: `Bulk CTC revisions applied to ${matchedRows.length} employees (${mode}) from '${uploadRecord.fileName}'`,
+                result: 'success',
+                source: 'bulk_import',
+                payload: {
+                    token,
+                    fileName: uploadRecord.fileName,
+                    mode,
+                    appliedCount: matchedRows.length,
+                    appliedById,
                 },
             });
         });

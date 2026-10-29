@@ -33,17 +33,17 @@ export declare const idCardResponseSchema: z.ZodObject<{
         logoUrl: z.ZodNullable<z.ZodString>;
         isoLine: z.ZodString;
     }, "strip", z.ZodTypeAny, {
+        email: string;
         name: string;
         address: string;
-        email: string;
         contactNo: string;
         website: string;
         logoUrl: string | null;
         isoLine: string;
     }, {
+        email: string;
         name: string;
         address: string;
-        email: string;
         contactNo: string;
         website: string;
         logoUrl: string | null;
@@ -54,9 +54,9 @@ export declare const idCardResponseSchema: z.ZodObject<{
     generatedAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     company: {
+        email: string;
         name: string;
         address: string;
-        email: string;
         contactNo: string;
         website: string;
         logoUrl: string | null;
@@ -83,9 +83,9 @@ export declare const idCardResponseSchema: z.ZodObject<{
     notes?: string[] | undefined;
 }, {
     company: {
+        email: string;
         name: string;
         address: string;
-        email: string;
         contactNo: string;
         website: string;
         logoUrl: string | null;

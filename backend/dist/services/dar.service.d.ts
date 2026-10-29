@@ -31,24 +31,25 @@ export declare class DARService {
     static submitDAR(companyId: string, employeeId: string, input: SubmitDARInput): Promise<{
         employee: {
             user: {
-                name: string;
                 email: string;
+                name: string;
                 avatar: string | null;
             };
         } & {
             shift: string;
             status: string;
-            branch: string;
-            id: string;
-            companyId: string;
-            weeklyOff: string;
             createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
             updatedAt: Date;
+            weeklyOff: string;
             workingSite: string;
             employeeCode: string;
-            userId: string;
             departmentId: string | null;
-            department: string;
             designationId: string | null;
             designation: string;
             branchId: string | null;
@@ -56,7 +57,6 @@ export declare class DARService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
-            phone: string | null;
             shiftId: string | null;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -79,14 +79,14 @@ export declare class DARService {
     } & {
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        summary: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
         rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        summary: string;
         submittedAt: Date;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
@@ -109,25 +109,26 @@ export declare class DARService {
     }): Promise<({
         employee: {
             user: {
+                email: string;
                 name: string;
                 phone: string | null;
-                email: string;
                 avatar: string | null;
             };
         } & {
             shift: string;
             status: string;
-            branch: string;
-            id: string;
-            companyId: string;
-            weeklyOff: string;
             createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
             updatedAt: Date;
+            weeklyOff: string;
             workingSite: string;
             employeeCode: string;
-            userId: string;
             departmentId: string | null;
-            department: string;
             designationId: string | null;
             designation: string;
             branchId: string | null;
@@ -135,7 +136,6 @@ export declare class DARService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
-            phone: string | null;
             shiftId: string | null;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -158,14 +158,14 @@ export declare class DARService {
     } & {
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        summary: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
         rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-        summary: string;
         submittedAt: Date;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;

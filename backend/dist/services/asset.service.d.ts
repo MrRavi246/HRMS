@@ -27,7 +27,11 @@ export declare class AssetService {
         department: string | undefined;
         avatar: string | null | undefined;
     }[]>;
-    static createAsset(companyId: string, input: CreateAssetInput): Promise<{
+    static createAsset(companyId: string, input: CreateAssetInput, actorUser?: {
+        id?: string;
+        email?: string;
+        role?: string;
+    }): Promise<{
         employee: ({
             user: {
                 name: string;
@@ -35,17 +39,18 @@ export declare class AssetService {
         } & {
             shift: string;
             status: string;
-            branch: string;
-            id: string;
-            companyId: string;
-            weeklyOff: string;
             createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
             updatedAt: Date;
+            weeklyOff: string;
             workingSite: string;
             employeeCode: string;
-            userId: string;
             departmentId: string | null;
-            department: string;
             designationId: string | null;
             designation: string;
             branchId: string | null;
@@ -53,7 +58,6 @@ export declare class AssetService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
-            phone: string | null;
             shiftId: string | null;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -75,55 +79,125 @@ export declare class AssetService {
         }) | null;
     } & {
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        category: string;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string | null;
-        category: string;
         assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
     }>;
-    static assignAsset(companyId: string, assetId: string, employeeId: string | null): Promise<{
+    static assignAsset(companyId: string, assetId: string, employeeId: string | null, actorUser?: {
+        id?: string;
+        email?: string;
+        role?: string;
+    }): Promise<{
+        employee: ({
+            user: {
+                status: string;
+                createdAt: Date;
+                password: string;
+                id: string;
+                email: string;
+                name: string;
+                companyId: string;
+                roleId: number;
+                phone: string | null;
+                avatar: string | null;
+                customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+                lastLoginAt: Date | null;
+                updatedAt: Date;
+            };
+        } & {
+            shift: string;
+            status: string;
+            createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
+            updatedAt: Date;
+            weeklyOff: string;
+            workingSite: string;
+            employeeCode: string;
+            departmentId: string | null;
+            designationId: string | null;
+            designation: string;
+            branchId: string | null;
+            workingSiteId: string | null;
+            reportingManagerId: string | null;
+            reportingManagerName: string | null;
+            joiningDate: Date;
+            shiftId: string | null;
+            allowMobilePunch: boolean;
+            panNumber: string | null;
+            aadharNumber: string | null;
+            uanNumber: string | null;
+            esicNumber: string | null;
+            drivingLicense: string | null;
+            passportNumber: string | null;
+            voterId: string | null;
+            kycStatus: string;
+            kycVerifiedAt: Date | null;
+            kycVerifiedBy: string | null;
+            probationMonths: number;
+            probationStartDate: Date | null;
+            probationEndDate: Date | null;
+            confirmationStatus: string;
+            confirmedAt: Date | null;
+            sourceCandidateId: string | null;
+        }) | null;
+    } & {
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        category: string;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string | null;
-        category: string;
         assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
     }>;
-    static updateStatus(companyId: string, assetId: string, status: string): Promise<{
+    static updateStatus(companyId: string, assetId: string, status: string, actorUser?: {
+        id?: string;
+        email?: string;
+        role?: string;
+    }): Promise<{
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        category: string;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string | null;
-        category: string;
         assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;
         warrantyExpiry: Date | null;
     }>;
-    static deleteAsset(companyId: string, assetId: string): Promise<{
+    static deleteAsset(companyId: string, assetId: string, actorUser?: {
+        id?: string;
+        email?: string;
+        role?: string;
+    }): Promise<{
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        category: string;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string | null;
-        category: string;
         assetCode: string;
         serialNumber: string;
         assignedDate: Date | null;

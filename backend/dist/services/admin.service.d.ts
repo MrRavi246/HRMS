@@ -41,33 +41,34 @@ export declare class AdminService {
     }): Promise<{
         user: {
             status: string;
-            id: string;
-            companyId: string;
-            name: string;
             createdAt: Date;
-            updatedAt: Date;
-            phone: string | null;
-            roleId: number;
-            email: string;
             password: string;
+            id: string;
+            email: string;
+            name: string;
+            companyId: string;
+            roleId: number;
+            phone: string | null;
             avatar: string | null;
             customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             lastLoginAt: Date | null;
+            updatedAt: Date;
         };
         employee: {
             shift: string;
             status: string;
-            branch: string;
-            id: string;
-            companyId: string;
-            weeklyOff: string;
             createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
             updatedAt: Date;
+            weeklyOff: string;
             workingSite: string;
             employeeCode: string;
-            userId: string;
             departmentId: string | null;
-            department: string;
             designationId: string | null;
             designation: string;
             branchId: string | null;
@@ -75,7 +76,6 @@ export declare class AdminService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
-            phone: string | null;
             shiftId: string | null;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -142,10 +142,10 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         hodName: string | null;
         hodDesignation: string | null;
@@ -158,27 +158,27 @@ export declare class AdminService {
     }): Promise<{
         role: {
             description: string | null;
+            createdAt: Date;
             id: number;
             name: string;
-            createdAt: Date;
             updatedAt: Date;
             displayName: string;
             permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         };
     } & {
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
-        updatedAt: Date;
-        phone: string | null;
-        roleId: number;
-        email: string;
         password: string;
+        id: string;
+        email: string;
+        name: string;
+        companyId: string;
+        roleId: number;
+        phone: string | null;
         avatar: string | null;
         customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         lastLoginAt: Date | null;
+        updatedAt: Date;
     }>;
     static getRoles(): Promise<{
         id: number;
@@ -248,28 +248,53 @@ export declare class AdminService {
             teamSize: number;
         }[];
     }>;
-    static getAuditLogs(companyId: string, options?: AuditLogOptions): Promise<{
+    static getAuditLogs(companyId: string, options?: AuditLogOptions, viewerUser?: {
+        role?: string;
+        id?: string;
+    }): Promise<{
         id: string;
         event: string;
-        user_name: string;
-        user_email: string;
-        user_avatar: string | null;
-        user_role: string;
+        category: string;
+        action: string;
+        summary: any;
+        target_type: any;
+        target_id: any;
+        target_name: any;
+        result: any;
+        source: string;
+        actor_id: string | null;
+        actor_name: string;
+        actor_email: string | null;
+        actor_avatar: string | null;
+        actor_role: string;
         ip_address: string;
         user_agent: string | null;
-        payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
+        diff: any;
+        metadata: any;
+        reason: any;
         created_at: string;
     }[] | {
         logs: {
             id: string;
             event: string;
-            user_name: string;
-            user_email: string;
-            user_avatar: string | null;
-            user_role: string;
+            category: string;
+            action: string;
+            summary: any;
+            target_type: any;
+            target_id: any;
+            target_name: any;
+            result: any;
+            source: string;
+            actor_id: string | null;
+            actor_name: string;
+            actor_email: string | null;
+            actor_avatar: string | null;
+            actor_role: string;
             ip_address: string;
             user_agent: string | null;
-            payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
+            diff: any;
+            metadata: any;
+            reason: any;
             created_at: string;
         }[];
         total: number;
@@ -280,10 +305,12 @@ export declare class AdminService {
     static getAuditStats(companyId: string): Promise<{
         totalLogs: number;
         todayLogs: number;
+        securityEvents: number;
+        failedEvents: number;
         attendanceModifications: number;
+        employeeActions: number;
         leaveActions: number;
         payrollActions: number;
-        securityEvents: number;
     }>;
     private static matchesBranch;
     private static syncBranchEmployees;
@@ -319,9 +346,11 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
+        createdAt: Date;
         id: string;
-        companyId: string;
         name: string;
+        companyId: string;
+        updatedAt: Date;
         address: string | null;
         city: string | null;
         state: string | null;
@@ -331,8 +360,6 @@ export declare class AdminService {
         geofenceLng: number | null;
         geofenceRadius: number;
         weeklyOff: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     static updateBranch(companyId: string, branchId: string, payload: {
         code?: string;
@@ -350,9 +377,11 @@ export declare class AdminService {
         syncedEmployeesCount: number;
         code: string;
         status: string;
+        createdAt: Date;
         id: string;
-        companyId: string;
         name: string;
+        companyId: string;
+        updatedAt: Date;
         address: string | null;
         city: string | null;
         state: string | null;
@@ -362,8 +391,6 @@ export declare class AdminService {
         geofenceLng: number | null;
         geofenceRadius: number;
         weeklyOff: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     static deleteBranch(companyId: string, branchId: string): Promise<{
         success: boolean;
@@ -408,9 +435,9 @@ export declare class AdminService {
         code: string;
         status: string;
         description: string | null;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         departmentId: string | null;

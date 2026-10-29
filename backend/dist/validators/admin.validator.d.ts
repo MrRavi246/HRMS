@@ -11,25 +11,25 @@ export declare const createUserSchema: z.ZodObject<{
     reporting_manager: z.ZodOptional<z.ZodString>;
     allowMobilePunch: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
-    name: string;
-    email: string;
     password: string;
+    email: string;
+    name: string;
     role_name: string;
-    branch?: string | undefined;
     department?: string | undefined;
-    designation?: string | undefined;
+    branch?: string | undefined;
     phone?: string | undefined;
+    designation?: string | undefined;
     allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
 }, {
-    name: string;
-    email: string;
     password: string;
+    email: string;
+    name: string;
     role_name: string;
-    branch?: string | undefined;
     department?: string | undefined;
-    designation?: string | undefined;
+    branch?: string | undefined;
     phone?: string | undefined;
+    designation?: string | undefined;
     allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
 }>;

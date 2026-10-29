@@ -31,10 +31,10 @@ export declare class ShiftService {
         };
         code: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         workingHours: string | null;
         inTime: string;
@@ -47,10 +47,10 @@ export declare class ShiftService {
     static createShift(companyId: string, input: CreateShiftInput): Promise<{
         code: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         workingHours: string | null;
         inTime: string;
@@ -63,10 +63,10 @@ export declare class ShiftService {
     static updateShift(companyId: string, id: string, input: UpdateShiftInput): Promise<{
         code: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         workingHours: string | null;
         inTime: string;
@@ -79,10 +79,10 @@ export declare class ShiftService {
     static deleteShift(companyId: string, id: string): Promise<{
         code: string;
         status: string;
-        id: string;
-        companyId: string;
-        name: string;
         createdAt: Date;
+        id: string;
+        name: string;
+        companyId: string;
         updatedAt: Date;
         workingHours: string | null;
         inTime: string;

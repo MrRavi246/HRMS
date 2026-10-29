@@ -1058,14 +1058,23 @@ model Subtask {
 }
 
 model AuditLog {
-  id        String   @id @default(uuid())
-  companyId String
-  userId    String?
-  event     String   @db.VarChar(100)
-  ipAddress String?  @db.VarChar(50)
-  userAgent String?  @db.Text
-  payload   Json?
-  createdAt DateTime @default(now())
+  id         String   @id @default(uuid())
+  companyId  String
+  userId     String?
+  event      String   @db.VarChar(100)
+  category   String   @default("system") @db.VarChar(50) // auth, employee, attendance, bulk_attendance, leave, payroll, expense, asset, admin, reports, system
+  action     String   @default("action") @db.VarChar(50) // create, update, delete, approve, reject, login, logout, scan, apply, export, download, override, settle, assign, return, cancel
+  targetType String?  @db.VarChar(50) // employee, attendance, leave, payroll, expense, asset, branch, user, setting, report, role
+  targetId   String?  @db.VarChar(100)
+  targetName String?  @db.VarChar(150)
+  summary    String?  @db.VarChar(255)
+  result     String   @default("success") @db.VarChar(30) // success, failed, denied, partial
+  source     String   @default("ui") @db.VarChar(50) // ui, api, cron, background, system
+  actorRole  String?  @db.VarChar(50)
+  ipAddress  String?  @db.VarChar(50)
+  userAgent  String?  @db.Text
+  payload    Json?
+  createdAt  DateTime @default(now())
 
   company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -1073,6 +1082,11 @@ model AuditLog {
   @@index([companyId])
   @@index([userId])
   @@index([event])
+  @@index([companyId, category])
+  @@index([companyId, action])
+  @@index([companyId, result])
+  @@index([companyId, createdAt])
+  @@index([targetId])
   @@map("audit_logs")
 }
 

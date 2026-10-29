@@ -40,9 +40,9 @@ export declare class EventService {
     }): Promise<{
         status: string;
         description: string | null;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         departmentId: string | null;
@@ -68,9 +68,9 @@ export declare class EventService {
     static createEvent(companyId: string, input: CreateEventInput): Promise<{
         status: string;
         description: string | null;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         departmentId: string | null;
@@ -98,9 +98,9 @@ export declare class EventService {
     }): Promise<{
         status: string;
         description: string | null;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         departmentId: string | null;
@@ -126,9 +126,9 @@ export declare class EventService {
     static deleteEvent(id: string): Promise<{
         status: string;
         description: string | null;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         departmentId: string | null;
@@ -154,9 +154,9 @@ export declare class EventService {
     static rsvpEvent(id: string): Promise<{
         status: string;
         description: string | null;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         departmentId: string | null;
@@ -184,24 +184,24 @@ export declare class EventService {
         category?: string;
     }): Promise<({
         employee: {
-            employeeCode: string;
             user: {
                 name: string;
                 avatar: string | null;
             };
+            employeeCode: string;
         };
     } & {
         description: string | null;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        category: string;
+        id: string;
+        department: string | null;
+        companyId: string;
         updatedAt: Date;
         employeeCode: string | null;
         title: string;
-        department: string | null;
         employeeId: string;
         employeeName: string;
-        category: string;
         awardDate: Date;
         badgeIcon: string | null;
         awardedBy: string | null;
@@ -211,16 +211,16 @@ export declare class EventService {
      */
     static createAchievement(companyId: string, input: CreateAchievementInput): Promise<{
         description: string | null;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        category: string;
+        id: string;
+        department: string | null;
+        companyId: string;
         updatedAt: Date;
         employeeCode: string | null;
         title: string;
-        department: string | null;
         employeeId: string;
         employeeName: string;
-        category: string;
         awardDate: Date;
         badgeIcon: string | null;
         awardedBy: string | null;
@@ -252,9 +252,9 @@ export declare class EventService {
         companyEvents: {
             status: string;
             description: string | null;
+            createdAt: Date;
             id: string;
             companyId: string;
-            createdAt: Date;
             updatedAt: Date;
             title: string;
             departmentId: string | null;
@@ -276,16 +276,16 @@ export declare class EventService {
         }[];
         achievements: {
             description: string | null;
-            id: string;
-            companyId: string;
             createdAt: Date;
+            category: string;
+            id: string;
+            department: string | null;
+            companyId: string;
             updatedAt: Date;
             employeeCode: string | null;
             title: string;
-            department: string | null;
             employeeId: string;
             employeeName: string;
-            category: string;
             awardDate: Date;
             badgeIcon: string | null;
             awardedBy: string | null;

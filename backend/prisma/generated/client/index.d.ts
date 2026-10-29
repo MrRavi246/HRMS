@@ -47298,6 +47298,15 @@ export namespace Prisma {
     companyId: string | null
     userId: string | null
     event: string | null
+    category: string | null
+    action: string | null
+    targetType: string | null
+    targetId: string | null
+    targetName: string | null
+    summary: string | null
+    result: string | null
+    source: string | null
+    actorRole: string | null
     ipAddress: string | null
     userAgent: string | null
     createdAt: Date | null
@@ -47308,6 +47317,15 @@ export namespace Prisma {
     companyId: string | null
     userId: string | null
     event: string | null
+    category: string | null
+    action: string | null
+    targetType: string | null
+    targetId: string | null
+    targetName: string | null
+    summary: string | null
+    result: string | null
+    source: string | null
+    actorRole: string | null
     ipAddress: string | null
     userAgent: string | null
     createdAt: Date | null
@@ -47318,6 +47336,15 @@ export namespace Prisma {
     companyId: number
     userId: number
     event: number
+    category: number
+    action: number
+    targetType: number
+    targetId: number
+    targetName: number
+    summary: number
+    result: number
+    source: number
+    actorRole: number
     ipAddress: number
     userAgent: number
     payload: number
@@ -47331,6 +47358,15 @@ export namespace Prisma {
     companyId?: true
     userId?: true
     event?: true
+    category?: true
+    action?: true
+    targetType?: true
+    targetId?: true
+    targetName?: true
+    summary?: true
+    result?: true
+    source?: true
+    actorRole?: true
     ipAddress?: true
     userAgent?: true
     createdAt?: true
@@ -47341,6 +47377,15 @@ export namespace Prisma {
     companyId?: true
     userId?: true
     event?: true
+    category?: true
+    action?: true
+    targetType?: true
+    targetId?: true
+    targetName?: true
+    summary?: true
+    result?: true
+    source?: true
+    actorRole?: true
     ipAddress?: true
     userAgent?: true
     createdAt?: true
@@ -47351,6 +47396,15 @@ export namespace Prisma {
     companyId?: true
     userId?: true
     event?: true
+    category?: true
+    action?: true
+    targetType?: true
+    targetId?: true
+    targetName?: true
+    summary?: true
+    result?: true
+    source?: true
+    actorRole?: true
     ipAddress?: true
     userAgent?: true
     payload?: true
@@ -47435,6 +47489,15 @@ export namespace Prisma {
     companyId: string
     userId: string | null
     event: string
+    category: string
+    action: string
+    targetType: string | null
+    targetId: string | null
+    targetName: string | null
+    summary: string | null
+    result: string
+    source: string
+    actorRole: string | null
     ipAddress: string | null
     userAgent: string | null
     payload: JsonValue | null
@@ -47463,6 +47526,15 @@ export namespace Prisma {
     companyId?: boolean
     userId?: boolean
     event?: boolean
+    category?: boolean
+    action?: boolean
+    targetType?: boolean
+    targetId?: boolean
+    targetName?: boolean
+    summary?: boolean
+    result?: boolean
+    source?: boolean
+    actorRole?: boolean
     ipAddress?: boolean
     userAgent?: boolean
     payload?: boolean
@@ -47477,6 +47549,15 @@ export namespace Prisma {
     companyId?: boolean
     userId?: boolean
     event?: boolean
+    category?: boolean
+    action?: boolean
+    targetType?: boolean
+    targetId?: boolean
+    targetName?: boolean
+    summary?: boolean
+    result?: boolean
+    source?: boolean
+    actorRole?: boolean
     ipAddress?: boolean
     userAgent?: boolean
     payload?: boolean
@@ -47499,6 +47580,15 @@ export namespace Prisma {
       companyId: string
       userId: string | null
       event: string
+      category: string
+      action: string
+      targetType: string | null
+      targetId: string | null
+      targetName: string | null
+      summary: string | null
+      result: string
+      source: string
+      actorRole: string | null
       ipAddress: string | null
       userAgent: string | null
       payload: Prisma.JsonValue | null
@@ -47878,6 +47968,15 @@ export namespace Prisma {
     readonly companyId: FieldRef<"AuditLog", 'String'>
     readonly userId: FieldRef<"AuditLog", 'String'>
     readonly event: FieldRef<"AuditLog", 'String'>
+    readonly category: FieldRef<"AuditLog", 'String'>
+    readonly action: FieldRef<"AuditLog", 'String'>
+    readonly targetType: FieldRef<"AuditLog", 'String'>
+    readonly targetId: FieldRef<"AuditLog", 'String'>
+    readonly targetName: FieldRef<"AuditLog", 'String'>
+    readonly summary: FieldRef<"AuditLog", 'String'>
+    readonly result: FieldRef<"AuditLog", 'String'>
+    readonly source: FieldRef<"AuditLog", 'String'>
+    readonly actorRole: FieldRef<"AuditLog", 'String'>
     readonly ipAddress: FieldRef<"AuditLog", 'String'>
     readonly userAgent: FieldRef<"AuditLog", 'String'>
     readonly payload: FieldRef<"AuditLog", 'Json'>
@@ -75110,6 +75209,15 @@ export namespace Prisma {
     companyId: 'companyId',
     userId: 'userId',
     event: 'event',
+    category: 'category',
+    action: 'action',
+    targetType: 'targetType',
+    targetId: 'targetId',
+    targetName: 'targetName',
+    summary: 'summary',
+    result: 'result',
+    source: 'source',
+    actorRole: 'actorRole',
     ipAddress: 'ipAddress',
     userAgent: 'userAgent',
     payload: 'payload',
@@ -80122,6 +80230,15 @@ export namespace Prisma {
     companyId?: StringFilter<"AuditLog"> | string
     userId?: StringNullableFilter<"AuditLog"> | string | null
     event?: StringFilter<"AuditLog"> | string
+    category?: StringFilter<"AuditLog"> | string
+    action?: StringFilter<"AuditLog"> | string
+    targetType?: StringNullableFilter<"AuditLog"> | string | null
+    targetId?: StringNullableFilter<"AuditLog"> | string | null
+    targetName?: StringNullableFilter<"AuditLog"> | string | null
+    summary?: StringNullableFilter<"AuditLog"> | string | null
+    result?: StringFilter<"AuditLog"> | string
+    source?: StringFilter<"AuditLog"> | string
+    actorRole?: StringNullableFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableFilter<"AuditLog"> | string | null
     userAgent?: StringNullableFilter<"AuditLog"> | string | null
     payload?: JsonNullableFilter<"AuditLog">
@@ -80135,6 +80252,15 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrderInput | SortOrder
     event?: SortOrder
+    category?: SortOrder
+    action?: SortOrder
+    targetType?: SortOrderInput | SortOrder
+    targetId?: SortOrderInput | SortOrder
+    targetName?: SortOrderInput | SortOrder
+    summary?: SortOrderInput | SortOrder
+    result?: SortOrder
+    source?: SortOrder
+    actorRole?: SortOrderInput | SortOrder
     ipAddress?: SortOrderInput | SortOrder
     userAgent?: SortOrderInput | SortOrder
     payload?: SortOrderInput | SortOrder
@@ -80151,6 +80277,15 @@ export namespace Prisma {
     companyId?: StringFilter<"AuditLog"> | string
     userId?: StringNullableFilter<"AuditLog"> | string | null
     event?: StringFilter<"AuditLog"> | string
+    category?: StringFilter<"AuditLog"> | string
+    action?: StringFilter<"AuditLog"> | string
+    targetType?: StringNullableFilter<"AuditLog"> | string | null
+    targetId?: StringNullableFilter<"AuditLog"> | string | null
+    targetName?: StringNullableFilter<"AuditLog"> | string | null
+    summary?: StringNullableFilter<"AuditLog"> | string | null
+    result?: StringFilter<"AuditLog"> | string
+    source?: StringFilter<"AuditLog"> | string
+    actorRole?: StringNullableFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableFilter<"AuditLog"> | string | null
     userAgent?: StringNullableFilter<"AuditLog"> | string | null
     payload?: JsonNullableFilter<"AuditLog">
@@ -80164,6 +80299,15 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrderInput | SortOrder
     event?: SortOrder
+    category?: SortOrder
+    action?: SortOrder
+    targetType?: SortOrderInput | SortOrder
+    targetId?: SortOrderInput | SortOrder
+    targetName?: SortOrderInput | SortOrder
+    summary?: SortOrderInput | SortOrder
+    result?: SortOrder
+    source?: SortOrder
+    actorRole?: SortOrderInput | SortOrder
     ipAddress?: SortOrderInput | SortOrder
     userAgent?: SortOrderInput | SortOrder
     payload?: SortOrderInput | SortOrder
@@ -80181,6 +80325,15 @@ export namespace Prisma {
     companyId?: StringWithAggregatesFilter<"AuditLog"> | string
     userId?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     event?: StringWithAggregatesFilter<"AuditLog"> | string
+    category?: StringWithAggregatesFilter<"AuditLog"> | string
+    action?: StringWithAggregatesFilter<"AuditLog"> | string
+    targetType?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+    targetId?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+    targetName?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+    summary?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+    result?: StringWithAggregatesFilter<"AuditLog"> | string
+    source?: StringWithAggregatesFilter<"AuditLog"> | string
+    actorRole?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     userAgent?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     payload?: JsonNullableWithAggregatesFilter<"AuditLog">
@@ -88117,6 +88270,15 @@ export namespace Prisma {
   export type AuditLogCreateInput = {
     id?: string
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -88130,6 +88292,15 @@ export namespace Prisma {
     companyId: string
     userId?: string | null
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -88139,6 +88310,15 @@ export namespace Prisma {
   export type AuditLogUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -88152,6 +88332,15 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -88163,6 +88352,15 @@ export namespace Prisma {
     companyId: string
     userId?: string | null
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -88172,6 +88370,15 @@ export namespace Prisma {
   export type AuditLogUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -88183,6 +88390,15 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -95084,6 +95300,15 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     event?: SortOrder
+    category?: SortOrder
+    action?: SortOrder
+    targetType?: SortOrder
+    targetId?: SortOrder
+    targetName?: SortOrder
+    summary?: SortOrder
+    result?: SortOrder
+    source?: SortOrder
+    actorRole?: SortOrder
     ipAddress?: SortOrder
     userAgent?: SortOrder
     payload?: SortOrder
@@ -95095,6 +95320,15 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     event?: SortOrder
+    category?: SortOrder
+    action?: SortOrder
+    targetType?: SortOrder
+    targetId?: SortOrder
+    targetName?: SortOrder
+    summary?: SortOrder
+    result?: SortOrder
+    source?: SortOrder
+    actorRole?: SortOrder
     ipAddress?: SortOrder
     userAgent?: SortOrder
     createdAt?: SortOrder
@@ -95105,6 +95339,15 @@ export namespace Prisma {
     companyId?: SortOrder
     userId?: SortOrder
     event?: SortOrder
+    category?: SortOrder
+    action?: SortOrder
+    targetType?: SortOrder
+    targetId?: SortOrder
+    targetName?: SortOrder
+    summary?: SortOrder
+    result?: SortOrder
+    source?: SortOrder
+    actorRole?: SortOrder
     ipAddress?: SortOrder
     userAgent?: SortOrder
     createdAt?: SortOrder
@@ -104663,6 +104906,15 @@ export namespace Prisma {
   export type AuditLogCreateWithoutCompanyInput = {
     id?: string
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -104674,6 +104926,15 @@ export namespace Prisma {
     id?: string
     userId?: string | null
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -106897,6 +107158,15 @@ export namespace Prisma {
     companyId?: StringFilter<"AuditLog"> | string
     userId?: StringNullableFilter<"AuditLog"> | string | null
     event?: StringFilter<"AuditLog"> | string
+    category?: StringFilter<"AuditLog"> | string
+    action?: StringFilter<"AuditLog"> | string
+    targetType?: StringNullableFilter<"AuditLog"> | string | null
+    targetId?: StringNullableFilter<"AuditLog"> | string | null
+    targetName?: StringNullableFilter<"AuditLog"> | string | null
+    summary?: StringNullableFilter<"AuditLog"> | string | null
+    result?: StringFilter<"AuditLog"> | string
+    source?: StringFilter<"AuditLog"> | string
+    actorRole?: StringNullableFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableFilter<"AuditLog"> | string | null
     userAgent?: StringNullableFilter<"AuditLog"> | string | null
     payload?: JsonNullableFilter<"AuditLog">
@@ -108515,6 +108785,15 @@ export namespace Prisma {
   export type AuditLogCreateWithoutUserInput = {
     id?: string
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -108526,6 +108805,15 @@ export namespace Prisma {
     id?: string
     companyId: string
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -139875,6 +140163,15 @@ export namespace Prisma {
     id?: string
     userId?: string | null
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -141584,6 +141881,15 @@ export namespace Prisma {
   export type AuditLogUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -141595,6 +141901,15 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -141605,6 +141920,15 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -143402,6 +143726,15 @@ export namespace Prisma {
     id?: string
     companyId: string
     event: string
+    category?: string
+    action?: string
+    targetType?: string | null
+    targetId?: string | null
+    targetName?: string | null
+    summary?: string | null
+    result?: string
+    source?: string
+    actorRole?: string | null
     ipAddress?: string | null
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -143451,6 +143784,15 @@ export namespace Prisma {
   export type AuditLogUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -143462,6 +143804,15 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
@@ -143472,6 +143823,15 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     event?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    targetType?: NullableStringFieldUpdateOperationsInput | string | null
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    targetName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    actorRole?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue

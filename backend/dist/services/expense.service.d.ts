@@ -16,31 +16,39 @@ export declare class ExpenseService {
         amount: number;
         date: string;
         receiptUrl?: string;
+    }, actorUser?: {
+        id?: string;
+        email?: string;
+        role?: string;
     }): Promise<{
         status: string;
         date: Date;
+        createdAt: Date;
+        category: string;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         employeeId: string;
         approvedById: string | null;
-        category: string;
         amount: number;
         receiptUrl: string | null;
     }>;
-    static updateClaimStatus(companyId: string, claimId: string, status: 'approved' | 'rejected' | 'paid'): Promise<{
+    static updateClaimStatus(companyId: string, claimId: string, status: 'approved' | 'rejected' | 'paid', actorUser?: {
+        id?: string;
+        email?: string;
+        role?: string;
+    }): Promise<{
         status: string;
         date: Date;
+        createdAt: Date;
+        category: string;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         title: string;
         employeeId: string;
         approvedById: string | null;
-        category: string;
         amount: number;
         receiptUrl: string | null;
     }>;

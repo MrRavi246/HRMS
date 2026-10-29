@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 import { PayrollService } from './payroll.service.js';
 import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
@@ -1304,35 +1305,55 @@ export class AttendanceService {
         });
         // Enterprise Audit Log Recording — includes missed punch-out resolution detail
         const wasMissedPunchOut = existing?.missedPunchOut === true;
-        await prisma.auditLog.create({
-            data: {
-                companyId,
-                userId: actorUserId,
-                event: 'ATTENDANCE_MODIFIED',
-                payload: {
-                    attendanceId: updated.id,
-                    employeeId: employee.id,
-                    employeeCode: employee.employeeCode,
-                    employeeName: employee.user?.name || employee.employeeCode,
-                    date: typeof payload.date === 'string' ? payload.date.split('T')[0] : payload.date,
-                    previousStatus: existing ? existing.status : 'unrecorded',
-                    newStatus: recomputedStatus,
-                    previousPunchIn: existing?.punchIn || null,
-                    newPunchIn: payload.punchIn || null,
-                    previousPunchOut: existing?.punchOut || null,
-                    newPunchOut: payload.punchOut || null,
-                    previousWorkingHours: existing?.workingHours || null,
-                    newWorkingHours: recomputedDuration || updated.workingHours,
-                    remarks: payload.remarks.trim(),
-                    modifiedBy: actorUser?.name || 'Administrator',
-                    modifiedByRole: actorUser?.role?.displayName || actorUser?.role?.name || 'hr_manager',
-                    // Audit trail for missed punch-out resolution
-                    ...(wasMissedPunchOut && clearMissedFlag ? {
-                        resolvedMissedPunchOut: true,
-                        previousMissedPunchOutAt: existing?.missedPunchOutAt?.toISOString() || null,
-                    } : {}),
-                    timestamp: new Date().toISOString(),
-                },
+        const dateFormatted = typeof payload.date === 'string' ? payload.date.split('T')[0] : payload.date;
+        await AuditService.record({
+            companyId,
+            actor: actorUser || { id: actorUserId },
+            actorRole: actorUser?.role?.name || actorUser?.role?.displayName,
+            event: 'ATTENDANCE_MODIFIED',
+            category: 'attendance',
+            action: 'override',
+            targetType: 'attendance',
+            targetId: updated.id,
+            targetName: `${employee.user?.name || employee.employeeCode} (${dateFormatted})`,
+            summary: `Manual attendance override for ${employee.user?.name || employee.employeeCode} on ${dateFormatted}: ${existing ? existing.status : 'unrecorded'} -> ${recomputedStatus}`,
+            previousState: {
+                status: existing ? existing.status : 'unrecorded',
+                punchIn: existing?.punchIn || null,
+                punchOut: existing?.punchOut || null,
+                workingHours: existing?.workingHours || null,
+            },
+            newState: {
+                status: recomputedStatus,
+                punchIn: payload.punchIn || null,
+                punchOut: payload.punchOut || null,
+                workingHours: recomputedDuration || updated.workingHours,
+                remarks: payload.remarks.trim(),
+            },
+            result: 'success',
+            source: 'ui',
+            payload: {
+                attendanceId: updated.id,
+                employeeId: employee.id,
+                employeeCode: employee.employeeCode,
+                employeeName: employee.user?.name || employee.employeeCode,
+                date: dateFormatted,
+                previousStatus: existing ? existing.status : 'unrecorded',
+                newStatus: recomputedStatus,
+                previousPunchIn: existing?.punchIn || null,
+                newPunchIn: payload.punchIn || null,
+                previousPunchOut: existing?.punchOut || null,
+                newPunchOut: payload.punchOut || null,
+                previousWorkingHours: existing?.workingHours || null,
+                newWorkingHours: recomputedDuration || updated.workingHours,
+                remarks: payload.remarks.trim(),
+                modifiedBy: actorUser?.name || 'Administrator',
+                modifiedByRole: actorUser?.role?.displayName || actorUser?.role?.name || 'hr_manager',
+                ...(wasMissedPunchOut && clearMissedFlag ? {
+                    resolvedMissedPunchOut: true,
+                    previousMissedPunchOutAt: existing?.missedPunchOutAt?.toISOString() || null,
+                } : {}),
+                timestamp: new Date().toISOString(),
             },
         });
         if (wasMissedPunchOut && clearMissedFlag) {

@@ -13,30 +13,30 @@ export declare class EmployeeMasterService {
     static resolveEmployee(companyId: string, idOrCode: string): Promise<({
         user: {
             id: string;
-            name: string;
-            phone: string | null;
-            email: string;
-            avatar: string | null;
             role: {
                 description: string | null;
+                createdAt: Date;
                 id: number;
                 name: string;
-                createdAt: Date;
                 updatedAt: Date;
                 displayName: string;
                 permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             };
+            email: string;
+            name: string;
+            phone: string | null;
+            avatar: string | null;
         };
         master: {
+            createdAt: Date;
             id: string;
             companyId: string;
-            weeklyOff: string | null;
-            createdAt: Date;
+            avatar: string | null;
             updatedAt: Date;
+            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
-            avatar: string | null;
             firstName: string | null;
             employeeId: string;
             rejectionReason: string | null;
@@ -137,17 +137,18 @@ export declare class EmployeeMasterService {
     } & {
         shift: string;
         status: string;
-        branch: string;
-        id: string;
-        companyId: string;
-        weeklyOff: string;
         createdAt: Date;
+        id: string;
+        department: string;
+        branch: string;
+        companyId: string;
+        userId: string;
+        phone: string | null;
         updatedAt: Date;
+        weeklyOff: string;
         workingSite: string;
         employeeCode: string;
-        userId: string;
         departmentId: string | null;
-        department: string;
         designationId: string | null;
         designation: string;
         branchId: string | null;
@@ -155,7 +156,6 @@ export declare class EmployeeMasterService {
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
-        phone: string | null;
         shiftId: string | null;
         allowMobilePunch: boolean;
         panNumber: string | null;
@@ -200,11 +200,11 @@ export declare class EmployeeMasterService {
         master: {
             avatar: any;
             facePhotoUrl: string | null;
+            createdAt: Date;
             id: string;
             companyId: string;
-            weeklyOff: string | null;
-            createdAt: Date;
             updatedAt: Date;
+            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -311,11 +311,11 @@ export declare class EmployeeMasterService {
         userId?: string;
     }): Promise<{
         avatar: any;
+        createdAt: Date;
         id: string;
         companyId: string;
-        weeklyOff: string | null;
-        createdAt: Date;
         updatedAt: Date;
+        weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;
@@ -501,15 +501,15 @@ export declare class EmployeeMasterService {
         rejectionReason?: string;
         verifiedBy?: string;
     }): Promise<{
+        createdAt: Date;
         id: string;
         companyId: string;
-        weeklyOff: string | null;
-        createdAt: Date;
+        avatar: string | null;
         updatedAt: Date;
+        weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;
-        avatar: string | null;
         firstName: string | null;
         employeeId: string;
         rejectionReason: string | null;

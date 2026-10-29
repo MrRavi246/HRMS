@@ -42,12 +42,12 @@ export declare class PayrollService {
      * Fetch or initialize salary structure for an employee
      */
     static getOrCreateSalaryStructure(companyId: string, employeeId: string): Promise<{
+        createdAt: Date;
+        ctc: number;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        ctc: number;
         grossSalary: number;
         basicSalary: number;
         hra: number;
@@ -78,12 +78,12 @@ export declare class PayrollService {
      * Update salary structure
      */
     static updateSalaryStructure(companyId: string, employeeId: string, data: any): Promise<{
+        createdAt: Date;
+        ctc: number;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        ctc: number;
         grossSalary: number;
         basicSalary: number;
         hra: number;
@@ -212,26 +212,26 @@ export declare class PayrollService {
         employee: {
             user: {
                 status: string;
-                id: string;
-                companyId: string;
-                name: string;
                 createdAt: Date;
-                updatedAt: Date;
-                phone: string | null;
-                roleId: number;
-                email: string;
                 password: string;
+                id: string;
+                email: string;
+                name: string;
+                companyId: string;
+                roleId: number;
+                phone: string | null;
                 avatar: string | null;
                 customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
                 lastLoginAt: Date | null;
+                updatedAt: Date;
             };
             salaryStructure: {
+                createdAt: Date;
+                ctc: number;
                 id: string;
                 companyId: string;
-                createdAt: Date;
                 updatedAt: Date;
                 employeeId: string;
-                ctc: number;
                 grossSalary: number;
                 basicSalary: number;
                 hra: number;
@@ -261,17 +261,18 @@ export declare class PayrollService {
         } & {
             shift: string;
             status: string;
-            branch: string;
-            id: string;
-            companyId: string;
-            weeklyOff: string;
             createdAt: Date;
+            id: string;
+            department: string;
+            branch: string;
+            companyId: string;
+            userId: string;
+            phone: string | null;
             updatedAt: Date;
+            weeklyOff: string;
             workingSite: string;
             employeeCode: string;
-            userId: string;
             departmentId: string | null;
-            department: string;
             designationId: string | null;
             designation: string;
             branchId: string | null;
@@ -279,7 +280,6 @@ export declare class PayrollService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
-            phone: string | null;
             shiftId: string | null;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -300,8 +300,8 @@ export declare class PayrollService {
             sourceCandidateId: string | null;
         };
         loanRepayments: {
-            id: string;
             createdAt: Date;
+            id: string;
             amount: number;
             loanId: string;
             payslipId: string | null;
@@ -310,9 +310,9 @@ export declare class PayrollService {
     } & {
         status: string;
         year: number;
+        createdAt: Date;
         id: string;
         companyId: string;
-        createdAt: Date;
         updatedAt: Date;
         month: string;
         employeeId: string;

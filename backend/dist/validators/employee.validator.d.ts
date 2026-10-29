@@ -24,23 +24,23 @@ export declare const createEmployeeSchema: z.ZodObject<{
     phone: z.ZodOptional<z.ZodString>;
     shift: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    name: string;
-    department: string;
-    designation: string;
-    email: string;
     password: string;
-    roleName: "employee" | "department_manager" | "hr_manager" | "super_admin";
+    department: string;
+    email: string;
+    name: string;
+    designation: string;
+    roleName: "employee" | "super_admin" | "department_manager" | "hr_manager";
     shift?: string | undefined;
     branch?: string | undefined;
     phone?: string | undefined;
     reportingManager?: string | undefined;
 }, {
-    name: string;
-    department: string;
-    designation: string;
-    email: string;
     password: string;
-    roleName: "employee" | "department_manager" | "hr_manager" | "super_admin";
+    department: string;
+    email: string;
+    name: string;
+    designation: string;
+    roleName: "employee" | "super_admin" | "department_manager" | "hr_manager";
     shift?: string | undefined;
     branch?: string | undefined;
     phone?: string | undefined;

@@ -479,6 +479,13 @@ export const adminService = {
   },
 
   async getAuditLogs(params?: {
+    category?: string;
+    action?: string;
+    actorId?: string;
+    targetType?: string;
+    targetId?: string;
+    result?: string;
+    source?: string;
     module?: string;
     event?: string;
     search?: string;
@@ -487,8 +494,37 @@ export const adminService = {
     page?: number;
     limit?: number;
     paginated?: boolean;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
   }): Promise<ApiResponse<any>> {
     const response = await api.get<ApiResponse<any>>('/audit-logs', { params });
+    return response.data;
+  },
+
+  async getAuditLogById(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/audit-logs/${id}`);
+    return response.data;
+  },
+
+  async exportAuditLogs(
+    params?: {
+      category?: string;
+      action?: string;
+      actorId?: string;
+      targetType?: string;
+      targetId?: string;
+      result?: string;
+      source?: string;
+      search?: string;
+      startDate?: string;
+      endDate?: string;
+    },
+    format: 'xlsx' | 'csv' = 'xlsx'
+  ): Promise<Blob> {
+    const response = await api.get('/audit-logs/export', {
+      params: { ...params, format },
+      responseType: 'blob',
+    });
     return response.data;
   },
 
@@ -2405,7 +2441,9 @@ export const attendancePermissionService = {
 
 export const auditService = {
   getAuditLogs: adminService.getAuditLogs,
+  getAuditLogById: adminService.getAuditLogById,
   getAuditStats: adminService.getAuditStats,
+  exportAuditLogs: adminService.exportAuditLogs,
 };
 
 export default api;

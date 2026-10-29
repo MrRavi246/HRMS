@@ -43,12 +43,12 @@ export declare class AttendancePermissionService {
         type: string;
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        reason: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
-        reason: string;
         rejectionReason: string | null;
         approvedById: string | null;
         durationMinutes: number;
@@ -69,24 +69,24 @@ export declare class AttendancePermissionService {
         employee: {
             shift: string;
             id: string;
-            employeeCode: string;
             user: {
-                name: string;
                 email: string;
+                name: string;
             };
             department: string;
+            employeeCode: string;
             designation: string;
         };
     } & {
         type: string;
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        reason: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
-        reason: string;
         rejectionReason: string | null;
         approvedById: string | null;
         durationMinutes: number;
@@ -101,12 +101,12 @@ export declare class AttendancePermissionService {
         type: string;
         status: string;
         date: Date;
-        id: string;
-        companyId: string;
         createdAt: Date;
+        id: string;
+        reason: string;
+        companyId: string;
         updatedAt: Date;
         employeeId: string;
-        reason: string;
         rejectionReason: string | null;
         approvedById: string | null;
         durationMinutes: number;
