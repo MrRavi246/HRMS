@@ -72,6 +72,28 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Count how many manual conflicts the user explicitly chose to override
+  const explicitlyOverriddenCount = useMemo(() => {
+    return Object.values(overrideDecisions).filter((d) => d === 'apply_uploaded').length;
+  }, [overrideDecisions]);
+
+  // Total changes that will actually be applied: Ready to apply + explicitly overridden manual records
+  const totalEligibleChanges = useMemo(() => {
+    if (!scanResult) return 0;
+    return (scanResult.summary?.readyToApplyCount || 0) + explicitlyOverriddenCount;
+  }, [scanResult, explicitlyOverriddenCount]);
+
+  const handleClose = () => {
+    setSelectedFile(null);
+    setScanResult(null);
+    setApplyResult(null);
+    setOverrideDecisions({});
+    setAdminRemarks('');
+    setStep(1);
+    setErrorMessage(null);
+    onClose();
+  };
+
   // Keyboard shortcut: Escape to close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -84,17 +106,6 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
   }, [isOpen, isScanning, isApplying]);
 
   if (!isOpen) return null;
-
-  const handleClose = () => {
-    setSelectedFile(null);
-    setScanResult(null);
-    setApplyResult(null);
-    setOverrideDecisions({});
-    setAdminRemarks('');
-    setStep(1);
-    setErrorMessage(null);
-    onClose();
-  };
 
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -210,17 +221,6 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
     });
     setOverrideDecisions(next);
   };
-
-  // Count how many manual conflicts the user explicitly chose to override
-  const explicitlyOverriddenCount = useMemo(() => {
-    return Object.values(overrideDecisions).filter((d) => d === 'apply_uploaded').length;
-  }, [overrideDecisions]);
-
-  // Total changes that will actually be applied: Ready to apply + explicitly overridden manual records
-  const totalEligibleChanges = useMemo(() => {
-    if (!scanResult) return 0;
-    return scanResult.summary.readyToApplyCount + explicitlyOverriddenCount;
-  }, [scanResult, explicitlyOverriddenCount]);
 
   const handleConfirmAndApply = async () => {
     if (!scanResult?.token) return;
@@ -1182,3 +1182,4 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
     </div>
   );
 };
+
