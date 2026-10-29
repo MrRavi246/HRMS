@@ -30,9 +30,9 @@ export declare class EmployeeMasterService {
         master: {
             id: string;
             companyId: string;
+            weeklyOff: string | null;
             createdAt: Date;
             updatedAt: Date;
-            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -137,11 +137,13 @@ export declare class EmployeeMasterService {
     } & {
         shift: string;
         status: string;
-        workingSite: string;
+        branch: string;
         id: string;
         companyId: string;
+        weeklyOff: string;
         createdAt: Date;
         updatedAt: Date;
+        workingSite: string;
         employeeCode: string;
         userId: string;
         departmentId: string | null;
@@ -149,9 +151,7 @@ export declare class EmployeeMasterService {
         designationId: string | null;
         designation: string;
         branchId: string | null;
-        branch: string;
         workingSiteId: string | null;
-        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -202,9 +202,9 @@ export declare class EmployeeMasterService {
             facePhotoUrl: string | null;
             id: string;
             companyId: string;
+            weeklyOff: string | null;
             createdAt: Date;
             updatedAt: Date;
-            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -313,9 +313,9 @@ export declare class EmployeeMasterService {
         avatar: any;
         id: string;
         companyId: string;
+        weeklyOff: string | null;
         createdAt: Date;
         updatedAt: Date;
-        weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;
@@ -503,9 +503,9 @@ export declare class EmployeeMasterService {
     }): Promise<{
         id: string;
         companyId: string;
+        weeklyOff: string | null;
         createdAt: Date;
         updatedAt: Date;
-        weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
         probationEndDate: Date | null;

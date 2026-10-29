@@ -425,6 +425,28 @@ export class EmployeeService {
       }
     }
 
+    // If workingSite or branch is provided, synchronize workingSite with system branches
+    if (data.workingSite) {
+      const siteStr = String(data.workingSite).trim();
+      const matchedBranch = await prisma.branch.findFirst({
+        where: {
+          companyId,
+          OR: [
+            { name: siteStr },
+            { code: siteStr },
+            { city: siteStr },
+          ],
+        },
+      });
+      if (matchedBranch) {
+        if (!data.branch) data.branch = matchedBranch.name;
+        if (data.branchId === undefined) data.branchId = matchedBranch.id;
+        if (!data.weeklyOff) data.weeklyOff = matchedBranch.weeklyOff || 'Sunday';
+      }
+    } else if (data.branch) {
+      data.workingSite = data.branch;
+    }
+
     const updated = await prisma.employee.update({
       where: { id: emp.id },
       data: {

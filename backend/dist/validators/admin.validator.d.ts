@@ -15,9 +15,9 @@ export declare const createUserSchema: z.ZodObject<{
     email: string;
     password: string;
     role_name: string;
+    branch?: string | undefined;
     department?: string | undefined;
     designation?: string | undefined;
-    branch?: string | undefined;
     phone?: string | undefined;
     allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
@@ -26,9 +26,9 @@ export declare const createUserSchema: z.ZodObject<{
     email: string;
     password: string;
     role_name: string;
+    branch?: string | undefined;
     department?: string | undefined;
     designation?: string | undefined;
-    branch?: string | undefined;
     phone?: string | undefined;
     allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;

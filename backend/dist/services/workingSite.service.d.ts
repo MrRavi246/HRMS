@@ -1,7 +1,7 @@
 export declare class WorkingSiteService {
     /**
      * Get all active working sites for a company.
-     * Auto-seeds standard 'Office' and 'Plant' sites if none exist.
+     * Synchronizes with branches in the system so working sites represent active campus locations.
      */
     static getWorkingSites(companyId: string): Promise<{
         code: string | null;

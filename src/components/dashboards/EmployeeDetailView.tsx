@@ -64,10 +64,10 @@ import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
-import { BackendEmployee, employeeService, assetService, documentService, resolveAvatarUrl } from '../../services/api';
+import { BackendEmployee, employeeService, assetService, documentService, adminService, resolveAvatarUrl } from '../../services/api';
 import { EmployeeIdCardTabView } from '../idcard/EmployeeIdCardTabView';
 import { canViewEmployeeProfile } from '../../utils/employeeScoping';
-import { ShiftItem, KycDocumentItem } from '../../types/hrms';
+import { ShiftItem, KycDocumentItem, BranchItem } from '../../types/hrms';
 import { MasterModal } from '../common/MasterModal';
 import { Input } from '../ui/input';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
@@ -146,6 +146,24 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
   useEffect(() => {
     setAvatarError(false);
   }, [employee?.id, employee?.employee_code, (employee as any)?.avatar]);
+
+  // System Branches
+  const [systemBranches, setSystemBranches] = useState<BranchItem[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    adminService
+      .getBranches()
+      .then((res) => {
+        if (isMounted && res?.success && Array.isArray(res.data)) {
+          setSystemBranches(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Change Manager Modal State
   const [isManagerModalOpen, setIsManagerModalOpen] = useState(false);
@@ -727,6 +745,37 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   const details: ExtendedEmployeeDetails = getExtendedEmployeeDetails(employee);
 
+  // Match system branch for the employee's assigned working site / campus
+  const matchedBranch = useMemo(() => {
+    const ws = (details.workingSite || '').trim().toLowerCase();
+    const br = (details.branch || '').trim().toLowerCase();
+    const bid = ((employee as any)?.branchId || (employee as any)?.branch_id || '').trim().toLowerCase();
+    const wsid = ((employee as any)?.workingSiteId || (employee as any)?.working_site_id || '').trim().toLowerCase();
+
+    return (
+      systemBranches.find(
+        (b) =>
+          (bid && b.id.toLowerCase() === bid) ||
+          (wsid && b.id.toLowerCase() === wsid) ||
+          (b.name && b.name.toLowerCase() === ws) ||
+          (b.code && b.code.toLowerCase() === ws) ||
+          (b.name && b.name.toLowerCase() === br) ||
+          (b.code && b.code.toLowerCase() === br)
+      ) || null
+    );
+  }, [systemBranches, details.workingSite, details.branch, employee]);
+
+  const displayWorkingSite = useMemo(() => {
+    if (matchedBranch) {
+      return `${matchedBranch.name} (${matchedBranch.code})`;
+    }
+    // If workingSite is set and not a generic office/plant
+    if (details.workingSite && !['office', 'plant'].includes(details.workingSite.toLowerCase().trim())) {
+      return details.workingSite;
+    }
+    return details.branch || details.workingSite || 'Head Office';
+  }, [matchedBranch, details.workingSite, details.branch]);
+
   // Resolved profile photo: check employee.avatar, user.avatar, face photo, or details.avatar
   const profilePhoto = useMemo(() => {
     const isManual = (src?: string | null) => {
@@ -1126,8 +1175,9 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           {/* Row 1, Col 4: Work site */}
           <div>
             <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Work site</div>
-            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-              {details.workingSite || 'Office'}
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span>{displayWorkingSite}</span>
             </div>
           </div>
 
@@ -2546,8 +2596,13 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 <span className="text-secondaryText text-[11px] block">Assigned Campus / Branch</span>
                 <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
                   <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
-                  <span>{details.branch}</span>
+                  <span>{matchedBranch ? `${matchedBranch.name} (${matchedBranch.code})` : details.branch}</span>
                 </strong>
+                {matchedBranch?.city && (
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">
+                    📍 {matchedBranch.city}{matchedBranch.state ? `, ${matchedBranch.state}` : ''}
+                  </span>
+                )}
               </div>
               {canManage && (
                 <button
@@ -2565,19 +2620,21 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               <div>
                 <span className="text-secondaryText text-[11px] block">Assigned Working Site</span>
                 <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
-                  {details.workingSite?.toLowerCase().includes('plant') ? (
-                    <Factory className="w-4 h-4 text-amber-600" />
-                  ) : details.workingSite?.toLowerCase().includes('remote') ? (
-                    <Laptop className="w-4 h-4 text-indigo-600" />
-                  ) : details.workingSite?.toLowerCase().includes('field') ? (
-                    <MapPin className="w-4 h-4 text-emerald-600" />
-                  ) : details.workingSite?.toLowerCase().includes('warehouse') ? (
-                    <Layers className="w-4 h-4 text-purple-600" />
-                  ) : (
-                    <Building2 className="w-4 h-4 text-blue-600" />
-                  )}
-                  <span>{details.workingSite || 'Office'}</span>
+                  <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>{displayWorkingSite}</span>
                 </strong>
+                {matchedBranch && (
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    {(matchedBranch.city || matchedBranch.state) && (
+                      <span>📍 {[matchedBranch.city, matchedBranch.state].filter(Boolean).join(', ')}</span>
+                    )}
+                    {matchedBranch.weeklyOff && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-medium text-[10px]">
+                        Off: {matchedBranch.weeklyOff}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
               {canManage && (
                 <button

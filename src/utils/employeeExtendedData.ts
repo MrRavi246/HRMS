@@ -361,7 +361,9 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     department,
     designation,
     branch,
-    workingSite: emp?.workingSite || (seed % 2 === 0 ? 'Plant' : 'Office'),
+    workingSite: (emp?.workingSite && !['office', 'plant'].includes(emp.workingSite.toLowerCase().trim()))
+      ? emp.workingSite
+      : (emp?.branch || branch || 'Head Office'),
     workingSiteId: emp?.workingSiteId,
     reportingManager:
       emp?.reporting_manager ||

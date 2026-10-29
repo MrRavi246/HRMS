@@ -561,17 +561,24 @@ export class AdminService {
             return;
         const employees = await prisma.employee.findMany({
             where: { companyId },
-            select: { id: true, branch: true, branchId: true },
+            select: { id: true, branch: true, branchId: true, workingSite: true },
         });
         const branchMap = new Map(branches.map((b) => [b.id, b]));
         for (const emp of employees) {
             if (emp.branchId && branchMap.has(emp.branchId)) {
                 const canonicalBranch = branchMap.get(emp.branchId);
+                const updates = {};
                 if (emp.branch !== canonicalBranch.name) {
+                    updates.branch = canonicalBranch.name;
+                }
+                if (!emp.workingSite || emp.workingSite === 'Office' || emp.workingSite === 'Plant') {
+                    updates.workingSite = canonicalBranch.name;
+                }
+                if (Object.keys(updates).length > 0) {
                     await prisma.employee
                         .update({
                         where: { id: emp.id },
-                        data: { branch: canonicalBranch.name },
+                        data: updates,
                     })
                         .catch(() => { });
                 }
@@ -585,6 +592,7 @@ export class AdminService {
                     data: {
                         branchId: matched.id,
                         branch: matched.name,
+                        workingSite: matched.name,
                         weeklyOff: matched.weeklyOff || 'Sunday',
                     },
                 })

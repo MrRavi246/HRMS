@@ -20,6 +20,7 @@ import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
 import { BackendEmployee, employeeService, adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
+import { BranchItem } from '../../types/hrms';
 
 export interface EditJobHierarchyModalProps {
   isOpen: boolean;
@@ -38,14 +39,6 @@ export interface EditJobHierarchyModalProps {
     | 'role'
     | 'mobilePunch';
 }
-
-const WORKING_SITES = [
-  { id: 'Office', label: 'Office', icon: Building2, desc: 'Corporate HQ & tech desks' },
-  { id: 'Plant', label: 'Plant', icon: Factory, desc: 'Shopfloor & manufacturing units' },
-  { id: 'Remote', label: 'Remote', icon: Laptop, desc: 'Work from home / telecommute' },
-  { id: 'Field', label: 'Field', icon: MapPin, desc: 'Client sites & sales roaming' },
-  { id: 'Warehouse', label: 'Warehouse', icon: Layers, desc: 'Storage, packing & logistics' },
-];
 
 const EMPLOYMENT_CATEGORIES = [
   'Full-Time Permanent',
@@ -122,6 +115,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
   // Departments & branches state
   const [departmentsList, setDepartmentsList] = useState<string[]>(FALLBACK_DEPARTMENTS);
   const [branchesList, setBranchesList] = useState<string[]>(FALLBACK_BRANCHES);
+  const [systemBranches, setSystemBranches] = useState<BranchItem[]>([]);
 
   // Form state
   const [department, setDepartment] = useState('');
@@ -129,7 +123,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
   const [designation, setDesignation] = useState('');
   const [branch, setBranch] = useState('');
   const [isCustomBranch, setIsCustomBranch] = useState(false);
-  const [workingSite, setWorkingSite] = useState('Office');
+  const [workingSite, setWorkingSite] = useState('Head Office');
   const [reportingManagerId, setReportingManagerId] = useState('');
   const [reportingManagerName, setReportingManagerName] = useState('');
   const [shift, setShift] = useState('');
@@ -165,6 +159,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
           }
 
           if (branchRes.status === 'fulfilled' && branchRes.value?.success && Array.isArray(branchRes.value.data)) {
+            setSystemBranches(branchRes.value.data);
             const fetched = branchRes.value.data.map((b: any) => b.name).filter(Boolean);
             const combined = Array.from(new Set([...fetched, ...FALLBACK_BRANCHES]));
             setBranchesList(combined);
@@ -196,7 +191,11 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
       setBranch(curBranch);
       setIsCustomBranch(Boolean(curBranch && !FALLBACK_BRANCHES.includes(curBranch)));
 
-      setWorkingSite(employee.workingSite || (employee as any)?.workMode || 'Office');
+      const rawWs = employee.workingSite || (employee as any)?.workMode || '';
+      const curWorkingSite = (rawWs && !['office', 'plant'].includes(rawWs.toLowerCase().trim()))
+        ? rawWs
+        : (curBranch || 'Head Office');
+      setWorkingSite(curWorkingSite);
 
       const mgrId = (employee as any).reportingManagerId || (employee as any).reporting_manager_id || '';
       const mgrName = employee.reporting_manager || (employee as any).reportingManagerName || '';
@@ -295,11 +294,14 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
     setErrorMessage(null);
 
     try {
+      const resolvedBranch = branch.trim() || workingSite.trim();
+      const resolvedWorkingSite = workingSite.trim() || branch.trim();
+
       const payload: any = {
         department: department.trim(),
         designation: designation.trim(),
-        branch: branch.trim(),
-        workingSite,
+        branch: resolvedBranch,
+        workingSite: resolvedWorkingSite,
         reportingManager: reportingManagerName || 'None',
         reportingManagerId: reportingManagerId || null,
         shift: shift.trim(),
@@ -529,7 +531,11 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
                   <input
                     type="text"
                     value={branch}
-                    onChange={(e) => setBranch(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setBranch(val);
+                      setWorkingSite(val);
+                    }}
                     placeholder="e.g. Plant 3 - Export Zone"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden"
                     autoFocus={initialFocusField === 'branch'}
@@ -538,7 +544,11 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
                   <div className="relative">
                     <select
                       value={branch}
-                      onChange={(e) => setBranch(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setBranch(val);
+                        setWorkingSite(val);
+                      }}
                       className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden cursor-pointer"
                       autoFocus={initialFocusField === 'branch'}
                     >
@@ -565,37 +575,119 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
 
             {/* Working Site Pill Selector */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Assigned Working Site / Work Mode
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                {WORKING_SITES.map((site) => {
-                  const Icon = site.icon;
-                  const isSelected = workingSite.toLowerCase() === site.id.toLowerCase();
-                  return (
-                    <button
-                      key={site.id}
-                      type="button"
-                      onClick={() => setWorkingSite(site.id)}
-                      className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500 shadow-2xs ring-1 ring-blue-500/20'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <Icon className={`w-4 h-4 ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
-                      </div>
-                      <div className="mt-2">
-                        <span className={`text-xs font-bold block ${isSelected ? 'text-blue-950 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
-                          {site.label}
-                        </span>
-                        <span className="text-[10px] text-slate-400 line-clamp-1">{site.desc}</span>
-                      </div>
-                    </button>
-                  );
-                })}
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Assigned Working Site (Branches in System)
+                </label>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  {systemBranches.length > 0
+                    ? `${systemBranches.length} active system branches`
+                    : 'System branches'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {systemBranches.length > 0 ? (
+                  systemBranches.map((site) => {
+                    const isSelected =
+                      workingSite.toLowerCase() === site.name.toLowerCase() ||
+                      workingSite.toLowerCase() === site.code.toLowerCase() ||
+                      branch.toLowerCase() === site.name.toLowerCase();
+                    return (
+                      <button
+                        key={site.id || site.code}
+                        type="button"
+                        onClick={() => {
+                          setWorkingSite(site.name);
+                          setBranch(site.name);
+                        }}
+                        className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500 shadow-2xs ring-1 ring-blue-500/20'
+                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <Building2 className={`w-4 h-4 ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                            <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                              {site.code}
+                            </span>
+                          </div>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                        </div>
+                        <div className="mt-2">
+                          <span className={`text-xs font-bold block ${isSelected ? 'text-blue-950 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                            {site.name}
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-400 mt-0.5">
+                            {site.city && <span>📍 {site.city}</span>}
+                            {site.weeklyOff && <span>• Off: {site.weeklyOff}</span>}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })
+                ) : (
+                  branchesList.map((branchName) => {
+                    const isSelected =
+                      workingSite.toLowerCase() === branchName.toLowerCase() ||
+                      branch.toLowerCase() === branchName.toLowerCase();
+                    return (
+                      <button
+                        key={branchName}
+                        type="button"
+                        onClick={() => {
+                          setWorkingSite(branchName);
+                          setBranch(branchName);
+                        }}
+                        className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500 shadow-2xs ring-1 ring-blue-500/20'
+                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <Building2 className={`w-4 h-4 ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                          {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                        </div>
+                        <div className="mt-2">
+                          <span className={`text-xs font-bold block ${isSelected ? 'text-blue-950 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                            {branchName}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+
+                {/* Additional option for Remote / WFH */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWorkingSite('Remote');
+                  }}
+                  className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                    workingSite.toLowerCase() === 'remote'
+                      ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500 shadow-2xs ring-1 ring-indigo-500/20'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Laptop className={`w-4 h-4 ${workingSite.toLowerCase() === 'remote' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`} />
+                      <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        WFH
+                      </span>
+                    </div>
+                    {workingSite.toLowerCase() === 'remote' && <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />}
+                  </div>
+                  <div className="mt-2">
+                    <span className={`text-xs font-bold block ${workingSite.toLowerCase() === 'remote' ? 'text-indigo-950 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                      Remote / WFH
+                    </span>
+                    <span className="text-[10px] text-slate-400 mt-0.5 block">Telecommute & Home</span>
+                  </div>
+                </button>
               </div>
             </div>
 

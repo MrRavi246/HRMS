@@ -2,39 +2,35 @@ import { prisma } from '../config/prisma.js';
 export class WorkingSiteService {
     /**
      * Get all active working sites for a company.
-     * Auto-seeds standard 'Office' and 'Plant' sites if none exist.
+     * Synchronizes with branches in the system so working sites represent active campus locations.
      */
     static async getWorkingSites(companyId) {
+        // 1. Ensure all active system branches exist as working sites
+        const branches = await prisma.branch.findMany({
+            where: { companyId, status: 'active' },
+            orderBy: { name: 'asc' },
+        });
+        for (const b of branches) {
+            const existing = await prisma.workingSite.findFirst({
+                where: { companyId, name: b.name },
+            });
+            if (!existing) {
+                await prisma.workingSite.create({
+                    data: {
+                        companyId,
+                        name: b.name,
+                        code: b.code,
+                        type: b.name.toLowerCase().includes('plant') ? 'plant' : 'office',
+                        address: b.address || (b.city ? `${b.city}, ${b.state || ''}` : null),
+                        status: 'active',
+                    },
+                }).catch(() => { });
+            }
+        }
         let sites = await prisma.workingSite.findMany({
             where: { companyId, status: 'active' },
-            orderBy: { createdAt: 'asc' },
+            orderBy: { name: 'asc' },
         });
-        if (sites.length === 0) {
-            // Auto-seed defaults: Office and Plant
-            await prisma.workingSite.createMany({
-                data: [
-                    {
-                        companyId,
-                        name: 'Office',
-                        code: 'OFFICE-HQ',
-                        type: 'office',
-                        status: 'active',
-                    },
-                    {
-                        companyId,
-                        name: 'Plant',
-                        code: 'PLANT-MAIN',
-                        type: 'plant',
-                        status: 'active',
-                    },
-                ],
-                skipDuplicates: true,
-            });
-            sites = await prisma.workingSite.findMany({
-                where: { companyId, status: 'active' },
-                orderBy: { createdAt: 'asc' },
-            });
-        }
         return sites;
     }
     /**

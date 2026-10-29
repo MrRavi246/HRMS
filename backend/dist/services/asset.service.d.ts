@@ -35,11 +35,13 @@ export declare class AssetService {
         } & {
             shift: string;
             status: string;
-            workingSite: string;
+            branch: string;
             id: string;
             companyId: string;
+            weeklyOff: string;
             createdAt: Date;
             updatedAt: Date;
+            workingSite: string;
             employeeCode: string;
             userId: string;
             departmentId: string | null;
@@ -47,9 +49,7 @@ export declare class AssetService {
             designationId: string | null;
             designation: string;
             branchId: string | null;
-            branch: string;
             workingSiteId: string | null;
-            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;

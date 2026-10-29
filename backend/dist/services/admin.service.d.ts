@@ -57,11 +57,13 @@ export declare class AdminService {
         employee: {
             shift: string;
             status: string;
-            workingSite: string;
+            branch: string;
             id: string;
             companyId: string;
+            weeklyOff: string;
             createdAt: Date;
             updatedAt: Date;
+            workingSite: string;
             employeeCode: string;
             userId: string;
             departmentId: string | null;
@@ -69,9 +71,7 @@ export declare class AdminService {
             designationId: string | null;
             designation: string;
             branchId: string | null;
-            branch: string;
             workingSiteId: string | null;
-            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -323,9 +323,6 @@ export declare class AdminService {
         companyId: string;
         name: string;
         address: string | null;
-        createdAt: Date;
-        updatedAt: Date;
-        weeklyOff: string;
         city: string | null;
         state: string | null;
         country: string;
@@ -333,6 +330,9 @@ export declare class AdminService {
         geofenceLat: number | null;
         geofenceLng: number | null;
         geofenceRadius: number;
+        weeklyOff: string;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     static updateBranch(companyId: string, branchId: string, payload: {
         code?: string;
@@ -354,9 +354,6 @@ export declare class AdminService {
         companyId: string;
         name: string;
         address: string | null;
-        createdAt: Date;
-        updatedAt: Date;
-        weeklyOff: string;
         city: string | null;
         state: string | null;
         country: string;
@@ -364,6 +361,9 @@ export declare class AdminService {
         geofenceLat: number | null;
         geofenceLng: number | null;
         geofenceRadius: number;
+        weeklyOff: string;
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     static deleteBranch(companyId: string, branchId: string): Promise<{
         success: boolean;

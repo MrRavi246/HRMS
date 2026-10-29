@@ -386,9 +386,9 @@ export declare class EmployeeService {
         master: {
             id: string;
             companyId: string;
+            weeklyOff: string | null;
             createdAt: Date;
             updatedAt: Date;
-            weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -488,11 +488,13 @@ export declare class EmployeeService {
         } | null;
         shift: string;
         status: string;
-        workingSite: string;
+        branch: string;
         id: string;
         companyId: string;
+        weeklyOff: string;
         createdAt: Date;
         updatedAt: Date;
+        workingSite: string;
         employeeCode: string;
         userId: string;
         departmentId: string | null;
@@ -500,9 +502,7 @@ export declare class EmployeeService {
         designationId: string | null;
         designation: string;
         branchId: string | null;
-        branch: string;
         workingSiteId: string | null;
-        weeklyOff: string;
         joiningDate: Date;
         phone: string | null;
         shiftId: string | null;
@@ -526,11 +526,13 @@ export declare class EmployeeService {
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        workingSite: string;
+        branch: string;
         id: string;
         companyId: string;
+        weeklyOff: string;
         createdAt: Date;
         updatedAt: Date;
+        workingSite: string;
         employeeCode: string;
         userId: string;
         departmentId: string | null;
@@ -538,9 +540,7 @@ export declare class EmployeeService {
         designationId: string | null;
         designation: string;
         branchId: string | null;
-        branch: string;
         workingSiteId: string | null;
-        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -646,11 +646,13 @@ export declare class EmployeeService {
     static updateWorkingSite(companyId: string, id: string, workingSite: string, workingSiteId?: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        workingSite: string;
+        branch: string;
         id: string;
         companyId: string;
+        weeklyOff: string;
         createdAt: Date;
         updatedAt: Date;
+        workingSite: string;
         employeeCode: string;
         userId: string;
         departmentId: string | null;
@@ -658,9 +660,7 @@ export declare class EmployeeService {
         designationId: string | null;
         designation: string;
         branchId: string | null;
-        branch: string;
         workingSiteId: string | null;
-        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -748,11 +748,13 @@ export declare class EmployeeService {
     }, userId: string): Promise<{
         shift: string;
         status: string;
-        workingSite: string;
+        branch: string;
         id: string;
         companyId: string;
+        weeklyOff: string;
         createdAt: Date;
         updatedAt: Date;
+        workingSite: string;
         employeeCode: string;
         userId: string;
         departmentId: string | null;
@@ -760,9 +762,7 @@ export declare class EmployeeService {
         designationId: string | null;
         designation: string;
         branchId: string | null;
-        branch: string;
         workingSiteId: string | null;
-        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -796,11 +796,13 @@ export declare class EmployeeService {
     }, userId: string): Promise<{
         shift: string;
         status: string;
-        workingSite: string;
+        branch: string;
         id: string;
         companyId: string;
+        weeklyOff: string;
         createdAt: Date;
         updatedAt: Date;
+        workingSite: string;
         employeeCode: string;
         userId: string;
         departmentId: string | null;
@@ -808,9 +810,7 @@ export declare class EmployeeService {
         designationId: string | null;
         designation: string;
         branchId: string | null;
-        branch: string;
         workingSiteId: string | null;
-        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
