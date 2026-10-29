@@ -222,36 +222,62 @@ export function getEmployeeDailyWage(emp: { designation?: string | null; salaryS
 }
 
 /**
- * Checks if employee holds an Executive leadership role (Director, Managing Director, CEO, Management HOD, Super Admin)
- * who must be marked Present by default everyday of the month (30/30).
+ * Whitelist of employee codes that are strictly always counted as present (30/30 days):
+ * 1001, 1101, 10022, 112, 111 (including DIR-111 and DIR-112).
+ * Replaced the old broad module that checked designations, departments, or roles.
  */
-export function isDirectorOrCeo(emp?: {
-  designation?: string | null;
-  department?: string | null;
+export const ALWAYS_PRESENT_EMPLOYEE_CODES = new Set([
+  '1001',
+  '1101',
+  '10022',
+  '112',
+  '111',
+  'DIR-111',
+  'DIR-112',
+]);
+
+const ALWAYS_PRESENT_EMPLOYEE_IDS = new Set([
+  'emp-cmk-1001',
+  'emp-cmk-1101',
+  'emp-cmk-10022',
+  'emp-cmk-112',
+  'emp-cmk-111',
+  'emp-admin-master',
+]);
+
+/**
+ * Checks if employee is in the Always Present list (codes 1001, 1101, 10022, 112, 111).
+ * These employees are counted as Present by default everyday of the month (30/30).
+ */
+export function isAlwaysPresentEmployee(emp?: {
   employeeCode?: string | null;
   code?: string | null;
-  role?: string | null;
-  user?: { role?: string | null; name?: string | null } | null;
+  id?: string | null;
   [key: string]: any;
 } | null): boolean {
   if (!emp) return false;
-  const des = (emp.designation || '').toUpperCase();
-  const dept = (emp.department || '').toUpperCase();
-  const code = (emp.employeeCode || emp.code || '').toUpperCase();
-  const role = (emp.role || emp.user?.role || '').toLowerCase();
 
-  return (
-    des.includes('DIRECTOR') ||
-    des.includes('CEO') ||
-    des.includes('CHIEF EXECUTIVE') ||
-    des.includes('MANAGING DIRECTOR') ||
-    des.includes('EXECUTIVE DIRECTOR') ||
-    code.startsWith('DIR-') ||
-    code === '1001' ||
-    dept === 'MANAGEMENT' ||
-    role === 'super_admin'
-  );
+  // Direct ID check
+  const rawId = String(emp.id || '').trim().toLowerCase();
+  if (rawId && ALWAYS_PRESENT_EMPLOYEE_IDS.has(rawId)) {
+    return true;
+  }
+
+  // Code normalization check
+  const rawCode = String(emp.employeeCode || emp.code || '').trim().toUpperCase();
+  if (rawCode) {
+    if (ALWAYS_PRESENT_EMPLOYEE_CODES.has(rawCode)) return true;
+    const stripped = rawCode.replace(/^(?:EMP|DIR)[-_]?/i, '').trim();
+    if (ALWAYS_PRESENT_EMPLOYEE_CODES.has(stripped)) return true;
+  }
+
+  return false;
 }
+
+/**
+ * Backward compatibility alias for isAlwaysPresentEmployee.
+ */
+export const isDirectorOrCeo = isAlwaysPresentEmployee;
 
 export type ResolvedAttendanceStatus =
   | 'present'

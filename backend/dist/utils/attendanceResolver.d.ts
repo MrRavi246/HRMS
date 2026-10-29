@@ -59,21 +59,25 @@ export declare function getEmployeeDailyWage(emp: {
     } | null;
 }): number;
 /**
- * Checks if employee holds an Executive leadership role (Director, Managing Director, CEO, Management HOD, Super Admin)
- * who must be marked Present by default everyday of the month (30/30).
+ * Whitelist of employee codes that are strictly always counted as present (30/30 days):
+ * 1001, 1101, 10022, 112, 111 (including DIR-111 and DIR-112).
+ * Replaced the old broad module that checked designations, departments, or roles.
  */
-export declare function isDirectorOrCeo(emp?: {
-    designation?: string | null;
-    department?: string | null;
+export declare const ALWAYS_PRESENT_EMPLOYEE_CODES: Set<string>;
+/**
+ * Checks if employee is in the Always Present list (codes 1001, 1101, 10022, 112, 111).
+ * These employees are counted as Present by default everyday of the month (30/30).
+ */
+export declare function isAlwaysPresentEmployee(emp?: {
     employeeCode?: string | null;
     code?: string | null;
-    role?: string | null;
-    user?: {
-        role?: string | null;
-        name?: string | null;
-    } | null;
+    id?: string | null;
     [key: string]: any;
 } | null): boolean;
+/**
+ * Backward compatibility alias for isAlwaysPresentEmployee.
+ */
+export declare const isDirectorOrCeo: typeof isAlwaysPresentEmployee;
 export type ResolvedAttendanceStatus = 'present' | 'late' | 'half_day' | 'on_leave' | 'outdoor_duty' | 'holiday' | 'weekly_off' | 'absent' | 'not_punched' | 'upcoming' | 'not_employed';
 export interface ResolveDayStatusInput {
     employee: any;

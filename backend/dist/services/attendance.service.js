@@ -7,7 +7,7 @@ import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
-import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, } from '../utils/attendanceResolver.js';
+import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, } from '../utils/attendanceResolver.js';
 export class AttendanceService {
     /**
      * Safely parse regularizationReason which may contain JSON metadata for multi-punch / breaks
@@ -276,6 +276,10 @@ export class AttendanceService {
             let leaveType = undefined;
             let leaveReason = undefined;
             let isLeaveDay = false;
+            const isAlwaysPresent = isAlwaysPresentEmployee(r.employee);
+            if (isAlwaysPresent && (!effectiveStatus || effectiveStatus === 'absent' || effectiveStatus === 'not_punched')) {
+                effectiveStatus = 'present';
+            }
             const isODFromRecord = (r.location || '').toLowerCase().includes('outdoor') ||
                 (r.regularizationReason || '').toLowerCase().includes('outdoor duty');
             const isODFromLeave = matchedLeave &&
@@ -335,17 +339,31 @@ export class AttendanceService {
             return {
                 id: r.id,
                 date: dStr,
-                punchIn: isOutdoorDuty && (!r.punchIn || r.punchIn === '--:--') ? '09:30 AM' : (r.punchIn || '--:--'),
+                punchIn: isOutdoorDuty && (!r.punchIn || r.punchIn === '--:--')
+                    ? '09:30 AM'
+                    : isAlwaysPresent && (!r.punchIn || r.punchIn === '--:--')
+                        ? '09:30 AM'
+                        : (r.punchIn || '--:--'),
                 lunchOut: r.lunchOut || null,
                 lunchIn: r.lunchIn || null,
                 lunchMinutes: r.lunchMinutes || null,
-                punchOut: isOutdoorDuty && (!r.punchOut || r.punchOut === '--:--') ? '06:00 PM' : (r.punchOut || '--:--'),
+                punchOut: isOutdoorDuty && (!r.punchOut || r.punchOut === '--:--')
+                    ? '06:00 PM'
+                    : isAlwaysPresent && (!r.punchOut || r.punchOut === '--:--')
+                        ? '06:30 PM'
+                        : (r.punchOut || '--:--'),
                 workingHours: isOutdoorDuty && (!r.workingHours || r.workingHours === '0 hrs')
                     ? '8 hrs 30 mins'
-                    : r.punchOut ? (r.workingHours || durationStr) : (r.workingHours || '0 hrs'),
+                    : isAlwaysPresent && (!r.workingHours || r.workingHours === '0 hrs')
+                        ? '9.0 hrs'
+                        : r.punchOut ? (r.workingHours || durationStr) : (r.workingHours || '0 hrs'),
                 overtime: overtimeStr,
                 status: effectiveStatus,
-                location: isOutdoorDuty && !r.location ? 'Gone for Outdoor Duty' : r.location,
+                location: isOutdoorDuty && !r.location
+                    ? 'Gone for Outdoor Duty'
+                    : isAlwaysPresent && !r.location
+                        ? 'Corporate HQ'
+                        : r.location,
                 geofenceValid: r.geofenceValid,
                 regularizationStatus: r.regularizationStatus,
                 regularizationReason: r.regularizationReason,
@@ -354,7 +372,7 @@ export class AttendanceService {
                 sourceDetails: {
                     deviceId: meta.deviceId || null,
                     deviceName: meta.deviceName || null,
-                    location: isOutdoorDuty && !r.location ? 'Gone for Outdoor Duty' : r.location,
+                    location: isOutdoorDuty && !r.location ? 'Gone for Outdoor Duty' : (isAlwaysPresent && !r.location ? 'Corporate HQ' : r.location),
                 },
                 employeeId: r.employeeId,
                 breaks: meta.breaks || [],
@@ -384,8 +402,8 @@ export class AttendanceService {
                 // Missed punch-out enrichment
                 punchState: rowPunchStateResult.state,
                 shiftEnd: rowPunchStateResult.shiftEndLabel,
-                missedPunchOut: r.missedPunchOut ?? false,
-                missedPunchOutAt: r.missedPunchOutAt ?? null,
+                missedPunchOut: isAlwaysPresent ? false : (r.missedPunchOut ?? false),
+                missedPunchOutAt: isAlwaysPresent ? null : (r.missedPunchOutAt ?? null),
             };
         });
         if (filters?.source && filters.source !== 'all') {

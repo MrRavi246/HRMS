@@ -8,6 +8,9 @@ import {
   getISTTimeString,
   parseTimeToMinutes,
   LATE_GRACE_MINUTES,
+  isAlwaysPresentEmployee,
+  isDirectorOrCeo,
+  ALWAYS_PRESENT_EMPLOYEE_CODES,
 } from '../utils/attendanceResolver.js';
 
 console.log('=== RUNNING ATTENDANCE RESOLVER & SNAPSHOT SUITE ===');
@@ -520,4 +523,122 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
   console.log('✔ Test 13 passed: Plant (Wednesday) vs Office (Sunday) weekly-off resolution & no false absence');
 }
 
-console.log('\n🎉 ALL 13 ATTENDANCE RESOLVER & SNAPSHOT SUITE TESTS PASSED WITH 100% SUCCESS!');
+// =========================================================================
+// TEST 14: Whitelist of Always Present employees (1001, 1101, 10022, 112, 111)
+// Expected:
+//   - Employees with codes 1001, 1101, 10022, 112, 111 (and DIR-111, DIR-112)
+//     always resolve to 'present', 09:30 AM to 06:30 PM, 9.0 hrs, even with no punch row.
+//   - computeAttendanceSnapshot marks all 5 as present.
+// =========================================================================
+{
+  const targetCodes = ['1001', '1101', '10022', '112', '111', 'DIR-111', 'DIR-112'];
+  const testDate = '2026-10-28';
+  const midDayClock = new Date('2026-10-28T14:00:00+05:30');
+
+  for (const code of targetCodes) {
+    const emp = {
+      id: `emp-${code.toLowerCase()}`,
+      employeeCode: code,
+      status: 'active',
+      department: 'ANY_DEPT',
+      designation: 'ANY_ROLE',
+      shift: 'General Shift (09:30 AM - 06:30 PM)',
+    };
+
+    assert.strictEqual(
+      isAlwaysPresentEmployee(emp),
+      true,
+      `Test 14a: Code ${code} must be recognized as always present`
+    );
+    assert.strictEqual(
+      isDirectorOrCeo(emp),
+      true,
+      `Test 14b: isDirectorOrCeo alias must return true for code ${code}`
+    );
+
+    const resolved = resolveDayStatus({
+      employee: emp,
+      date: testDate,
+      realRow: null,
+      now: midDayClock,
+    });
+
+    assert.strictEqual(resolved.status, 'present', `Test 14c: Code ${code} status must be present without punch`);
+    assert.strictEqual(resolved.punchIn, '09:30 AM', `Test 14d: Code ${code} default punchIn must be 09:30 AM`);
+    assert.strictEqual(resolved.punchOut, '06:30 PM', `Test 14e: Code ${code} default punchOut must be 06:30 PM`);
+    assert.strictEqual(resolved.workingHours, '9.0 hrs', `Test 14f: Code ${code} default workingHours must be 9.0 hrs`);
+  }
+
+  // Snapshot with only these 5 employees must report 5 present, 0 absent, 0 notPunched
+  const targetEmps = ['1001', '1101', '10022', '112', '111'].map((code) =>
+    createMockEmployee(`emp-${code}`, { employeeCode: code, shift: 'General Shift (09:30 AM - 06:30 PM)' })
+  );
+
+  const snapshot = computeAttendanceSnapshot({
+    employees: targetEmps,
+    rowsForDate: [],
+    nowIst: midDayClock,
+  });
+
+  assert.strictEqual(snapshot.expected, 5, 'Test 14g: snapshot expected must be 5');
+  assert.strictEqual(snapshot.present, 5, 'Test 14h: snapshot present must be 5');
+  assert.strictEqual(snapshot.notPunched.pastShiftStart, 0, 'Test 14i: snapshot pastShiftStart must be 0');
+  assert.strictEqual(snapshot.notPunched.yetToStart, 0, 'Test 14j: snapshot yetToStart must be 0');
+  console.log('✔ Test 14 passed: Strict employee codes 1001, 1101, 10022, 112, 111 always resolve to present');
+}
+
+// =========================================================================
+// TEST 15: Removal of old broad designation/department/role checks
+// Expected:
+//   - An employee with designation 'Director' or 'CEO' but code NOT in 1001, 1101, 10022, 112, 111
+//     must NOT be auto-marked present.
+//   - An employee in department 'MANAGEMENT' but code NOT in the whitelist must NOT be auto-marked present.
+//   - An employee with role 'super_admin' but code NOT in the whitelist must NOT be auto-marked present.
+// =========================================================================
+{
+  const nonTargetEmps = [
+    { id: 'emp-other-dir', employeeCode: '9999', designation: 'DIRECTOR', department: 'PRODUCTION' },
+    { id: 'emp-other-ceo', employeeCode: '8888', designation: 'CEO', department: 'SALES' },
+    { id: 'emp-other-mgmt', employeeCode: '7777', designation: 'Lead Officer', department: 'MANAGEMENT' },
+    { id: 'emp-other-admin', employeeCode: '6666', designation: 'Executive', role: 'super_admin' },
+  ];
+
+  for (const emp of nonTargetEmps) {
+    assert.strictEqual(
+      isAlwaysPresentEmployee(emp),
+      false,
+      `Test 15a: Non-whitelisted employee ${emp.employeeCode} (${emp.designation || emp.department}) must NOT be always present`
+    );
+    assert.strictEqual(
+      isDirectorOrCeo(emp),
+      false,
+      `Test 15b: isDirectorOrCeo alias must return false for non-whitelisted employee ${emp.employeeCode}`
+    );
+  }
+
+  // When unpunched at 14:00 on a working Wednesday, non-whitelisted management employee must be not_punched / pastShiftStart
+  const afternoonClock = new Date('2026-10-28T14:00:00+05:30');
+  const otherMgmtEmp = createMockEmployee('otherMgmt', {
+    employeeCode: '7777',
+    department: 'MANAGEMENT',
+    designation: 'Director of Growth',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  });
+
+  const resolved = resolveDayStatus({
+    employee: otherMgmtEmp,
+    date: '2026-10-28',
+    realRow: null,
+    now: afternoonClock,
+  });
+
+  assert.notStrictEqual(
+    resolved.status,
+    'present',
+    'Test 15c: Non-whitelisted management employee must NOT be auto-marked present'
+  );
+
+  console.log('✔ Test 15 passed: Old broad designation, department, and role checks successfully removed');
+}
+
+console.log('\n🎉 ALL 15 ATTENDANCE RESOLVER & SNAPSHOT SUITE TESTS PASSED WITH 100% SUCCESS!');
