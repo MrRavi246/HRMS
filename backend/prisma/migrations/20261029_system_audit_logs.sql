@@ -27,3 +27,4 @@ ALTER TABLE `audit_logs`
   ADD INDEX `audit_logs_companyId_result_idx` (`companyId`, `result`),
   ADD INDEX `audit_logs_companyId_createdAt_idx` (`companyId`, `createdAt`),
   ADD INDEX `audit_logs_targetId_idx` (`targetId`);
+
