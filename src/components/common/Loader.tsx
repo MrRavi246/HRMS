@@ -263,3 +263,4 @@ export const OverlayLoader: React.FC<Omit<LoaderProps, 'variant'>> = (props) => 
 export const InlineLoader: React.FC<Omit<LoaderProps, 'variant'>> = (props) => (
   <Loader variant="inline" size="sm" {...props} />
 );
+
