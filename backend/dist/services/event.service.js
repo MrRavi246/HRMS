@@ -198,6 +198,11 @@ export class EventService {
                         avatar: true,
                     },
                 },
+                faceEnrollment: {
+                    select: {
+                        facePhotoUrl: true,
+                    },
+                },
                 master: {
                     select: {
                         dateOfBirth: true,
@@ -207,12 +212,22 @@ export class EventService {
                 },
             },
         });
+        const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const upcomingBirthdays = [];
         const upcomingWorkAnniversaries = [];
         const upcomingMarriageAnniversaries = [];
         for (const emp of employees) {
             const empName = emp.user?.name || 'Staff Member';
-            const avatar = emp.user?.avatar || `/api/v1/employees/${emp.id}/photo`;
+            const userAv = emp.user?.avatar?.trim() || null;
+            const isPlaceholder = !userAv || userAv.includes('photo-1534528741775-53994a69daeb') || userAv.includes('api.dicebear.com');
+            const facePhoto = emp.faceEnrollment?.facePhotoUrl?.trim() || null;
+            let avatar = null;
+            if (userAv && !isPlaceholder) {
+                avatar = userAv;
+            }
+            else if (facePhoto && facePhoto !== 'null' && facePhoto !== 'undefined') {
+                avatar = facePhoto;
+            }
             const code = emp.employeeCode || emp.id;
             const dept = emp.department || 'General';
             const desig = emp.designation || 'Staff';
@@ -223,11 +238,14 @@ export class EventService {
                 if (dobParts) {
                     const occ = getNextOccurrence(dobParts.month, dobParts.day, todayIst);
                     if (occ.daysAway <= windowDays) {
+                        const dateStr = `${String(occ.celebrationDay).padStart(2, '0')} ${MONTH_NAMES[occ.celebrationMonth - 1]}`;
                         upcomingBirthdays.push({
                             employeeId: emp.id,
                             employeeCode: code,
+                            employeeName: empName,
                             name: empName,
                             avatar,
+                            photoUrl: avatar || `/api/v1/employees/${emp.id}/photo`,
                             department: dept,
                             designation: desig,
                             branch,
@@ -235,6 +253,8 @@ export class EventService {
                             month: occ.celebrationMonth,
                             nextDate: occ.nextDate,
                             daysAway: occ.daysAway,
+                            dateStr,
+                            isToday: occ.daysAway === 0,
                             // Backwards compatibility keys
                             id: `bday-${code}-${occ.nextDate}`,
                             type: 'birthday',
@@ -254,25 +274,31 @@ export class EventService {
                     if (occ.daysAway <= windowDays) {
                         const years = yearsCompleted(emp.joiningDate, occ);
                         if (years >= 1) {
+                            const dateStr = `${String(occ.celebrationDay).padStart(2, '0')} ${MONTH_NAMES[occ.celebrationMonth - 1]}`;
                             upcomingWorkAnniversaries.push({
                                 employeeId: emp.id,
                                 employeeCode: code,
+                                employeeName: empName,
                                 name: empName,
                                 avatar,
+                                photoUrl: avatar || `/api/v1/employees/${emp.id}/photo`,
                                 department: dept,
                                 designation: desig,
                                 branch,
                                 day: occ.celebrationDay,
                                 month: occ.celebrationMonth,
                                 years,
+                                yearsCompleted: years,
+                                milestoneYear: years,
                                 nextDate: occ.nextDate,
                                 daysAway: occ.daysAway,
+                                dateStr,
+                                isToday: occ.daysAway === 0,
                                 // Backwards compatibility keys
                                 id: `work-${code}-${occ.nextDate}`,
                                 type: 'work_anniversary',
                                 eventDate: occ.nextDate,
                                 daysLeft: occ.daysAway,
-                                yearsCompleted: years,
                                 milestone: `${years} Year${years > 1 ? 's' : ''}`,
                                 joiningDate: emp.joiningDate instanceof Date ? emp.joiningDate.toISOString().split('T')[0] : String(emp.joiningDate).split('T')[0],
                                 wished: false,
@@ -288,25 +314,31 @@ export class EventService {
                     const occ = getNextOccurrence(mParts.month, mParts.day, todayIst);
                     if (occ.daysAway <= windowDays) {
                         const years = yearsCompleted(emp.master.marriageDate, occ);
+                        const dateStr = `${String(occ.celebrationDay).padStart(2, '0')} ${MONTH_NAMES[occ.celebrationMonth - 1]}`;
                         upcomingMarriageAnniversaries.push({
                             employeeId: emp.id,
                             employeeCode: code,
+                            employeeName: empName,
                             name: empName,
                             avatar,
+                            photoUrl: avatar || `/api/v1/employees/${emp.id}/photo`,
                             department: dept,
                             designation: desig,
                             branch,
                             day: occ.celebrationDay,
                             month: occ.celebrationMonth,
                             years,
+                            yearsCompleted: years,
+                            milestoneYear: years,
                             nextDate: occ.nextDate,
                             daysAway: occ.daysAway,
+                            dateStr,
+                            isToday: occ.daysAway === 0,
                             // Backwards compatibility keys
                             id: `marr-${code}-${occ.nextDate}`,
                             type: 'marriage_anniversary',
                             eventDate: occ.nextDate,
                             daysLeft: occ.daysAway,
-                            yearsCompleted: years,
                             milestone: `${years} Year${years > 1 ? 's' : ''} Anniversary`,
                             wished: false,
                         });
