@@ -26,6 +26,7 @@ import { CompanyEvent, EventCategory, CelebrationItem } from '../../types/hrms';
 import { getISTDateString } from '../../utils/istDate';
 import { cn } from '@/lib/utils';
 import { Avatar } from '../common/Avatar';
+import { InlineLoader } from '../common/Loader';
 
 export const UpcomingEventsView: React.FC = () => {
   const {
@@ -726,12 +727,13 @@ export const UpcomingEventsView: React.FC = () => {
           <button
             onClick={handleRefresh}
             title="Sync live data"
-            className="p-2 rounded-lg border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#F3F2EB] dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
+            className="p-2 rounded-lg border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#F3F2EB] dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer flex items-center justify-center min-w-[34px] min-h-[34px]"
           >
-            <RotateCw
-              className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin')}
-              style={isRefreshing ? { color: 'var(--accent)' } : undefined}
-            />
+            {isRefreshing ? (
+              <InlineLoader size="xs" />
+            ) : (
+              <RotateCw className="w-3.5 h-3.5" />
+            )}
           </button>
           {isHrOrAdmin && (
             <>

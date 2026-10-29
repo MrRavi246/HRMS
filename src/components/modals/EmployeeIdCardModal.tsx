@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { SectionLoader } from '../common/Loader';
 import { useIdCardQuery } from '../../hooks/useIdCardQuery';
 import { IdCard } from '../idcard/IdCard';
 import {
@@ -242,13 +243,10 @@ export const EmployeeIdCardModal: React.FC = () => {
     >
       <div className="p-3 sm:p-5">
         {isLoading && (
-          <div className="py-20 flex flex-col items-center justify-center text-center">
-            <RefreshCw className="w-8 h-8 text-[#004882] animate-spin mb-3" />
-            <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-              Generating official ID credential...
-            </p>
-            <p className="text-xs text-neutral-500 mt-1">Retrieving employee biometric record</p>
-          </div>
+          <SectionLoader
+            text="Generating official ID credential..."
+            subtext="Retrieving employee biometric record"
+          />
         )}
 
         {isError && (

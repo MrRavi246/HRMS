@@ -23,12 +23,12 @@ import {
   ArrowRight,
   Info,
   TrendingUp,
-  Loader2,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { loanService, employeeService } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
+import { ModalLoader, ButtonLoader } from '../common/Loader';
 import { getDiffPayload } from '../../utils/partialUpdate';
 
 export const EditCompensationModal: React.FC = () => {
@@ -652,7 +652,7 @@ export const EditCompensationModal: React.FC = () => {
             disabled={isSaving}
             className="h-9 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 disabled:opacity-50 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
           >
-            {isSaving && <RotateCcw className="w-3.5 h-3.5 animate-spin" />}
+            {isSaving && <ButtonLoader />}
             <span>{isSaving ? 'Saving Changes...' : 'Save Compensation & Details'}</span>
           </button>
         </div>
@@ -660,10 +660,10 @@ export const EditCompensationModal: React.FC = () => {
     >
       <form onSubmit={handleSave} className="space-y-5 text-xs">
         {isLoadingRecord && (
-          <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 flex items-center gap-2.5 text-xs text-blue-700 dark:text-blue-300">
-            <Loader2 className="w-4 h-4 animate-spin shrink-0 text-blue-600 dark:text-blue-400" />
-            <span>Fetching latest compensation and wage records from database...</span>
-          </div>
+          <ModalLoader
+            text="Fetching latest compensation and wage records from database..."
+            subtext="Loading verified salary structure and statutory provisions"
+          />
         )}
 
         {/* TOP SUMMARY KPI ROW (Persistent live calculation feedback) */}

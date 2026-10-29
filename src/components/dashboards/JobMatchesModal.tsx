@@ -16,6 +16,7 @@ import {
 import { JobOpening, JobMatchCandidate } from '../../types/hrms';
 import { useJobMatchesQuery, useShortlistCandidatesMutation } from '../../hooks/useHRMSQueries';
 import { useHRMS } from '../../context/HRMSContext';
+import { SectionLoader, ButtonLoader } from '../common/Loader';
 
 interface JobMatchesModalProps {
   isOpen: boolean;
@@ -199,12 +200,10 @@ export const JobMatchesModal: React.FC<JobMatchesModalProps> = ({
         {/* Scrollable Ranked Candidates List */}
         <div className="flex-1 overflow-y-auto p-6 space-y-3 divide-y divide-slate-100 dark:divide-slate-800/60">
           {isLoading ? (
-            <div className="py-20 text-center space-y-3">
-              <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-xs text-slate-500 font-medium">
-                Evaluating candidate competencies, experience fit, and semantic relevance...
-              </p>
-            </div>
+            <SectionLoader
+              text="Evaluating candidate competencies and semantic fit..."
+              subtext="Computing skills overlap and job requirement match scores"
+            />
           ) : filteredMatches.length === 0 ? (
             <div className="py-20 text-center space-y-2">
               <Users className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
@@ -413,7 +412,7 @@ export const JobMatchesModal: React.FC<JobMatchesModalProps> = ({
               }`}
             >
               {shortlistMutation.isPending ? (
-                <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <ButtonLoader />
               ) : (
                 <Check className="w-3.5 h-3.5" />
               )}

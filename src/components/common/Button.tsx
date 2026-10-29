@@ -1,9 +1,12 @@
 import React from 'react';
+import { ButtonLoader } from './Loader';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'dark' | 'lime' | 'outline' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   icon?: React.ReactNode | React.ComponentType<{ className?: string }>;
+  isLoading?: boolean;
+  loadingText?: string;
   children: React.ReactNode;
 }
 
@@ -11,8 +14,11 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   size = 'md',
   icon,
+  isLoading = false,
+  loadingText,
   children,
   className = '',
+  disabled,
   ...props
 }) => {
   const baseStyles =
@@ -35,6 +41,7 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const renderIcon = () => {
+    if (isLoading) return null;
     if (!icon) return null;
     if (React.isValidElement(icon)) {
       return icon;
@@ -48,11 +55,18 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
+      disabled={disabled || isLoading}
       className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
       {...props}
     >
-      {icon && <span className="shrink-0">{renderIcon()}</span>}
-      <span>{children}</span>
+      {isLoading ? (
+        <span className="shrink-0">
+          <ButtonLoader />
+        </span>
+      ) : (
+        icon && <span className="shrink-0">{renderIcon()}</span>
+      )}
+      <span>{isLoading && loadingText ? loadingText : children}</span>
     </button>
   );
 };

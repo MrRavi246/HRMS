@@ -28,6 +28,7 @@ import {
 import { useHRMS } from '../../context/HRMSContext';
 import { useFaceSummaryQuery, useFaceEmployeesQuery } from '../../hooks/useHRMSQueries';
 import { faceService, fingerprintService, FingerprintEnrolledItem } from '../../services/api';
+import { SectionLoader, ButtonLoader, InlineLoader } from '../common/Loader';
 import { FaceEmployeeItem } from '../../types/hrms';
 import { Avatar } from '../common/Avatar';
 import { getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
@@ -290,7 +291,7 @@ export const FaceAuthView: React.FC = () => {
             className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[var(--color-border)] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] transition-colors flex items-center gap-2"
             title="Refresh list"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isEmployeesLoading ? 'animate-spin' : ''}`} />
+            {isEmployeesLoading ? <InlineLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
             Refresh
           </button>
         </div>
@@ -614,10 +615,10 @@ export const FaceAuthView: React.FC = () => {
 
           {/* Audit Results */}
           {isAuditLoading ? (
-            <div className="p-12 text-center rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)]">
-              <RefreshCw className="w-8 h-8 animate-spin text-brand-500 mx-auto" />
-              <p className="mt-3 text-xs text-slate-500">Scanning biometric embeddings for duplicates...</p>
-            </div>
+            <SectionLoader
+              text="Scanning biometric embeddings for duplicates..."
+              subtext="Checking vector distance between facial encodings"
+            />
           ) : auditData?.duplicatePairsCount > 0 ? (
             <div className="p-6 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-rose-500/20 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -726,16 +727,16 @@ export const FaceAuthView: React.FC = () => {
               onClick={fetchPunchReview}
               className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[var(--color-border)] text-slate-600 dark:text-slate-300 hover:bg-slate-50 flex items-center gap-2 self-start sm:self-auto"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isReviewLoading ? 'animate-spin' : ''}`} />
+              {isReviewLoading ? <InlineLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Refresh Punches
             </button>
           </div>
 
           {isReviewLoading ? (
-            <div className="p-12 text-center">
-              <RefreshCw className="w-8 h-8 animate-spin text-sky-600 mx-auto" />
-              <p className="mt-3 text-xs text-slate-500">Loading kiosk punch log audit trail...</p>
-            </div>
+            <SectionLoader
+              text="Loading kiosk punch log audit trail..."
+              subtext="Fetching device snapshots and location coordinates"
+            />
           ) : punchReviewList.length === 0 ? (
             <div className="p-12 text-center text-slate-400">
               <Fingerprint className="w-8 h-8 mx-auto mb-2 opacity-50" />
@@ -858,17 +859,17 @@ export const FaceAuthView: React.FC = () => {
                 onClick={fetchFingerprints}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[var(--color-border)] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center gap-2"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isFingerprintLoading ? 'animate-spin' : ''}`} />
+                {isFingerprintLoading ? <InlineLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
                 Refresh
               </button>
             </div>
           </div>
 
           {isFingerprintLoading ? (
-            <div className="p-12 text-center">
-              <RefreshCw className="w-8 h-8 animate-spin text-emerald-600 mx-auto" />
-              <p className="mt-3 text-xs text-slate-500">Loading enrolled fingerprint biometrics...</p>
-            </div>
+            <SectionLoader
+              text="Loading enrolled fingerprint biometrics..."
+              subtext="Syncing hardware fingerprint sensor templates"
+            />
           ) : fingerprintList.length === 0 ? (
             <div className="p-12 text-center text-slate-400 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-dashed border-slate-200 dark:border-[var(--color-border)]">
               <Fingerprint className="w-10 h-10 mx-auto mb-3 opacity-40 text-emerald-600" />
@@ -952,13 +953,11 @@ export const FaceAuthView: React.FC = () => {
       {(activeTab === 'all' || activeTab === 'enrolled' || activeTab === 'unenrolled') && (
         <>
           {isEmployeesLoading ? (
-        <div className="flex flex-col items-center justify-center p-16 rounded-3xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] text-center">
-          <div className="w-10 h-10 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            Loading face-kiosk biometric roster...
-          </p>
-        </div>
-      ) : filteredEmployees.length === 0 ? (
+            <SectionLoader
+              text="Loading face-kiosk biometric roster..."
+              subtext="Indexing neural facial descriptors and enrollment credentials"
+            />
+          ) : filteredEmployees.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-16 rounded-3xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] text-center">
           <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[var(--surface-2)] text-slate-400 flex items-center justify-center mb-3">
             <ScanFace className="w-7 h-7" />
@@ -1472,10 +1471,7 @@ export const FaceAuthView: React.FC = () => {
                 className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/25 transition-all flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
-                  <>
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Removing...
-                  </>
+                  <ButtonLoader text="Removing..." />
                 ) : (
                   'Yes, Remove'
                 )}

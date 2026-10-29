@@ -23,6 +23,7 @@ import {
   Download,
 } from 'lucide-react';
 import { Interview, InterviewRecommendation, InterviewPanelist, InterviewFeedback } from '../../types/hrms';
+import { SectionLoader, ButtonLoader } from '../common/Loader';
 import {
   useInterviewDetailQuery,
   useSubmitInterviewFeedbackMutation,
@@ -264,7 +265,7 @@ export const InterviewDetailModal: React.FC<InterviewDetailModalProps> = ({
 
         {/* Modal Body */}
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-slate-400">Loading interview details...</div>
+          <SectionLoader minHeight={240} text="Loading interview details..." subtext="Retrieving candidate feedback and round progression" />
         ) : !interview ? (
           <div className="p-12 text-center text-xs text-rose-500">Failed to load interview details</div>
         ) : (
@@ -339,8 +340,14 @@ export const InterviewDetailModal: React.FC<InterviewDetailModalProps> = ({
                     disabled={isLoadingResume}
                     className="px-3 py-1.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>{isLoadingResume ? 'Loading...' : 'View Resume'}</span>
+                    {isLoadingResume ? (
+                      <ButtonLoader size="xs" text="Loading..." />
+                    ) : (
+                      <>
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>View Resume</span>
+                      </>
+                    )}
                   </button>
                 )}
               </div>
@@ -636,9 +643,9 @@ export const InterviewDetailModal: React.FC<InterviewDetailModalProps> = ({
                     <button
                       type="submit"
                       disabled={submitFeedbackMutation.isPending}
-                      className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 active:scale-95 shadow-md cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 active:scale-95 shadow-md cursor-pointer transition-all inline-flex items-center justify-center min-w-[120px]"
                     >
-                      {submitFeedbackMutation.isPending ? 'Saving...' : 'Submit Feedback'}
+                      {submitFeedbackMutation.isPending ? <ButtonLoader size="xs" text="Saving..." /> : 'Submit Feedback'}
                     </button>
                   </div>
                 </form>
@@ -744,9 +751,9 @@ export const InterviewDetailModal: React.FC<InterviewDetailModalProps> = ({
                   type="button"
                   onClick={handleSubmitDecision}
                   disabled={submitDecisionMutation.isPending}
-                  className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700"
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 inline-flex items-center justify-center min-w-[130px]"
                 >
-                  {submitDecisionMutation.isPending ? 'Confirming...' : 'Confirm Decision'}
+                  {submitDecisionMutation.isPending ? <ButtonLoader size="xs" text="Confirming..." /> : 'Confirm Decision'}
                 </button>
               </div>
             </div>
@@ -785,9 +792,9 @@ export const InterviewDetailModal: React.FC<InterviewDetailModalProps> = ({
                   type="button"
                   onClick={handleConfirmCancel}
                   disabled={cancelMutation.isPending}
-                  className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700"
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 inline-flex items-center justify-center min-w-[140px]"
                 >
-                  {cancelMutation.isPending ? 'Cancelling...' : 'Confirm Cancellation'}
+                  {cancelMutation.isPending ? <ButtonLoader size="xs" text="Cancelling..." /> : 'Confirm Cancellation'}
                 </button>
               </div>
             </div>

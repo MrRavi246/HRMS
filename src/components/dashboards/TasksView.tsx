@@ -37,6 +37,7 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { PersonalTodoList } from '../common/PersonalTodoList';
+import { InlineLoader } from '../common/Loader';
 import { TaskStatus, TaskPriority, TaskItem } from '../../types/hrms';
 import {
   useAttendanceQuery,
@@ -553,10 +554,14 @@ export const TasksView: React.FC = () => {
                   refetchPermissions();
                   showToast('Refreshed approval records');
                 }}
-                className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 cursor-pointer transition-colors"
+                className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 cursor-pointer transition-colors flex items-center justify-center min-w-[34px] min-h-[34px]"
                 title="Refresh Approvals"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${regLoading || expLoading || permLoading ? 'animate-spin' : ''}`} />
+                {regLoading || expLoading || permLoading ? (
+                  <InlineLoader size="xs" />
+                ) : (
+                  <RefreshCw className="w-3.5 h-3.5" />
+                )}
               </button>
             </div>
           </div>

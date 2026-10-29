@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { bulkCtcService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
+import { ButtonLoader, InlineLoader } from '../common/Loader';
 
 export interface BulkCtcUploadModalProps {
   isOpen: boolean;
@@ -388,7 +389,7 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                     className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     {isDownloadingTemplate ? (
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <InlineLoader size="xs" />
                     ) : (
                       <Download className="w-3.5 h-3.5" />
                     )}
@@ -870,10 +871,7 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                 className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isScanning ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Uploading & Scanning...</span>
-                  </>
+                  <ButtonLoader text="Uploading & Scanning..." />
                 ) : (
                   <>
                     <span>Upload & Scan</span>
@@ -891,10 +889,7 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                 }`}
               >
                 {isApplying ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Applying in Database...</span>
-                  </>
+                  <ButtonLoader text="Applying in Database..." />
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
@@ -943,8 +938,7 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                 disabled={isApplying}
                 className="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
               >
-                {isApplying ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : null}
-                <span>Yes, Apply All Time</span>
+                {isApplying ? <ButtonLoader size="xs" text="Applying All Time..." /> : <span>Yes, Apply All Time</span>}
               </button>
             </div>
           </div>

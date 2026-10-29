@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Calendar, ShieldCheck, Briefcase, Clock, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { ButtonLoader, InlineLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { getISTDateString } from '../../utils/istDate';
@@ -210,10 +211,7 @@ export const ApplyLeaveModal: React.FC = () => {
             className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50 inline-flex items-center gap-1.5"
           >
             {isSubmitting ? (
-              <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Submitting...</span>
-              </>
+              <ButtonLoader text="Submitting..." size="xs" />
             ) : isOutdoorDuty ? (
               'Submit OD request'
             ) : (
@@ -364,7 +362,7 @@ export const ApplyLeaveModal: React.FC = () => {
           {/* Live Server Calculation / Off-Days Summary */}
           <div className="flex items-center justify-between mt-2 text-[11px] text-zinc-500">
             <span className="flex items-center gap-1.5">
-              {isValidating && <RefreshCw className="w-3 h-3 animate-spin text-blue-500" />}
+              {isValidating && <InlineLoader size="xs" />}
               <span>
                 {isOutdoorDuty ? 'Duration' : 'Deducted leave days'}:{' '}
                 <strong className="font-semibold text-zinc-800 dark:text-zinc-200">

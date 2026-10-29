@@ -26,6 +26,7 @@ import {
 } from '../../hooks/useHRMSQueries';
 import { recruitmentService } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
+import { SectionLoader, ButtonLoader } from '../common/Loader';
 
 interface TalentPoolTabProps {
   jobOpenings: JobOpening[];
@@ -408,10 +409,7 @@ export const TalentPoolTab: React.FC<TalentPoolTabProps> = ({ jobOpenings, showT
                 className="w-full sm:w-auto h-9 px-5 rounded-lg bg-[#112349] hover:bg-[#1a346b] dark:bg-white dark:text-slate-900 text-white text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isUploading ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Processing {uploadProgress}%</span>
-                  </>
+                  <ButtonLoader size="xs" text={`Processing ${uploadProgress}%`} />
                 ) : (
                   <>
                     <UploadCloud className="w-3.5 h-3.5" />
@@ -636,9 +634,12 @@ export const TalentPoolTab: React.FC<TalentPoolTabProps> = ({ jobOpenings, showT
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    <RefreshCw className="w-5 h-5 mx-auto animate-spin mb-2" />
-                    <span>Loading talent pool candidates...</span>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    <SectionLoader
+                      minHeight={140}
+                      text="Loading talent pool candidates..."
+                      subtext="Indexing candidate resumes, experience, and skill tags"
+                    />
                   </td>
                 </tr>
               ) : isError ? (
@@ -875,10 +876,11 @@ export const TalentPoolTab: React.FC<TalentPoolTabProps> = ({ jobOpenings, showT
         >
           <div className="h-[600px] w-full flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800">
             {isLoadingResume ? (
-              <div className="text-center text-xs text-slate-500">
-                <RefreshCw className="w-6 h-6 mx-auto animate-spin mb-2 text-blue-600" />
-                <span>Streaming resume securely from private storage...</span>
-              </div>
+              <SectionLoader
+                minHeight={200}
+                text="Streaming resume securely from private storage..."
+                subtext="Preparing authenticated document viewer"
+              />
             ) : resumeError ? (
               <div className="text-center text-xs text-rose-500 p-6">
                 <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-80" />

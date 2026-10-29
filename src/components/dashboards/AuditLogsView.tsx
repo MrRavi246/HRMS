@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { auditService } from '../../services/api';
+import { SectionLoader } from '../common/Loader';
 import {
   ScrollText,
   Search,
@@ -342,10 +343,10 @@ export const AuditLogsView: React.FC = () => {
               onClick={() => fetchLogs(true)}
               variant="outline"
               size="sm"
-              disabled={refreshing}
+              isLoading={refreshing}
               className="rounded-xl px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh</span>
             </Button>
 
@@ -498,11 +499,12 @@ export const AuditLogsView: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-slate-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
-                      <p className="text-xs font-medium">Loading HRMS enterprise audit trail...</p>
-                    </div>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    <SectionLoader
+                      minHeight={160}
+                      text="Loading enterprise audit trail..."
+                      subtext="Retrieving immutable event logs and security signatures"
+                    />
                   </td>
                 </tr>
               ) : logs.length === 0 ? (

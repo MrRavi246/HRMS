@@ -15,10 +15,10 @@ import {
   Check,
   AlertCircle,
   Sparkles,
-  Loader2,
 } from 'lucide-react';
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
+import { ModalLoader } from '../common/Loader';
 import { BackendEmployee, employeeService, adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { BranchItem } from '../../types/hrms';
@@ -442,10 +442,10 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
 
         <div className="px-6 sm:px-8 py-2 overflow-y-auto max-h-[calc(78vh-130px)] space-y-5">
           {isLoadingRecord && (
-            <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 flex items-center gap-2.5 text-xs text-blue-700 dark:text-blue-300">
-              <Loader2 className="w-4 h-4 animate-spin shrink-0 text-blue-600 dark:text-blue-400" />
-              <span>Fetching latest hierarchy details from database...</span>
-            </div>
+            <ModalLoader
+              text="Fetching latest hierarchy details from database..."
+              subtext="Syncing current designation, department, and campus"
+            />
           )}
 
           {/* Section 1: Department & Designation */}
@@ -907,10 +907,11 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
               variant="dark"
               size="md"
               type="submit"
-              disabled={isSaving}
+              isLoading={isSaving}
+              loadingText="Saving Changes..."
               className="bg-blue-600 hover:bg-blue-700 text-white min-w-[120px]"
             >
-              {isSaving ? 'Saving Changes...' : 'Save Job Details'}
+              Save Job Details
             </Button>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useHRMS } from '../../context/HRMSContext';
+import { ButtonLoader } from '../common/Loader';
 import { AlertCircle, Mail, Lock } from 'lucide-react';
 
 const loginFormSchema = z.object({
@@ -180,10 +181,7 @@ export const LoginPage: React.FC = () => {
               className="w-full py-3 px-4 rounded-xl font-medium text-sm text-white bg-[#004882] hover:bg-[#003c6e] active:bg-[#002f56] transition-all shadow-xs flex items-center justify-center gap-2 mt-2 disabled:opacity-50 cursor-pointer"
             >
               {isLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Signing in...</span>
-                </>
+                <ButtonLoader text="Signing in..." />
               ) : (
                 <span>Sign in</span>
               )}

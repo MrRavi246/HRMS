@@ -24,6 +24,7 @@ import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { Avatar } from '../common/Avatar';
+import { SectionLoader } from '../common/Loader';
 import { loanService, exportService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { useAdminUsersQuery } from '../../hooks/useHRMSQueries';
@@ -272,8 +273,7 @@ export const LoansAdvancesView: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={fetchLoansData}
-            disabled={isLoading}
-            icon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
+            isLoading={isLoading}
             className="rounded-xl text-xs"
           >
             Refresh
@@ -599,6 +599,18 @@ export const LoansAdvancesView: React.FC = () => {
                     </tr>
                   );
                 })}
+
+                {isLoading && (
+                  <tr>
+                    <td colSpan={9} className="py-12">
+                      <SectionLoader
+                        minHeight={160}
+                        text="Loading employee loans and advances..."
+                        subtext="Retrieving principal balances, EMI amortization, and interest ledgers"
+                      />
+                    </td>
+                  </tr>
+                )}
 
                 {filteredLoans.length === 0 && !isLoading && (
                   <tr>

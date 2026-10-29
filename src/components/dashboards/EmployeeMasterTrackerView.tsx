@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { SectionLoader, InlineLoader } from '../common/Loader';
 import {
   Users,
   CheckCircle2,
@@ -251,9 +252,9 @@ export const EmployeeMasterTrackerView: React.FC = () => {
           <button
             onClick={fetchData}
             title="Refresh Data"
-            className="p-2.5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2.5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center min-w-[38px] min-h-[38px]"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-brand-500' : ''}`} />
+            {isLoading ? <InlineLoader size="xs" /> : <RefreshCw className="w-4 h-4" />}
           </button>
         </div>
       </div>
@@ -431,11 +432,12 @@ export const EmployeeMasterTrackerView: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-slate-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
-                      <span>Auditing employee master dossiers...</span>
-                    </div>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    <SectionLoader
+                      minHeight={160}
+                      text="Auditing employee master dossiers..."
+                      subtext="Checking 8-section compliance and verification status"
+                    />
                   </td>
                 </tr>
               ) : filteredRecords.length === 0 ? (

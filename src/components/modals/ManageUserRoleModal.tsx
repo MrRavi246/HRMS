@@ -22,6 +22,7 @@ import { adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { Avatar } from '../common/Avatar';
+import { ModalLoader, ButtonLoader } from '../common/Loader';
 import { getDiffPayload } from '../../utils/partialUpdate';
 import { cn } from '@/lib/utils';
 
@@ -390,10 +391,7 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
             className="h-10 px-5 rounded-[8px] text-xs font-semibold text-white bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
           >
             {isSubmitting ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Applying Permissions...</span>
-              </>
+              <ButtonLoader text="Applying Permissions..." />
             ) : (
               <>
                 <ShieldCheck className="w-4 h-4" />
@@ -406,10 +404,10 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5 text-xs">
         {isLoadingRecord && (
-          <div className="flex items-center gap-2 p-2.5 rounded-[8px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
-            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            <span>Fetching latest permissions from database...</span>
-          </div>
+          <ModalLoader
+            text="Fetching latest permissions from database..."
+            subtext="Loading verified RBAC roles and module access privileges"
+          />
         )}
         {/* User Identity Banner */}
         <div className="p-3.5 bg-[#F4F3ED] dark:bg-[#1A1C22] rounded-[10px] border border-[#E5E3DC] dark:border-[#282A33] flex flex-wrap items-center justify-between gap-3 text-xs">

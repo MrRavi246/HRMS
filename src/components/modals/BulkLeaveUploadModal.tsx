@@ -15,6 +15,7 @@ import {
 import { MasterModal } from '../common/MasterModal';
 import { leaveService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
+import { Loader, ButtonLoader } from '../common/Loader';
 
 interface BulkLeaveUploadModalProps {
   isOpen: boolean;
@@ -176,7 +177,7 @@ export const BulkLeaveUploadModal: React.FC<BulkLeaveUploadModalProps> = ({
             <div className="flex flex-col items-center justify-center gap-2">
               <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300">
                 {isScanning ? (
-                  <RefreshCw className="w-6 h-6 animate-spin text-blue-600" />
+                  <Loader size="sm" />
                 ) : (
                   <Upload className="w-6 h-6" />
                 )}
@@ -366,10 +367,7 @@ export const BulkLeaveUploadModal: React.FC<BulkLeaveUploadModalProps> = ({
               className="px-4 py-2 text-xs font-semibold bg-black dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-zinc-200 disabled:opacity-50 rounded-lg shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
             >
               {isApplying ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Applying Balances...</span>
-                </>
+                <ButtonLoader text="Applying Balances..." />
               ) : (
                 <>
                   <FileCheck className="w-3.5 h-3.5" />

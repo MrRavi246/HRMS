@@ -1254,4 +1254,101 @@ html.dark .text-brandLime-600 {
   --tw-ring-color: var(--accent);
 }
 
+/* ==========================================================================
+   Global HRMS Morphing Animated Loader
+   ========================================================================== */
+.loader {
+  --loader-size: 35px;
+  --loader-border: 3px;
+  height: var(--loader-size);
+  aspect-ratio: 1;
+  border: var(--loader-border) solid #00A8FF;
+  box-sizing: border-box;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  animation:
+    l4 2s infinite ease-in-out,
+    colorChange 2s infinite ease-in-out;
+}
+
+/* Morphing loader sizing variants */
+.loader-xs {
+  --loader-size: 14px;
+  --loader-border: 2px;
+}
+
+.loader-sm {
+  --loader-size: 20px;
+  --loader-border: 2.5px;
+}
+
+.loader-md {
+  --loader-size: 35px;
+  --loader-border: 3px;
+}
+
+.loader-lg {
+  --loader-size: 48px;
+  --loader-border: 3.5px;
+}
+
+.loader-xl {
+  --loader-size: 64px;
+  --loader-border: 4.5px;
+}
+
+/* Dark mode ambient glow */
+html.dark .loader {
+  filter: drop-shadow(0 0 6px rgba(0, 168, 255, 0.35));
+}
+
+@keyframes l4 {
+  0% {
+    aspect-ratio: 1;
+    border-radius: 50px;
+  }
+  25% {
+    aspect-ratio: 2;
+    border-radius: 50px;
+  }
+  50% {
+    aspect-ratio: 2;
+    border-radius: 0;
+  }
+  75% {
+    aspect-ratio: 1;
+    border-radius: 0;
+  }
+  100% {
+    aspect-ratio: 1;
+    border-radius: 50px;
+  }
+}
+
+@keyframes colorChange {
+  0%, 100% {
+    border-color: #00A8FF;
+  }
+  25% {
+    border-color: #7C3AED;
+  }
+  50% {
+    border-color: #F16C1D;
+  }
+  75% {
+    border-color: #10B981;
+  }
+}
+
+/* Accessibility: respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: colorChange 4s infinite linear;
+    aspect-ratio: 1 !important;
+    border-radius: 8px !important;
+  }
+}
+
+
 

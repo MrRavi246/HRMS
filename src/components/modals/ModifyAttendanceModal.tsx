@@ -4,6 +4,7 @@ import { Avatar } from '../common/Avatar';
 import { useHRMS } from '../../context/HRMSContext';
 import { getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
 import { attendanceService } from '../../services/api';
+import { ButtonLoader, InlineLoader } from '../common/Loader';
 import {
   Clock,
   AlertCircle,
@@ -638,10 +639,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
             className="h-9 px-5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-xs"
           >
             {submitting ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white/40 dark:border-slate-900/40 border-t-white dark:border-t-slate-900 rounded-full animate-spin" />
-                <span>Saving...</span>
-              </>
+              <ButtonLoader text="Saving..." size="xs" />
             ) : (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
@@ -863,7 +861,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   {calYear}
                 </span>
                 {loadingCalendar && (
-                  <div className="w-2.5 h-2.5 border-2 border-brand-500 border-t-transparent rounded-full animate-spin ml-0.5" />
+                  <InlineLoader size="xs" />
                 )}
               </div>
 

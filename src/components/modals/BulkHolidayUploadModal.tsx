@@ -21,6 +21,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { holidayService } from '../../services/api';
+import { ButtonLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
 
 export interface BulkHolidayUploadModalProps {
@@ -442,10 +443,7 @@ export const BulkHolidayUploadModal: React.FC<BulkHolidayUploadModalProps> = ({
                   className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2"
                 >
                   {isScanning ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Scanning Multi-Campus Sheets...</span>
-                    </>
+                    <ButtonLoader text="Scanning Multi-Campus Sheets..." />
                   ) : (
                     <>
                       <span>Scan & Preview Calendar Diff</span>
@@ -682,10 +680,7 @@ export const BulkHolidayUploadModal: React.FC<BulkHolidayUploadModalProps> = ({
                     className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-2"
                   >
                     {isApplying ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Applying Holidays to Database...</span>
-                      </>
+                      <ButtonLoader text="Applying Holidays to Database..." />
                     ) : (
                       <>
                         <CheckCircle2 className="w-4 h-4" />

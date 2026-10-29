@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { useISTDate, getISTDateString } from '../../utils/istDate';
 import { MyInterviewsCard } from './MyInterviewsCard';
+import { InlineLoader } from '../common/Loader';
 import {
   Clock,
   CalendarCheck,
@@ -622,9 +623,9 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               onClick={() => fetchDashboardData()}
               disabled={statsLoading}
               title="Sync metrics with backend"
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer tap-spring"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer tap-spring flex items-center justify-center min-w-[34px] min-h-[34px]"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${statsLoading ? 'animate-spin' : ''}`} />
+              {statsLoading ? <InlineLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
             </button>
 
             <button

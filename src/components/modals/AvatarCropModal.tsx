@@ -14,6 +14,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SectionLoader } from '../common/Loader';
 
 interface AvatarCropModalProps {
   isOpen: boolean;
@@ -301,10 +302,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
           {/* Canvas Viewport */}
           <div className="relative w-[280px] h-[280px] rounded-2xl overflow-hidden shadow-inner border border-slate-200 dark:border-zinc-800 bg-slate-900 flex items-center justify-center select-none group">
             {!imageLoaded ? (
-              <div className="flex flex-col items-center gap-2 text-slate-400 text-xs">
-                <div className="w-6 h-6 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
-                <span>Loading photo...</span>
-              </div>
+              <SectionLoader minHeight={200} size="sm" text="Loading photo..." />
             ) : (
               <canvas
                 ref={canvasRef}

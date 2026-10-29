@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { adminService, resolveAvatarUrl } from '../../services/api';
+import { ButtonLoader } from '../common/Loader';
 import {
   Building2,
   ShieldCheck,
@@ -287,11 +288,13 @@ export const SuperAdminSettingsView: React.FC = () => {
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             {saving ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <ButtonLoader text="Saving…" />
             ) : (
-              <Save className="w-4 h-4" />
+              <>
+                <Save className="w-4 h-4" />
+                <span>Save all preferences</span>
+              </>
             )}
-            <span>{saving ? 'Saving…' : 'Save all preferences'}</span>
           </button>
         </div>
       </div>
@@ -921,11 +924,13 @@ export const SuperAdminSettingsView: React.FC = () => {
               style={{ backgroundColor: 'var(--surface-3)', color: 'var(--color-text-primary)', borderColor: 'var(--surface-4)' }}
             >
               {backupInProgress ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <ButtonLoader text="Creating snapshot…" />
               ) : (
-                <Download className="w-3.5 h-3.5" />
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Trigger manual backup now</span>
+                </>
               )}
-              <span>{backupInProgress ? 'Creating snapshot…' : 'Trigger manual backup now'}</span>
             </button>
           </div>
 

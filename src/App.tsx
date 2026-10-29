@@ -57,6 +57,8 @@ const PayslipModal = lazy(() =>
 const CandidateProfileModal = lazy(() =>
   import('./components/modals/CandidateProfileModal').then((m) => ({ default: m.CandidateProfileModal }))
 );
+import { PageLoader } from './components/common/Loader';
+
 const AddEmployeeModal = lazy(() =>
   import('./components/modals/AddEmployeeModal').then((m) => ({ default: m.AddEmployeeModal }))
 );
@@ -103,7 +105,7 @@ const MainContent: React.FC = () => {
   // If user is not authenticated, show modern LoginPage
   if (!isAuthenticated) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageLoader text="Loading secure login..." />}>
         <LoginPage />
         {toastMessage && (
           <div className="fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-full shadow-glass flex items-center gap-3 border border-white/15 glass-dark animate-in slide-in-from-bottom-5 duration-200 text-xs font-bold specular-top">

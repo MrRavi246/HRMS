@@ -41,6 +41,7 @@ import {
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
+import { SectionLoader } from '../common/Loader';
 import { Badge } from '../common/Badge';
 import { Avatar } from '../common/Avatar';
 import { employeeService, BackendEmployee } from '../../services/api';
@@ -654,9 +655,10 @@ export const AdminDashboard: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={fetchEmployees}
+                  isLoading={isLoading}
                   className="text-xs shrink-0 rounded-2xl"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 mr-1 ${isLoading ? 'animate-spin' : ''}`} /> Refresh
+                  <RefreshCw className="w-3.5 h-3.5 mr-1" /> Refresh
                 </Button>
 
                 {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
@@ -744,7 +746,13 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           {/* VIEW MODE 1: MODERN EXECUTIVE CARD GRID */}
-          {viewMode === 'grid' ? (
+          {isLoading ? (
+            <SectionLoader
+              minHeight={280}
+              text="Loading workforce directory..."
+              subtext="Synchronizing employee profiles, departments, and live presence"
+            />
+          ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredEmployees.map((emp) => {
                 const deptTheme = getDeptTheme(emp.department);

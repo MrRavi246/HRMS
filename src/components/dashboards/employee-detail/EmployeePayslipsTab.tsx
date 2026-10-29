@@ -20,6 +20,7 @@ import {
 import { Card } from '../../common/Card';
 import { Badge } from '../../common/Badge';
 import { Button } from '../../common/Button';
+import { SectionLoader } from '../../common/Loader';
 import { payrollService, BackendEmployee } from '../../../services/api';
 import { ExtendedEmployeeDetails } from '../../../utils/employeeExtendedData';
 
@@ -442,11 +443,11 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
               variant="outline"
               size="sm"
               onClick={fetchPayslips}
-              disabled={isLoading}
+              isLoading={isLoading}
               className="h-8.5 px-3 rounded-xl"
               title="Refresh payslips"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className="w-3.5 h-3.5" />
             </Button>
 
             {/* Export CSV */}
@@ -480,10 +481,10 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
         </div>
 
         {isLoading ? (
-          <div className="py-16 text-center text-slate-500">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2 text-indigo-500" />
-            <p className="text-xs">Loading complete salary register history...</p>
-          </div>
+          <SectionLoader
+            text="Loading complete salary register history..."
+            subtext="Pulling verified CTC statements, deductions, and statutory payouts"
+          />
         ) : filteredPayslips.length === 0 ? (
           <div className="py-16 text-center text-slate-500 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
             <FileText className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />

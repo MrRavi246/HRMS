@@ -42,6 +42,7 @@ import {
 import { employeeMasterService, BackendEmployee, employeeService, resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { SectionLoader } from '../common/Loader';
 import { AvatarCropModal } from './AvatarCropModal';
 import { getDiffPayload } from '../../utils/partialUpdate';
 
@@ -1140,10 +1141,11 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
         )}
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center h-64 gap-3">
-            <div className="w-8 h-8 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs text-zinc-500">Loading master dossier specifications...</p>
-          </div>
+          <SectionLoader
+            minHeight={260}
+            text="Loading master dossier specifications..."
+            subtext="Retrieving complete 8-section compliance profile"
+          />
         ) : (
             <>
               {/* SECTION 1: IDENTITY & BASIC */}

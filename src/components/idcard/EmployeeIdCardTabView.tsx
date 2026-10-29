@@ -12,6 +12,7 @@ import {
 import { BackendEmployee } from '../../services/api';
 import { useIdCardQuery } from '../../hooks/useIdCardQuery';
 import { IdCard } from './IdCard';
+import { SectionLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   downloadTwoSidedCardPdf,
@@ -237,11 +238,10 @@ export const EmployeeIdCardTabView: React.FC<EmployeeIdCardTabViewProps> = ({ em
       {/* Main Preview Container */}
       <div className="bg-slate-50 dark:bg-neutral-950 p-6 sm:p-10 rounded-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col items-center justify-center min-h-[580px]">
         {isLoading && (
-          <div className="flex flex-col items-center justify-center py-20 text-neutral-500">
-            <RefreshCw className="w-8 h-8 animate-spin text-[#004882] mb-3" />
-            <p className="text-sm font-semibold">Generating verified ID credential...</p>
-            <p className="text-xs text-neutral-400 mt-1">Fetching employee biometric and statutory data</p>
-          </div>
+          <SectionLoader
+            text="Generating verified ID credential..."
+            subtext="Fetching employee biometric and statutory data"
+          />
         )}
 
         {isError && (

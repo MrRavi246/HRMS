@@ -62,6 +62,7 @@ import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { SectionLoader } from '../common/Loader';
 import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { BackendEmployee, employeeService, assetService, documentService, adminService, resolveAvatarUrl } from '../../services/api';
@@ -2341,10 +2342,11 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
             {/* Document Cards Grid */}
             {isLoadingDocs ? (
-              <div className="p-8 text-center text-xs text-slate-500">
-                <div className="inline-block animate-spin rounded-full h-5 w-5 border-2 border-brand-500 border-t-transparent mb-2" />
-                <p>Loading statutory compliance documents...</p>
-              </div>
+              <SectionLoader
+                minHeight={140}
+                text="Loading statutory compliance documents..."
+                subtext="Checking PAN, Aadhaar, EPFO and bank records"
+              />
             ) : complianceDocs.length === 0 ? (
               <div className="p-10 rounded-2xl border-2 border-dashed border-slate-200 text-center bg-slate-50/50">
                 <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />

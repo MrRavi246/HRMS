@@ -33,6 +33,7 @@ import { Card } from '../common/Card';
 import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { SectionLoader, ModalLoader } from '../common/Loader';
 import { MetricCard } from '../common/MetricCard';
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
 
@@ -599,8 +600,8 @@ export const BranchManagementView: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={fetchBranches}
+              isLoading={loading}
               className="border-slate-700 text-slate-200 hover:bg-slate-800 rounded-xl text-xs font-medium"
-              icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
             >
               Refresh Data
             </Button>
@@ -698,8 +699,11 @@ export const BranchManagementView: React.FC = () => {
       {/* ========================================================================= */}
       {activeTab === 'branches' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {branches.map((branch) => (
+          {loading && branches.length === 0 ? (
+            <SectionLoader text="Loading enterprise branches..." subtext="Retrieving branch locations and week-off policies" />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {branches.map((branch) => (
               <div
                 key={branch.id}
                 className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between group"
@@ -840,6 +844,7 @@ export const BranchManagementView: React.FC = () => {
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
 
@@ -1017,10 +1022,11 @@ export const BranchManagementView: React.FC = () => {
             </table>
 
             {loadingEmployees && (
-              <div className="text-center py-12 text-slate-400 text-xs flex items-center justify-center gap-2">
-                <RefreshCw className="w-4 h-4 animate-spin text-slate-400" />
-                <span>Loading stationed workforce roster...</span>
-              </div>
+              <SectionLoader
+                minHeight={160}
+                text="Loading stationed workforce roster..."
+                subtext="Syncing branch biometric profiles"
+              />
             )}
 
             {filteredBranchEmployees.length === 0 && !loadingEmployees && (
@@ -1451,10 +1457,10 @@ export const BranchManagementView: React.FC = () => {
 
             <form onSubmit={handleUpdateBranch} className="space-y-4 text-xs">
               {isLoadingBranch && (
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Fetching latest branch configuration from database...</span>
-                </div>
+                <ModalLoader
+                  text="Fetching latest branch configuration from database..."
+                  subtext="Syncing campus geofence and weekly-off schedule"
+                />
               )}
               <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-800/50 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-sky-600 dark:text-sky-400 mt-0.5 shrink-0" />
@@ -1598,10 +1604,11 @@ export const BranchManagementView: React.FC = () => {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={isUpdatingBranch}
+                  isLoading={isUpdatingBranch}
+                  loadingText="Saving Changes..."
                   className="rounded-xl text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
                 >
-                  {isUpdatingBranch ? 'Saving Changes...' : 'Save Branch'}
+                  Save Branch
                 </Button>
               </div>
             </form>

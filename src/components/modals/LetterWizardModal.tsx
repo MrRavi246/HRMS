@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useLetterPrefillQuery, useGenerateLetterMutation } from '../../hooks/useHRMSQueries';
 import { letterService } from '../../services/api';
+import { SectionLoader, ButtonLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
 
 export type LetterType = 'offer' | 'appointment' | 'confirmation' | 'termination';
@@ -226,12 +227,10 @@ export const LetterWizardModal: React.FC<LetterWizardModalProps> = ({
 
         {/* Modal Content */}
         {isPrefillLoading ? (
-          <div className="p-12 flex flex-col items-center justify-center space-y-3">
-            <RefreshCw className="w-8 h-8 text-indigo-500 animate-spin" />
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Prefilling candidate and corporate details from master records...
-            </p>
-          </div>
+          <SectionLoader
+            text="Prefilling candidate and corporate details from master records..."
+            subtext="Loading verified compensation, designation, and company header"
+          />
         ) : step === 1 ? (
           /* ================= STEP 1: CUSTOMIZE DETAILS ================= */
           <form onSubmit={handleGenerate} className="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
@@ -771,10 +770,7 @@ export const LetterWizardModal: React.FC<LetterWizardModalProps> = ({
                 }`}
               >
                 {generateLetterMutation.isPending ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    Rendering High-Res PDF...
-                  </>
+                  <ButtonLoader text="Rendering High-Res PDF..." />
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" />

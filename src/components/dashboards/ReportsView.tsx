@@ -58,6 +58,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { SectionLoader, InlineLoader } from '../common/Loader';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { Avatar } from '../common/Avatar';
@@ -626,7 +627,7 @@ export const ReportsView: React.FC = () => {
                     disabled={isLoadingReport}
                     className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 hover:text-indigo-600 transition-colors"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isLoadingReport ? 'animate-spin' : ''}`} />
+                    {isLoadingReport ? <InlineLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
                     <span>Refresh</span>
                   </button>
                 </div>
@@ -962,9 +963,12 @@ export const ReportsView: React.FC = () => {
                 <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                   {isLoadingReport ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-20 text-center text-slate-400">
-                        <RefreshCw className="w-7 h-7 animate-spin mx-auto mb-2.5 text-indigo-600" />
-                        <span className="text-xs font-semibold">Querying database and computing report analytics...</span>
+                      <td colSpan={activeDef.columns.length + 1} className="py-12 text-center text-slate-400">
+                        <SectionLoader
+                          minHeight={180}
+                          text="Querying database and computing report analytics..."
+                          subtext="Processing aggregation rules and calculated fields"
+                        />
                       </td>
                     </tr>
                   ) : reportError ? (
@@ -1335,10 +1339,11 @@ export const ReportsView: React.FC = () => {
 
             {/* Catalog Content: Card View vs Table Register View */}
             {isLoadingCatalog ? (
-              <div className="py-20 text-center text-slate-400">
-                <RefreshCw className="w-7 h-7 animate-spin mx-auto mb-2 text-indigo-600" />
-                <span className="text-xs font-medium">Loading report catalog...</span>
-              </div>
+              <SectionLoader
+                minHeight={200}
+                text="Loading enterprise report catalog..."
+                subtext="Retrieving payroll, attendance, and compliance templates"
+              />
             ) : filteredReports.length === 0 ? (
               <div className="py-20 text-center text-slate-400">
                 <Search className="w-8 h-8 mx-auto mb-2 opacity-40" />

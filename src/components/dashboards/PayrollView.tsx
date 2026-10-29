@@ -859,22 +859,23 @@ export const PayrollView: React.FC = () => {
               size="sm"
               variant="outline"
               onClick={handleGeneratePayroll}
-              disabled={isGenerating}
-              icon={<RotateCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isGenerating ? 'animate-spin' : ''}`} />}
+              isLoading={isGenerating}
+              loadingText="Computing..."
               className="text-xs rounded-xl"
             >
-              {isGenerating ? 'Computing...' : `Run Payroll`}
+              Run Payroll
             </Button>
 
             <Button
               size="sm"
               variant="primary"
               onClick={handleDisburseAll}
-              disabled={isDisbursing}
+              isLoading={isDisbursing}
+              loadingText="Disbursing..."
               icon={<Check className="w-3.5 h-3.5 text-emerald-400" />}
               className="text-xs rounded-xl"
             >
-              {isDisbursing ? 'Disbursing...' : 'Disburse All NEFT'}
+              Disburse All NEFT
             </Button>
           </div>
         )}
@@ -1921,7 +1922,8 @@ export const PayrollView: React.FC = () => {
                     size="sm"
                     variant="outline"
                     onClick={handleDownloadCtcTemplate}
-                    disabled={isDownloadingCtcTemplate}
+                    isLoading={isDownloadingCtcTemplate}
+                    loadingText="Downloading..."
                     icon={<Download className="w-3.5 h-3.5" />}
                     className="text-xs rounded-xl"
                   >
@@ -2210,11 +2212,12 @@ export const PayrollView: React.FC = () => {
                     variant="outline"
                     size="sm"
                     onClick={handleDownloadBonusTemplate}
-                    disabled={isDownloadingBonusTemplate}
+                    isLoading={isDownloadingBonusTemplate}
+                    loadingText="Downloading..."
                     className="text-xs rounded-xl border-slate-200 dark:border-slate-800"
                     icon={<Download className="w-3.5 h-3.5" />}
                   >
-                    {isDownloadingBonusTemplate ? 'Downloading...' : 'Download Template (.xlsx)'}
+                    Download Template (.xlsx)
                   </Button>
                   <Button
                     variant="primary"

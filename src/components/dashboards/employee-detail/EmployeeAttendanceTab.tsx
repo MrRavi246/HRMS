@@ -19,6 +19,7 @@ import {
 import { Card } from '../../common/Card';
 import { Badge } from '../../common/Badge';
 import { Button } from '../../common/Button';
+import { SectionLoader } from '../../common/Loader';
 import { attendanceService, BackendEmployee } from '../../../services/api';
 import { getISTDateString } from '../../../utils/istDate';
 import { ExtendedEmployeeDetails } from '../../../utils/employeeExtendedData';
@@ -454,11 +455,11 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
               variant="outline"
               size="sm"
               onClick={fetchAttendance}
-              disabled={isLoading}
+              isLoading={isLoading}
               className="h-8.5 px-3 rounded-xl"
               title="Refresh logs"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className="w-3.5 h-3.5" />
             </Button>
 
             {/* Export CSV */}
@@ -492,10 +493,10 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
         </div>
 
         {isLoading ? (
-          <div className="py-16 text-center text-slate-500">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2 text-indigo-500" />
-            <p className="text-xs">Loading complete attendance history...</p>
-          </div>
+          <SectionLoader
+            text="Loading complete attendance history..."
+            subtext="Retrieving punch timestamps, overtime, and shift adherence"
+          />
         ) : filteredRecords.length === 0 ? (
           <div className="py-16 text-center text-slate-500 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
             <CalendarCheck className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />

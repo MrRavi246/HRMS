@@ -28,6 +28,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { bonusUploadService } from '../../services/api';
+import { ButtonLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
 
 export interface BulkBonusUploadModalProps {
@@ -477,10 +478,7 @@ export const BulkBonusUploadModal: React.FC<BulkBonusUploadModalProps> = ({
                   className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-amber-600/20 transition-all flex items-center gap-2"
                 >
                   {isScanning ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Scanning & Reconciling...</span>
-                    </>
+                    <ButtonLoader text="Scanning & Reconciling..." />
                   ) : (
                     <>
                       <span>Scan & Preview Changes</span>
@@ -968,10 +966,7 @@ export const BulkBonusUploadModal: React.FC<BulkBonusUploadModalProps> = ({
                     }`}
                   >
                     {isApplying ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Applying {mode === 'replace' ? 'Replace' : 'Add'} Updates...</span>
-                      </>
+                      <ButtonLoader text={`Applying ${mode === 'replace' ? 'Replace' : 'Add'} Updates...`} />
                     ) : (
                       <>
                         <CheckCircle2 className="w-4 h-4" />

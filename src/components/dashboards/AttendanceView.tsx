@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useHRMS } from "../../context/HRMSContext";
 import { attendanceService, exportService } from "../../services/api";
 import { getActiveEmployeeCount, isEmployeeActive } from "../../utils/employeeScoping";
+import { SectionLoader, InlineLoader } from "../common/Loader";
 import {
   Clock,
   MapPin,
@@ -1045,9 +1046,11 @@ export const AttendanceView: React.FC = () => {
             aria-label="Refresh attendance records"
             className="h-8.5 w-8.5 p-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center shrink-0 border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <RefreshCw
-              className={`w-3.5 h-3.5 shrink-0 ${loading ? "animate-spin text-blue-500" : ""}`}
-            />
+            {loading ? (
+              <InlineLoader size="xs" />
+            ) : (
+              <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+            )}
           </button>
         </div>
       </div>
@@ -2453,14 +2456,10 @@ export const AttendanceView: React.FC = () => {
 
           {/* Biometric Punch Logs Grid / Table */}
           {biometricLoading ? (
-            <div className="flex items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                  Querying biometric sync records…
-                </p>
-              </div>
-            </div>
+            <SectionLoader
+              text="Querying biometric sync records..."
+              subtext="Pulling cloud logs and time-clock events"
+            />
           ) : biometricLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] gap-2">
               <Fingerprint className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-1" />
@@ -2650,14 +2649,10 @@ export const AttendanceView: React.FC = () => {
 
           {/* Punch Log Cards Grid */}
           {mobilePunchLoading ? (
-            <div className="flex items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-slate-900 dark:border-white border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                  Loading mobile punch logs…
-                </p>
-              </div>
-            </div>
+            <SectionLoader
+              text="Loading mobile punch logs..."
+              subtext="Retrieving GPS geofence and mobile app punch records"
+            />
           ) : mobilePunchLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] gap-2">
               <Smartphone className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-1" />
@@ -2863,8 +2858,7 @@ export const AttendanceView: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={fetchMissedPunchOuts}
-                disabled={missedPunchOutsLoading}
-                icon={<RefreshCw className={`w-3.5 h-3.5 ${missedPunchOutsLoading ? "animate-spin" : ""}`} />}
+                isLoading={missedPunchOutsLoading}
               >
                 Refresh
               </Button>

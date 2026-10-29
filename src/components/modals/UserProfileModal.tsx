@@ -27,6 +27,7 @@ import {
 import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
+import { ModalLoader, ButtonLoader } from '../common/Loader';
 import { cn } from '@/lib/utils';
 import { authService, resolveAvatarUrl, getEffectiveAvatar } from '../../services/api';
 import { getDiffPayload } from '../../utils/partialUpdate';
@@ -372,8 +373,14 @@ export const UserProfileModal: React.FC = () => {
                 disabled={isSaving}
                 className="h-10 px-5 rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
-                <Save className="w-3.5 h-3.5" />
-                <span>{isSaving ? 'Saving Changes...' : 'Save Basic Info'}</span>
+                {isSaving ? (
+                  <ButtonLoader text="Saving Changes..." />
+                ) : (
+                  <>
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save Basic Info</span>
+                  </>
+                )}
               </button>
             )}
             {activeSection === 'security' && !passwordSuccess && (
@@ -383,8 +390,14 @@ export const UserProfileModal: React.FC = () => {
                 disabled={isChangingPassword}
                 className="h-10 px-5 rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
-                <Key className="w-3.5 h-3.5" />
-                <span>{isChangingPassword ? 'Updating Password...' : 'Update Password'}</span>
+                {isChangingPassword ? (
+                  <ButtonLoader text="Updating Password..." />
+                ) : (
+                  <>
+                    <Key className="w-3.5 h-3.5" />
+                    <span>Update Password</span>
+                  </>
+                )}
               </button>
             )}
           </>
@@ -527,6 +540,12 @@ export const UserProfileModal: React.FC = () => {
           {/* Form Content */}
           {activeSection === 'basic' ? (
             <form onSubmit={handleSubmit} className="space-y-3.5">
+              {isLoadingProfile && (
+                <ModalLoader
+                  text="Fetching latest profile information from database..."
+                  subtext="Synchronizing verified account records"
+                />
+              )}
               {/* Full Name */}
               <div>
                 <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">

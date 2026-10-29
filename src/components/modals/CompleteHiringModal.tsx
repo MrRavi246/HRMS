@@ -20,6 +20,7 @@ import {
 import { useCompleteHiringMutation, useDepartmentsQuery } from '../../hooks/useHRMSQueries';
 import { useHRMS } from '../../context/HRMSContext';
 import { getISTDateString } from '../../utils/istDate';
+import { ButtonLoader } from '../common/Loader';
 
 interface CompleteHiringModalProps {
   isOpen: boolean;
@@ -506,10 +507,7 @@ export const CompleteHiringModal: React.FC<CompleteHiringModalProps> = ({
                 className="px-5 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25 flex items-center gap-2 transition-all cursor-pointer"
               >
                 {completeHiringMutation.isPending ? (
-                  <>
-                    <Sparkles className="w-4 h-4 animate-spin" />
-                    Enrolling Employee in Directory...
-                  </>
+                  <ButtonLoader text="Enrolling Employee in Directory..." />
                 ) : (
                   <>
                     <UserCheck className="w-4 h-4" />

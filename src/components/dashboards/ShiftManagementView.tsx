@@ -27,6 +27,7 @@ import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { ModalLoader } from '../common/Loader';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 // Helper to compute hours difference for user display preview
@@ -646,10 +647,10 @@ export const ShiftManagementView: React.FC = () => {
             {/* Modal Form */}
             <form onSubmit={handleSubmitShift} className="p-5 space-y-4">
               {isLoadingRecord && (
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Fetching latest shift configuration from database...</span>
-                </div>
+                <ModalLoader
+                  text="Fetching latest shift configuration from database..."
+                  subtext="Retrieving in/out punches and grace period thresholds"
+                />
               )}
               <div className="grid grid-cols-2 gap-3">
                 {/* Shift Code */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Upload, FileText, CheckCircle2, AlertCircle, Download, RefreshCw } from 'lucide-react';
 import { MasterModal } from '../common/MasterModal';
+import { ButtonLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
 import { employeeService } from '../../services/api';
 import { cn } from '@/lib/utils';
@@ -195,10 +196,7 @@ export const BulkSalaryUploadModal: React.FC<BulkSalaryUploadModalProps> = ({
             className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-40 text-white transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             {isProcessing ? (
-              <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Processing...</span>
-              </>
+              <ButtonLoader text="Processing..." />
             ) : (
               <span>Apply {validCount} Revisions</span>
             )}

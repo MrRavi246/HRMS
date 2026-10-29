@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { ModalLoader } from '../common/Loader';
 import { TaskPriority } from '../../types/hrms';
 import { taskService } from '../../services/api';
 import { getDiffPayload } from '../../utils/partialUpdate';
@@ -413,10 +414,10 @@ export const CreateTaskModal: React.FC = () => {
     >
       <form onSubmit={handleSubmit} className="space-y-4.5 text-xs">
         {isLoadingRecord && (
-          <div className="flex items-center gap-2 p-2.5 rounded-[8px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-700 dark:text-amber-300 text-xs animate-pulse">
-            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            <span>Fetching latest task details from database...</span>
-          </div>
+          <ModalLoader
+            text="Fetching latest task details from database..."
+            subtext="Loading verified deliverable status, priority, and assignees"
+          />
         )}
         {/* Title */}
         <div>
