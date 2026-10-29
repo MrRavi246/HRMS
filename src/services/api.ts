@@ -866,6 +866,49 @@ export const bulkCtcService = {
   },
 };
 
+export const bulkAttendanceService = {
+  async scan(file: File, policy: 'protect_manual' | 'review_manual' = 'protect_manual'): Promise<ApiResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('policy', policy);
+
+    const response = await api.post<ApiResponse<any>>('/attendance/bulk-upload/scan', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  async apply(
+    token: string,
+    decisions: Record<string, 'keep_manual' | 'apply_uploaded'> = {},
+    remarks?: string
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/attendance/bulk-upload/apply', {
+      token,
+      decisions,
+      remarks,
+    });
+    return response.data;
+  },
+
+  async downloadTemplate(): Promise<Blob> {
+    const response = await api.get('/attendance/bulk-upload/template', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  async downloadReport(token: string, format: 'xlsx' | 'csv' = 'xlsx'): Promise<Blob> {
+    const response = await api.get(`/attendance/bulk-upload/report/${token}`, {
+      params: { format },
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+};
+
 export const bonusUploadService = {
   async scan(file: File, year: number = 2026): Promise<ApiResponse<any>> {
     const formData = new FormData();

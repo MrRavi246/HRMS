@@ -222,6 +222,11 @@ export declare class AttendanceService {
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
         approvedById: string | null;
+        isManualOverride: boolean;
+        manualModifiedAt: Date | null;
+        manualModifiedById: string | null;
+        manualRemarks: string | null;
+        source: string;
     }>;
     /**
      * Request attendance regularization for missed punches
@@ -252,6 +257,11 @@ export declare class AttendanceService {
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
         approvedById: string | null;
+        isManualOverride: boolean;
+        manualModifiedAt: Date | null;
+        manualModifiedById: string | null;
+        manualRemarks: string | null;
+        source: string;
     }>;
     /**
      * Approve or reject an attendance regularization request (Manager / HR only).
@@ -280,6 +290,11 @@ export declare class AttendanceService {
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
         approvedById: string | null;
+        isManualOverride: boolean;
+        manualModifiedAt: Date | null;
+        manualModifiedById: string | null;
+        manualRemarks: string | null;
+        source: string;
     }>;
     /**
      * Modify attendance record by HR or Admin with mandatory remarks and audit trail
@@ -364,6 +379,11 @@ export declare class AttendanceService {
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
         approvedById: string | null;
+        isManualOverride: boolean;
+        manualModifiedAt: Date | null;
+        manualModifiedById: string | null;
+        manualRemarks: string | null;
+        source: string;
     }>;
     /**
      * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)

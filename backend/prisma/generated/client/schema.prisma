@@ -43,6 +43,7 @@ model Company {
   salaryStructures       SalaryStructure[]
   salaryRevisions        SalaryRevision[]
   bulkCtcUploads         BulkCtcUpload[]
+  bulkAttendanceUploads  BulkAttendanceUpload[]
   ctcChangeHistory       CtcChangeHistory[]
   branches               Branch[]
   workingSites           WorkingSite[]
@@ -247,6 +248,12 @@ model Attendance {
   missedPunchOut       Boolean   @default(false)
   missedPunchOutAt     DateTime? // UTC timestamp when the flag was set
   approvedById         String?   @db.VarChar(100) // HR who resolved the missed punch-out
+  // Manual Attendance Protection & Origin Tracking
+  isManualOverride     Boolean   @default(false)
+  manualModifiedAt     DateTime?
+  manualModifiedById   String?   @db.VarChar(100)
+  manualRemarks        String?   @db.Text
+  source               String    @default("system") @db.VarChar(50) // system, manual, bulk_import, biometric, mobile, kiosk
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
@@ -563,6 +570,35 @@ model BulkCtcUpload {
   @@map("bulk_ctc_uploads")
 }
 
+model BulkAttendanceUpload {
+  id              String    @id @default(uuid())
+  companyId       String
+  token           String    @unique @db.VarChar(100)
+  uploadedById    String?   @db.VarChar(100)
+  fileName        String    @db.VarChar(255)
+  status          String    @default("scanned") @db.VarChar(30) // scanned, applied, expired, failed
+  rowsInFile      Int       @default(0)
+  validCount      Int       @default(0)
+  newCount        Int       @default(0)
+  updateCount     Int       @default(0)
+  unchangedCount  Int       @default(0)
+  conflictCount   Int       @default(0)
+  missingEmpCount Int       @default(0)
+  errorCount      Int       @default(0)
+  payloadJson     String?   @db.LongText
+  expiresAt       DateTime
+  appliedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([token])
+  @@index([status])
+  @@map("bulk_attendance_uploads")
+}
+
 model CtcChangeHistory {
   id            String    @id @default(uuid())
   companyId     String
@@ -683,7 +719,7 @@ model Candidate {
   parseConfidence      Float?
   parseNotes           String?  @db.Text
   needsReview          Boolean  @default(false)
-  source               String   @default("manual") @db.VarChar(30)
+  source               String   @default("manual") @db.VarChar(50)
   createdById          String?
   employeeId           String?
   matchScore           Int      @default(85)

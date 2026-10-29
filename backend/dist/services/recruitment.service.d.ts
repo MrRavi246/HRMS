@@ -153,9 +153,9 @@ export declare class RecruitmentService {
         avatar: string | null;
         role: string;
         employeeId: string | null;
+        source: string;
         createdById: string | null;
         totalExperienceYears: number | null;
-        source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -192,9 +192,9 @@ export declare class RecruitmentService {
         avatar: string | null;
         role: string;
         employeeId: string | null;
+        source: string;
         createdById: string | null;
         totalExperienceYears: number | null;
-        source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -231,9 +231,9 @@ export declare class RecruitmentService {
         avatar: string | null;
         role: string;
         employeeId: string | null;
+        source: string;
         createdById: string | null;
         totalExperienceYears: number | null;
-        source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -270,9 +270,9 @@ export declare class RecruitmentService {
         avatar: string | null;
         role: string;
         employeeId: string | null;
+        source: string;
         createdById: string | null;
         totalExperienceYears: number | null;
-        source: string;
         education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
@@ -396,9 +396,9 @@ export declare class RecruitmentService {
             avatar: string | null;
             role: string;
             employeeId: string | null;
+            source: string;
             createdById: string | null;
             totalExperienceYears: number | null;
-            source: string;
             education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             experience: string;
             skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;

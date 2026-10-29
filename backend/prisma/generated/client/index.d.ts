@@ -94,6 +94,11 @@ export type SalaryRevision = $Result.DefaultSelection<Prisma.$SalaryRevisionPayl
  */
 export type BulkCtcUpload = $Result.DefaultSelection<Prisma.$BulkCtcUploadPayload>
 /**
+ * Model BulkAttendanceUpload
+ * 
+ */
+export type BulkAttendanceUpload = $Result.DefaultSelection<Prisma.$BulkAttendanceUploadPayload>
+/**
  * Model CtcChangeHistory
  * 
  */
@@ -602,6 +607,16 @@ export class PrismaClient<
     * ```
     */
   get bulkCtcUpload(): Prisma.BulkCtcUploadDelegate<ExtArgs>;
+
+  /**
+   * `prisma.bulkAttendanceUpload`: Exposes CRUD operations for the **BulkAttendanceUpload** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BulkAttendanceUploads
+    * const bulkAttendanceUploads = await prisma.bulkAttendanceUpload.findMany()
+    * ```
+    */
+  get bulkAttendanceUpload(): Prisma.BulkAttendanceUploadDelegate<ExtArgs>;
 
   /**
    * `prisma.ctcChangeHistory`: Exposes CRUD operations for the **CtcChangeHistory** model.
@@ -1509,6 +1524,7 @@ export namespace Prisma {
     SalaryStructure: 'SalaryStructure',
     SalaryRevision: 'SalaryRevision',
     BulkCtcUpload: 'BulkCtcUpload',
+    BulkAttendanceUpload: 'BulkAttendanceUpload',
     CtcChangeHistory: 'CtcChangeHistory',
     Loan: 'Loan',
     LoanRepayment: 'LoanRepayment',
@@ -1569,7 +1585,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "bulkCtcUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2626,6 +2642,72 @@ export namespace Prisma {
           count: {
             args: Prisma.BulkCtcUploadCountArgs<ExtArgs>
             result: $Utils.Optional<BulkCtcUploadCountAggregateOutputType> | number
+          }
+        }
+      }
+      BulkAttendanceUpload: {
+        payload: Prisma.$BulkAttendanceUploadPayload<ExtArgs>
+        fields: Prisma.BulkAttendanceUploadFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BulkAttendanceUploadFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BulkAttendanceUploadFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>
+          }
+          findFirst: {
+            args: Prisma.BulkAttendanceUploadFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BulkAttendanceUploadFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>
+          }
+          findMany: {
+            args: Prisma.BulkAttendanceUploadFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>[]
+          }
+          create: {
+            args: Prisma.BulkAttendanceUploadCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>
+          }
+          createMany: {
+            args: Prisma.BulkAttendanceUploadCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.BulkAttendanceUploadDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>
+          }
+          update: {
+            args: Prisma.BulkAttendanceUploadUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>
+          }
+          deleteMany: {
+            args: Prisma.BulkAttendanceUploadDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BulkAttendanceUploadUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.BulkAttendanceUploadUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkAttendanceUploadPayload>
+          }
+          aggregate: {
+            args: Prisma.BulkAttendanceUploadAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBulkAttendanceUpload>
+          }
+          groupBy: {
+            args: Prisma.BulkAttendanceUploadGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BulkAttendanceUploadGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BulkAttendanceUploadCountArgs<ExtArgs>
+            result: $Utils.Optional<BulkAttendanceUploadCountAggregateOutputType> | number
           }
         }
       }
@@ -5783,6 +5865,7 @@ export namespace Prisma {
     salaryStructures: number
     salaryRevisions: number
     bulkCtcUploads: number
+    bulkAttendanceUploads: number
     ctcChangeHistory: number
     branches: number
     workingSites: number
@@ -5837,6 +5920,7 @@ export namespace Prisma {
     salaryStructures?: boolean | CompanyCountOutputTypeCountSalaryStructuresArgs
     salaryRevisions?: boolean | CompanyCountOutputTypeCountSalaryRevisionsArgs
     bulkCtcUploads?: boolean | CompanyCountOutputTypeCountBulkCtcUploadsArgs
+    bulkAttendanceUploads?: boolean | CompanyCountOutputTypeCountBulkAttendanceUploadsArgs
     ctcChangeHistory?: boolean | CompanyCountOutputTypeCountCtcChangeHistoryArgs
     branches?: boolean | CompanyCountOutputTypeCountBranchesArgs
     workingSites?: boolean | CompanyCountOutputTypeCountWorkingSitesArgs
@@ -6037,6 +6121,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountBulkCtcUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: BulkCtcUploadWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountBulkAttendanceUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BulkAttendanceUploadWhereInput
   }
 
   /**
@@ -7461,6 +7552,7 @@ export namespace Prisma {
     salaryStructures?: boolean | Company$salaryStructuresArgs<ExtArgs>
     salaryRevisions?: boolean | Company$salaryRevisionsArgs<ExtArgs>
     bulkCtcUploads?: boolean | Company$bulkCtcUploadsArgs<ExtArgs>
+    bulkAttendanceUploads?: boolean | Company$bulkAttendanceUploadsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Company$ctcChangeHistoryArgs<ExtArgs>
     branches?: boolean | Company$branchesArgs<ExtArgs>
     workingSites?: boolean | Company$workingSitesArgs<ExtArgs>
@@ -7529,6 +7621,7 @@ export namespace Prisma {
     salaryStructures?: boolean | Company$salaryStructuresArgs<ExtArgs>
     salaryRevisions?: boolean | Company$salaryRevisionsArgs<ExtArgs>
     bulkCtcUploads?: boolean | Company$bulkCtcUploadsArgs<ExtArgs>
+    bulkAttendanceUploads?: boolean | Company$bulkAttendanceUploadsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Company$ctcChangeHistoryArgs<ExtArgs>
     branches?: boolean | Company$branchesArgs<ExtArgs>
     workingSites?: boolean | Company$workingSitesArgs<ExtArgs>
@@ -7586,6 +7679,7 @@ export namespace Prisma {
       salaryStructures: Prisma.$SalaryStructurePayload<ExtArgs>[]
       salaryRevisions: Prisma.$SalaryRevisionPayload<ExtArgs>[]
       bulkCtcUploads: Prisma.$BulkCtcUploadPayload<ExtArgs>[]
+      bulkAttendanceUploads: Prisma.$BulkAttendanceUploadPayload<ExtArgs>[]
       ctcChangeHistory: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
       branches: Prisma.$BranchPayload<ExtArgs>[]
       workingSites: Prisma.$WorkingSitePayload<ExtArgs>[]
@@ -7988,6 +8082,7 @@ export namespace Prisma {
     salaryStructures<T extends Company$salaryStructuresArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryStructuresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructurePayload<ExtArgs>, T, "findMany"> | Null>
     salaryRevisions<T extends Company$salaryRevisionsArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findMany"> | Null>
     bulkCtcUploads<T extends Company$bulkCtcUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkCtcUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findMany"> | Null>
+    bulkAttendanceUploads<T extends Company$bulkAttendanceUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkAttendanceUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findMany"> | Null>
     ctcChangeHistory<T extends Company$ctcChangeHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Company$ctcChangeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
     branches<T extends Company$branchesArgs<ExtArgs> = {}>(args?: Subset<T, Company$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany"> | Null>
     workingSites<T extends Company$workingSitesArgs<ExtArgs> = {}>(args?: Subset<T, Company$workingSitesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkingSitePayload<ExtArgs>, T, "findMany"> | Null>
@@ -8810,6 +8905,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: BulkCtcUploadScalarFieldEnum | BulkCtcUploadScalarFieldEnum[]
+  }
+
+  /**
+   * Company.bulkAttendanceUploads
+   */
+  export type Company$bulkAttendanceUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    where?: BulkAttendanceUploadWhereInput
+    orderBy?: BulkAttendanceUploadOrderByWithRelationInput | BulkAttendanceUploadOrderByWithRelationInput[]
+    cursor?: BulkAttendanceUploadWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BulkAttendanceUploadScalarFieldEnum | BulkAttendanceUploadScalarFieldEnum[]
   }
 
   /**
@@ -14633,6 +14748,11 @@ export namespace Prisma {
     missedPunchOut: boolean | null
     missedPunchOutAt: Date | null
     approvedById: string | null
+    isManualOverride: boolean | null
+    manualModifiedAt: Date | null
+    manualModifiedById: string | null
+    manualRemarks: string | null
+    source: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -14656,6 +14776,11 @@ export namespace Prisma {
     missedPunchOut: boolean | null
     missedPunchOutAt: Date | null
     approvedById: string | null
+    isManualOverride: boolean | null
+    manualModifiedAt: Date | null
+    manualModifiedById: string | null
+    manualRemarks: string | null
+    source: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -14679,6 +14804,11 @@ export namespace Prisma {
     missedPunchOut: number
     missedPunchOutAt: number
     approvedById: number
+    isManualOverride: number
+    manualModifiedAt: number
+    manualModifiedById: number
+    manualRemarks: number
+    source: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -14712,6 +14842,11 @@ export namespace Prisma {
     missedPunchOut?: true
     missedPunchOutAt?: true
     approvedById?: true
+    isManualOverride?: true
+    manualModifiedAt?: true
+    manualModifiedById?: true
+    manualRemarks?: true
+    source?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -14735,6 +14870,11 @@ export namespace Prisma {
     missedPunchOut?: true
     missedPunchOutAt?: true
     approvedById?: true
+    isManualOverride?: true
+    manualModifiedAt?: true
+    manualModifiedById?: true
+    manualRemarks?: true
+    source?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -14758,6 +14898,11 @@ export namespace Prisma {
     missedPunchOut?: true
     missedPunchOutAt?: true
     approvedById?: true
+    isManualOverride?: true
+    manualModifiedAt?: true
+    manualModifiedById?: true
+    manualRemarks?: true
+    source?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -14868,6 +15013,11 @@ export namespace Prisma {
     missedPunchOut: boolean
     missedPunchOutAt: Date | null
     approvedById: string | null
+    isManualOverride: boolean
+    manualModifiedAt: Date | null
+    manualModifiedById: string | null
+    manualRemarks: string | null
+    source: string
     createdAt: Date
     updatedAt: Date
     _count: AttendanceCountAggregateOutputType | null
@@ -14910,6 +15060,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: boolean
     approvedById?: boolean
+    isManualOverride?: boolean
+    manualModifiedAt?: boolean
+    manualModifiedById?: boolean
+    manualRemarks?: boolean
+    source?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -14936,6 +15091,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: boolean
     approvedById?: boolean
+    isManualOverride?: boolean
+    manualModifiedAt?: boolean
+    manualModifiedById?: boolean
+    manualRemarks?: boolean
+    source?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -14970,6 +15130,11 @@ export namespace Prisma {
       missedPunchOut: boolean
       missedPunchOutAt: Date | null
       approvedById: string | null
+      isManualOverride: boolean
+      manualModifiedAt: Date | null
+      manualModifiedById: string | null
+      manualRemarks: string | null
+      source: string
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["attendance"]>
@@ -15361,6 +15526,11 @@ export namespace Prisma {
     readonly missedPunchOut: FieldRef<"Attendance", 'Boolean'>
     readonly missedPunchOutAt: FieldRef<"Attendance", 'DateTime'>
     readonly approvedById: FieldRef<"Attendance", 'String'>
+    readonly isManualOverride: FieldRef<"Attendance", 'Boolean'>
+    readonly manualModifiedAt: FieldRef<"Attendance", 'DateTime'>
+    readonly manualModifiedById: FieldRef<"Attendance", 'String'>
+    readonly manualRemarks: FieldRef<"Attendance", 'String'>
+    readonly source: FieldRef<"Attendance", 'String'>
     readonly createdAt: FieldRef<"Attendance", 'DateTime'>
     readonly updatedAt: FieldRef<"Attendance", 'DateTime'>
   }
@@ -26746,6 +26916,1101 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: BulkCtcUploadInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model BulkAttendanceUpload
+   */
+
+  export type AggregateBulkAttendanceUpload = {
+    _count: BulkAttendanceUploadCountAggregateOutputType | null
+    _avg: BulkAttendanceUploadAvgAggregateOutputType | null
+    _sum: BulkAttendanceUploadSumAggregateOutputType | null
+    _min: BulkAttendanceUploadMinAggregateOutputType | null
+    _max: BulkAttendanceUploadMaxAggregateOutputType | null
+  }
+
+  export type BulkAttendanceUploadAvgAggregateOutputType = {
+    rowsInFile: number | null
+    validCount: number | null
+    newCount: number | null
+    updateCount: number | null
+    unchangedCount: number | null
+    conflictCount: number | null
+    missingEmpCount: number | null
+    errorCount: number | null
+  }
+
+  export type BulkAttendanceUploadSumAggregateOutputType = {
+    rowsInFile: number | null
+    validCount: number | null
+    newCount: number | null
+    updateCount: number | null
+    unchangedCount: number | null
+    conflictCount: number | null
+    missingEmpCount: number | null
+    errorCount: number | null
+  }
+
+  export type BulkAttendanceUploadMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    token: string | null
+    uploadedById: string | null
+    fileName: string | null
+    status: string | null
+    rowsInFile: number | null
+    validCount: number | null
+    newCount: number | null
+    updateCount: number | null
+    unchangedCount: number | null
+    conflictCount: number | null
+    missingEmpCount: number | null
+    errorCount: number | null
+    payloadJson: string | null
+    expiresAt: Date | null
+    appliedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BulkAttendanceUploadMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    token: string | null
+    uploadedById: string | null
+    fileName: string | null
+    status: string | null
+    rowsInFile: number | null
+    validCount: number | null
+    newCount: number | null
+    updateCount: number | null
+    unchangedCount: number | null
+    conflictCount: number | null
+    missingEmpCount: number | null
+    errorCount: number | null
+    payloadJson: string | null
+    expiresAt: Date | null
+    appliedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BulkAttendanceUploadCountAggregateOutputType = {
+    id: number
+    companyId: number
+    token: number
+    uploadedById: number
+    fileName: number
+    status: number
+    rowsInFile: number
+    validCount: number
+    newCount: number
+    updateCount: number
+    unchangedCount: number
+    conflictCount: number
+    missingEmpCount: number
+    errorCount: number
+    payloadJson: number
+    expiresAt: number
+    appliedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type BulkAttendanceUploadAvgAggregateInputType = {
+    rowsInFile?: true
+    validCount?: true
+    newCount?: true
+    updateCount?: true
+    unchangedCount?: true
+    conflictCount?: true
+    missingEmpCount?: true
+    errorCount?: true
+  }
+
+  export type BulkAttendanceUploadSumAggregateInputType = {
+    rowsInFile?: true
+    validCount?: true
+    newCount?: true
+    updateCount?: true
+    unchangedCount?: true
+    conflictCount?: true
+    missingEmpCount?: true
+    errorCount?: true
+  }
+
+  export type BulkAttendanceUploadMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    uploadedById?: true
+    fileName?: true
+    status?: true
+    rowsInFile?: true
+    validCount?: true
+    newCount?: true
+    updateCount?: true
+    unchangedCount?: true
+    conflictCount?: true
+    missingEmpCount?: true
+    errorCount?: true
+    payloadJson?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BulkAttendanceUploadMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    uploadedById?: true
+    fileName?: true
+    status?: true
+    rowsInFile?: true
+    validCount?: true
+    newCount?: true
+    updateCount?: true
+    unchangedCount?: true
+    conflictCount?: true
+    missingEmpCount?: true
+    errorCount?: true
+    payloadJson?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BulkAttendanceUploadCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    uploadedById?: true
+    fileName?: true
+    status?: true
+    rowsInFile?: true
+    validCount?: true
+    newCount?: true
+    updateCount?: true
+    unchangedCount?: true
+    conflictCount?: true
+    missingEmpCount?: true
+    errorCount?: true
+    payloadJson?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type BulkAttendanceUploadAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BulkAttendanceUpload to aggregate.
+     */
+    where?: BulkAttendanceUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkAttendanceUploads to fetch.
+     */
+    orderBy?: BulkAttendanceUploadOrderByWithRelationInput | BulkAttendanceUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BulkAttendanceUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkAttendanceUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkAttendanceUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BulkAttendanceUploads
+    **/
+    _count?: true | BulkAttendanceUploadCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BulkAttendanceUploadAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BulkAttendanceUploadSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BulkAttendanceUploadMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BulkAttendanceUploadMaxAggregateInputType
+  }
+
+  export type GetBulkAttendanceUploadAggregateType<T extends BulkAttendanceUploadAggregateArgs> = {
+        [P in keyof T & keyof AggregateBulkAttendanceUpload]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBulkAttendanceUpload[P]>
+      : GetScalarType<T[P], AggregateBulkAttendanceUpload[P]>
+  }
+
+
+
+
+  export type BulkAttendanceUploadGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BulkAttendanceUploadWhereInput
+    orderBy?: BulkAttendanceUploadOrderByWithAggregationInput | BulkAttendanceUploadOrderByWithAggregationInput[]
+    by: BulkAttendanceUploadScalarFieldEnum[] | BulkAttendanceUploadScalarFieldEnum
+    having?: BulkAttendanceUploadScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BulkAttendanceUploadCountAggregateInputType | true
+    _avg?: BulkAttendanceUploadAvgAggregateInputType
+    _sum?: BulkAttendanceUploadSumAggregateInputType
+    _min?: BulkAttendanceUploadMinAggregateInputType
+    _max?: BulkAttendanceUploadMaxAggregateInputType
+  }
+
+  export type BulkAttendanceUploadGroupByOutputType = {
+    id: string
+    companyId: string
+    token: string
+    uploadedById: string | null
+    fileName: string
+    status: string
+    rowsInFile: number
+    validCount: number
+    newCount: number
+    updateCount: number
+    unchangedCount: number
+    conflictCount: number
+    missingEmpCount: number
+    errorCount: number
+    payloadJson: string | null
+    expiresAt: Date
+    appliedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: BulkAttendanceUploadCountAggregateOutputType | null
+    _avg: BulkAttendanceUploadAvgAggregateOutputType | null
+    _sum: BulkAttendanceUploadSumAggregateOutputType | null
+    _min: BulkAttendanceUploadMinAggregateOutputType | null
+    _max: BulkAttendanceUploadMaxAggregateOutputType | null
+  }
+
+  type GetBulkAttendanceUploadGroupByPayload<T extends BulkAttendanceUploadGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BulkAttendanceUploadGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BulkAttendanceUploadGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BulkAttendanceUploadGroupByOutputType[P]>
+            : GetScalarType<T[P], BulkAttendanceUploadGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BulkAttendanceUploadSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    token?: boolean
+    uploadedById?: boolean
+    fileName?: boolean
+    status?: boolean
+    rowsInFile?: boolean
+    validCount?: boolean
+    newCount?: boolean
+    updateCount?: boolean
+    unchangedCount?: boolean
+    conflictCount?: boolean
+    missingEmpCount?: boolean
+    errorCount?: boolean
+    payloadJson?: boolean
+    expiresAt?: boolean
+    appliedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["bulkAttendanceUpload"]>
+
+
+  export type BulkAttendanceUploadSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    token?: boolean
+    uploadedById?: boolean
+    fileName?: boolean
+    status?: boolean
+    rowsInFile?: boolean
+    validCount?: boolean
+    newCount?: boolean
+    updateCount?: boolean
+    unchangedCount?: boolean
+    conflictCount?: boolean
+    missingEmpCount?: boolean
+    errorCount?: boolean
+    payloadJson?: boolean
+    expiresAt?: boolean
+    appliedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type BulkAttendanceUploadInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $BulkAttendanceUploadPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BulkAttendanceUpload"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      token: string
+      uploadedById: string | null
+      fileName: string
+      status: string
+      rowsInFile: number
+      validCount: number
+      newCount: number
+      updateCount: number
+      unchangedCount: number
+      conflictCount: number
+      missingEmpCount: number
+      errorCount: number
+      payloadJson: string | null
+      expiresAt: Date
+      appliedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["bulkAttendanceUpload"]>
+    composites: {}
+  }
+
+  type BulkAttendanceUploadGetPayload<S extends boolean | null | undefined | BulkAttendanceUploadDefaultArgs> = $Result.GetResult<Prisma.$BulkAttendanceUploadPayload, S>
+
+  type BulkAttendanceUploadCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<BulkAttendanceUploadFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: BulkAttendanceUploadCountAggregateInputType | true
+    }
+
+  export interface BulkAttendanceUploadDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BulkAttendanceUpload'], meta: { name: 'BulkAttendanceUpload' } }
+    /**
+     * Find zero or one BulkAttendanceUpload that matches the filter.
+     * @param {BulkAttendanceUploadFindUniqueArgs} args - Arguments to find a BulkAttendanceUpload
+     * @example
+     * // Get one BulkAttendanceUpload
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BulkAttendanceUploadFindUniqueArgs>(args: SelectSubset<T, BulkAttendanceUploadFindUniqueArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one BulkAttendanceUpload that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {BulkAttendanceUploadFindUniqueOrThrowArgs} args - Arguments to find a BulkAttendanceUpload
+     * @example
+     * // Get one BulkAttendanceUpload
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BulkAttendanceUploadFindUniqueOrThrowArgs>(args: SelectSubset<T, BulkAttendanceUploadFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first BulkAttendanceUpload that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadFindFirstArgs} args - Arguments to find a BulkAttendanceUpload
+     * @example
+     * // Get one BulkAttendanceUpload
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BulkAttendanceUploadFindFirstArgs>(args?: SelectSubset<T, BulkAttendanceUploadFindFirstArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first BulkAttendanceUpload that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadFindFirstOrThrowArgs} args - Arguments to find a BulkAttendanceUpload
+     * @example
+     * // Get one BulkAttendanceUpload
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BulkAttendanceUploadFindFirstOrThrowArgs>(args?: SelectSubset<T, BulkAttendanceUploadFindFirstOrThrowArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more BulkAttendanceUploads that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BulkAttendanceUploads
+     * const bulkAttendanceUploads = await prisma.bulkAttendanceUpload.findMany()
+     * 
+     * // Get first 10 BulkAttendanceUploads
+     * const bulkAttendanceUploads = await prisma.bulkAttendanceUpload.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const bulkAttendanceUploadWithIdOnly = await prisma.bulkAttendanceUpload.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BulkAttendanceUploadFindManyArgs>(args?: SelectSubset<T, BulkAttendanceUploadFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a BulkAttendanceUpload.
+     * @param {BulkAttendanceUploadCreateArgs} args - Arguments to create a BulkAttendanceUpload.
+     * @example
+     * // Create one BulkAttendanceUpload
+     * const BulkAttendanceUpload = await prisma.bulkAttendanceUpload.create({
+     *   data: {
+     *     // ... data to create a BulkAttendanceUpload
+     *   }
+     * })
+     * 
+     */
+    create<T extends BulkAttendanceUploadCreateArgs>(args: SelectSubset<T, BulkAttendanceUploadCreateArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many BulkAttendanceUploads.
+     * @param {BulkAttendanceUploadCreateManyArgs} args - Arguments to create many BulkAttendanceUploads.
+     * @example
+     * // Create many BulkAttendanceUploads
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BulkAttendanceUploadCreateManyArgs>(args?: SelectSubset<T, BulkAttendanceUploadCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a BulkAttendanceUpload.
+     * @param {BulkAttendanceUploadDeleteArgs} args - Arguments to delete one BulkAttendanceUpload.
+     * @example
+     * // Delete one BulkAttendanceUpload
+     * const BulkAttendanceUpload = await prisma.bulkAttendanceUpload.delete({
+     *   where: {
+     *     // ... filter to delete one BulkAttendanceUpload
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BulkAttendanceUploadDeleteArgs>(args: SelectSubset<T, BulkAttendanceUploadDeleteArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one BulkAttendanceUpload.
+     * @param {BulkAttendanceUploadUpdateArgs} args - Arguments to update one BulkAttendanceUpload.
+     * @example
+     * // Update one BulkAttendanceUpload
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BulkAttendanceUploadUpdateArgs>(args: SelectSubset<T, BulkAttendanceUploadUpdateArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more BulkAttendanceUploads.
+     * @param {BulkAttendanceUploadDeleteManyArgs} args - Arguments to filter BulkAttendanceUploads to delete.
+     * @example
+     * // Delete a few BulkAttendanceUploads
+     * const { count } = await prisma.bulkAttendanceUpload.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BulkAttendanceUploadDeleteManyArgs>(args?: SelectSubset<T, BulkAttendanceUploadDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BulkAttendanceUploads.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BulkAttendanceUploads
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BulkAttendanceUploadUpdateManyArgs>(args: SelectSubset<T, BulkAttendanceUploadUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one BulkAttendanceUpload.
+     * @param {BulkAttendanceUploadUpsertArgs} args - Arguments to update or create a BulkAttendanceUpload.
+     * @example
+     * // Update or create a BulkAttendanceUpload
+     * const bulkAttendanceUpload = await prisma.bulkAttendanceUpload.upsert({
+     *   create: {
+     *     // ... data to create a BulkAttendanceUpload
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BulkAttendanceUpload we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BulkAttendanceUploadUpsertArgs>(args: SelectSubset<T, BulkAttendanceUploadUpsertArgs<ExtArgs>>): Prisma__BulkAttendanceUploadClient<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of BulkAttendanceUploads.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadCountArgs} args - Arguments to filter BulkAttendanceUploads to count.
+     * @example
+     * // Count the number of BulkAttendanceUploads
+     * const count = await prisma.bulkAttendanceUpload.count({
+     *   where: {
+     *     // ... the filter for the BulkAttendanceUploads we want to count
+     *   }
+     * })
+    **/
+    count<T extends BulkAttendanceUploadCountArgs>(
+      args?: Subset<T, BulkAttendanceUploadCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BulkAttendanceUploadCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BulkAttendanceUpload.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BulkAttendanceUploadAggregateArgs>(args: Subset<T, BulkAttendanceUploadAggregateArgs>): Prisma.PrismaPromise<GetBulkAttendanceUploadAggregateType<T>>
+
+    /**
+     * Group by BulkAttendanceUpload.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkAttendanceUploadGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BulkAttendanceUploadGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BulkAttendanceUploadGroupByArgs['orderBy'] }
+        : { orderBy?: BulkAttendanceUploadGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BulkAttendanceUploadGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBulkAttendanceUploadGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BulkAttendanceUpload model
+   */
+  readonly fields: BulkAttendanceUploadFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BulkAttendanceUpload.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BulkAttendanceUploadClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BulkAttendanceUpload model
+   */ 
+  interface BulkAttendanceUploadFieldRefs {
+    readonly id: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly companyId: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly token: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly uploadedById: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly fileName: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly status: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly rowsInFile: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly validCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly newCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly updateCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly unchangedCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly conflictCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly missingEmpCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly errorCount: FieldRef<"BulkAttendanceUpload", 'Int'>
+    readonly payloadJson: FieldRef<"BulkAttendanceUpload", 'String'>
+    readonly expiresAt: FieldRef<"BulkAttendanceUpload", 'DateTime'>
+    readonly appliedAt: FieldRef<"BulkAttendanceUpload", 'DateTime'>
+    readonly createdAt: FieldRef<"BulkAttendanceUpload", 'DateTime'>
+    readonly updatedAt: FieldRef<"BulkAttendanceUpload", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BulkAttendanceUpload findUnique
+   */
+  export type BulkAttendanceUploadFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkAttendanceUpload to fetch.
+     */
+    where: BulkAttendanceUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkAttendanceUpload findUniqueOrThrow
+   */
+  export type BulkAttendanceUploadFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkAttendanceUpload to fetch.
+     */
+    where: BulkAttendanceUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkAttendanceUpload findFirst
+   */
+  export type BulkAttendanceUploadFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkAttendanceUpload to fetch.
+     */
+    where?: BulkAttendanceUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkAttendanceUploads to fetch.
+     */
+    orderBy?: BulkAttendanceUploadOrderByWithRelationInput | BulkAttendanceUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BulkAttendanceUploads.
+     */
+    cursor?: BulkAttendanceUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkAttendanceUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkAttendanceUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BulkAttendanceUploads.
+     */
+    distinct?: BulkAttendanceUploadScalarFieldEnum | BulkAttendanceUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkAttendanceUpload findFirstOrThrow
+   */
+  export type BulkAttendanceUploadFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkAttendanceUpload to fetch.
+     */
+    where?: BulkAttendanceUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkAttendanceUploads to fetch.
+     */
+    orderBy?: BulkAttendanceUploadOrderByWithRelationInput | BulkAttendanceUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BulkAttendanceUploads.
+     */
+    cursor?: BulkAttendanceUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkAttendanceUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkAttendanceUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BulkAttendanceUploads.
+     */
+    distinct?: BulkAttendanceUploadScalarFieldEnum | BulkAttendanceUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkAttendanceUpload findMany
+   */
+  export type BulkAttendanceUploadFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkAttendanceUploads to fetch.
+     */
+    where?: BulkAttendanceUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkAttendanceUploads to fetch.
+     */
+    orderBy?: BulkAttendanceUploadOrderByWithRelationInput | BulkAttendanceUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BulkAttendanceUploads.
+     */
+    cursor?: BulkAttendanceUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkAttendanceUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkAttendanceUploads.
+     */
+    skip?: number
+    distinct?: BulkAttendanceUploadScalarFieldEnum | BulkAttendanceUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkAttendanceUpload create
+   */
+  export type BulkAttendanceUploadCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BulkAttendanceUpload.
+     */
+    data: XOR<BulkAttendanceUploadCreateInput, BulkAttendanceUploadUncheckedCreateInput>
+  }
+
+  /**
+   * BulkAttendanceUpload createMany
+   */
+  export type BulkAttendanceUploadCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BulkAttendanceUploads.
+     */
+    data: BulkAttendanceUploadCreateManyInput | BulkAttendanceUploadCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BulkAttendanceUpload update
+   */
+  export type BulkAttendanceUploadUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BulkAttendanceUpload.
+     */
+    data: XOR<BulkAttendanceUploadUpdateInput, BulkAttendanceUploadUncheckedUpdateInput>
+    /**
+     * Choose, which BulkAttendanceUpload to update.
+     */
+    where: BulkAttendanceUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkAttendanceUpload updateMany
+   */
+  export type BulkAttendanceUploadUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BulkAttendanceUploads.
+     */
+    data: XOR<BulkAttendanceUploadUpdateManyMutationInput, BulkAttendanceUploadUncheckedUpdateManyInput>
+    /**
+     * Filter which BulkAttendanceUploads to update
+     */
+    where?: BulkAttendanceUploadWhereInput
+  }
+
+  /**
+   * BulkAttendanceUpload upsert
+   */
+  export type BulkAttendanceUploadUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BulkAttendanceUpload to update in case it exists.
+     */
+    where: BulkAttendanceUploadWhereUniqueInput
+    /**
+     * In case the BulkAttendanceUpload found by the `where` argument doesn't exist, create a new BulkAttendanceUpload with this data.
+     */
+    create: XOR<BulkAttendanceUploadCreateInput, BulkAttendanceUploadUncheckedCreateInput>
+    /**
+     * In case the BulkAttendanceUpload was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BulkAttendanceUploadUpdateInput, BulkAttendanceUploadUncheckedUpdateInput>
+  }
+
+  /**
+   * BulkAttendanceUpload delete
+   */
+  export type BulkAttendanceUploadDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
+    /**
+     * Filter which BulkAttendanceUpload to delete.
+     */
+    where: BulkAttendanceUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkAttendanceUpload deleteMany
+   */
+  export type BulkAttendanceUploadDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BulkAttendanceUploads to delete
+     */
+    where?: BulkAttendanceUploadWhereInput
+  }
+
+  /**
+   * BulkAttendanceUpload without action
+   */
+  export type BulkAttendanceUploadDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkAttendanceUpload
+     */
+    select?: BulkAttendanceUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkAttendanceUploadInclude<ExtArgs> | null
   }
 
 
@@ -73202,6 +74467,11 @@ export namespace Prisma {
     missedPunchOut: 'missedPunchOut',
     missedPunchOutAt: 'missedPunchOutAt',
     approvedById: 'approvedById',
+    isManualOverride: 'isManualOverride',
+    manualModifiedAt: 'manualModifiedAt',
+    manualModifiedById: 'manualModifiedById',
+    manualRemarks: 'manualRemarks',
+    source: 'source',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -73457,6 +74727,31 @@ export namespace Prisma {
   };
 
   export type BulkCtcUploadScalarFieldEnum = (typeof BulkCtcUploadScalarFieldEnum)[keyof typeof BulkCtcUploadScalarFieldEnum]
+
+
+  export const BulkAttendanceUploadScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    token: 'token',
+    uploadedById: 'uploadedById',
+    fileName: 'fileName',
+    status: 'status',
+    rowsInFile: 'rowsInFile',
+    validCount: 'validCount',
+    newCount: 'newCount',
+    updateCount: 'updateCount',
+    unchangedCount: 'unchangedCount',
+    conflictCount: 'conflictCount',
+    missingEmpCount: 'missingEmpCount',
+    errorCount: 'errorCount',
+    payloadJson: 'payloadJson',
+    expiresAt: 'expiresAt',
+    appliedAt: 'appliedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type BulkAttendanceUploadScalarFieldEnum = (typeof BulkAttendanceUploadScalarFieldEnum)[keyof typeof BulkAttendanceUploadScalarFieldEnum]
 
 
   export const CtcChangeHistoryScalarFieldEnum: {
@@ -74519,6 +75814,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureListRelationFilter
     salaryRevisions?: SalaryRevisionListRelationFilter
     bulkCtcUploads?: BulkCtcUploadListRelationFilter
+    bulkAttendanceUploads?: BulkAttendanceUploadListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     branches?: BranchListRelationFilter
     workingSites?: WorkingSiteListRelationFilter
@@ -74582,6 +75878,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureOrderByRelationAggregateInput
     salaryRevisions?: SalaryRevisionOrderByRelationAggregateInput
     bulkCtcUploads?: BulkCtcUploadOrderByRelationAggregateInput
+    bulkAttendanceUploads?: BulkAttendanceUploadOrderByRelationAggregateInput
     ctcChangeHistory?: CtcChangeHistoryOrderByRelationAggregateInput
     branches?: BranchOrderByRelationAggregateInput
     workingSites?: WorkingSiteOrderByRelationAggregateInput
@@ -74648,6 +75945,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureListRelationFilter
     salaryRevisions?: SalaryRevisionListRelationFilter
     bulkCtcUploads?: BulkCtcUploadListRelationFilter
+    bulkAttendanceUploads?: BulkAttendanceUploadListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     branches?: BranchListRelationFilter
     workingSites?: WorkingSiteListRelationFilter
@@ -75343,6 +76641,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFilter<"Attendance"> | boolean
     missedPunchOutAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
     approvedById?: StringNullableFilter<"Attendance"> | string | null
+    isManualOverride?: BoolFilter<"Attendance"> | boolean
+    manualModifiedAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
+    manualModifiedById?: StringNullableFilter<"Attendance"> | string | null
+    manualRemarks?: StringNullableFilter<"Attendance"> | string | null
+    source?: StringFilter<"Attendance"> | string
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeFilter<"Attendance"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -75368,6 +76671,11 @@ export namespace Prisma {
     missedPunchOut?: SortOrder
     missedPunchOutAt?: SortOrderInput | SortOrder
     approvedById?: SortOrderInput | SortOrder
+    isManualOverride?: SortOrder
+    manualModifiedAt?: SortOrderInput | SortOrder
+    manualModifiedById?: SortOrderInput | SortOrder
+    manualRemarks?: SortOrderInput | SortOrder
+    source?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
@@ -75397,6 +76705,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFilter<"Attendance"> | boolean
     missedPunchOutAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
     approvedById?: StringNullableFilter<"Attendance"> | string | null
+    isManualOverride?: BoolFilter<"Attendance"> | boolean
+    manualModifiedAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
+    manualModifiedById?: StringNullableFilter<"Attendance"> | string | null
+    manualRemarks?: StringNullableFilter<"Attendance"> | string | null
+    source?: StringFilter<"Attendance"> | string
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeFilter<"Attendance"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -75422,6 +76735,11 @@ export namespace Prisma {
     missedPunchOut?: SortOrder
     missedPunchOutAt?: SortOrderInput | SortOrder
     approvedById?: SortOrderInput | SortOrder
+    isManualOverride?: SortOrder
+    manualModifiedAt?: SortOrderInput | SortOrder
+    manualModifiedById?: SortOrderInput | SortOrder
+    manualRemarks?: SortOrderInput | SortOrder
+    source?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AttendanceCountOrderByAggregateInput
@@ -75453,6 +76771,11 @@ export namespace Prisma {
     missedPunchOut?: BoolWithAggregatesFilter<"Attendance"> | boolean
     missedPunchOutAt?: DateTimeNullableWithAggregatesFilter<"Attendance"> | Date | string | null
     approvedById?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    isManualOverride?: BoolWithAggregatesFilter<"Attendance"> | boolean
+    manualModifiedAt?: DateTimeNullableWithAggregatesFilter<"Attendance"> | Date | string | null
+    manualModifiedById?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    manualRemarks?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    source?: StringWithAggregatesFilter<"Attendance"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Attendance"> | Date | string
   }
@@ -76769,6 +78092,133 @@ export namespace Prisma {
     appliedAt?: DateTimeNullableWithAggregatesFilter<"BulkCtcUpload"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"BulkCtcUpload"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"BulkCtcUpload"> | Date | string
+  }
+
+  export type BulkAttendanceUploadWhereInput = {
+    AND?: BulkAttendanceUploadWhereInput | BulkAttendanceUploadWhereInput[]
+    OR?: BulkAttendanceUploadWhereInput[]
+    NOT?: BulkAttendanceUploadWhereInput | BulkAttendanceUploadWhereInput[]
+    id?: StringFilter<"BulkAttendanceUpload"> | string
+    companyId?: StringFilter<"BulkAttendanceUpload"> | string
+    token?: StringFilter<"BulkAttendanceUpload"> | string
+    uploadedById?: StringNullableFilter<"BulkAttendanceUpload"> | string | null
+    fileName?: StringFilter<"BulkAttendanceUpload"> | string
+    status?: StringFilter<"BulkAttendanceUpload"> | string
+    rowsInFile?: IntFilter<"BulkAttendanceUpload"> | number
+    validCount?: IntFilter<"BulkAttendanceUpload"> | number
+    newCount?: IntFilter<"BulkAttendanceUpload"> | number
+    updateCount?: IntFilter<"BulkAttendanceUpload"> | number
+    unchangedCount?: IntFilter<"BulkAttendanceUpload"> | number
+    conflictCount?: IntFilter<"BulkAttendanceUpload"> | number
+    missingEmpCount?: IntFilter<"BulkAttendanceUpload"> | number
+    errorCount?: IntFilter<"BulkAttendanceUpload"> | number
+    payloadJson?: StringNullableFilter<"BulkAttendanceUpload"> | string | null
+    expiresAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkAttendanceUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    updatedAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }
+
+  export type BulkAttendanceUploadOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    fileName?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrderInput | SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type BulkAttendanceUploadWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: BulkAttendanceUploadWhereInput | BulkAttendanceUploadWhereInput[]
+    OR?: BulkAttendanceUploadWhereInput[]
+    NOT?: BulkAttendanceUploadWhereInput | BulkAttendanceUploadWhereInput[]
+    companyId?: StringFilter<"BulkAttendanceUpload"> | string
+    uploadedById?: StringNullableFilter<"BulkAttendanceUpload"> | string | null
+    fileName?: StringFilter<"BulkAttendanceUpload"> | string
+    status?: StringFilter<"BulkAttendanceUpload"> | string
+    rowsInFile?: IntFilter<"BulkAttendanceUpload"> | number
+    validCount?: IntFilter<"BulkAttendanceUpload"> | number
+    newCount?: IntFilter<"BulkAttendanceUpload"> | number
+    updateCount?: IntFilter<"BulkAttendanceUpload"> | number
+    unchangedCount?: IntFilter<"BulkAttendanceUpload"> | number
+    conflictCount?: IntFilter<"BulkAttendanceUpload"> | number
+    missingEmpCount?: IntFilter<"BulkAttendanceUpload"> | number
+    errorCount?: IntFilter<"BulkAttendanceUpload"> | number
+    payloadJson?: StringNullableFilter<"BulkAttendanceUpload"> | string | null
+    expiresAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkAttendanceUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    updatedAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }, "id" | "token">
+
+  export type BulkAttendanceUploadOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    fileName?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrderInput | SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: BulkAttendanceUploadCountOrderByAggregateInput
+    _avg?: BulkAttendanceUploadAvgOrderByAggregateInput
+    _max?: BulkAttendanceUploadMaxOrderByAggregateInput
+    _min?: BulkAttendanceUploadMinOrderByAggregateInput
+    _sum?: BulkAttendanceUploadSumOrderByAggregateInput
+  }
+
+  export type BulkAttendanceUploadScalarWhereWithAggregatesInput = {
+    AND?: BulkAttendanceUploadScalarWhereWithAggregatesInput | BulkAttendanceUploadScalarWhereWithAggregatesInput[]
+    OR?: BulkAttendanceUploadScalarWhereWithAggregatesInput[]
+    NOT?: BulkAttendanceUploadScalarWhereWithAggregatesInput | BulkAttendanceUploadScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BulkAttendanceUpload"> | string
+    companyId?: StringWithAggregatesFilter<"BulkAttendanceUpload"> | string
+    token?: StringWithAggregatesFilter<"BulkAttendanceUpload"> | string
+    uploadedById?: StringNullableWithAggregatesFilter<"BulkAttendanceUpload"> | string | null
+    fileName?: StringWithAggregatesFilter<"BulkAttendanceUpload"> | string
+    status?: StringWithAggregatesFilter<"BulkAttendanceUpload"> | string
+    rowsInFile?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    validCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    newCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    updateCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    unchangedCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    conflictCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    missingEmpCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    errorCount?: IntWithAggregatesFilter<"BulkAttendanceUpload"> | number
+    payloadJson?: StringNullableWithAggregatesFilter<"BulkAttendanceUpload"> | string | null
+    expiresAt?: DateTimeWithAggregatesFilter<"BulkAttendanceUpload"> | Date | string
+    appliedAt?: DateTimeNullableWithAggregatesFilter<"BulkAttendanceUpload"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"BulkAttendanceUpload"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"BulkAttendanceUpload"> | Date | string
   }
 
   export type CtcChangeHistoryWhereInput = {
@@ -81732,6 +83182,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -81795,6 +83246,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -81858,6 +83310,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -81921,6 +83374,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -82721,6 +84175,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutAttendancesInput
@@ -82746,6 +84205,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -82767,6 +84231,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutAttendancesNestedInput
@@ -82792,6 +84261,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -82815,6 +84289,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -82836,6 +84315,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -82859,6 +84343,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -84391,6 +85880,159 @@ export namespace Prisma {
     matchedCount?: IntFieldUpdateOperationsInput | number
     missingCount?: IntFieldUpdateOperationsInput | number
     notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkAttendanceUploadCreateInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    status?: string
+    rowsInFile?: number
+    validCount?: number
+    newCount?: number
+    updateCount?: number
+    unchangedCount?: number
+    conflictCount?: number
+    missingEmpCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBulkAttendanceUploadsInput
+  }
+
+  export type BulkAttendanceUploadUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    status?: string
+    rowsInFile?: number
+    validCount?: number
+    newCount?: number
+    updateCount?: number
+    unchangedCount?: number
+    conflictCount?: number
+    missingEmpCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkAttendanceUploadUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBulkAttendanceUploadsNestedInput
+  }
+
+  export type BulkAttendanceUploadUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkAttendanceUploadCreateManyInput = {
+    id?: string
+    companyId: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    status?: string
+    rowsInFile?: number
+    validCount?: number
+    newCount?: number
+    updateCount?: number
+    unchangedCount?: number
+    conflictCount?: number
+    missingEmpCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkAttendanceUploadUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkAttendanceUploadUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
     errorCount?: IntFieldUpdateOperationsInput | number
     payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -90181,6 +91823,12 @@ export namespace Prisma {
     none?: BulkCtcUploadWhereInput
   }
 
+  export type BulkAttendanceUploadListRelationFilter = {
+    every?: BulkAttendanceUploadWhereInput
+    some?: BulkAttendanceUploadWhereInput
+    none?: BulkAttendanceUploadWhereInput
+  }
+
   export type CtcChangeHistoryListRelationFilter = {
     every?: CtcChangeHistoryWhereInput
     some?: CtcChangeHistoryWhereInput
@@ -90443,6 +92091,10 @@ export namespace Prisma {
   }
 
   export type BulkCtcUploadOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BulkAttendanceUploadOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -91153,6 +92805,11 @@ export namespace Prisma {
     missedPunchOut?: SortOrder
     missedPunchOutAt?: SortOrder
     approvedById?: SortOrder
+    isManualOverride?: SortOrder
+    manualModifiedAt?: SortOrder
+    manualModifiedById?: SortOrder
+    manualRemarks?: SortOrder
+    source?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -91180,6 +92837,11 @@ export namespace Prisma {
     missedPunchOut?: SortOrder
     missedPunchOutAt?: SortOrder
     approvedById?: SortOrder
+    isManualOverride?: SortOrder
+    manualModifiedAt?: SortOrder
+    manualModifiedById?: SortOrder
+    manualRemarks?: SortOrder
+    source?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -91203,6 +92865,11 @@ export namespace Prisma {
     missedPunchOut?: SortOrder
     missedPunchOutAt?: SortOrder
     approvedById?: SortOrder
+    isManualOverride?: SortOrder
+    manualModifiedAt?: SortOrder
+    manualModifiedById?: SortOrder
+    manualRemarks?: SortOrder
+    source?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -92144,6 +93811,94 @@ export namespace Prisma {
     matchedCount?: SortOrder
     missingCount?: SortOrder
     notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+  }
+
+  export type BulkAttendanceUploadCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrder
+    fileName?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BulkAttendanceUploadAvgOrderByAggregateInput = {
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
+    errorCount?: SortOrder
+  }
+
+  export type BulkAttendanceUploadMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrder
+    fileName?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BulkAttendanceUploadMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrder
+    fileName?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BulkAttendanceUploadSumOrderByAggregateInput = {
+    rowsInFile?: SortOrder
+    validCount?: SortOrder
+    newCount?: SortOrder
+    updateCount?: SortOrder
+    unchangedCount?: SortOrder
+    conflictCount?: SortOrder
+    missingEmpCount?: SortOrder
     errorCount?: SortOrder
   }
 
@@ -95179,6 +96934,13 @@ export namespace Prisma {
     connect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
   }
 
+  export type BulkAttendanceUploadCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BulkAttendanceUploadCreateWithoutCompanyInput, BulkAttendanceUploadUncheckedCreateWithoutCompanyInput> | BulkAttendanceUploadCreateWithoutCompanyInput[] | BulkAttendanceUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkAttendanceUploadCreateOrConnectWithoutCompanyInput | BulkAttendanceUploadCreateOrConnectWithoutCompanyInput[]
+    createMany?: BulkAttendanceUploadCreateManyCompanyInputEnvelope
+    connect?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+  }
+
   export type CtcChangeHistoryCreateNestedManyWithoutCompanyInput = {
     create?: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput> | CtcChangeHistoryCreateWithoutCompanyInput[] | CtcChangeHistoryUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutCompanyInput | CtcChangeHistoryCreateOrConnectWithoutCompanyInput[]
@@ -95534,6 +97296,13 @@ export namespace Prisma {
     connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutCompanyInput | BulkCtcUploadCreateOrConnectWithoutCompanyInput[]
     createMany?: BulkCtcUploadCreateManyCompanyInputEnvelope
     connect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+  }
+
+  export type BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BulkAttendanceUploadCreateWithoutCompanyInput, BulkAttendanceUploadUncheckedCreateWithoutCompanyInput> | BulkAttendanceUploadCreateWithoutCompanyInput[] | BulkAttendanceUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkAttendanceUploadCreateOrConnectWithoutCompanyInput | BulkAttendanceUploadCreateOrConnectWithoutCompanyInput[]
+    createMany?: BulkAttendanceUploadCreateManyCompanyInputEnvelope
+    connect?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
   }
 
   export type CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -96068,6 +97837,20 @@ export namespace Prisma {
     update?: BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput | BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: BulkCtcUploadScalarWhereInput | BulkCtcUploadScalarWhereInput[]
+  }
+
+  export type BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BulkAttendanceUploadCreateWithoutCompanyInput, BulkAttendanceUploadUncheckedCreateWithoutCompanyInput> | BulkAttendanceUploadCreateWithoutCompanyInput[] | BulkAttendanceUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkAttendanceUploadCreateOrConnectWithoutCompanyInput | BulkAttendanceUploadCreateOrConnectWithoutCompanyInput[]
+    upsert?: BulkAttendanceUploadUpsertWithWhereUniqueWithoutCompanyInput | BulkAttendanceUploadUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BulkAttendanceUploadCreateManyCompanyInputEnvelope
+    set?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    disconnect?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    delete?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    connect?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    update?: BulkAttendanceUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkAttendanceUploadUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BulkAttendanceUploadUpdateManyWithWhereWithoutCompanyInput | BulkAttendanceUploadUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BulkAttendanceUploadScalarWhereInput | BulkAttendanceUploadScalarWhereInput[]
   }
 
   export type CtcChangeHistoryUpdateManyWithoutCompanyNestedInput = {
@@ -96782,6 +98565,20 @@ export namespace Prisma {
     update?: BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput | BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: BulkCtcUploadScalarWhereInput | BulkCtcUploadScalarWhereInput[]
+  }
+
+  export type BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BulkAttendanceUploadCreateWithoutCompanyInput, BulkAttendanceUploadUncheckedCreateWithoutCompanyInput> | BulkAttendanceUploadCreateWithoutCompanyInput[] | BulkAttendanceUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkAttendanceUploadCreateOrConnectWithoutCompanyInput | BulkAttendanceUploadCreateOrConnectWithoutCompanyInput[]
+    upsert?: BulkAttendanceUploadUpsertWithWhereUniqueWithoutCompanyInput | BulkAttendanceUploadUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BulkAttendanceUploadCreateManyCompanyInputEnvelope
+    set?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    disconnect?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    delete?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    connect?: BulkAttendanceUploadWhereUniqueInput | BulkAttendanceUploadWhereUniqueInput[]
+    update?: BulkAttendanceUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkAttendanceUploadUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BulkAttendanceUploadUpdateManyWithWhereWithoutCompanyInput | BulkAttendanceUploadUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BulkAttendanceUploadScalarWhereInput | BulkAttendanceUploadScalarWhereInput[]
   }
 
   export type CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput = {
@@ -99408,6 +101205,20 @@ export namespace Prisma {
     update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput[]
     updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput | CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput[]
     deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutBulkAttendanceUploadsInput = {
+    create?: XOR<CompanyCreateWithoutBulkAttendanceUploadsInput, CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBulkAttendanceUploadsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutBulkAttendanceUploadsNestedInput = {
+    create?: XOR<CompanyCreateWithoutBulkAttendanceUploadsInput, CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBulkAttendanceUploadsInput
+    upsert?: CompanyUpsertWithoutBulkAttendanceUploadsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutBulkAttendanceUploadsInput, CompanyUpdateWithoutBulkAttendanceUploadsInput>, CompanyUncheckedUpdateWithoutBulkAttendanceUploadsInput>
   }
 
   export type CompanyCreateNestedOneWithoutCtcChangeHistoryInput = {
@@ -102216,6 +104027,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     employee: EmployeeCreateNestedOneWithoutAttendancesInput
@@ -102239,6 +104055,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -103138,6 +104959,58 @@ export namespace Prisma {
 
   export type BulkCtcUploadCreateManyCompanyInputEnvelope = {
     data: BulkCtcUploadCreateManyCompanyInput | BulkCtcUploadCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BulkAttendanceUploadCreateWithoutCompanyInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    status?: string
+    rowsInFile?: number
+    validCount?: number
+    newCount?: number
+    updateCount?: number
+    unchangedCount?: number
+    conflictCount?: number
+    missingEmpCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkAttendanceUploadUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    status?: string
+    rowsInFile?: number
+    validCount?: number
+    newCount?: number
+    updateCount?: number
+    unchangedCount?: number
+    conflictCount?: number
+    missingEmpCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkAttendanceUploadCreateOrConnectWithoutCompanyInput = {
+    where: BulkAttendanceUploadWhereUniqueInput
+    create: XOR<BulkAttendanceUploadCreateWithoutCompanyInput, BulkAttendanceUploadUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BulkAttendanceUploadCreateManyCompanyInputEnvelope = {
+    data: BulkAttendanceUploadCreateManyCompanyInput | BulkAttendanceUploadCreateManyCompanyInput[]
     skipDuplicates?: boolean
   }
 
@@ -104542,6 +106415,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFilter<"Attendance"> | boolean
     missedPunchOutAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
     approvedById?: StringNullableFilter<"Attendance"> | string | null
+    isManualOverride?: BoolFilter<"Attendance"> | boolean
+    manualModifiedAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
+    manualModifiedById?: StringNullableFilter<"Attendance"> | string | null
+    manualRemarks?: StringNullableFilter<"Attendance"> | string | null
+    source?: StringFilter<"Attendance"> | string
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeFilter<"Attendance"> | Date | string
   }
@@ -105230,6 +107108,47 @@ export namespace Prisma {
     appliedAt?: DateTimeNullableFilter<"BulkCtcUpload"> | Date | string | null
     createdAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
     updatedAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+  }
+
+  export type BulkAttendanceUploadUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: BulkAttendanceUploadWhereUniqueInput
+    update: XOR<BulkAttendanceUploadUpdateWithoutCompanyInput, BulkAttendanceUploadUncheckedUpdateWithoutCompanyInput>
+    create: XOR<BulkAttendanceUploadCreateWithoutCompanyInput, BulkAttendanceUploadUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BulkAttendanceUploadUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: BulkAttendanceUploadWhereUniqueInput
+    data: XOR<BulkAttendanceUploadUpdateWithoutCompanyInput, BulkAttendanceUploadUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type BulkAttendanceUploadUpdateManyWithWhereWithoutCompanyInput = {
+    where: BulkAttendanceUploadScalarWhereInput
+    data: XOR<BulkAttendanceUploadUpdateManyMutationInput, BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type BulkAttendanceUploadScalarWhereInput = {
+    AND?: BulkAttendanceUploadScalarWhereInput | BulkAttendanceUploadScalarWhereInput[]
+    OR?: BulkAttendanceUploadScalarWhereInput[]
+    NOT?: BulkAttendanceUploadScalarWhereInput | BulkAttendanceUploadScalarWhereInput[]
+    id?: StringFilter<"BulkAttendanceUpload"> | string
+    companyId?: StringFilter<"BulkAttendanceUpload"> | string
+    token?: StringFilter<"BulkAttendanceUpload"> | string
+    uploadedById?: StringNullableFilter<"BulkAttendanceUpload"> | string | null
+    fileName?: StringFilter<"BulkAttendanceUpload"> | string
+    status?: StringFilter<"BulkAttendanceUpload"> | string
+    rowsInFile?: IntFilter<"BulkAttendanceUpload"> | number
+    validCount?: IntFilter<"BulkAttendanceUpload"> | number
+    newCount?: IntFilter<"BulkAttendanceUpload"> | number
+    updateCount?: IntFilter<"BulkAttendanceUpload"> | number
+    unchangedCount?: IntFilter<"BulkAttendanceUpload"> | number
+    conflictCount?: IntFilter<"BulkAttendanceUpload"> | number
+    missingEmpCount?: IntFilter<"BulkAttendanceUpload"> | number
+    errorCount?: IntFilter<"BulkAttendanceUpload"> | number
+    payloadJson?: StringNullableFilter<"BulkAttendanceUpload"> | string | null
+    expiresAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkAttendanceUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
+    updatedAt?: DateTimeFilter<"BulkAttendanceUpload"> | Date | string
   }
 
   export type CtcChangeHistoryUpsertWithWhereUniqueWithoutCompanyInput = {
@@ -106325,6 +108244,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -106387,6 +108307,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -106824,6 +108745,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -106886,6 +108808,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -107255,6 +109178,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -107317,6 +109241,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -107581,6 +109506,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -107643,6 +109569,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -107737,6 +109664,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -107799,6 +109727,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -108073,6 +110002,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutAttendancesInput
@@ -108096,6 +110030,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -109534,6 +111473,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -109596,6 +111536,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -110687,6 +112628,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -110749,6 +112691,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -110972,6 +112915,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -111034,6 +112978,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -111248,6 +113193,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -111310,6 +113256,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -111533,6 +113480,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -111595,6 +113543,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -111807,6 +113756,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -111869,6 +113819,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -112146,6 +114097,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -112208,6 +114160,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112437,6 +114390,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -112499,6 +114453,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -112722,6 +114677,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -112784,6 +114740,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112997,6 +114954,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -113059,6 +115017,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -113282,6 +115241,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -113344,6 +115304,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113557,6 +115518,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -113619,6 +115581,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -113751,6 +115714,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -113813,6 +115777,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113891,6 +115856,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -113953,6 +115919,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -114256,6 +116223,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -114318,6 +116286,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114623,6 +116592,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -114685,6 +116655,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -114934,6 +116905,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -114996,6 +116968,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115237,6 +117210,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -115299,6 +117273,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -115522,6 +117497,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -115584,6 +117560,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115797,6 +117774,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -115859,6 +117837,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -116082,6 +118061,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -116144,6 +118124,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116357,6 +118338,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -116419,6 +118401,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -116535,6 +118518,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -116597,6 +118581,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116643,6 +118628,274 @@ export namespace Prisma {
     data: XOR<CtcChangeHistoryUpdateManyMutationInput, CtcChangeHistoryUncheckedUpdateManyWithoutBulkUploadInput>
   }
 
+  export type CompanyCreateWithoutBulkAttendanceUploadsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutBulkAttendanceUploadsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutBulkAttendanceUploadsInput, CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput>
+  }
+
+  export type CompanyUpsertWithoutBulkAttendanceUploadsInput = {
+    update: XOR<CompanyUpdateWithoutBulkAttendanceUploadsInput, CompanyUncheckedUpdateWithoutBulkAttendanceUploadsInput>
+    create: XOR<CompanyCreateWithoutBulkAttendanceUploadsInput, CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutBulkAttendanceUploadsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutBulkAttendanceUploadsInput, CompanyUncheckedUpdateWithoutBulkAttendanceUploadsInput>
+  }
+
+  export type CompanyUpdateWithoutBulkAttendanceUploadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutBulkAttendanceUploadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
   export type CompanyCreateWithoutCtcChangeHistoryInput = {
     id?: string
     name: string
@@ -116676,6 +118929,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -116738,6 +118992,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -117006,6 +119261,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -117068,6 +119324,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -117331,6 +119588,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -117393,6 +119651,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -117642,6 +119901,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -117704,6 +119964,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118173,6 +120434,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -118235,6 +120497,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -118449,6 +120712,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -118511,6 +120775,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118605,6 +120870,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -118667,6 +120933,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -118878,6 +121145,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -118940,6 +121208,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119090,6 +121359,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -119152,6 +121422,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -119482,6 +121753,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -119544,6 +121816,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119796,6 +122069,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -119858,6 +122132,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -120062,6 +122337,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -120124,6 +122400,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120324,6 +122601,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -120386,6 +122664,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -120567,6 +122846,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -120629,6 +122909,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120774,6 +123055,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -120836,6 +123118,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -121102,6 +123385,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -121164,6 +123448,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121426,6 +123711,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -121488,6 +123774,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -121754,6 +124041,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -121816,6 +124104,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122078,6 +124367,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -122140,6 +124430,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -122408,6 +124699,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -122470,6 +124762,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122734,6 +125027,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -122796,6 +125090,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -122874,6 +125169,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -122936,6 +125232,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122997,6 +125294,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -123059,6 +125357,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -123282,6 +125581,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -123344,6 +125644,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123557,6 +125858,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -123619,6 +125921,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -123842,6 +126145,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -123904,6 +126208,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124117,6 +126422,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -124179,6 +126485,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -124495,6 +126802,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -124557,6 +126865,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124863,6 +127172,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -124925,6 +127235,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -125091,6 +127402,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -125153,6 +127465,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126179,6 +128492,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -126241,6 +128555,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -126368,6 +128683,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -126430,6 +128746,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126547,6 +128864,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -126609,6 +128927,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -126736,6 +129055,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -126798,6 +129118,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126964,6 +129285,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -127026,6 +129348,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -127159,6 +129482,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -127221,6 +129545,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127388,6 +129713,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -127450,6 +129776,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -127718,6 +130045,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -127780,6 +130108,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127874,6 +130203,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -127936,6 +130266,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -128164,6 +130495,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -128226,6 +130558,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128304,6 +130637,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -128366,6 +130700,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -128629,6 +130964,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -128691,6 +131027,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128810,6 +131147,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -128872,6 +131210,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -129095,6 +131434,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -129157,6 +131497,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129370,6 +131711,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -129432,6 +131774,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -129655,6 +131998,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -129717,6 +132061,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130034,6 +132379,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -130096,6 +132442,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -130324,6 +132671,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -130386,6 +132734,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130760,6 +133109,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -130822,6 +133172,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -130945,6 +133296,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -131007,6 +133359,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131120,6 +133473,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -131182,6 +133536,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -131405,6 +133760,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -131467,6 +133823,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131680,6 +134037,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -131742,6 +134100,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -131820,6 +134179,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -131882,6 +134242,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131944,6 +134305,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -132006,6 +134368,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -132229,6 +134592,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -132291,6 +134655,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132504,6 +134869,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -132566,6 +134932,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -132693,6 +135060,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -132755,6 +135123,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132872,6 +135241,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -132934,6 +135304,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -133152,6 +135523,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -133214,6 +135586,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133324,6 +135697,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -133386,6 +135760,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -133561,6 +135936,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -133623,6 +135999,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133762,6 +136139,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -133824,6 +136202,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -134002,6 +136381,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -134064,6 +136444,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134238,6 +136619,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -134300,6 +136682,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -134578,6 +136961,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -134640,6 +137024,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134914,6 +137299,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -134976,6 +137362,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -135199,6 +137586,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -135261,6 +137649,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135474,6 +137863,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -135536,6 +137926,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -135759,6 +138150,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -135821,6 +138213,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136034,6 +138427,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -136096,6 +138490,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -136319,6 +138714,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -136381,6 +138777,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136594,6 +138991,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
@@ -136656,6 +139054,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
@@ -136879,6 +139278,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
@@ -136941,6 +139341,7 @@ export namespace Prisma {
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
@@ -137232,6 +139633,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -137574,6 +139980,27 @@ export namespace Prisma {
     matchedCount?: number
     missingCount?: number
     notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkAttendanceUploadCreateManyCompanyInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    status?: string
+    rowsInFile?: number
+    validCount?: number
+    newCount?: number
+    updateCount?: number
+    unchangedCount?: number
+    conflictCount?: number
+    missingEmpCount?: number
     errorCount?: number
     payloadJson?: string | null
     expiresAt: Date | string
@@ -138385,6 +140812,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employee?: EmployeeUpdateOneRequiredWithoutAttendancesNestedInput
@@ -138408,6 +140840,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -138430,6 +140867,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -139490,6 +141932,69 @@ export namespace Prisma {
     matchedCount?: IntFieldUpdateOperationsInput | number
     missingCount?: IntFieldUpdateOperationsInput | number
     notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkAttendanceUploadUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkAttendanceUploadUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    validCount?: IntFieldUpdateOperationsInput | number
+    newCount?: IntFieldUpdateOperationsInput | number
+    updateCount?: IntFieldUpdateOperationsInput | number
+    unchangedCount?: IntFieldUpdateOperationsInput | number
+    conflictCount?: IntFieldUpdateOperationsInput | number
+    missingEmpCount?: IntFieldUpdateOperationsInput | number
     errorCount?: IntFieldUpdateOperationsInput | number
     payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -141383,6 +143888,11 @@ export namespace Prisma {
     missedPunchOut?: boolean
     missedPunchOutAt?: Date | string | null
     approvedById?: string | null
+    isManualOverride?: boolean
+    manualModifiedAt?: Date | string | null
+    manualModifiedById?: string | null
+    manualRemarks?: string | null
+    source?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -141807,6 +144317,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutAttendancesNestedInput
@@ -141830,6 +144345,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -141852,6 +144372,11 @@ export namespace Prisma {
     missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
     missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    isManualOverride?: BoolFieldUpdateOperationsInput | boolean
+    manualModifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    manualModifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    manualRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -145550,6 +148075,10 @@ export namespace Prisma {
      * @deprecated Use BulkCtcUploadDefaultArgs instead
      */
     export type BulkCtcUploadArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BulkCtcUploadDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use BulkAttendanceUploadDefaultArgs instead
+     */
+    export type BulkAttendanceUploadArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BulkAttendanceUploadDefaultArgs<ExtArgs>
     /**
      * @deprecated Use CtcChangeHistoryDefaultArgs instead
      */

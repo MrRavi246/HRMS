@@ -1447,6 +1447,11 @@ export class AttendanceService {
         regularizationReason: payload.remarks.trim(),
         location: payload.location || 'Manual Override (HR/Admin)',
         approvedById: actorUserId,
+        isManualOverride: true,
+        manualModifiedAt: new Date(),
+        manualModifiedById: actorUserId,
+        manualRemarks: payload.remarks.trim(),
+        source: 'manual',
         // Clear missed punch-out flag when HR provides a real punch-out
         ...(clearMissedFlag ? { missedPunchOut: false, missedPunchOutAt: null } : {}),
       },
@@ -1462,6 +1467,11 @@ export class AttendanceService {
         regularizationReason: payload.remarks.trim(),
         location: payload.location || 'Manual Override (HR/Admin)',
         approvedById: actorUserId,
+        isManualOverride: true,
+        manualModifiedAt: new Date(),
+        manualModifiedById: actorUserId,
+        manualRemarks: payload.remarks.trim(),
+        source: 'manual',
       },
       include: {
         employee: {

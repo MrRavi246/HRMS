@@ -250,6 +250,11 @@ export declare class EmployeeService {
             missedPunchOut: boolean;
             missedPunchOutAt: Date | null;
             approvedById: string | null;
+            isManualOverride: boolean;
+            manualModifiedAt: Date | null;
+            manualModifiedById: string | null;
+            manualRemarks: string | null;
+            source: string;
         }[];
         leaveBalances: {
             type: string;

@@ -235,6 +235,11 @@ exports.Prisma.AttendanceScalarFieldEnum = {
   missedPunchOut: 'missedPunchOut',
   missedPunchOutAt: 'missedPunchOutAt',
   approvedById: 'approvedById',
+  isManualOverride: 'isManualOverride',
+  manualModifiedAt: 'manualModifiedAt',
+  manualModifiedById: 'manualModifiedById',
+  manualRemarks: 'manualRemarks',
+  source: 'source',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -451,6 +456,28 @@ exports.Prisma.BulkCtcUploadScalarFieldEnum = {
   matchedCount: 'matchedCount',
   missingCount: 'missingCount',
   notInSystemCount: 'notInSystemCount',
+  errorCount: 'errorCount',
+  payloadJson: 'payloadJson',
+  expiresAt: 'expiresAt',
+  appliedAt: 'appliedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BulkAttendanceUploadScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  token: 'token',
+  uploadedById: 'uploadedById',
+  fileName: 'fileName',
+  status: 'status',
+  rowsInFile: 'rowsInFile',
+  validCount: 'validCount',
+  newCount: 'newCount',
+  updateCount: 'updateCount',
+  unchangedCount: 'unchangedCount',
+  conflictCount: 'conflictCount',
+  missingEmpCount: 'missingEmpCount',
   errorCount: 'errorCount',
   payloadJson: 'payloadJson',
   expiresAt: 'expiresAt',
@@ -1301,6 +1328,7 @@ exports.Prisma.ModelName = {
   SalaryStructure: 'SalaryStructure',
   SalaryRevision: 'SalaryRevision',
   BulkCtcUpload: 'BulkCtcUpload',
+  BulkAttendanceUpload: 'BulkAttendanceUpload',
   CtcChangeHistory: 'CtcChangeHistory',
   Loan: 'Loan',
   LoanRepayment: 'LoanRepayment',

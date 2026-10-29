@@ -38,11 +38,13 @@ import {
   Tag,
   ShieldCheck,
   Edit3,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   ModifyAttendanceModal,
   ModifyAttendanceRecord,
 } from "../modals/ModifyAttendanceModal";
+import { BulkAttendanceUploadModal } from "../modals/BulkAttendanceUploadModal";
 import { Card } from "../common/Card";
 import { Button } from "../common/Button";
 import { Badge } from "../common/Badge";
@@ -270,6 +272,7 @@ export const AttendanceView: React.FC = () => {
   const [modifyAttendanceRecord, setModifyAttendanceRecord] =
     useState<ModifyAttendanceRecord | null>(null);
   const [isModifyModalOpen, setIsModifyModalOpen] = useState<boolean>(false);
+  const [isBulkAttendanceModalOpen, setIsBulkAttendanceModalOpen] = useState<boolean>(false);
 
   // Real-time socket listener
   const { isConnected: isSocketConnected } = useLiveSocket((punchData) => {
@@ -1014,6 +1017,16 @@ export const AttendanceView: React.FC = () => {
                 className="h-8.5 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center whitespace-nowrap border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white shadow-2xs"
               >
                 <span>Modify</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsBulkAttendanceModalOpen(true)}
+                title="Bulk Attendance Upload"
+                className="h-8.5 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center gap-1.5 whitespace-nowrap border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white shadow-2xs"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <span>Bulk Attendance</span>
               </button>
 
               <button
@@ -3557,6 +3570,13 @@ export const AttendanceView: React.FC = () => {
         isOpen={isModifyModalOpen}
         onClose={() => setIsModifyModalOpen(false)}
         record={modifyAttendanceRecord}
+        onSuccess={fetchAttendanceData}
+      />
+
+      {/* Bulk Attendance Management Modal (Excel / CSV) */}
+      <BulkAttendanceUploadModal
+        isOpen={isBulkAttendanceModalOpen}
+        onClose={() => setIsBulkAttendanceModalOpen(false)}
         onSuccess={fetchAttendanceData}
       />
     </div>

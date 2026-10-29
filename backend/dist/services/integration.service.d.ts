@@ -110,6 +110,7 @@ export declare class IntegrationService {
             id: string;
             companyId: string;
             createdAt: Date;
+            errorCount: number;
             completedAt: Date | null;
             deviceId: string;
             requestId: string;
@@ -118,7 +119,6 @@ export declare class IntegrationService {
             recordsInserted: number;
             recordsDuplicate: number;
             recordsRejected: number;
-            errorCount: number;
             errorMessage: string | null;
             cursorBefore: string | null;
             cursorAfter: string | null;
@@ -254,6 +254,7 @@ export declare class IntegrationService {
             id: string;
             companyId: string;
             createdAt: Date;
+            errorCount: number;
             completedAt: Date | null;
             deviceId: string;
             requestId: string;
@@ -262,7 +263,6 @@ export declare class IntegrationService {
             recordsInserted: number;
             recordsDuplicate: number;
             recordsRejected: number;
-            errorCount: number;
             errorMessage: string | null;
             cursorBefore: string | null;
             cursorAfter: string | null;
