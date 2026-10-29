@@ -110,6 +110,7 @@ export class EmployeeService {
                 joining_date: emp.joiningDate.toISOString().split('T')[0],
                 phone: emp.phone || emp.user.phone || '+91 98765 43210',
                 shift: emp.shift,
+                shiftId: emp.shiftId || null,
                 shiftName: resolveEmployeeShift(emp.shiftRel, emp.shift).name,
                 shiftTiming: resolveEmployeeShift(emp.shiftRel, emp.shift).inTime && resolveEmployeeShift(emp.shiftRel, emp.shift).outTime
                     ? `${resolveEmployeeShift(emp.shiftRel, emp.shift).inTime} - ${resolveEmployeeShift(emp.shiftRel, emp.shift).outTime}`
@@ -458,6 +459,15 @@ export class EmployeeService {
         else if (data.branch) {
             data.workingSite = data.branch;
         }
+        let resolvedShiftId = data.shiftId !== undefined ? data.shiftId : undefined;
+        if (!resolvedShiftId && data.shift) {
+            const allShifts = await prisma.shift.findMany({ where: { companyId: emp.companyId } });
+            const matched = allShifts.find((s) => (s.code && new RegExp(`\\bshift[\\s\\-_:]*${s.code}\\b`, 'i').test(data.shift)) ||
+                (s.name && data.shift.toLowerCase().includes(s.name.toLowerCase())));
+            if (matched) {
+                resolvedShiftId = matched.id;
+            }
+        }
         const updated = await prisma.employee.update({
             where: { id: emp.id },
             data: {
@@ -467,7 +477,7 @@ export class EmployeeService {
                 branchId: data.branchId !== undefined ? data.branchId : undefined,
                 weeklyOff: data.weeklyOff !== undefined ? data.weeklyOff : undefined,
                 shift: data.shift !== undefined ? (data.shift ? data.shift.trim() : undefined) : undefined,
-                shiftId: data.shiftId !== undefined ? data.shiftId : undefined,
+                shiftId: resolvedShiftId,
                 status: data.status !== undefined ? data.status : undefined,
                 allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined,
                 reportingManagerName: resolvedManagerName !== undefined ? resolvedManagerName : undefined,
@@ -570,6 +580,7 @@ export class EmployeeService {
                 branch: emp.branch,
                 status: emp.status,
                 shift: emp.shift,
+                shiftId: emp.shiftId || null,
             },
             newState: {
                 name: updated.user?.name,

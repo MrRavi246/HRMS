@@ -25,6 +25,7 @@ export declare class EmployeeService {
         joining_date: string;
         phone: string;
         shift: string;
+        shiftId: string | null;
         shiftName: string;
         shiftTiming: string;
         shiftIn: string;
