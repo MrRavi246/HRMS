@@ -215,9 +215,20 @@ export class HolidayService {
       year,
     };
 
-    // If regular employee, strictly show holidays for their branch + all-branch holidays
-    if (options.userRole === 'employee') {
-      const orConditions: any[] = [{ branchId: null }];
+    // Show holidays for user's branch + all-branch holidays unless explicitly requesting 'all'
+    if (options.branchId && options.branchId !== 'all') {
+      if (options.branchId === 'corporate') {
+        where.branchId = null;
+      } else {
+        where.OR = [
+          { branchId: options.branchId },
+          { branchName: { contains: options.branchId } },
+          { branchId: null },
+          { branchName: 'All Branches' },
+        ];
+      }
+    } else if (!options.branchId && (options.userBranchId || options.userBranchName)) {
+      const orConditions: any[] = [{ branchId: null }, { branchName: 'All Branches' }, { branchName: 'All' }];
 
       if (options.userBranchId) {
         orConditions.push({ branchId: options.userBranchId });
@@ -226,17 +237,9 @@ export class HolidayService {
       if (options.userBranchName) {
         const bName = options.userBranchName.trim();
         orConditions.push({ branchName: { contains: bName } });
-        orConditions.push({ branchName: 'All Branches' });
       }
 
       where.OR = orConditions;
-    } else if (options.branchId && options.branchId !== 'all') {
-      // HR/Admin filtered by a specific branch
-      if (options.branchId === 'corporate') {
-        where.branchId = null;
-      } else {
-        where.OR = [{ branchId: options.branchId }, { branchId: null }];
-      }
     }
 
     const records = await prisma.holiday.findMany({

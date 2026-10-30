@@ -175,6 +175,7 @@ export class AuthService {
       department: user.employee?.department || 'Executive Leadership',
       designation: user.employee?.designation || user.role.displayName,
       branch: user.employee?.branch || 'Bengaluru Tech Park (HQ)',
+      branchId: user.employee?.branchId || null,
       salaryStructure: user.employee?.salaryStructure
         ? {
             ctc: user.employee.salaryStructure.ctc,
@@ -291,6 +292,7 @@ export class AuthService {
       department: user.employee?.department || 'Executive Leadership',
       designation: user.employee?.designation || user.role.displayName,
       branch: user.employee?.branch || 'Bengaluru Tech Park (HQ)',
+      branchId: user.employee?.branchId || null,
       salaryStructure: user.employee?.salaryStructure
         ? {
             ctc: user.employee.salaryStructure.ctc,
