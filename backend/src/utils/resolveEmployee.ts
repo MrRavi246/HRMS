@@ -13,13 +13,17 @@ export async function resolveEmployeeId(
   const trimmed = targetId.trim();
   if (!trimmed) return null;
 
+  const cleanCode = trimmed.replace(/^emp[-_](cmk[-_])?/i, '').replace(/^cmk[-_]/i, '');
+
   const emp = await prisma.employee.findFirst({
     where: {
       companyId,
       OR: [
         { id: trimmed },
         { employeeCode: trimmed },
+        { employeeCode: cleanCode },
         { id: `emp-cmk-${trimmed}` },
+        { id: `emp-cmk-${cleanCode}` },
         { userId: trimmed },
         { user: { email: trimmed } },
         { user: { name: trimmed } },

@@ -7,6 +7,7 @@ import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import {
   resolveDayStatus,
   computeAttendanceSnapshot,
@@ -233,7 +234,8 @@ export class AttendanceService {
 
     const where: any = { companyId };
     if (employeeId) {
-      where.employeeId = employeeId;
+      const resolved = await resolveEmployeeId(companyId, employeeId);
+      where.employeeId = resolved || employeeId;
     }
 
     if (monthIdx !== null) {
@@ -570,7 +572,8 @@ export class AttendanceService {
       empWhere.department = filters.department;
     }
     if (filters?.employeeId) {
-      empWhere.id = filters.employeeId;
+      const resolved = await resolveEmployeeId(companyId, filters.employeeId);
+      empWhere.id = resolved || filters.employeeId;
     }
     if (filters?.search && filters.search.trim()) {
       const q = filters.search.trim();
@@ -1367,6 +1370,10 @@ export class AttendanceService {
     }
 
     let employeeId = payload.employeeId;
+    if (employeeId) {
+      const resolved = await resolveEmployeeId(companyId, employeeId);
+      if (resolved) employeeId = resolved;
+    }
     if (!employeeId && payload.attendanceId) {
       const att = await prisma.attendance.findUnique({
         where: { id: payload.attendanceId },

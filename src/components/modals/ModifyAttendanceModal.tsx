@@ -107,6 +107,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   }, [calYear, calMonth, realNow]);
 
   const [monthlyLogs, setMonthlyLogs] = useState<any[]>([]);
+  const [summaryDailyStatus, setSummaryDailyStatus] = useState<Record<number, any>>({});
   const [loadingCalendar, setLoadingCalendar] = useState<boolean>(false);
 
   // Searchable employee selection state
@@ -166,11 +167,23 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
             setCalYear(dObj.getFullYear());
           }
         }
-        setStatus(record.status || 'present');
-        setPunchIn(record.punchIn || (record.status === 'absent' ? '' : '09:30 AM'));
-        setPunchOut(record.punchOut || (record.status === 'absent' ? '' : '06:30 PM'));
-        setWorkingHours(record.workingHours || (record.status === 'absent' ? '0 hrs' : '9.0 hrs'));
-        setRemarks(record.remarks || '');
+        setStatus(record.status === 'absent' && record.punchIn ? 'present' : (record.status || 'present'));
+        setPunchIn(
+          record.punchIn && record.punchIn !== '--:--'
+            ? record.punchIn
+            : record.status === 'absent'
+            ? ''
+            : '09:30 AM'
+        );
+        setPunchOut(
+          record.punchOut && record.punchOut !== '--:--'
+            ? record.punchOut
+            : record.status === 'absent' && !record.punchIn
+            ? ''
+            : '06:30 PM'
+        );
+        setWorkingHours(record.workingHours || (record.status === 'absent' && !record.punchIn ? '0 hrs' : '9.0 hrs'));
+        setRemarks(record.remarks && !record.remarks.trim().startsWith('{') ? record.remarks : '');
         setLocation(record.location || 'Manual Override (HR/Admin)');
       } else {
         // Defaults for fresh manual entry
@@ -193,22 +206,38 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     }
   }, [isOpen, record, employees]);
 
-  // Fetch employee's monthly attendance logs to populate calendar marks
+  // Fetch employee's monthly attendance summary & logs to populate calendar marks
   useEffect(() => {
     if (!isOpen || !selectedEmpId) return;
 
     let isCancelled = false;
     setLoadingCalendar(true);
 
-    attendanceService
-      .getAttendance({
-        employeeId: selectedEmpId,
-        month: calMonth + 1,
-        year: calYear,
-      })
-      .then((res) => {
-        if (!isCancelled && res.success && res.data) {
-          setMonthlyLogs(Array.isArray(res.data) ? res.data : []);
+    const logsPromise = attendanceService.getAttendance({
+      employeeId: selectedEmpId,
+      month: calMonth + 1,
+      year: calYear,
+    });
+
+    const summaryPromise = attendanceService.getMonthlySummary({
+      employeeId: selectedEmpId,
+      month: calMonth + 1,
+      year: calYear,
+    });
+
+    Promise.allSettled([logsPromise, summaryPromise])
+      .then(([logsRes, summaryRes]) => {
+        if (isCancelled) return;
+        if (logsRes.status === 'fulfilled' && logsRes.value?.success && logsRes.value.data) {
+          setMonthlyLogs(Array.isArray(logsRes.value.data) ? logsRes.value.data : []);
+        }
+        if (summaryRes.status === 'fulfilled' && summaryRes.value?.success && summaryRes.value.data) {
+          const empData = summaryRes.value.data.employees?.[0];
+          if (empData && empData.dailyStatus) {
+            setSummaryDailyStatus(empData.dailyStatus);
+          } else {
+            setSummaryDailyStatus({});
+          }
         }
       })
       .catch((err) => {
@@ -223,25 +252,32 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     };
   }, [isOpen, selectedEmpId, calMonth, calYear]);
 
-  // Selected employee metadata
+  // Selected employee metadata with tolerant matching across code and IDs
   const currentEmp = useMemo(() => {
-    return (employees || []).find(
-      (e: any) =>
+    const cleanCode = (selectedEmpId || '').replace(/^emp[-_](cmk[-_])?/i, '').replace(/^cmk[-_]/i, '');
+    return (employees || []).find((e: any) => {
+      const eCleanCode = (e.employee_code || e.id || '').replace(/^emp[-_](cmk[-_])?/i, '').replace(/^cmk[-_]/i, '');
+      return (
         e.id === selectedEmpId ||
-        e.employee_code === selectedEmpId
-    );
+        e.employee_code === selectedEmpId ||
+        (cleanCode && eCleanCode === cleanCode)
+      );
+    });
   }, [employees, selectedEmpId]);
 
   // Map each day number (1..31) to its corresponding attendance log
   const dayStatusMap = useMemo(() => {
     const map: Record<number, any> = {};
+    const cleanCode = (selectedEmpId || '').replace(/^emp[-_](cmk[-_])?/i, '').replace(/^cmk[-_]/i, '');
 
     // 1. Initial fallback from context attendance records
     const matchingContextRecords = (attendanceRecords || []).filter((rec: any) => {
+      const recCleanCode = (rec.employeeCode || rec.employeeId || '').replace(/^emp[-_](cmk[-_])?/i, '').replace(/^cmk[-_]/i, '');
       const matchesEmp =
         rec.employeeId === selectedEmpId ||
         rec.employeeCode === selectedEmpId ||
-        (currentEmp && rec.employeeCode === currentEmp.employee_code);
+        (cleanCode && recCleanCode === cleanCode) ||
+        (currentEmp && (rec.employeeCode === currentEmp.employee_code || rec.employeeId === currentEmp.id));
       return matchesEmp;
     });
 
@@ -259,7 +295,15 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       }
     }
 
-    // 2. Overlay fresh backend API logs
+    // 2. Base layer from monthly summary dailyStatus (full month resolution matching AttendanceView)
+    for (const [dayKey, dayCell] of Object.entries(summaryDailyStatus)) {
+      const dNum = parseInt(dayKey, 10);
+      if (!isNaN(dNum)) {
+        map[dNum] = { ...(map[dNum] || {}), ...dayCell };
+      }
+    }
+
+    // 3. Overlay fresh backend raw API logs
     for (const log of monthlyLogs) {
       if (!log.date) continue;
       const dOnly = (typeof log.date === 'string' ? log.date.split('T')[0] : '').split(' ')[0];
@@ -270,14 +314,14 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           const m = parseInt(parts[1], 10) - 1;
           const d = parseInt(parts[2], 10);
           if (y === calYear && m === calMonth) {
-            map[d] = { ...map[d], ...log };
+            map[d] = { ...(map[d] || {}), ...log };
           }
         }
       }
     }
 
     return map;
-  }, [monthlyLogs, attendanceRecords, selectedEmpId, currentEmp, calYear, calMonth]);
+  }, [monthlyLogs, summaryDailyStatus, attendanceRecords, selectedEmpId, currentEmp, calYear, calMonth]);
 
   const daysInMonth = useMemo(() => {
     return new Date(calYear, calMonth + 1, 0).getDate();
@@ -302,7 +346,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     return null;
   }, [date, calYear, calMonth]);
 
-  // Determine mark badge (P, A, L, HD, OD, EG, WO, LV, H) with exact UI styling from Image 2
+  // Determine mark badge (P, A, L, HD, OD, EG, WO, LV, H, M!, P?) with exact UI styling matching AttendanceView
   const getDayStatusBadge = (day: number) => {
     const log = dayStatusMap[day];
     const dayDate = new Date(calYear, calMonth, day);
@@ -332,24 +376,90 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     const st = (log.status || '').toLowerCase();
     const loc = (log.location || '').toLowerCase();
     const reason = (log.regularizationReason || '').toLowerCase();
+    const lType = (log.leaveType || '').toLowerCase();
 
-    const isOD =
+    // 1. Missed Punch Out
+    if (log.missedPunchOut || log.punchState === 'missed_punch_out') {
+      return {
+        code: 'M!',
+        label: 'Missed Punch Out',
+        dotColor: 'bg-rose-500',
+        tooltipText: `Day ${day}: Missed Punch Out (In: ${log.punchIn || '--:--'}, Out: Missing)`,
+        className:
+          'bg-[#fff1f2] dark:bg-rose-950/70 text-[#e11d48] dark:text-rose-400 border border-[#fecdd3] dark:border-rose-800 font-bold',
+      };
+    }
+
+    // 2. Pending Punch Out (active shift underway)
+    if (log.punchState === 'pending_punch_out') {
+      return {
+        code: 'P?',
+        label: 'Pending Punch Out',
+        dotColor: 'bg-amber-500',
+        tooltipText: `Day ${day}: Pending Punch Out (In: ${log.punchIn || '--:--'})`,
+        className:
+          'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 font-bold',
+      };
+    }
+
+    // 3. Outdoor Duty (OD) - STRICT standard: only when explicitly Outdoor Duty or present with official OD location/leave/reason
+    const isOutdoorDuty = Boolean(
+      st === 'outdoor_duty' ||
+      log.isOutdoorDuty ||
       loc.includes('outdoor') ||
-      reason.includes('outdoor duty') ||
-      reason.includes('od') ||
-      st === 'outdoor_duty';
+      lType.includes('outdoor') ||
+      lType.trim().toUpperCase() === 'OD' ||
+      reason.includes('outdoor duty')
+    );
 
-    if (isOD) {
+    if (st === 'outdoor_duty' || (st === 'present' && isOutdoorDuty)) {
       return {
         code: 'OD',
         label: 'Outdoor Duty',
         dotColor: 'bg-indigo-500',
-        tooltipText: `Day ${day}: Outdoor Duty (${log.workingHours || 'Active'})`,
+        tooltipText: `Day ${day}: Gone for Outdoor Duty (Present) (${log.punchIn || '09:30 AM'} - ${log.punchOut || '06:30 PM'})`,
         className:
           'bg-[#eef2ff] dark:bg-indigo-950/70 text-[#4f46e5] dark:text-indigo-400 border border-[#c7d2fe] dark:border-indigo-800 font-bold',
       };
     }
 
+    // 4. Late Arrival
+    if (st === 'late') {
+      return {
+        code: 'L',
+        label: 'Late Arrival',
+        dotColor: 'bg-[#f59e0b]',
+        tooltipText: `Day ${day}: Late Arrival (In: ${log.punchIn || 'Late'})`,
+        className:
+          'bg-[#fffbeb] dark:bg-amber-950/70 text-[#d97706] dark:text-amber-400 border border-[#fde68a] dark:border-amber-800 font-bold',
+      };
+    }
+
+    // 5. Half Day
+    if (st === 'half_day' || st.includes('half')) {
+      return {
+        code: 'HD',
+        label: 'Half Day',
+        dotColor: 'bg-[#a855f7]',
+        tooltipText: `Day ${day}: Half Day (Working: ${log.workingHours || '4.5 hrs'})`,
+        className:
+          'bg-[#faf5ff] dark:bg-purple-950/70 text-[#9333ea] dark:text-purple-400 border border-[#e9d5ff] dark:border-purple-800 font-bold',
+      };
+    }
+
+    // 6. Approved Leave
+    if (st === 'on_leave' || st.includes('leave')) {
+      return {
+        code: 'LV',
+        label: 'On Leave',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: Approved Leave (${log.leaveType || 'Leave'})`,
+        className:
+          'bg-[#f0f9ff] dark:bg-sky-950/70 text-[#0284c7] dark:text-sky-400 border border-[#bae6fd] dark:border-sky-800 font-bold',
+      };
+    }
+
+    // 7. Present (Full Day)
     if (st === 'present') {
       const isRegularized = !!log.regularizationReason;
       return {
@@ -362,39 +472,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       };
     }
 
-    if (st === 'late') {
-      return {
-        code: 'L',
-        label: 'Late Arrival',
-        dotColor: 'bg-[#f59e0b]',
-        tooltipText: `Day ${day}: Late Arrival (In: ${log.punchIn || 'Late'})`,
-        className:
-          'bg-[#fffbeb] dark:bg-amber-950/70 text-[#d97706] dark:text-amber-400 border border-[#fde68a] dark:border-amber-800 font-bold',
-      };
-    }
-
-    if (st === 'half_day' || st.includes('half')) {
-      return {
-        code: 'HD',
-        label: 'Half Day',
-        dotColor: 'bg-[#a855f7]',
-        tooltipText: `Day ${day}: Half Day (Working: ${log.workingHours || '4.5 hrs'})`,
-        className:
-          'bg-[#faf5ff] dark:bg-purple-950/70 text-[#9333ea] dark:text-purple-400 border border-[#e9d5ff] dark:border-purple-800 font-bold',
-      };
-    }
-
-    if (st === 'absent') {
-      return {
-        code: 'A',
-        label: 'Absent / Unpunched',
-        dotColor: undefined,
-        tooltipText: `Day ${day}: Absent / Unpunched`,
-        className:
-          'bg-[#fff1f2] dark:bg-rose-950/70 text-[#e11d48] dark:text-rose-400 border border-[#fecdd3] dark:border-rose-800 font-bold',
-      };
-    }
-
+    // 8. Early Going
     if (st === 'early_going' || st.includes('early')) {
       return {
         code: 'EG',
@@ -406,18 +484,8 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       };
     }
 
-    if (st === 'on_leave' || st.includes('leave')) {
-      return {
-        code: 'LV',
-        label: 'On Leave',
-        dotColor: undefined,
-        tooltipText: `Day ${day}: Approved Leave`,
-        className:
-          'bg-[#f0f9ff] dark:bg-sky-950/70 text-[#0284c7] dark:text-sky-400 border border-[#bae6fd] dark:border-sky-800 font-bold',
-      };
-    }
-
-    if (st === 'weekly_off' || st.includes('off')) {
+    // 9. Weekly Off
+    if (st === 'weekly_off' || st.includes('off') || log.isWeeklyOff) {
       return {
         code: 'WO',
         label: 'Weekly Off',
@@ -428,6 +496,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       };
     }
 
+    // 10. Official Holiday
     if (st === 'holiday') {
       return {
         code: 'H',
@@ -436,6 +505,18 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
         tooltipText: `Day ${day}: Official Holiday`,
         className:
           'bg-[#f0fdfa] dark:bg-teal-950/70 text-[#0d9488] dark:text-teal-400 border border-[#99f6e4] dark:border-teal-800 font-bold',
+      };
+    }
+
+    // 11. Absent / Unpunched
+    if (st === 'absent' || st === 'not_punched') {
+      return {
+        code: 'A',
+        label: 'Absent / Unpunched',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: Absent / Unpunched`,
+        className:
+          'bg-[#fff1f2] dark:bg-rose-950/70 text-[#e11d48] dark:text-rose-400 border border-[#fecdd3] dark:border-rose-800 font-bold',
       };
     }
 
@@ -470,13 +551,27 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
         setActiveAttendanceId(existingLog.id);
       }
       setStatus(existingLog.status || 'present');
-      setPunchIn(existingLog.punchIn || (existingLog.status === 'absent' ? '' : '09:30 AM'));
-      setPunchOut(existingLog.punchOut || (existingLog.status === 'absent' ? '' : '06:30 PM'));
+      setPunchIn(
+        existingLog.punchIn && existingLog.punchIn !== '--:--'
+          ? existingLog.punchIn
+          : existingLog.status === 'absent'
+          ? ''
+          : '09:30 AM'
+      );
+      setPunchOut(
+        existingLog.punchOut && existingLog.punchOut !== '--:--'
+          ? existingLog.punchOut
+          : existingLog.status === 'absent'
+          ? ''
+          : '06:30 PM'
+      );
       setWorkingHours(
         existingLog.workingHours || (existingLog.status === 'absent' ? '0 hrs' : '9.0 hrs')
       );
-      if (existingLog.regularizationReason) {
+      if (existingLog.regularizationReason && !existingLog.regularizationReason.trim().startsWith('{')) {
         setRemarks(existingLog.regularizationReason);
+      } else {
+        setRemarks('');
       }
       if (existingLog.location) {
         setLocation(existingLog.location);
@@ -1019,6 +1114,13 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
               </span>
               <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#faf5ff] dark:bg-purple-950/40 text-[#9333ea] dark:text-purple-300 border border-[#e9d5ff] dark:border-purple-800 font-bold">
                 <strong>HD</strong> Half
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#f0f9ff] dark:bg-sky-950/40 text-[#0284c7] dark:text-sky-300 border border-[#bae6fd] dark:border-sky-800 font-bold">
+                <strong>LV</strong> Leave
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#fff1f2] dark:bg-rose-950/40 text-[#e11d48] dark:text-rose-300 border border-[#fecdd3] dark:border-rose-800 font-bold">
+                <span className="w-1 h-1 rounded-full bg-rose-500" />
+                <strong>M!</strong> Missed
               </span>
               <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#eef2ff] dark:bg-indigo-950/40 text-[#4f46e5] dark:text-indigo-300 border border-[#c7d2fe] dark:border-indigo-800 font-bold">
                 <strong>OD</strong> Duty
