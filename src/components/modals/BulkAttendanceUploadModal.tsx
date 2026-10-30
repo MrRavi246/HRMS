@@ -166,7 +166,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
       setIsScanning(true);
       setErrorMessage(null);
 
-      const res = await bulkAttendanceService.scan(selectedFile, policy);
+      const res = await bulkAttendanceService.scan(selectedFile, policy as any);
       if (res.data) {
         setScanResult(res.data);
 
@@ -196,7 +196,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to scan attendance spreadsheet');
-      showToast(err.message || 'Failed to scan file', 'error');
+      showToast(err.message || 'Failed to scan file');
     } finally {
       setIsScanning(false);
     }
@@ -239,7 +239,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to apply attendance changes');
-      showToast(err.message || 'Failed to apply changes', 'error');
+      showToast(err.message || 'Failed to apply changes');
     } finally {
       setIsApplying(false);
     }
@@ -262,7 +262,7 @@ export const BulkAttendanceUploadModal: React.FC<BulkAttendanceUploadModalProps>
       document.body.removeChild(a);
       showToast(`Report downloaded successfully (.${format})`);
     } catch (err: any) {
-      showToast(err.message || 'Failed to download execution report', 'error');
+      showToast(err.message || 'Failed to download execution report');
     } finally {
       setIsDownloadingReport(false);
     }

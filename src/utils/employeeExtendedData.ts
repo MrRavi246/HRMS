@@ -75,8 +75,11 @@ export interface ExtendedEmployeeDetails {
   esicDeduction: number;
   ptDeduction: number;
   diwaliBonusSavings: number;
+  diwaliBonusDeduction?: number;
   diwaliBonusType?: string;
   diwaliBonusValue?: number;
+  tdsMonthly?: number;
+  otherDeductions?: number;
   totalDeductions: number;
   netSalary: number;
   bankName: string;
@@ -430,8 +433,11 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     esicDeduction,
     ptDeduction,
     diwaliBonusSavings,
+    diwaliBonusDeduction: diwaliBonusSavings,
     diwaliBonusType,
     diwaliBonusValue,
+    tdsMonthly: Number(struct?.tdsMonthly || 0),
+    otherDeductions: Number(struct?.otherDeductions || 0),
     totalDeductions,
     netSalary,
     bankName,

@@ -357,7 +357,7 @@ export const BranchManagementView: React.FC = () => {
 
     try {
       setIsUpdatingBranch(true);
-      const res = await adminService.updateBranch(editingBranch.id, diff);
+      const res = await adminService.updateBranch(editingBranch.id, diff as any);
       if (res.success) {
         showToast(`Saved branch "${currentNormalized.name || editingBranch.name}" (weekly off: ${currentNormalized.weeklyOff}, synced ${res.data?.syncedEmployeesCount ?? 'all'} staff)!`);
         setIsEditBranchModalOpen(false);
