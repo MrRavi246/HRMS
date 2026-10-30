@@ -732,10 +732,17 @@ export class EmployeeService {
         };
     }
     static async updateCompensation(companyId, id, data, updaterId) {
-        const emp = await prisma.employee.findFirst({
-            where: { companyId, OR: [{ id }, { employeeCode: id }] },
+        const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
+        let emp = await prisma.employee.findFirst({
+            where: lookup.scoped,
             include: { salaryStructure: true },
         });
+        if (!emp) {
+            emp = await prisma.employee.findFirst({
+                where: lookup.fallback,
+                include: { salaryStructure: true },
+            });
+        }
         if (!emp) {
             throw new Error('EMPLOYEE_NOT_FOUND');
         }
@@ -763,11 +770,14 @@ export class EmployeeService {
             }
         }
         // Cost To Company (Annual): if explicitly provided use it; otherwise Gross + Employer PF * 12
-        const ctc = (data.ctc !== undefined && data.ctc > 0)
-            ? data.ctc
+        let ctc = (data.ctc !== undefined && data.ctc > 0)
+            ? (data.ctc < gross * 2 ? data.ctc * 12 : data.ctc)
             : (data.monthlyCtc !== undefined && data.monthlyCtc > 0)
                 ? data.monthlyCtc * 12
                 : (data.grossSalary !== undefined ? (gross + employerPfMonthly) * 12 : (existing?.ctc ?? (gross + employerPfMonthly) * 12));
+        if (ctc > 0 && ctc < gross * 2) {
+            ctc = ctc * 12;
+        }
         // Calculate monthly Diwali bonus deduction
         const diwaliApp = data.diwaliBonusApplicable !== undefined ? data.diwaliBonusApplicable : (existing?.diwaliBonusApplicable ?? true);
         const diwaliType = data.diwaliBonusType || existing?.diwaliBonusType || 'percentage';
@@ -859,6 +869,62 @@ export class EmployeeService {
                 });
             }
         }
+        // Synchronize current ongoing cycle payslip if one exists and is not yet marked 'paid'
+        try {
+            const now = new Date();
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const currentMonthName = monthNames[now.getMonth()];
+            const currentYear = now.getFullYear();
+            const activeSlip = await prisma.payslip.findFirst({
+                where: {
+                    companyId,
+                    employeeId: emp.id,
+                    year: currentYear,
+                    month: { contains: currentMonthName },
+                },
+            });
+            if (activeSlip && activeSlip.status !== 'paid') {
+                const workingDays = activeSlip.workingDays || 30;
+                const unpaidDays = activeSlip.unpaidDays || 0;
+                const perDayWage = gross / workingDays;
+                const lopDeduction = Math.round(unpaidDays * perDayWage);
+                const slipPf = (structure.pfApplicable !== false)
+                    ? (structure.pfType === 'amount' ? Math.round(structure.pfValue || 0) : (basic >= 25000 ? 3000 : Math.round(basic * ((structure.pfValue || 12) / 100))))
+                    : 0;
+                const slipEsic = structure.esicApplicable ? Math.round(gross * 0.0075) : 0;
+                const slipPt = structure.ptApplicable ? (structure.ptAmount || 200) : 0;
+                const slipDiwali = structure.diwaliBonusMonthlyDeduction || 0;
+                const slipTds = structure.tdsMonthly || 0;
+                const slipOther = structure.otherDeductions || 0;
+                const slipLoan = activeSlip.loanEmi || 0;
+                const fixedDeds = slipPf + employerPfMonthly + slipEsic + slipPt + slipDiwali + slipTds + slipOther + slipLoan;
+                const totalDeds = fixedDeds + lopDeduction;
+                const netSal = Math.max(0, gross - totalDeds);
+                await prisma.payslip.update({
+                    where: { id: activeSlip.id },
+                    data: {
+                        grossSalary: gross,
+                        basicSalary: basic,
+                        hra,
+                        conveyance,
+                        specialAllowance: special,
+                        totalEarnings: gross,
+                        pf: slipPf,
+                        employerPf: employerPfMonthly,
+                        esic: slipEsic,
+                        pt: slipPt,
+                        diwaliBonusDeduction: slipDiwali,
+                        tds: slipTds,
+                        lopDeduction,
+                        totalDeductions: totalDeds,
+                        netSalary: netSal,
+                    },
+                });
+            }
+        }
+        catch (slipSyncErr) {
+            console.warn('Could not sync current cycle payslip with new compensation:', slipSyncErr);
+        }
         // Record lifecycle event
         await prisma.employeeLifecycleEvent.create({
             data: {
@@ -873,9 +939,15 @@ export class EmployeeService {
         return structure;
     }
     static async updateWorkingSite(companyId, id, workingSite, workingSiteId, updaterId) {
-        const emp = await prisma.employee.findFirst({
-            where: { companyId, OR: [{ id }, { employeeCode: id }] },
+        const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
+        let emp = await prisma.employee.findFirst({
+            where: lookup.scoped,
         });
+        if (!emp) {
+            emp = await prisma.employee.findFirst({
+                where: lookup.fallback,
+            });
+        }
         if (!emp) {
             throw new Error('EMPLOYEE_NOT_FOUND');
         }

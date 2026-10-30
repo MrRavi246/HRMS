@@ -291,11 +291,22 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       diwaliBonusSavings = 0;
     }
 
-    annualCtc = struct.ctc || (grossSalary + employerPfContribution) * 12;
+    if (struct.ctc && struct.ctc > 0) {
+      annualCtc = struct.ctc < grossSalary * 2 ? struct.ctc * 12 : struct.ctc;
+    } else {
+      annualCtc = (grossSalary + employerPfContribution) * 12;
+    }
   }
 
-  // Employee deductions (Employer PF is company CTC cost, not deducted from employee pay)
-  const totalDeductions = pfDeduction + esicDeduction + ptDeduction + diwaliBonusSavings;
+  // Both Employee PF and Employer PF are cut from gross salary alongside other deductions
+  const totalDeductions =
+    pfDeduction +
+    (employerPfApplicable ? employerPfContribution : 0) +
+    esicDeduction +
+    ptDeduction +
+    diwaliBonusSavings +
+    Number(struct?.tdsMonthly || 0) +
+    Number(struct?.otherDeductions || 0);
   const netSalary = Math.max(0, grossSalary - totalDeductions);
 
   // Master record fallback / override

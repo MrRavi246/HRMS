@@ -49,6 +49,7 @@ import { MetricCard } from '../common/MetricCard';
 import { PayslipItem } from '../../types/hrms';
 import { payrollService, loanService, exportService, attendanceService, bulkCtcService, bonusUploadService, BackendEmployee } from '../../services/api';
 import { useEmployeesQuery } from '../../hooks/useHRMSQueries';
+import { queryClient } from '../../queryClient';
 import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
@@ -231,6 +232,8 @@ export const PayrollView: React.FC = () => {
   useEffect(() => {
     if (!modalState.editCompensation) {
       loadPayrollData();
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.refetchQueries({ queryKey: ['employees'] });
     }
   }, [modalState.editCompensation]);
 
@@ -498,7 +501,15 @@ export const PayrollView: React.FC = () => {
       const stats = attRecord?.stats || attRecord || {};
       const isAlwaysPresent = isAlwaysPresentEmp(emp);
 
-      if (existingSlip) {
+      // Check if employee compensation has been revised for the current active cycle
+      const hasCompensationRevised = isCurrentCycle && ext.grossSalary > 0 && (
+        !existingSlip ||
+        existingSlip.status !== 'paid' ||
+        Math.abs(ext.grossSalary - Number(existingSlip.grossSalary || 0)) > 1 ||
+        Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1
+      );
+
+      if (existingSlip && !hasCompensationRevised) {
         const grossSalary = Number(existingSlip.grossSalary) || 45000;
         const slipEmployerPf =
           existingSlip.employerPf !== undefined && existingSlip.employerPf !== null
@@ -550,7 +561,8 @@ export const PayrollView: React.FC = () => {
             ? Math.round(unpaidDays * perDayWage)
             : Number(existingSlip.lopDeduction || 0));
 
-        const fixedDeductions = slipPf + slipEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
+        // In company model, employer PF is cut from gross alongside employee deductions
+        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
         const totalDeductions = fixedDeductions + slipLop;
         const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -619,10 +631,11 @@ export const PayrollView: React.FC = () => {
         };
       }
 
-      // Dynamic calculation fallback
-      const annualCtc = ext.annualCtc || (ext.grossSalary + (ext.employerPfContribution || 0)) * 12;
+      // Dynamic calculation & Revised Active Compensation
       const grossSalary = ext.grossSalary;
-      const workingDays = 30;
+      const employerPf = ext.employerPfContribution || 0;
+      const annualCtc = ext.annualCtc || (grossSalary + employerPf) * 12;
+      const workingDays = existingSlip?.workingDays || 30;
       let payableDays = 30;
       let unpaidDays = 0;
       let attendanceRate = 100;
@@ -640,8 +653,6 @@ export const PayrollView: React.FC = () => {
         payableDaysToDate = 0;
       } else if (attRecord && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0)) {
         if (isCurrentCycle) {
-          // Current active cycle: future upcoming days are NOT penalized as absences.
-          // Only actual recorded absences up to today are treated as LOP.
           unpaidDays = Number(stats?.absent ?? 0);
           payableDays = Math.max(0, workingDays - unpaidDays);
           payableDaysToDate = Math.max(0, Math.min(daysElapsed, daysElapsed - unpaidDays));
@@ -649,7 +660,6 @@ export const PayrollView: React.FC = () => {
             ? Number(stats.attendanceRate)
             : (daysElapsed > 0 ? Math.min(100, Math.round((payableDaysToDate / daysElapsed) * 100)) : 100);
         } else {
-          // Completed past cycle
           unpaidDays = stats?.absent !== undefined
             ? Number(stats.absent)
             : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
@@ -661,15 +671,27 @@ export const PayrollView: React.FC = () => {
         }
       }
 
+      const basicSalary = ext.basicSalary !== undefined ? ext.basicSalary : Math.round(grossSalary * 0.6);
+      const hra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.25);
+      const conveyance = ext.conveyance !== undefined ? ext.conveyance : 0;
+      const specialAllowance = ext.specialAllowance !== undefined ? ext.specialAllowance : Math.max(
+        0,
+        grossSalary - basicSalary - hra - conveyance
+      );
+
       const perDayWage = grossSalary / workingDays;
       const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * perDayWage);
-      const pf = ext.pfDeduction || Math.round(grossSalary * 0.6 * 0.12);
-      const employerPf = ext.employerPfContribution || 0;
+      const pf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(basicSalary * 0.12);
       const esic = ext.esicDeduction || 0;
-      const pt = ext.ptDeduction || 200;
-      const diwaliBonusDeduction = ext.diwaliBonusDeduction !== undefined ? ext.diwaliBonusDeduction : (grossSalary >= 25000 ? Math.round(grossSalary * 0.6 * 0.0833) : 1125);
-      const loanEmi = 0;
-      const fixedDeductions = pf + esic + pt + diwaliBonusDeduction + loanEmi;
+      const pt = ext.ptDeduction !== undefined ? ext.ptDeduction : 200;
+      const diwaliBonusDeduction = ext.diwaliBonusSavings !== undefined
+        ? ext.diwaliBonusSavings
+        : (ext.diwaliBonusDeduction !== undefined ? ext.diwaliBonusDeduction : (grossSalary >= 25000 ? Math.round(basicSalary * 0.0833) : 1125));
+      const loanEmi = Number(existingSlip?.loanEmi || 0);
+      const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
+
+      // Both Employee PF and Employer PF are cut from gross salary alongside other deductions
+      const fixedDeductions = pf + employerPf + esic + pt + diwaliBonusDeduction + loanEmi + tds;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -680,8 +702,8 @@ export const PayrollView: React.FC = () => {
         : netSalary;
 
       return {
-        id: `gen-${emp.id}-${cycleMonth}-${cycleYear}`,
-        employeeId: emp.id,
+        id: String(existingSlip?.id || `gen-${emp.id}-${cycleMonth}-${cycleYear}`),
+        employeeId: existingSlip?.employeeId || emp.id,
         employeeCode: emp.employee_code,
         employeeName: emp.name,
         designation: emp.designation,
@@ -689,24 +711,18 @@ export const PayrollView: React.FC = () => {
         avatar: emp.avatar,
         annualCtc,
         grossSalary,
-        basicSalary: Math.round(grossSalary * 0.6),
-        hra: Math.round(grossSalary * 0.25),
-        conveyance: Math.round(grossSalary * 0.05),
-        specialAllowance: Math.max(
-          0,
-          grossSalary -
-            Math.round(grossSalary * 0.6) -
-            Math.round(grossSalary * 0.25) -
-            Math.round(grossSalary * 0.05)
-        ),
+        basicSalary,
+        hra,
+        conveyance,
+        specialAllowance,
         pf,
         employerPf,
         esic,
         pt,
-        tds: 0,
+        tds,
         loanEmi,
         diwaliBonusDeduction,
-        gratuity: ext.gratuityAccrual || 0,
+        gratuity: Number(existingSlip?.gratuity || ext.gratuityAccrual || 0),
         workingDays,
         payableDays,
         unpaidDays,
@@ -718,13 +734,17 @@ export const PayrollView: React.FC = () => {
         totalDeductions,
         netSalary,
         netSalaryTillToday,
-        month: cycleMonth,
-        year: cycleYear,
-        status: 'processed' as const,
-        paidOn: 'Pending NEFT Run',
-        bankAccount: ext.accountNumber ? `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}` : 'HDFC •••• 4092',
-        remarks: 'Standard verified cycle',
-        exitDate: (emp as any).exitDate || null,
+        month: existingSlip?.month || cycleMonth,
+        year: existingSlip?.year || cycleYear,
+        status: (existingSlip?.status || 'processed') as any,
+        paidOn: existingSlip?.paidOn || 'Pending NEFT Run',
+        bankAccount: existingSlip?.bankAccount || (ext.accountNumber ? `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}` : 'HDFC •••• 4092'),
+        remarks: existingSlip?.remarks || (isAlwaysPresent
+          ? 'Executive Leadership Full Attendance'
+          : (attRecord && (stats.present || stats.absent)
+            ? `${payableDays} Payable Days (${stats.present || 0} Present [${stats.biometricPunches || 0} Bio, ${stats.mobilePunches || 0} Mob], ${stats.halfDay || 0} Half-Day, ${stats.leaves || 0} Leave, ${stats.weeklyOff || 0} Offs). ${unpaidDays > 0 ? `${unpaidDays} day(s) LOP deduction applied.` : 'Zero LOP.'}`
+            : 'Standard verified cycle')),
+        exitDate: existingSlip?.exitDate || (emp as any).exitDate || null,
         backendEmployee: emp,
       };
     });
@@ -1423,7 +1443,7 @@ export const PayrollView: React.FC = () => {
                       <th className="py-3 px-4 text-right">Annual CTC</th>
                       <th className="py-3 px-4 text-right">Monthly Gross</th>
                       <th className="py-3 px-4 text-center">Attendance</th>
-                      <th className="py-3 px-4 text-right">Basic (60%)</th>
+                      <th className="py-3 px-4 text-right">Basic</th>
                       <th className="py-3 px-4 text-right">Allowances</th>
                       <th className="py-3 px-4 text-right">Deductions</th>
                       <th className="py-3 px-4 text-right">Net Take-Home</th>
@@ -1699,7 +1719,7 @@ export const PayrollView: React.FC = () => {
                                           <span className="font-mono font-bold text-slate-800 dark:text-slate-200">₹{p.grossSalary.toLocaleString('en-IN')}</span>
                                         </div>
                                         <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                          <span className="text-slate-500 dark:text-slate-400">Basic Pay (60%):</span>
+                                          <span className="text-slate-500 dark:text-slate-400">Basic Pay ({p.grossSalary > 0 ? `${Math.round((p.basicSalary / p.grossSalary) * 100)}%` : '60%'}):</span>
                                           <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.basicSalary.toLocaleString('en-IN')}</span>
                                         </div>
                                         <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
@@ -2193,8 +2213,8 @@ export const PayrollView: React.FC = () => {
                     <th className="py-3 px-4 text-right">Monthly CTC</th>
                     <th className="py-3 px-4 text-right">ER PF Cut</th>
                     <th className="py-3 px-4 text-right">Monthly Gross</th>
-                    <th className="py-3 px-4 text-right">Basic (60%)</th>
-                    <th className="py-3 px-4 text-right">HRA (25%)</th>
+                    <th className="py-3 px-4 text-right">Basic</th>
+                    <th className="py-3 px-4 text-right">HRA</th>
                     <th className="py-3 px-4 text-right">Allowances</th>
                     <th className="py-3 px-4 text-center">Statutory</th>
                     <th className="py-3 px-4 text-right">Gratuity</th>

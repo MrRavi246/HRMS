@@ -59,6 +59,7 @@ import { getInitialPersonalTodos } from "../data/initialPersonalTodos";
 import { MASTER_EMPLOYEES } from "../data/masterEmployees";
 import { canViewEmployeeProfile } from "../utils/employeeScoping";
 import { useAuthStore } from "../store/useAuthStore";
+import { queryClient } from "../queryClient";
 
 interface HRMSContextType {
   currentUser: User;
@@ -1991,57 +1992,52 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       const res = await employeeService.updateCompensation(employeeId, data);
       showToast("Salary & compensation structure updated successfully!");
 
+      const cleanTargetId = String(employeeId)
+        .replace(/^emp[-_](cmk[-_])?/i, "")
+        .trim()
+        .toLowerCase();
+      const updatedStructure = (res && res.data) ? res.data : data;
+
       // Update selected employee in state
-      if (
-        selectedEmployee &&
-        (selectedEmployee.id === employeeId ||
-          selectedEmployee.employee_code === employeeId)
-      ) {
-        setSelectedEmployee((prev: any) =>
-          prev
-            ? {
-                ...prev,
-                salaryStructure: {
-                  ...(prev.salaryStructure || {}),
-                  ...data,
-                  ctc:
-                    data.ctc !== undefined
-                      ? data.ctc
-                      : prev.salaryStructure?.ctc,
-                  basicSalary: data.basicSalary,
-                  grossSalary: data.grossSalary,
-                  hra: data.hra,
-                  conveyance: data.conveyance,
-                  specialAllowance: data.specialAllowance,
-                  pfApplicable: data.pfApplicable,
-                  pfType: data.pfType,
-                  pfValue: data.pfValue,
-                  employerPfApplicable: data.employerPfApplicable,
-                  employerPfType: data.employerPfType,
-                  employerPfValue: data.employerPfValue,
-                  ptApplicable: data.ptApplicable,
-                  ptAmount: data.ptAmount,
-                  gratuityApplicable: data.gratuityApplicable,
-                  gratuityType: data.gratuityType,
-                  gratuityValue: data.gratuityValue,
-                  diwaliBonusApplicable: data.diwaliBonusApplicable,
-                  diwaliBonusType: data.diwaliBonusType,
-                  diwaliBonusValue: data.diwaliBonusValue,
-                },
-              }
-            : null,
-        );
-      }
+      setSelectedEmployee((prev: any) => {
+        if (!prev) return null;
+        const cleanSelectedId = String(prev.employee_code || prev.id || "")
+          .replace(/^emp[-_](cmk[-_])?/i, "")
+          .trim()
+          .toLowerCase();
+        if (
+          cleanSelectedId === cleanTargetId ||
+          prev.id === employeeId ||
+          prev.employee_code === employeeId
+        ) {
+          return {
+            ...prev,
+            salaryStructure: {
+              ...(prev.salaryStructure || {}),
+              ...updatedStructure,
+            },
+          };
+        }
+        return prev;
+      });
 
       // Update employee list in state
       setEmployees((prevEmps) =>
         prevEmps.map((emp) => {
-          if (emp.id === employeeId || emp.employee_code === employeeId) {
+          const cleanEmpId = String(emp.employee_code || emp.id || "")
+            .replace(/^emp[-_](cmk[-_])?/i, "")
+            .trim()
+            .toLowerCase();
+          if (
+            cleanEmpId === cleanTargetId ||
+            emp.id === employeeId ||
+            emp.employee_code === employeeId
+          ) {
             return {
               ...emp,
               salaryStructure: {
                 ...(emp.salaryStructure || {}),
-                ...data,
+                ...updatedStructure,
               },
             };
           }
@@ -2049,9 +2045,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         }),
       );
 
-      return res.data;
+      // Invalidate queries so TanStack Query refetches fresh data immediately
+      queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({ queryKey: ["employee"] });
+      queryClient.invalidateQueries({ queryKey: ["payroll"] });
+      queryClient.invalidateQueries({ queryKey: ["payslips"] });
+
+      return res?.data;
     } catch (err: any) {
       showToast(err.message || "Failed to update compensation");
+      throw err;
     }
   };
 

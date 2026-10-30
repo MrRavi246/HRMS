@@ -33,7 +33,8 @@ import { loanService, employeeService } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
 import { ModalLoader, ButtonLoader } from '../common/Loader';
-import { getDiffPayload } from '../../utils/partialUpdate';
+import { getDiffPayload, isFormDirty } from '../../utils/partialUpdate';
+import { queryClient } from '../../queryClient';
 
 export const EditCompensationModal: React.FC = () => {
   const {
@@ -168,7 +169,7 @@ export const EditCompensationModal: React.FC = () => {
         const erPfT = (struct?.employerPfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
         const erPfV = struct?.employerPfValue ?? (basic >= 25000 ? 3250 : 13);
 
-        const aCtc = struct?.ctc && struct.ctc > 0 ? struct.ctc : gross * 12;
+        const aCtc = struct?.ctc && struct.ctc > 0 ? (struct.ctc < gross * 2 ? struct.ctc * 12 : struct.ctc) : gross * 12;
         const mCtc = Math.round(aCtc / 12);
 
         setMonthlyCtc(mCtc);
@@ -545,10 +546,14 @@ export const EditCompensationModal: React.FC = () => {
         ? getDiffPayload(currentValues, originalSnapshot)
         : currentValues;
 
+      const compensationChanged = originalSnapshot
+        ? isFormDirty(currentValues, originalSnapshot)
+        : true;
+
       const workingSiteChanged = selectedSite !== (originalSnapshot?.workingSite || emp.workingSite);
 
       // If no compensation fields and no loans or site were modified, avoid unnecessary request
-      if (Object.keys(diffPayload).length === 0 && !isAddingLoan && !workingSiteChanged) {
+      if (!compensationChanged && !isAddingLoan && !workingSiteChanged) {
         showToast('ℹ️ No changes were made to compensation');
         setModalState((prev) => ({ ...prev, editCompensation: null }));
         return;
@@ -556,9 +561,9 @@ export const EditCompensationModal: React.FC = () => {
 
       setIsSaving(true);
 
-      // 1. Partial update: only send changed compensation fields
-      if (Object.keys(diffPayload).length > 0) {
-        await updateEmployeeCompensation(emp.id, diffPayload);
+      // 1. Save compensation: send complete validated package to maintain 100% integrity across basic, hra, allowances and deductions
+      if (compensationChanged) {
+        await updateEmployeeCompensation(emp.id, currentValues);
       }
 
       // 2. If HR edited active loan EMI, save to loan record
@@ -584,6 +589,13 @@ export const EditCompensationModal: React.FC = () => {
       if (workingSiteChanged) {
         await updateEmployeeWorkingSite(emp.id, selectedSite, selectedSiteId);
       }
+
+      // 5. Invalidate TanStack query cache for instant real-time synchronization
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['employee'] });
+      queryClient.invalidateQueries({ queryKey: ['payroll'] });
+      queryClient.invalidateQueries({ queryKey: ['payslips'] });
+      queryClient.refetchQueries({ queryKey: ['employees'] });
 
       setModalState((prev) => ({ ...prev, editCompensation: null }));
     } catch (err: any) {
