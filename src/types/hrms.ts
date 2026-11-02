@@ -257,8 +257,14 @@ export interface PayslipItem {
   tds: number;
   loanEmi: number;
   diwaliBonusDeduction?: number;
+  bonusProvision?: number;
   lopDeduction?: number;
   employerPf?: number;
+  employerEsic?: number;
+  employerContribution?: number;
+  monthlyCtc?: number;
+  yearlyCtc?: number;
+  periodKey?: string;
   gratuity?: number;
   totalDeductions?: number;
   netSalary: number;

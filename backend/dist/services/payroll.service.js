@@ -1,10 +1,10 @@
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
-import { PayrollConfigService } from './payrollConfig.service.js';
 import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
+import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 export class PayrollService {
     /**
      * Resolve month index (0-11) from name or string
@@ -168,9 +168,23 @@ export class PayrollService {
      * Guarantees atomic transaction boundaries to prevent partial execution.
      */
     static async generateMonthlyPayroll(companyId, params) {
-        const { month, year, diwaliBonusPercent = 8.33, diwaliBonusFixedCut, disburseNow = false } = params;
-        const formattedMonth = month.includes(year.toString()) ? month : `${month} ${year}`;
-        const monthIdx = this.parseMonthIndex(month);
+        const { diwaliBonusPercent = 8.33, diwaliBonusFixedCut, disburseNow = false, confirmInProgress = false } = params;
+        // Normalize period / month / year
+        const normalized = SalaryStructureMonthService.normalizePeriod(params.period || params.month || '', params.year);
+        const { periodKey, monthName, year, monthIdx } = normalized;
+        const formattedMonth = `${monthName} ${year}`;
+        // Cycle timeframe validation
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonthIdx = now.getMonth();
+        const isFutureCycle = (year > currentYear) || (year === currentYear && monthIdx > currentMonthIdx);
+        const isCurrentCycle = (year === currentYear) && (monthIdx === currentMonthIdx);
+        if (isFutureCycle) {
+            throw new Error(`Cannot generate payroll for future month ${monthName} ${year}.`);
+        }
+        if (isCurrentCycle && !confirmInProgress) {
+            throw new Error(`The payroll cycle for ${monthName} ${year} is currently in progress. Please confirm to generate before month end.`);
+        }
         const startOfMonth = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0));
         const endOfMonth = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
         const totalDaysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
@@ -260,10 +274,8 @@ export class PayrollService {
                 weeklyOffDays++;
         }
         // 3. Batch pre-fetch salary structures, active loans, attendances, approved leaves, existing payslips, holidays, and recorded loan repayments
-        const [existingStructures, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays, monthRepayments] = await Promise.all([
-            prisma.salaryStructure.findMany({
-                where: { companyId, employeeId: { in: empIds } },
-            }),
+        const [monthStructureMap, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays, monthRepayments] = await Promise.all([
+            SalaryStructureMonthService.getBatchStructuresForMonth(companyId, empIds, periodKey),
             prisma.loan.findMany({
                 where: { companyId, status: 'active', balanceAmount: { gt: 0 } },
             }),
@@ -289,8 +301,11 @@ export class PayrollService {
             prisma.payslip.findMany({
                 where: {
                     companyId,
-                    month: formattedMonth,
                     year,
+                    OR: [
+                        { month: formattedMonth },
+                        { periodKey },
+                    ],
                     employeeId: { in: empIds },
                 },
             }),
@@ -313,7 +328,6 @@ export class PayrollService {
             const hDate = new Date(h.date);
             holidayDateSet.add(hDate.toISOString().split('T')[0]);
         }
-        const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
         const loansByEmp = new Map();
         for (const l of activeLoans) {
             if (!loansByEmp.has(l.employeeId))
@@ -340,17 +354,23 @@ export class PayrollService {
             const generatedPayslips = [];
             const loanDeductionsProcessed = [];
             for (const emp of employees) {
-                // Resolve structure or insert default
-                let structure = structureMap.get(emp.id);
+                // Resolve structure for month via monthStructureMap or fallback resolver
+                let structure = monthStructureMap.get(emp.id);
                 if (!structure) {
-                    const defaults = this.getDefaultSalaryForDesignation(emp.designation, emp.department);
-                    structure = await tx.salaryStructure.create({
-                        data: {
-                            companyId,
-                            employeeId: emp.id,
-                            ...defaults,
-                        },
-                    });
+                    try {
+                        structure = await SalaryStructureMonthService.getStructureForMonth(companyId, emp.id, periodKey);
+                    }
+                    catch {
+                        const defaults = this.getDefaultSalaryForDesignation(emp.designation, emp.department);
+                        await tx.salaryStructure.create({
+                            data: {
+                                companyId,
+                                employeeId: emp.id,
+                                ...defaults,
+                            },
+                        });
+                        structure = await SalaryStructureMonthService.getStructureForMonth(companyId, emp.id, periodKey);
+                    }
                 }
                 // Check if payslip is already locked/paid (respect immutability)
                 const existingSlip = payslipMap.get(emp.id);
@@ -488,57 +508,26 @@ export class PayrollService {
                 const absenceLopDeduction = isExec ? 0 : Math.round(perDayWage * unpaidDays);
                 const totalLopDeduction = isExec ? 0 : (absenceLopDeduction + nonEmploymentDeduction);
                 const totalUnpaidDays = isExec ? 0 : Math.round((unpaidDays + unworkedNonEmployedDays) * 10) / 10;
-                // Earnings
-                const basicSalary = structure.basicSalary;
+                // Earnings from month structure
+                const basicSalary = structure.basicDa;
                 const hra = structure.hra;
-                const conveyance = structure.conveyance;
-                const specialAllowance = structure.specialAllowance;
-                const grossSalary = basicSalary + hra + conveyance + specialAllowance;
+                const conveyance = 0;
+                const specialAllowance = 0;
+                const grossSalary = structure.grossSalary;
                 const overtimePay = 0;
                 const diwaliBonusPayout = 0;
                 const totalEarnings = grossSalary + overtimePay + diwaliBonusPayout;
                 // Configurable Indian Statutory Deductions
-                let pf = 0;
-                if (structure.pfApplicable) {
-                    if (structure.pfType === 'amount') {
-                        pf = Math.round(structure.pfValue || 0);
-                    }
-                    else if (basicSalary >= 25000) {
-                        pf = 3000;
-                    }
-                    else {
-                        const pfRate = (structure.pfValue || 12) / 100;
-                        pf = Math.round(basicSalary * pfRate);
-                    }
-                }
-                // Employer PF Contribution (recorded on payslip for EPFO / CTC reporting, NOT cut from net pay)
-                let employerPf = 0;
-                if (structure.employerPfApplicable ?? true) {
-                    if (structure.employerPfType === 'amount') {
-                        employerPf = Math.round(structure.employerPfValue || 0);
-                    }
-                    else if (basicSalary >= 25000) {
-                        employerPf = 3250;
-                    }
-                    else {
-                        const empPfRate = (structure.employerPfValue || 13) / 100;
-                        employerPf = Math.round(basicSalary * empPfRate);
-                    }
-                }
-                const esic = PayrollConfigService.calculateESIC(grossSalary, structure.esicApplicable);
-                const pt = structure.ptApplicable ? (structure.ptAmount ?? 200) : 0;
-                const tds = structure.tdsMonthly || 0;
+                const pf = structure.pfEmployee;
+                const employerPf = structure.pfEmployer;
+                const employerEsic = structure.employerEsic || 0;
+                const esic = structure.employeeEsic || 0;
+                const pt = structure.pt;
+                const tds = 0;
+                const bonusProvision = structure.bonusMonthly || 0;
+                const monthlyCtc = structure.monthlyCtc;
                 // Gratuity provision / accrual (for reporting)
-                let gratuity = 0;
-                if (structure.gratuityApplicable) {
-                    if (structure.gratuityType === 'amount') {
-                        gratuity = Math.round(structure.gratuityValue || 0);
-                    }
-                    else {
-                        const gratuityRate = (structure.gratuityValue || 4.81) / 100;
-                        gratuity = Math.round(basicSalary * gratuityRate);
-                    }
-                }
+                const gratuity = 0;
                 // Active Loan & Advance EMI Deductions (capped at available disposable earnings)
                 let loanEmi = 0;
                 const empActiveLoans = loansByEmp.get(emp.id) || [];
@@ -560,17 +549,10 @@ export class PayrollService {
                         plannedLoanDeductions.push({ loan: l, emi: emiToCut });
                     }
                 }
-                // Festive Bonus / Voluntary Savings Fund
-                let diwaliBonusDeduction = 0;
-                if (structure.diwaliBonusApplicable !== false) {
-                    if (structure.diwaliBonusType === 'amount') {
-                        diwaliBonusDeduction = Math.round(structure.diwaliBonusValue || 0);
-                    }
-                    else {
-                        const bonusRate = (structure.diwaliBonusValue || diwaliBonusPercent || 8.33) / 100;
-                        diwaliBonusDeduction = Math.round(basicSalary * bonusRate);
-                    }
-                }
+                // Festive Bonus / Voluntary Savings Fund:
+                // Client Rule: bonus provision is already taken out of CTC in the employer contribution block.
+                // It MUST NOT be deducted again from net take-home!
+                const diwaliBonusDeduction = 0;
                 // Correct Net Salary: Employer PF is NOT deducted from employee take-home pay
                 const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + totalLopDeduction;
                 const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
@@ -596,11 +578,15 @@ export class PayrollService {
                 else {
                     remarks = `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${paidLeaveDays} Leave, ${applicableWeeklyOffs} Offs, ${applicableHolidays} Holidays).`;
                 }
+                if (isCurrentCycle) {
+                    remarks = `[Generated before month end] ${remarks}`;
+                }
                 const payslipData = {
                     companyId,
                     employeeId: emp.id,
                     month: formattedMonth,
                     year,
+                    periodKey,
                     grossSalary,
                     basicSalary,
                     hra,
@@ -612,14 +598,17 @@ export class PayrollService {
                     pf,
                     employerPf,
                     esic,
+                    employerEsic,
                     pt,
                     tds,
                     loanEmi,
                     diwaliBonusDeduction,
+                    bonusProvision,
                     lopDeduction: totalLopDeduction,
                     gratuity,
                     totalDeductions,
                     netSalary,
+                    monthlyCtc,
                     workingDays,
                     unpaidDays: totalUnpaidDays,
                     remarks,
@@ -813,6 +802,12 @@ export class PayrollService {
             lopDeduction: p.lopDeduction,
             totalDeductions: p.totalDeductions,
             netSalary: p.netSalary,
+            bonusProvision: p.bonusProvision || 0,
+            employerEsic: p.employerEsic || 0,
+            monthlyCtc: p.monthlyCtc || (p.employee.salaryStructure?.ctc ? (p.employee.salaryStructure.ctc > 80000 ? Math.round(p.employee.salaryStructure.ctc / 12) : p.employee.salaryStructure.ctc) : Math.round(p.grossSalary + (p.employerPf || 0) + (p.bonusProvision || 0))),
+            yearlyCtc: (p.monthlyCtc ? p.monthlyCtc * 12 : (p.employee.salaryStructure?.ctc || ((p.grossSalary + (p.employerPf || 0)) * 12))),
+            employerContribution: (p.employerPf || 0) + (p.bonusProvision || 0) + (p.employerEsic || 0),
+            periodKey: p.periodKey || `${p.year}-${String(PayrollService.parseMonthIndex(p.month) + 1).padStart(2, '0')}`,
             workingDays: p.workingDays,
             unpaidDays: p.unpaidDays,
             payableDays: (p.workingDays || 30) - (p.unpaidDays || 0),
@@ -879,7 +874,17 @@ export class PayrollService {
         if (!payslip) {
             throw new Error('PAYSLIP_NOT_FOUND');
         }
-        return payslip;
+        const rawP = payslip;
+        const monthlyCtc = rawP.monthlyCtc || (payslip.employee?.salaryStructure?.ctc ? (payslip.employee.salaryStructure.ctc > 80000 ? Math.round(payslip.employee.salaryStructure.ctc / 12) : payslip.employee.salaryStructure.ctc) : Math.round(payslip.grossSalary + (payslip.employerPf || 0) + (rawP.bonusProvision || 0)));
+        return {
+            ...payslip,
+            bonusProvision: rawP.bonusProvision || 0,
+            employerEsic: rawP.employerEsic || 0,
+            monthlyCtc,
+            yearlyCtc: monthlyCtc * 12,
+            employerContribution: (payslip.employerPf || 0) + (rawP.bonusProvision || 0) + (rawP.employerEsic || 0),
+            periodKey: rawP.periodKey || `${payslip.year}-${String(PayrollService.parseMonthIndex(payslip.month) + 1).padStart(2, '0')}`,
+        };
     }
     /**
      * Disburse payroll (mark as paid and generate banking NEFT batch)
@@ -1013,7 +1018,7 @@ export class PayrollService {
         });
         const list = eligibleEmployees.map((emp) => {
             const bonusRec = emp.bonusRecords?.[0];
-            const payslipAccumulated = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
+            const payslipAccumulated = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction + (p.bonusProvision || 0), 0);
             const totalDisbursed = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusPayout, 0);
             // Prioritize uploaded bonus record total, else fallback to payslip deductions
             const totalAccumulated = bonusRec ? bonusRec.totalAmount : payslipAccumulated;

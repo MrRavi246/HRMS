@@ -1,6 +1,8 @@
 export interface GeneratePayrollParams {
-    month: string;
-    year: number;
+    month?: string;
+    year?: number;
+    period?: string;
+    confirmInProgress?: boolean;
     diwaliBonusPercent?: number;
     diwaliBonusFixedCut?: number;
     disburseNow?: boolean;
@@ -165,6 +167,12 @@ export declare class PayrollService {
         lopDeduction: number;
         totalDeductions: number;
         netSalary: number;
+        bonusProvision: any;
+        employerEsic: any;
+        monthlyCtc: any;
+        yearlyCtc: number;
+        employerContribution: any;
+        periodKey: any;
         workingDays: number;
         unpaidDays: number;
         payableDays: number;
@@ -213,6 +221,12 @@ export declare class PayrollService {
      * Get detailed single payslip
      */
     static getPayslipById(companyId: string, id: string): Promise<{
+        bonusProvision: any;
+        employerEsic: any;
+        monthlyCtc: any;
+        yearlyCtc: number;
+        employerContribution: any;
+        periodKey: any;
         employee: {
             user: {
                 status: string;
@@ -313,7 +327,6 @@ export declare class PayrollService {
             payslipId: string | null;
             deductedMonth: string;
         }[];
-    } & {
         status: string;
         year: number;
         createdAt: Date;

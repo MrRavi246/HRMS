@@ -1,0 +1,43 @@
+export interface CtcCalculationInput {
+    monthlyCtc: number;
+    basicDa?: number;
+    bonusAnnual?: number;
+    ctcBasicPercent?: number;
+    esicApplicable?: boolean;
+}
+export interface CtcStructureResult {
+    monthlyCtc: number;
+    yearlyCtc: number;
+    basicDa: number;
+    hra: number;
+    grossSalary: number;
+    pfEmployee: number;
+    pfEmployer: number;
+    pfTotal: number;
+    pt: number;
+    bonusAnnual: number;
+    bonusMonthly: number;
+    employerEsic: number;
+    employeeEsic: number;
+    employerContribution: number;
+    totalDeductions: number;
+    netSalary: number;
+    bifurcation: {
+        netSalary: number;
+        pfTotal: number;
+        pfEmployee: number;
+        pfEmployer: number;
+        pt: number;
+        bonusMonthly: number;
+        bonusAnnual: number;
+        esicTotal: number;
+        monthlyCtc: number;
+        yearlyCtc: number;
+    };
+    identityCheck: boolean;
+}
+/**
+ * Pure calculation function for CTC Salary Structure
+ * Single source of truth for backend, APIs, exports, and UI preview
+ */
+export declare function calculateCtcStructure(input: CtcCalculationInput): CtcStructureResult;

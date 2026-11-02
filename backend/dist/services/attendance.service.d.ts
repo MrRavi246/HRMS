@@ -463,10 +463,12 @@ export declare class AttendanceService {
             lopDeduction: number;
             earnedGross: number;
             pfDeduction: number;
+            employerPfDeduction: number;
             esicDeduction: number;
             ptDeduction: number;
             tdsMonthly: number;
             diwaliBonusDeduction: number;
+            otherDeductions: number;
             totalDeductions: number;
             netSalary: number;
             liveAccruedDays: number;

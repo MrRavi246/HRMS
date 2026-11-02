@@ -89,6 +89,11 @@ export type SalaryStructure = $Result.DefaultSelection<Prisma.$SalaryStructurePa
  */
 export type SalaryRevision = $Result.DefaultSelection<Prisma.$SalaryRevisionPayload>
 /**
+ * Model SalaryStructureMonth
+ * 
+ */
+export type SalaryStructureMonth = $Result.DefaultSelection<Prisma.$SalaryStructureMonthPayload>
+/**
  * Model BulkCtcUpload
  * 
  */
@@ -597,6 +602,16 @@ export class PrismaClient<
     * ```
     */
   get salaryRevision(): Prisma.SalaryRevisionDelegate<ExtArgs>;
+
+  /**
+   * `prisma.salaryStructureMonth`: Exposes CRUD operations for the **SalaryStructureMonth** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SalaryStructureMonths
+    * const salaryStructureMonths = await prisma.salaryStructureMonth.findMany()
+    * ```
+    */
+  get salaryStructureMonth(): Prisma.SalaryStructureMonthDelegate<ExtArgs>;
 
   /**
    * `prisma.bulkCtcUpload`: Exposes CRUD operations for the **BulkCtcUpload** model.
@@ -1523,6 +1538,7 @@ export namespace Prisma {
     Payslip: 'Payslip',
     SalaryStructure: 'SalaryStructure',
     SalaryRevision: 'SalaryRevision',
+    SalaryStructureMonth: 'SalaryStructureMonth',
     BulkCtcUpload: 'BulkCtcUpload',
     BulkAttendanceUpload: 'BulkAttendanceUpload',
     CtcChangeHistory: 'CtcChangeHistory',
@@ -1585,7 +1601,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2576,6 +2592,72 @@ export namespace Prisma {
           count: {
             args: Prisma.SalaryRevisionCountArgs<ExtArgs>
             result: $Utils.Optional<SalaryRevisionCountAggregateOutputType> | number
+          }
+        }
+      }
+      SalaryStructureMonth: {
+        payload: Prisma.$SalaryStructureMonthPayload<ExtArgs>
+        fields: Prisma.SalaryStructureMonthFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SalaryStructureMonthFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SalaryStructureMonthFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>
+          }
+          findFirst: {
+            args: Prisma.SalaryStructureMonthFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SalaryStructureMonthFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>
+          }
+          findMany: {
+            args: Prisma.SalaryStructureMonthFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>[]
+          }
+          create: {
+            args: Prisma.SalaryStructureMonthCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>
+          }
+          createMany: {
+            args: Prisma.SalaryStructureMonthCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SalaryStructureMonthDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>
+          }
+          update: {
+            args: Prisma.SalaryStructureMonthUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>
+          }
+          deleteMany: {
+            args: Prisma.SalaryStructureMonthDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SalaryStructureMonthUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SalaryStructureMonthUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryStructureMonthPayload>
+          }
+          aggregate: {
+            args: Prisma.SalaryStructureMonthAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSalaryStructureMonth>
+          }
+          groupBy: {
+            args: Prisma.SalaryStructureMonthGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SalaryStructureMonthGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SalaryStructureMonthCountArgs<ExtArgs>
+            result: $Utils.Optional<SalaryStructureMonthCountAggregateOutputType> | number
           }
         }
       }
@@ -5864,6 +5946,7 @@ export namespace Prisma {
     projects: number
     salaryStructures: number
     salaryRevisions: number
+    salaryStructureMonths: number
     bulkCtcUploads: number
     bulkAttendanceUploads: number
     ctcChangeHistory: number
@@ -5919,6 +6002,7 @@ export namespace Prisma {
     projects?: boolean | CompanyCountOutputTypeCountProjectsArgs
     salaryStructures?: boolean | CompanyCountOutputTypeCountSalaryStructuresArgs
     salaryRevisions?: boolean | CompanyCountOutputTypeCountSalaryRevisionsArgs
+    salaryStructureMonths?: boolean | CompanyCountOutputTypeCountSalaryStructureMonthsArgs
     bulkCtcUploads?: boolean | CompanyCountOutputTypeCountBulkCtcUploadsArgs
     bulkAttendanceUploads?: boolean | CompanyCountOutputTypeCountBulkAttendanceUploadsArgs
     ctcChangeHistory?: boolean | CompanyCountOutputTypeCountCtcChangeHistoryArgs
@@ -6114,6 +6198,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountSalaryRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SalaryRevisionWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountSalaryStructureMonthsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalaryStructureMonthWhereInput
   }
 
   /**
@@ -6472,6 +6563,7 @@ export namespace Prisma {
     assignedTasks: number
     loans: number
     salaryRevisions: number
+    salaryStructureMonths: number
     ctcChangeHistory: number
     documents: number
     lifecycleEvents: number
@@ -6501,6 +6593,7 @@ export namespace Prisma {
     assignedTasks?: boolean | EmployeeCountOutputTypeCountAssignedTasksArgs
     loans?: boolean | EmployeeCountOutputTypeCountLoansArgs
     salaryRevisions?: boolean | EmployeeCountOutputTypeCountSalaryRevisionsArgs
+    salaryStructureMonths?: boolean | EmployeeCountOutputTypeCountSalaryStructureMonthsArgs
     ctcChangeHistory?: boolean | EmployeeCountOutputTypeCountCtcChangeHistoryArgs
     documents?: boolean | EmployeeCountOutputTypeCountDocumentsArgs
     lifecycleEvents?: boolean | EmployeeCountOutputTypeCountLifecycleEventsArgs
@@ -6604,6 +6697,13 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountSalaryRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SalaryRevisionWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountSalaryStructureMonthsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalaryStructureMonthWhereInput
   }
 
   /**
@@ -7551,6 +7651,7 @@ export namespace Prisma {
     projects?: boolean | Company$projectsArgs<ExtArgs>
     salaryStructures?: boolean | Company$salaryStructuresArgs<ExtArgs>
     salaryRevisions?: boolean | Company$salaryRevisionsArgs<ExtArgs>
+    salaryStructureMonths?: boolean | Company$salaryStructureMonthsArgs<ExtArgs>
     bulkCtcUploads?: boolean | Company$bulkCtcUploadsArgs<ExtArgs>
     bulkAttendanceUploads?: boolean | Company$bulkAttendanceUploadsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Company$ctcChangeHistoryArgs<ExtArgs>
@@ -7620,6 +7721,7 @@ export namespace Prisma {
     projects?: boolean | Company$projectsArgs<ExtArgs>
     salaryStructures?: boolean | Company$salaryStructuresArgs<ExtArgs>
     salaryRevisions?: boolean | Company$salaryRevisionsArgs<ExtArgs>
+    salaryStructureMonths?: boolean | Company$salaryStructureMonthsArgs<ExtArgs>
     bulkCtcUploads?: boolean | Company$bulkCtcUploadsArgs<ExtArgs>
     bulkAttendanceUploads?: boolean | Company$bulkAttendanceUploadsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Company$ctcChangeHistoryArgs<ExtArgs>
@@ -7678,6 +7780,7 @@ export namespace Prisma {
       projects: Prisma.$ProjectPayload<ExtArgs>[]
       salaryStructures: Prisma.$SalaryStructurePayload<ExtArgs>[]
       salaryRevisions: Prisma.$SalaryRevisionPayload<ExtArgs>[]
+      salaryStructureMonths: Prisma.$SalaryStructureMonthPayload<ExtArgs>[]
       bulkCtcUploads: Prisma.$BulkCtcUploadPayload<ExtArgs>[]
       bulkAttendanceUploads: Prisma.$BulkAttendanceUploadPayload<ExtArgs>[]
       ctcChangeHistory: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
@@ -8081,6 +8184,7 @@ export namespace Prisma {
     projects<T extends Company$projectsArgs<ExtArgs> = {}>(args?: Subset<T, Company$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany"> | Null>
     salaryStructures<T extends Company$salaryStructuresArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryStructuresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructurePayload<ExtArgs>, T, "findMany"> | Null>
     salaryRevisions<T extends Company$salaryRevisionsArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findMany"> | Null>
+    salaryStructureMonths<T extends Company$salaryStructureMonthsArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryStructureMonthsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findMany"> | Null>
     bulkCtcUploads<T extends Company$bulkCtcUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkCtcUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findMany"> | Null>
     bulkAttendanceUploads<T extends Company$bulkAttendanceUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkAttendanceUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkAttendanceUploadPayload<ExtArgs>, T, "findMany"> | Null>
     ctcChangeHistory<T extends Company$ctcChangeHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Company$ctcChangeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
@@ -8885,6 +8989,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * Company.salaryStructureMonths
+   */
+  export type Company$salaryStructureMonthsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    where?: SalaryStructureMonthWhereInput
+    orderBy?: SalaryStructureMonthOrderByWithRelationInput | SalaryStructureMonthOrderByWithRelationInput[]
+    cursor?: SalaryStructureMonthWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SalaryStructureMonthScalarFieldEnum | SalaryStructureMonthScalarFieldEnum[]
   }
 
   /**
@@ -13129,6 +13253,7 @@ export namespace Prisma {
     loans?: boolean | Employee$loansArgs<ExtArgs>
     salaryStructure?: boolean | Employee$salaryStructureArgs<ExtArgs>
     salaryRevisions?: boolean | Employee$salaryRevisionsArgs<ExtArgs>
+    salaryStructureMonths?: boolean | Employee$salaryStructureMonthsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Employee$ctcChangeHistoryArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
@@ -13212,6 +13337,7 @@ export namespace Prisma {
     loans?: boolean | Employee$loansArgs<ExtArgs>
     salaryStructure?: boolean | Employee$salaryStructureArgs<ExtArgs>
     salaryRevisions?: boolean | Employee$salaryRevisionsArgs<ExtArgs>
+    salaryStructureMonths?: boolean | Employee$salaryStructureMonthsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Employee$ctcChangeHistoryArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
@@ -13254,6 +13380,7 @@ export namespace Prisma {
       loans: Prisma.$LoanPayload<ExtArgs>[]
       salaryStructure: Prisma.$SalaryStructurePayload<ExtArgs> | null
       salaryRevisions: Prisma.$SalaryRevisionPayload<ExtArgs>[]
+      salaryStructureMonths: Prisma.$SalaryStructureMonthPayload<ExtArgs>[]
       ctcChangeHistory: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
       documents: Prisma.$DocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
@@ -13671,6 +13798,7 @@ export namespace Prisma {
     loans<T extends Employee$loansArgs<ExtArgs> = {}>(args?: Subset<T, Employee$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findMany"> | Null>
     salaryStructure<T extends Employee$salaryStructureArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryStructureArgs<ExtArgs>>): Prisma__SalaryStructureClient<$Result.GetResult<Prisma.$SalaryStructurePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     salaryRevisions<T extends Employee$salaryRevisionsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findMany"> | Null>
+    salaryStructureMonths<T extends Employee$salaryStructureMonthsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryStructureMonthsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findMany"> | Null>
     ctcChangeHistory<T extends Employee$ctcChangeHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Employee$ctcChangeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
     documents<T extends Employee$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Employee$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
@@ -14362,6 +14490,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.salaryStructureMonths
+   */
+  export type Employee$salaryStructureMonthsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    where?: SalaryStructureMonthWhereInput
+    orderBy?: SalaryStructureMonthOrderByWithRelationInput | SalaryStructureMonthOrderByWithRelationInput[]
+    cursor?: SalaryStructureMonthWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SalaryStructureMonthScalarFieldEnum | SalaryStructureMonthScalarFieldEnum[]
   }
 
   /**
@@ -22194,10 +22342,13 @@ export namespace Prisma {
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
+    bonusProvision: number | null
+    employerEsic: number | null
     lopDeduction: number | null
     gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
+    monthlyCtc: number | null
     workingDays: number | null
     unpaidDays: number | null
   }
@@ -22219,10 +22370,13 @@ export namespace Prisma {
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
+    bonusProvision: number | null
+    employerEsic: number | null
     lopDeduction: number | null
     gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
+    monthlyCtc: number | null
     workingDays: number | null
     unpaidDays: number | null
   }
@@ -22248,10 +22402,14 @@ export namespace Prisma {
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
+    bonusProvision: number | null
+    employerEsic: number | null
     lopDeduction: number | null
     gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
+    monthlyCtc: number | null
+    periodKey: string | null
     workingDays: number | null
     unpaidDays: number | null
     remarks: string | null
@@ -22282,10 +22440,14 @@ export namespace Prisma {
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
+    bonusProvision: number | null
+    employerEsic: number | null
     lopDeduction: number | null
     gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
+    monthlyCtc: number | null
+    periodKey: string | null
     workingDays: number | null
     unpaidDays: number | null
     remarks: string | null
@@ -22316,10 +22478,14 @@ export namespace Prisma {
     tds: number
     loanEmi: number
     diwaliBonusDeduction: number
+    bonusProvision: number
+    employerEsic: number
     lopDeduction: number
     gratuity: number
     totalDeductions: number
     netSalary: number
+    monthlyCtc: number
+    periodKey: number
     workingDays: number
     unpaidDays: number
     remarks: number
@@ -22348,10 +22514,13 @@ export namespace Prisma {
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
+    bonusProvision?: true
+    employerEsic?: true
     lopDeduction?: true
     gratuity?: true
     totalDeductions?: true
     netSalary?: true
+    monthlyCtc?: true
     workingDays?: true
     unpaidDays?: true
   }
@@ -22373,10 +22542,13 @@ export namespace Prisma {
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
+    bonusProvision?: true
+    employerEsic?: true
     lopDeduction?: true
     gratuity?: true
     totalDeductions?: true
     netSalary?: true
+    monthlyCtc?: true
     workingDays?: true
     unpaidDays?: true
   }
@@ -22402,10 +22574,14 @@ export namespace Prisma {
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
+    bonusProvision?: true
+    employerEsic?: true
     lopDeduction?: true
     gratuity?: true
     totalDeductions?: true
     netSalary?: true
+    monthlyCtc?: true
+    periodKey?: true
     workingDays?: true
     unpaidDays?: true
     remarks?: true
@@ -22436,10 +22612,14 @@ export namespace Prisma {
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
+    bonusProvision?: true
+    employerEsic?: true
     lopDeduction?: true
     gratuity?: true
     totalDeductions?: true
     netSalary?: true
+    monthlyCtc?: true
+    periodKey?: true
     workingDays?: true
     unpaidDays?: true
     remarks?: true
@@ -22470,10 +22650,14 @@ export namespace Prisma {
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
+    bonusProvision?: true
+    employerEsic?: true
     lopDeduction?: true
     gratuity?: true
     totalDeductions?: true
     netSalary?: true
+    monthlyCtc?: true
+    periodKey?: true
     workingDays?: true
     unpaidDays?: true
     remarks?: true
@@ -22591,10 +22775,14 @@ export namespace Prisma {
     tds: number
     loanEmi: number
     diwaliBonusDeduction: number
+    bonusProvision: number
+    employerEsic: number
     lopDeduction: number
     gratuity: number
     totalDeductions: number
     netSalary: number
+    monthlyCtc: number | null
+    periodKey: string | null
     workingDays: number
     unpaidDays: number
     remarks: string | null
@@ -22644,10 +22832,14 @@ export namespace Prisma {
     tds?: boolean
     loanEmi?: boolean
     diwaliBonusDeduction?: boolean
+    bonusProvision?: boolean
+    employerEsic?: boolean
     lopDeduction?: boolean
     gratuity?: boolean
     totalDeductions?: boolean
     netSalary?: boolean
+    monthlyCtc?: boolean
+    periodKey?: boolean
     workingDays?: boolean
     unpaidDays?: boolean
     remarks?: boolean
@@ -22683,10 +22875,14 @@ export namespace Prisma {
     tds?: boolean
     loanEmi?: boolean
     diwaliBonusDeduction?: boolean
+    bonusProvision?: boolean
+    employerEsic?: boolean
     lopDeduction?: boolean
     gratuity?: boolean
     totalDeductions?: boolean
     netSalary?: boolean
+    monthlyCtc?: boolean
+    periodKey?: boolean
     workingDays?: boolean
     unpaidDays?: boolean
     remarks?: boolean
@@ -22731,10 +22927,14 @@ export namespace Prisma {
       tds: number
       loanEmi: number
       diwaliBonusDeduction: number
+      bonusProvision: number
+      employerEsic: number
       lopDeduction: number
       gratuity: number
       totalDeductions: number
       netSalary: number
+      monthlyCtc: number | null
+      periodKey: string | null
       workingDays: number
       unpaidDays: number
       remarks: string | null
@@ -23134,10 +23334,14 @@ export namespace Prisma {
     readonly tds: FieldRef<"Payslip", 'Float'>
     readonly loanEmi: FieldRef<"Payslip", 'Float'>
     readonly diwaliBonusDeduction: FieldRef<"Payslip", 'Float'>
+    readonly bonusProvision: FieldRef<"Payslip", 'Float'>
+    readonly employerEsic: FieldRef<"Payslip", 'Float'>
     readonly lopDeduction: FieldRef<"Payslip", 'Float'>
     readonly gratuity: FieldRef<"Payslip", 'Float'>
     readonly totalDeductions: FieldRef<"Payslip", 'Float'>
     readonly netSalary: FieldRef<"Payslip", 'Float'>
+    readonly monthlyCtc: FieldRef<"Payslip", 'Float'>
+    readonly periodKey: FieldRef<"Payslip", 'String'>
     readonly workingDays: FieldRef<"Payslip", 'Int'>
     readonly unpaidDays: FieldRef<"Payslip", 'Int'>
     readonly remarks: FieldRef<"Payslip", 'String'>
@@ -25855,6 +26059,1188 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: SalaryRevisionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SalaryStructureMonth
+   */
+
+  export type AggregateSalaryStructureMonth = {
+    _count: SalaryStructureMonthCountAggregateOutputType | null
+    _avg: SalaryStructureMonthAvgAggregateOutputType | null
+    _sum: SalaryStructureMonthSumAggregateOutputType | null
+    _min: SalaryStructureMonthMinAggregateOutputType | null
+    _max: SalaryStructureMonthMaxAggregateOutputType | null
+  }
+
+  export type SalaryStructureMonthAvgAggregateOutputType = {
+    monthlyCtc: number | null
+    yearlyCtc: number | null
+    basicDa: number | null
+    hra: number | null
+    grossSalary: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    bonusAnnual: number | null
+    bonusMonthly: number | null
+    employerEsic: number | null
+    employeeEsic: number | null
+    employerContribution: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+  }
+
+  export type SalaryStructureMonthSumAggregateOutputType = {
+    monthlyCtc: number | null
+    yearlyCtc: number | null
+    basicDa: number | null
+    hra: number | null
+    grossSalary: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    bonusAnnual: number | null
+    bonusMonthly: number | null
+    employerEsic: number | null
+    employeeEsic: number | null
+    employerContribution: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+  }
+
+  export type SalaryStructureMonthMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    periodKey: string | null
+    monthlyCtc: number | null
+    yearlyCtc: number | null
+    basicDa: number | null
+    hra: number | null
+    grossSalary: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    bonusAnnual: number | null
+    bonusMonthly: number | null
+    employerEsic: number | null
+    employeeEsic: number | null
+    employerContribution: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+    source: string | null
+    reason: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SalaryStructureMonthMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    periodKey: string | null
+    monthlyCtc: number | null
+    yearlyCtc: number | null
+    basicDa: number | null
+    hra: number | null
+    grossSalary: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    bonusAnnual: number | null
+    bonusMonthly: number | null
+    employerEsic: number | null
+    employeeEsic: number | null
+    employerContribution: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+    source: string | null
+    reason: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SalaryStructureMonthCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    periodKey: number
+    monthlyCtc: number
+    yearlyCtc: number
+    basicDa: number
+    hra: number
+    grossSalary: number
+    pfEmployee: number
+    pfEmployer: number
+    pt: number
+    bonusAnnual: number
+    bonusMonthly: number
+    employerEsic: number
+    employeeEsic: number
+    employerContribution: number
+    totalDeductions: number
+    netSalary: number
+    source: number
+    reason: number
+    createdById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SalaryStructureMonthAvgAggregateInputType = {
+    monthlyCtc?: true
+    yearlyCtc?: true
+    basicDa?: true
+    hra?: true
+    grossSalary?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    bonusAnnual?: true
+    bonusMonthly?: true
+    employerEsic?: true
+    employeeEsic?: true
+    employerContribution?: true
+    totalDeductions?: true
+    netSalary?: true
+  }
+
+  export type SalaryStructureMonthSumAggregateInputType = {
+    monthlyCtc?: true
+    yearlyCtc?: true
+    basicDa?: true
+    hra?: true
+    grossSalary?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    bonusAnnual?: true
+    bonusMonthly?: true
+    employerEsic?: true
+    employeeEsic?: true
+    employerContribution?: true
+    totalDeductions?: true
+    netSalary?: true
+  }
+
+  export type SalaryStructureMonthMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    monthlyCtc?: true
+    yearlyCtc?: true
+    basicDa?: true
+    hra?: true
+    grossSalary?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    bonusAnnual?: true
+    bonusMonthly?: true
+    employerEsic?: true
+    employeeEsic?: true
+    employerContribution?: true
+    totalDeductions?: true
+    netSalary?: true
+    source?: true
+    reason?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SalaryStructureMonthMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    monthlyCtc?: true
+    yearlyCtc?: true
+    basicDa?: true
+    hra?: true
+    grossSalary?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    bonusAnnual?: true
+    bonusMonthly?: true
+    employerEsic?: true
+    employeeEsic?: true
+    employerContribution?: true
+    totalDeductions?: true
+    netSalary?: true
+    source?: true
+    reason?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SalaryStructureMonthCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    monthlyCtc?: true
+    yearlyCtc?: true
+    basicDa?: true
+    hra?: true
+    grossSalary?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    bonusAnnual?: true
+    bonusMonthly?: true
+    employerEsic?: true
+    employeeEsic?: true
+    employerContribution?: true
+    totalDeductions?: true
+    netSalary?: true
+    source?: true
+    reason?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SalaryStructureMonthAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SalaryStructureMonth to aggregate.
+     */
+    where?: SalaryStructureMonthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryStructureMonths to fetch.
+     */
+    orderBy?: SalaryStructureMonthOrderByWithRelationInput | SalaryStructureMonthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SalaryStructureMonthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryStructureMonths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryStructureMonths.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SalaryStructureMonths
+    **/
+    _count?: true | SalaryStructureMonthCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SalaryStructureMonthAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SalaryStructureMonthSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SalaryStructureMonthMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SalaryStructureMonthMaxAggregateInputType
+  }
+
+  export type GetSalaryStructureMonthAggregateType<T extends SalaryStructureMonthAggregateArgs> = {
+        [P in keyof T & keyof AggregateSalaryStructureMonth]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSalaryStructureMonth[P]>
+      : GetScalarType<T[P], AggregateSalaryStructureMonth[P]>
+  }
+
+
+
+
+  export type SalaryStructureMonthGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalaryStructureMonthWhereInput
+    orderBy?: SalaryStructureMonthOrderByWithAggregationInput | SalaryStructureMonthOrderByWithAggregationInput[]
+    by: SalaryStructureMonthScalarFieldEnum[] | SalaryStructureMonthScalarFieldEnum
+    having?: SalaryStructureMonthScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SalaryStructureMonthCountAggregateInputType | true
+    _avg?: SalaryStructureMonthAvgAggregateInputType
+    _sum?: SalaryStructureMonthSumAggregateInputType
+    _min?: SalaryStructureMonthMinAggregateInputType
+    _max?: SalaryStructureMonthMaxAggregateInputType
+  }
+
+  export type SalaryStructureMonthGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    monthlyCtc: number
+    yearlyCtc: number
+    basicDa: number
+    hra: number
+    grossSalary: number
+    pfEmployee: number
+    pfEmployer: number
+    pt: number
+    bonusAnnual: number
+    bonusMonthly: number
+    employerEsic: number
+    employeeEsic: number
+    employerContribution: number
+    totalDeductions: number
+    netSalary: number
+    source: string
+    reason: string | null
+    createdById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SalaryStructureMonthCountAggregateOutputType | null
+    _avg: SalaryStructureMonthAvgAggregateOutputType | null
+    _sum: SalaryStructureMonthSumAggregateOutputType | null
+    _min: SalaryStructureMonthMinAggregateOutputType | null
+    _max: SalaryStructureMonthMaxAggregateOutputType | null
+  }
+
+  type GetSalaryStructureMonthGroupByPayload<T extends SalaryStructureMonthGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SalaryStructureMonthGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SalaryStructureMonthGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SalaryStructureMonthGroupByOutputType[P]>
+            : GetScalarType<T[P], SalaryStructureMonthGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SalaryStructureMonthSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    periodKey?: boolean
+    monthlyCtc?: boolean
+    yearlyCtc?: boolean
+    basicDa?: boolean
+    hra?: boolean
+    grossSalary?: boolean
+    pfEmployee?: boolean
+    pfEmployer?: boolean
+    pt?: boolean
+    bonusAnnual?: boolean
+    bonusMonthly?: boolean
+    employerEsic?: boolean
+    employeeEsic?: boolean
+    employerContribution?: boolean
+    totalDeductions?: boolean
+    netSalary?: boolean
+    source?: boolean
+    reason?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["salaryStructureMonth"]>
+
+
+  export type SalaryStructureMonthSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    periodKey?: boolean
+    monthlyCtc?: boolean
+    yearlyCtc?: boolean
+    basicDa?: boolean
+    hra?: boolean
+    grossSalary?: boolean
+    pfEmployee?: boolean
+    pfEmployer?: boolean
+    pt?: boolean
+    bonusAnnual?: boolean
+    bonusMonthly?: boolean
+    employerEsic?: boolean
+    employeeEsic?: boolean
+    employerContribution?: boolean
+    totalDeductions?: boolean
+    netSalary?: boolean
+    source?: boolean
+    reason?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SalaryStructureMonthInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $SalaryStructureMonthPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SalaryStructureMonth"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      periodKey: string
+      monthlyCtc: number
+      yearlyCtc: number
+      basicDa: number
+      hra: number
+      grossSalary: number
+      pfEmployee: number
+      pfEmployer: number
+      pt: number
+      bonusAnnual: number
+      bonusMonthly: number
+      employerEsic: number
+      employeeEsic: number
+      employerContribution: number
+      totalDeductions: number
+      netSalary: number
+      source: string
+      reason: string | null
+      createdById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["salaryStructureMonth"]>
+    composites: {}
+  }
+
+  type SalaryStructureMonthGetPayload<S extends boolean | null | undefined | SalaryStructureMonthDefaultArgs> = $Result.GetResult<Prisma.$SalaryStructureMonthPayload, S>
+
+  type SalaryStructureMonthCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<SalaryStructureMonthFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: SalaryStructureMonthCountAggregateInputType | true
+    }
+
+  export interface SalaryStructureMonthDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SalaryStructureMonth'], meta: { name: 'SalaryStructureMonth' } }
+    /**
+     * Find zero or one SalaryStructureMonth that matches the filter.
+     * @param {SalaryStructureMonthFindUniqueArgs} args - Arguments to find a SalaryStructureMonth
+     * @example
+     * // Get one SalaryStructureMonth
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SalaryStructureMonthFindUniqueArgs>(args: SelectSubset<T, SalaryStructureMonthFindUniqueArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one SalaryStructureMonth that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {SalaryStructureMonthFindUniqueOrThrowArgs} args - Arguments to find a SalaryStructureMonth
+     * @example
+     * // Get one SalaryStructureMonth
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SalaryStructureMonthFindUniqueOrThrowArgs>(args: SelectSubset<T, SalaryStructureMonthFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first SalaryStructureMonth that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthFindFirstArgs} args - Arguments to find a SalaryStructureMonth
+     * @example
+     * // Get one SalaryStructureMonth
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SalaryStructureMonthFindFirstArgs>(args?: SelectSubset<T, SalaryStructureMonthFindFirstArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first SalaryStructureMonth that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthFindFirstOrThrowArgs} args - Arguments to find a SalaryStructureMonth
+     * @example
+     * // Get one SalaryStructureMonth
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SalaryStructureMonthFindFirstOrThrowArgs>(args?: SelectSubset<T, SalaryStructureMonthFindFirstOrThrowArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more SalaryStructureMonths that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SalaryStructureMonths
+     * const salaryStructureMonths = await prisma.salaryStructureMonth.findMany()
+     * 
+     * // Get first 10 SalaryStructureMonths
+     * const salaryStructureMonths = await prisma.salaryStructureMonth.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const salaryStructureMonthWithIdOnly = await prisma.salaryStructureMonth.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SalaryStructureMonthFindManyArgs>(args?: SelectSubset<T, SalaryStructureMonthFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a SalaryStructureMonth.
+     * @param {SalaryStructureMonthCreateArgs} args - Arguments to create a SalaryStructureMonth.
+     * @example
+     * // Create one SalaryStructureMonth
+     * const SalaryStructureMonth = await prisma.salaryStructureMonth.create({
+     *   data: {
+     *     // ... data to create a SalaryStructureMonth
+     *   }
+     * })
+     * 
+     */
+    create<T extends SalaryStructureMonthCreateArgs>(args: SelectSubset<T, SalaryStructureMonthCreateArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many SalaryStructureMonths.
+     * @param {SalaryStructureMonthCreateManyArgs} args - Arguments to create many SalaryStructureMonths.
+     * @example
+     * // Create many SalaryStructureMonths
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SalaryStructureMonthCreateManyArgs>(args?: SelectSubset<T, SalaryStructureMonthCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SalaryStructureMonth.
+     * @param {SalaryStructureMonthDeleteArgs} args - Arguments to delete one SalaryStructureMonth.
+     * @example
+     * // Delete one SalaryStructureMonth
+     * const SalaryStructureMonth = await prisma.salaryStructureMonth.delete({
+     *   where: {
+     *     // ... filter to delete one SalaryStructureMonth
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SalaryStructureMonthDeleteArgs>(args: SelectSubset<T, SalaryStructureMonthDeleteArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one SalaryStructureMonth.
+     * @param {SalaryStructureMonthUpdateArgs} args - Arguments to update one SalaryStructureMonth.
+     * @example
+     * // Update one SalaryStructureMonth
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SalaryStructureMonthUpdateArgs>(args: SelectSubset<T, SalaryStructureMonthUpdateArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more SalaryStructureMonths.
+     * @param {SalaryStructureMonthDeleteManyArgs} args - Arguments to filter SalaryStructureMonths to delete.
+     * @example
+     * // Delete a few SalaryStructureMonths
+     * const { count } = await prisma.salaryStructureMonth.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SalaryStructureMonthDeleteManyArgs>(args?: SelectSubset<T, SalaryStructureMonthDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SalaryStructureMonths.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SalaryStructureMonths
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SalaryStructureMonthUpdateManyArgs>(args: SelectSubset<T, SalaryStructureMonthUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SalaryStructureMonth.
+     * @param {SalaryStructureMonthUpsertArgs} args - Arguments to update or create a SalaryStructureMonth.
+     * @example
+     * // Update or create a SalaryStructureMonth
+     * const salaryStructureMonth = await prisma.salaryStructureMonth.upsert({
+     *   create: {
+     *     // ... data to create a SalaryStructureMonth
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SalaryStructureMonth we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SalaryStructureMonthUpsertArgs>(args: SelectSubset<T, SalaryStructureMonthUpsertArgs<ExtArgs>>): Prisma__SalaryStructureMonthClient<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of SalaryStructureMonths.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthCountArgs} args - Arguments to filter SalaryStructureMonths to count.
+     * @example
+     * // Count the number of SalaryStructureMonths
+     * const count = await prisma.salaryStructureMonth.count({
+     *   where: {
+     *     // ... the filter for the SalaryStructureMonths we want to count
+     *   }
+     * })
+    **/
+    count<T extends SalaryStructureMonthCountArgs>(
+      args?: Subset<T, SalaryStructureMonthCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SalaryStructureMonthCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SalaryStructureMonth.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SalaryStructureMonthAggregateArgs>(args: Subset<T, SalaryStructureMonthAggregateArgs>): Prisma.PrismaPromise<GetSalaryStructureMonthAggregateType<T>>
+
+    /**
+     * Group by SalaryStructureMonth.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryStructureMonthGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SalaryStructureMonthGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SalaryStructureMonthGroupByArgs['orderBy'] }
+        : { orderBy?: SalaryStructureMonthGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SalaryStructureMonthGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSalaryStructureMonthGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SalaryStructureMonth model
+   */
+  readonly fields: SalaryStructureMonthFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SalaryStructureMonth.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SalaryStructureMonthClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SalaryStructureMonth model
+   */ 
+  interface SalaryStructureMonthFieldRefs {
+    readonly id: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly companyId: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly employeeId: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly periodKey: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly monthlyCtc: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly yearlyCtc: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly basicDa: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly hra: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly grossSalary: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly pfEmployee: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly pfEmployer: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly pt: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly bonusAnnual: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly bonusMonthly: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly employerEsic: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly employeeEsic: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly employerContribution: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly totalDeductions: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly netSalary: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly source: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly reason: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly createdById: FieldRef<"SalaryStructureMonth", 'String'>
+    readonly createdAt: FieldRef<"SalaryStructureMonth", 'DateTime'>
+    readonly updatedAt: FieldRef<"SalaryStructureMonth", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SalaryStructureMonth findUnique
+   */
+  export type SalaryStructureMonthFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryStructureMonth to fetch.
+     */
+    where: SalaryStructureMonthWhereUniqueInput
+  }
+
+  /**
+   * SalaryStructureMonth findUniqueOrThrow
+   */
+  export type SalaryStructureMonthFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryStructureMonth to fetch.
+     */
+    where: SalaryStructureMonthWhereUniqueInput
+  }
+
+  /**
+   * SalaryStructureMonth findFirst
+   */
+  export type SalaryStructureMonthFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryStructureMonth to fetch.
+     */
+    where?: SalaryStructureMonthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryStructureMonths to fetch.
+     */
+    orderBy?: SalaryStructureMonthOrderByWithRelationInput | SalaryStructureMonthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SalaryStructureMonths.
+     */
+    cursor?: SalaryStructureMonthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryStructureMonths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryStructureMonths.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SalaryStructureMonths.
+     */
+    distinct?: SalaryStructureMonthScalarFieldEnum | SalaryStructureMonthScalarFieldEnum[]
+  }
+
+  /**
+   * SalaryStructureMonth findFirstOrThrow
+   */
+  export type SalaryStructureMonthFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryStructureMonth to fetch.
+     */
+    where?: SalaryStructureMonthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryStructureMonths to fetch.
+     */
+    orderBy?: SalaryStructureMonthOrderByWithRelationInput | SalaryStructureMonthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SalaryStructureMonths.
+     */
+    cursor?: SalaryStructureMonthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryStructureMonths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryStructureMonths.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SalaryStructureMonths.
+     */
+    distinct?: SalaryStructureMonthScalarFieldEnum | SalaryStructureMonthScalarFieldEnum[]
+  }
+
+  /**
+   * SalaryStructureMonth findMany
+   */
+  export type SalaryStructureMonthFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryStructureMonths to fetch.
+     */
+    where?: SalaryStructureMonthWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryStructureMonths to fetch.
+     */
+    orderBy?: SalaryStructureMonthOrderByWithRelationInput | SalaryStructureMonthOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SalaryStructureMonths.
+     */
+    cursor?: SalaryStructureMonthWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryStructureMonths from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryStructureMonths.
+     */
+    skip?: number
+    distinct?: SalaryStructureMonthScalarFieldEnum | SalaryStructureMonthScalarFieldEnum[]
+  }
+
+  /**
+   * SalaryStructureMonth create
+   */
+  export type SalaryStructureMonthCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SalaryStructureMonth.
+     */
+    data: XOR<SalaryStructureMonthCreateInput, SalaryStructureMonthUncheckedCreateInput>
+  }
+
+  /**
+   * SalaryStructureMonth createMany
+   */
+  export type SalaryStructureMonthCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SalaryStructureMonths.
+     */
+    data: SalaryStructureMonthCreateManyInput | SalaryStructureMonthCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SalaryStructureMonth update
+   */
+  export type SalaryStructureMonthUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SalaryStructureMonth.
+     */
+    data: XOR<SalaryStructureMonthUpdateInput, SalaryStructureMonthUncheckedUpdateInput>
+    /**
+     * Choose, which SalaryStructureMonth to update.
+     */
+    where: SalaryStructureMonthWhereUniqueInput
+  }
+
+  /**
+   * SalaryStructureMonth updateMany
+   */
+  export type SalaryStructureMonthUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SalaryStructureMonths.
+     */
+    data: XOR<SalaryStructureMonthUpdateManyMutationInput, SalaryStructureMonthUncheckedUpdateManyInput>
+    /**
+     * Filter which SalaryStructureMonths to update
+     */
+    where?: SalaryStructureMonthWhereInput
+  }
+
+  /**
+   * SalaryStructureMonth upsert
+   */
+  export type SalaryStructureMonthUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SalaryStructureMonth to update in case it exists.
+     */
+    where: SalaryStructureMonthWhereUniqueInput
+    /**
+     * In case the SalaryStructureMonth found by the `where` argument doesn't exist, create a new SalaryStructureMonth with this data.
+     */
+    create: XOR<SalaryStructureMonthCreateInput, SalaryStructureMonthUncheckedCreateInput>
+    /**
+     * In case the SalaryStructureMonth was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SalaryStructureMonthUpdateInput, SalaryStructureMonthUncheckedUpdateInput>
+  }
+
+  /**
+   * SalaryStructureMonth delete
+   */
+  export type SalaryStructureMonthDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
+    /**
+     * Filter which SalaryStructureMonth to delete.
+     */
+    where: SalaryStructureMonthWhereUniqueInput
+  }
+
+  /**
+   * SalaryStructureMonth deleteMany
+   */
+  export type SalaryStructureMonthDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SalaryStructureMonths to delete
+     */
+    where?: SalaryStructureMonthWhereInput
+  }
+
+  /**
+   * SalaryStructureMonth without action
+   */
+  export type SalaryStructureMonthDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryStructureMonth
+     */
+    select?: SalaryStructureMonthSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryStructureMonthInclude<ExtArgs> | null
   }
 
 
@@ -74753,10 +76139,14 @@ export namespace Prisma {
     tds: 'tds',
     loanEmi: 'loanEmi',
     diwaliBonusDeduction: 'diwaliBonusDeduction',
+    bonusProvision: 'bonusProvision',
+    employerEsic: 'employerEsic',
     lopDeduction: 'lopDeduction',
     gratuity: 'gratuity',
     totalDeductions: 'totalDeductions',
     netSalary: 'netSalary',
+    monthlyCtc: 'monthlyCtc',
+    periodKey: 'periodKey',
     workingDays: 'workingDays',
     unpaidDays: 'unpaidDays',
     remarks: 'remarks',
@@ -74831,6 +76221,36 @@ export namespace Prisma {
   };
 
   export type SalaryRevisionScalarFieldEnum = (typeof SalaryRevisionScalarFieldEnum)[keyof typeof SalaryRevisionScalarFieldEnum]
+
+
+  export const SalaryStructureMonthScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    periodKey: 'periodKey',
+    monthlyCtc: 'monthlyCtc',
+    yearlyCtc: 'yearlyCtc',
+    basicDa: 'basicDa',
+    hra: 'hra',
+    grossSalary: 'grossSalary',
+    pfEmployee: 'pfEmployee',
+    pfEmployer: 'pfEmployer',
+    pt: 'pt',
+    bonusAnnual: 'bonusAnnual',
+    bonusMonthly: 'bonusMonthly',
+    employerEsic: 'employerEsic',
+    employeeEsic: 'employeeEsic',
+    employerContribution: 'employerContribution',
+    totalDeductions: 'totalDeductions',
+    netSalary: 'netSalary',
+    source: 'source',
+    reason: 'reason',
+    createdById: 'createdById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SalaryStructureMonthScalarFieldEnum = (typeof SalaryStructureMonthScalarFieldEnum)[keyof typeof SalaryStructureMonthScalarFieldEnum]
 
 
   export const BulkCtcUploadScalarFieldEnum: {
@@ -75949,6 +77369,7 @@ export namespace Prisma {
     projects?: ProjectListRelationFilter
     salaryStructures?: SalaryStructureListRelationFilter
     salaryRevisions?: SalaryRevisionListRelationFilter
+    salaryStructureMonths?: SalaryStructureMonthListRelationFilter
     bulkCtcUploads?: BulkCtcUploadListRelationFilter
     bulkAttendanceUploads?: BulkAttendanceUploadListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
@@ -76013,6 +77434,7 @@ export namespace Prisma {
     projects?: ProjectOrderByRelationAggregateInput
     salaryStructures?: SalaryStructureOrderByRelationAggregateInput
     salaryRevisions?: SalaryRevisionOrderByRelationAggregateInput
+    salaryStructureMonths?: SalaryStructureMonthOrderByRelationAggregateInput
     bulkCtcUploads?: BulkCtcUploadOrderByRelationAggregateInput
     bulkAttendanceUploads?: BulkAttendanceUploadOrderByRelationAggregateInput
     ctcChangeHistory?: CtcChangeHistoryOrderByRelationAggregateInput
@@ -76080,6 +77502,7 @@ export namespace Prisma {
     projects?: ProjectListRelationFilter
     salaryStructures?: SalaryStructureListRelationFilter
     salaryRevisions?: SalaryRevisionListRelationFilter
+    salaryStructureMonths?: SalaryStructureMonthListRelationFilter
     bulkCtcUploads?: BulkCtcUploadListRelationFilter
     bulkAttendanceUploads?: BulkAttendanceUploadListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
@@ -76485,6 +77908,7 @@ export namespace Prisma {
     loans?: LoanListRelationFilter
     salaryStructure?: XOR<SalaryStructureNullableRelationFilter, SalaryStructureWhereInput> | null
     salaryRevisions?: SalaryRevisionListRelationFilter
+    salaryStructureMonths?: SalaryStructureMonthListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
@@ -76563,6 +77987,7 @@ export namespace Prisma {
     loans?: LoanOrderByRelationAggregateInput
     salaryStructure?: SalaryStructureOrderByWithRelationInput
     salaryRevisions?: SalaryRevisionOrderByRelationAggregateInput
+    salaryStructureMonths?: SalaryStructureMonthOrderByRelationAggregateInput
     ctcChangeHistory?: CtcChangeHistoryOrderByRelationAggregateInput
     documents?: DocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
@@ -76644,6 +78069,7 @@ export namespace Prisma {
     loans?: LoanListRelationFilter
     salaryStructure?: XOR<SalaryStructureNullableRelationFilter, SalaryStructureWhereInput> | null
     salaryRevisions?: SalaryRevisionListRelationFilter
+    salaryStructureMonths?: SalaryStructureMonthListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
@@ -77621,10 +79047,14 @@ export namespace Prisma {
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
+    bonusProvision?: FloatFilter<"Payslip"> | number
+    employerEsic?: FloatFilter<"Payslip"> | number
     lopDeduction?: FloatFilter<"Payslip"> | number
     gratuity?: FloatFilter<"Payslip"> | number
     totalDeductions?: FloatFilter<"Payslip"> | number
     netSalary?: FloatFilter<"Payslip"> | number
+    monthlyCtc?: FloatNullableFilter<"Payslip"> | number | null
+    periodKey?: StringNullableFilter<"Payslip"> | string | null
     workingDays?: IntFilter<"Payslip"> | number
     unpaidDays?: IntFilter<"Payslip"> | number
     remarks?: StringNullableFilter<"Payslip"> | string | null
@@ -77658,10 +79088,14 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrderInput | SortOrder
+    periodKey?: SortOrderInput | SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
     remarks?: SortOrderInput | SortOrder
@@ -77698,10 +79132,14 @@ export namespace Prisma {
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
+    bonusProvision?: FloatFilter<"Payslip"> | number
+    employerEsic?: FloatFilter<"Payslip"> | number
     lopDeduction?: FloatFilter<"Payslip"> | number
     gratuity?: FloatFilter<"Payslip"> | number
     totalDeductions?: FloatFilter<"Payslip"> | number
     netSalary?: FloatFilter<"Payslip"> | number
+    monthlyCtc?: FloatNullableFilter<"Payslip"> | number | null
+    periodKey?: StringNullableFilter<"Payslip"> | string | null
     workingDays?: IntFilter<"Payslip"> | number
     unpaidDays?: IntFilter<"Payslip"> | number
     remarks?: StringNullableFilter<"Payslip"> | string | null
@@ -77735,10 +79173,14 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrderInput | SortOrder
+    periodKey?: SortOrderInput | SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
     remarks?: SortOrderInput | SortOrder
@@ -77777,10 +79219,14 @@ export namespace Prisma {
     tds?: FloatWithAggregatesFilter<"Payslip"> | number
     loanEmi?: FloatWithAggregatesFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatWithAggregatesFilter<"Payslip"> | number
+    bonusProvision?: FloatWithAggregatesFilter<"Payslip"> | number
+    employerEsic?: FloatWithAggregatesFilter<"Payslip"> | number
     lopDeduction?: FloatWithAggregatesFilter<"Payslip"> | number
     gratuity?: FloatWithAggregatesFilter<"Payslip"> | number
     totalDeductions?: FloatWithAggregatesFilter<"Payslip"> | number
     netSalary?: FloatWithAggregatesFilter<"Payslip"> | number
+    monthlyCtc?: FloatNullableWithAggregatesFilter<"Payslip"> | number | null
+    periodKey?: StringNullableWithAggregatesFilter<"Payslip"> | string | null
     workingDays?: IntWithAggregatesFilter<"Payslip"> | number
     unpaidDays?: IntWithAggregatesFilter<"Payslip"> | number
     remarks?: StringNullableWithAggregatesFilter<"Payslip"> | string | null
@@ -78118,6 +79564,162 @@ export namespace Prisma {
     remarks?: StringNullableWithAggregatesFilter<"SalaryRevision"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"SalaryRevision"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SalaryRevision"> | Date | string
+  }
+
+  export type SalaryStructureMonthWhereInput = {
+    AND?: SalaryStructureMonthWhereInput | SalaryStructureMonthWhereInput[]
+    OR?: SalaryStructureMonthWhereInput[]
+    NOT?: SalaryStructureMonthWhereInput | SalaryStructureMonthWhereInput[]
+    id?: StringFilter<"SalaryStructureMonth"> | string
+    companyId?: StringFilter<"SalaryStructureMonth"> | string
+    employeeId?: StringFilter<"SalaryStructureMonth"> | string
+    periodKey?: StringFilter<"SalaryStructureMonth"> | string
+    monthlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
+    yearlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
+    basicDa?: FloatFilter<"SalaryStructureMonth"> | number
+    hra?: FloatFilter<"SalaryStructureMonth"> | number
+    grossSalary?: FloatFilter<"SalaryStructureMonth"> | number
+    pfEmployee?: FloatFilter<"SalaryStructureMonth"> | number
+    pfEmployer?: FloatFilter<"SalaryStructureMonth"> | number
+    pt?: FloatFilter<"SalaryStructureMonth"> | number
+    bonusAnnual?: FloatFilter<"SalaryStructureMonth"> | number
+    bonusMonthly?: FloatFilter<"SalaryStructureMonth"> | number
+    employerEsic?: FloatFilter<"SalaryStructureMonth"> | number
+    employeeEsic?: FloatFilter<"SalaryStructureMonth"> | number
+    employerContribution?: FloatFilter<"SalaryStructureMonth"> | number
+    totalDeductions?: FloatFilter<"SalaryStructureMonth"> | number
+    netSalary?: FloatFilter<"SalaryStructureMonth"> | number
+    source?: StringFilter<"SalaryStructureMonth"> | string
+    reason?: StringNullableFilter<"SalaryStructureMonth"> | string | null
+    createdById?: StringNullableFilter<"SalaryStructureMonth"> | string | null
+    createdAt?: DateTimeFilter<"SalaryStructureMonth"> | Date | string
+    updatedAt?: DateTimeFilter<"SalaryStructureMonth"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type SalaryStructureMonthOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    source?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type SalaryStructureMonthWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    employeeId_periodKey?: SalaryStructureMonthEmployeeIdPeriodKeyCompoundUniqueInput
+    AND?: SalaryStructureMonthWhereInput | SalaryStructureMonthWhereInput[]
+    OR?: SalaryStructureMonthWhereInput[]
+    NOT?: SalaryStructureMonthWhereInput | SalaryStructureMonthWhereInput[]
+    companyId?: StringFilter<"SalaryStructureMonth"> | string
+    employeeId?: StringFilter<"SalaryStructureMonth"> | string
+    periodKey?: StringFilter<"SalaryStructureMonth"> | string
+    monthlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
+    yearlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
+    basicDa?: FloatFilter<"SalaryStructureMonth"> | number
+    hra?: FloatFilter<"SalaryStructureMonth"> | number
+    grossSalary?: FloatFilter<"SalaryStructureMonth"> | number
+    pfEmployee?: FloatFilter<"SalaryStructureMonth"> | number
+    pfEmployer?: FloatFilter<"SalaryStructureMonth"> | number
+    pt?: FloatFilter<"SalaryStructureMonth"> | number
+    bonusAnnual?: FloatFilter<"SalaryStructureMonth"> | number
+    bonusMonthly?: FloatFilter<"SalaryStructureMonth"> | number
+    employerEsic?: FloatFilter<"SalaryStructureMonth"> | number
+    employeeEsic?: FloatFilter<"SalaryStructureMonth"> | number
+    employerContribution?: FloatFilter<"SalaryStructureMonth"> | number
+    totalDeductions?: FloatFilter<"SalaryStructureMonth"> | number
+    netSalary?: FloatFilter<"SalaryStructureMonth"> | number
+    source?: StringFilter<"SalaryStructureMonth"> | string
+    reason?: StringNullableFilter<"SalaryStructureMonth"> | string | null
+    createdById?: StringNullableFilter<"SalaryStructureMonth"> | string | null
+    createdAt?: DateTimeFilter<"SalaryStructureMonth"> | Date | string
+    updatedAt?: DateTimeFilter<"SalaryStructureMonth"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id" | "employeeId_periodKey">
+
+  export type SalaryStructureMonthOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    source?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SalaryStructureMonthCountOrderByAggregateInput
+    _avg?: SalaryStructureMonthAvgOrderByAggregateInput
+    _max?: SalaryStructureMonthMaxOrderByAggregateInput
+    _min?: SalaryStructureMonthMinOrderByAggregateInput
+    _sum?: SalaryStructureMonthSumOrderByAggregateInput
+  }
+
+  export type SalaryStructureMonthScalarWhereWithAggregatesInput = {
+    AND?: SalaryStructureMonthScalarWhereWithAggregatesInput | SalaryStructureMonthScalarWhereWithAggregatesInput[]
+    OR?: SalaryStructureMonthScalarWhereWithAggregatesInput[]
+    NOT?: SalaryStructureMonthScalarWhereWithAggregatesInput | SalaryStructureMonthScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SalaryStructureMonth"> | string
+    companyId?: StringWithAggregatesFilter<"SalaryStructureMonth"> | string
+    employeeId?: StringWithAggregatesFilter<"SalaryStructureMonth"> | string
+    periodKey?: StringWithAggregatesFilter<"SalaryStructureMonth"> | string
+    monthlyCtc?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    yearlyCtc?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    basicDa?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    hra?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    grossSalary?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    pfEmployee?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    pfEmployer?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    pt?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    bonusAnnual?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    bonusMonthly?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    employerEsic?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    employeeEsic?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    employerContribution?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    totalDeductions?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    netSalary?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    source?: StringWithAggregatesFilter<"SalaryStructureMonth"> | string
+    reason?: StringNullableWithAggregatesFilter<"SalaryStructureMonth"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"SalaryStructureMonth"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SalaryStructureMonth"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SalaryStructureMonth"> | Date | string
   }
 
   export type BulkCtcUploadWhereInput = {
@@ -83372,6 +84974,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -83436,6 +85039,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -83500,6 +85104,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -83564,6 +85169,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -83998,6 +85604,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -84069,6 +85676,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -84140,6 +85748,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -84211,6 +85820,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -85327,10 +86937,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -85364,10 +86978,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -85397,10 +87015,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85434,10 +87056,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85469,10 +87095,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -85501,10 +87131,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85535,10 +87169,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85946,6 +87584,193 @@ export namespace Prisma {
     effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthCreateInput = {
+    id?: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSalaryStructureMonthsInput
+    employee: EmployeeCreateNestedOneWithoutSalaryStructureMonthsInput
+  }
+
+  export type SalaryStructureMonthUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryStructureMonthUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSalaryStructureMonthsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutSalaryStructureMonthsNestedInput
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryStructureMonthUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -92085,6 +93910,12 @@ export namespace Prisma {
     none?: SalaryRevisionWhereInput
   }
 
+  export type SalaryStructureMonthListRelationFilter = {
+    every?: SalaryStructureMonthWhereInput
+    some?: SalaryStructureMonthWhereInput
+    none?: SalaryStructureMonthWhereInput
+  }
+
   export type BulkCtcUploadListRelationFilter = {
     every?: BulkCtcUploadWhereInput
     some?: BulkCtcUploadWhereInput
@@ -92355,6 +94186,10 @@ export namespace Prisma {
   }
 
   export type SalaryRevisionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SalaryStructureMonthOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -93620,6 +95455,17 @@ export namespace Prisma {
     delta?: SortOrder
   }
 
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
   export type LoanRepaymentListRelationFilter = {
     every?: LoanRepaymentWhereInput
     some?: LoanRepaymentWhereInput
@@ -93651,10 +95497,14 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrder
+    periodKey?: SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
     remarks?: SortOrder
@@ -93681,10 +95531,13 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
   }
@@ -93710,10 +95563,14 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrder
+    periodKey?: SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
     remarks?: SortOrder
@@ -93744,10 +95601,14 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrder
+    periodKey?: SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
     remarks?: SortOrder
@@ -93774,12 +95635,31 @@ export namespace Prisma {
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
+    bonusProvision?: SortOrder
+    employerEsic?: SortOrder
     lopDeduction?: SortOrder
     gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
+    monthlyCtc?: SortOrder
     workingDays?: SortOrder
     unpaidDays?: SortOrder
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
   export type SalaryStructureCountOrderByAggregateInput = {
@@ -94014,6 +95894,128 @@ export namespace Prisma {
     bonus?: SortOrder
   }
 
+  export type SalaryStructureMonthEmployeeIdPeriodKeyCompoundUniqueInput = {
+    employeeId: string
+    periodKey: string
+  }
+
+  export type SalaryStructureMonthCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    source?: SortOrder
+    reason?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SalaryStructureMonthAvgOrderByAggregateInput = {
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+  }
+
+  export type SalaryStructureMonthMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    source?: SortOrder
+    reason?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SalaryStructureMonthMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    source?: SortOrder
+    reason?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SalaryStructureMonthSumOrderByAggregateInput = {
+    monthlyCtc?: SortOrder
+    yearlyCtc?: SortOrder
+    basicDa?: SortOrder
+    hra?: SortOrder
+    grossSalary?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    bonusAnnual?: SortOrder
+    bonusMonthly?: SortOrder
+    employerEsic?: SortOrder
+    employeeEsic?: SortOrder
+    employerContribution?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+  }
+
   export type BulkCtcUploadCountOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
@@ -94178,17 +96180,6 @@ export namespace Prisma {
     errorCount?: SortOrder
   }
 
-  export type FloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
   export type BulkCtcUploadNullableRelationFilter = {
     is?: BulkCtcUploadWhereInput | null
     isNot?: BulkCtcUploadWhereInput | null
@@ -94251,22 +96242,6 @@ export namespace Prisma {
     newCtc?: SortOrder
     previousBasic?: SortOrder
     newBasic?: SortOrder
-  }
-
-  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedFloatNullableFilter<$PrismaModel>
-    _min?: NestedFloatNullableFilter<$PrismaModel>
-    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
   export type LoanCountOrderByAggregateInput = {
@@ -97230,6 +99205,13 @@ export namespace Prisma {
     connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
   }
 
+  export type SalaryStructureMonthCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutCompanyInput, SalaryStructureMonthUncheckedCreateWithoutCompanyInput> | SalaryStructureMonthCreateWithoutCompanyInput[] | SalaryStructureMonthUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutCompanyInput | SalaryStructureMonthCreateOrConnectWithoutCompanyInput[]
+    createMany?: SalaryStructureMonthCreateManyCompanyInputEnvelope
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+  }
+
   export type BulkCtcUploadCreateNestedManyWithoutCompanyInput = {
     create?: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput> | BulkCtcUploadCreateWithoutCompanyInput[] | BulkCtcUploadUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutCompanyInput | BulkCtcUploadCreateOrConnectWithoutCompanyInput[]
@@ -97592,6 +99574,13 @@ export namespace Prisma {
     connectOrCreate?: SalaryRevisionCreateOrConnectWithoutCompanyInput | SalaryRevisionCreateOrConnectWithoutCompanyInput[]
     createMany?: SalaryRevisionCreateManyCompanyInputEnvelope
     connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+  }
+
+  export type SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutCompanyInput, SalaryStructureMonthUncheckedCreateWithoutCompanyInput> | SalaryStructureMonthCreateWithoutCompanyInput[] | SalaryStructureMonthUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutCompanyInput | SalaryStructureMonthCreateOrConnectWithoutCompanyInput[]
+    createMany?: SalaryStructureMonthCreateManyCompanyInputEnvelope
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
   }
 
   export type BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -98126,6 +100115,20 @@ export namespace Prisma {
     update?: SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput | SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SalaryRevisionUpdateManyWithWhereWithoutCompanyInput | SalaryRevisionUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type SalaryStructureMonthUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutCompanyInput, SalaryStructureMonthUncheckedCreateWithoutCompanyInput> | SalaryStructureMonthCreateWithoutCompanyInput[] | SalaryStructureMonthUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutCompanyInput | SalaryStructureMonthCreateOrConnectWithoutCompanyInput[]
+    upsert?: SalaryStructureMonthUpsertWithWhereUniqueWithoutCompanyInput | SalaryStructureMonthUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: SalaryStructureMonthCreateManyCompanyInputEnvelope
+    set?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    disconnect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    delete?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    update?: SalaryStructureMonthUpdateWithWhereUniqueWithoutCompanyInput | SalaryStructureMonthUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: SalaryStructureMonthUpdateManyWithWhereWithoutCompanyInput | SalaryStructureMonthUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: SalaryStructureMonthScalarWhereInput | SalaryStructureMonthScalarWhereInput[]
   }
 
   export type BulkCtcUploadUpdateManyWithoutCompanyNestedInput = {
@@ -98854,6 +100857,20 @@ export namespace Prisma {
     update?: SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput | SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SalaryRevisionUpdateManyWithWhereWithoutCompanyInput | SalaryRevisionUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutCompanyInput, SalaryStructureMonthUncheckedCreateWithoutCompanyInput> | SalaryStructureMonthCreateWithoutCompanyInput[] | SalaryStructureMonthUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutCompanyInput | SalaryStructureMonthCreateOrConnectWithoutCompanyInput[]
+    upsert?: SalaryStructureMonthUpsertWithWhereUniqueWithoutCompanyInput | SalaryStructureMonthUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: SalaryStructureMonthCreateManyCompanyInputEnvelope
+    set?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    disconnect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    delete?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    update?: SalaryStructureMonthUpdateWithWhereUniqueWithoutCompanyInput | SalaryStructureMonthUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: SalaryStructureMonthUpdateManyWithWhereWithoutCompanyInput | SalaryStructureMonthUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: SalaryStructureMonthScalarWhereInput | SalaryStructureMonthScalarWhereInput[]
   }
 
   export type BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput = {
@@ -99845,6 +101862,13 @@ export namespace Prisma {
     connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
   }
 
+  export type SalaryStructureMonthCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutEmployeeInput, SalaryStructureMonthUncheckedCreateWithoutEmployeeInput> | SalaryStructureMonthCreateWithoutEmployeeInput[] | SalaryStructureMonthUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutEmployeeInput | SalaryStructureMonthCreateOrConnectWithoutEmployeeInput[]
+    createMany?: SalaryStructureMonthCreateManyEmployeeInputEnvelope
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+  }
+
   export type CtcChangeHistoryCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput> | CtcChangeHistoryCreateWithoutEmployeeInput[] | CtcChangeHistoryUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutEmployeeInput | CtcChangeHistoryCreateOrConnectWithoutEmployeeInput[]
@@ -100043,6 +102067,13 @@ export namespace Prisma {
     connectOrCreate?: SalaryRevisionCreateOrConnectWithoutEmployeeInput | SalaryRevisionCreateOrConnectWithoutEmployeeInput[]
     createMany?: SalaryRevisionCreateManyEmployeeInputEnvelope
     connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+  }
+
+  export type SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutEmployeeInput, SalaryStructureMonthUncheckedCreateWithoutEmployeeInput> | SalaryStructureMonthCreateWithoutEmployeeInput[] | SalaryStructureMonthUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutEmployeeInput | SalaryStructureMonthCreateOrConnectWithoutEmployeeInput[]
+    createMany?: SalaryStructureMonthCreateManyEmployeeInputEnvelope
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
   }
 
   export type CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput = {
@@ -100390,6 +102421,20 @@ export namespace Prisma {
     update?: SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput | SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput | SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutEmployeeInput, SalaryStructureMonthUncheckedCreateWithoutEmployeeInput> | SalaryStructureMonthCreateWithoutEmployeeInput[] | SalaryStructureMonthUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutEmployeeInput | SalaryStructureMonthCreateOrConnectWithoutEmployeeInput[]
+    upsert?: SalaryStructureMonthUpsertWithWhereUniqueWithoutEmployeeInput | SalaryStructureMonthUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: SalaryStructureMonthCreateManyEmployeeInputEnvelope
+    set?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    disconnect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    delete?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    update?: SalaryStructureMonthUpdateWithWhereUniqueWithoutEmployeeInput | SalaryStructureMonthUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: SalaryStructureMonthUpdateManyWithWhereWithoutEmployeeInput | SalaryStructureMonthUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: SalaryStructureMonthScalarWhereInput | SalaryStructureMonthScalarWhereInput[]
   }
 
   export type CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput = {
@@ -100784,6 +102829,20 @@ export namespace Prisma {
     update?: SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput | SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput | SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<SalaryStructureMonthCreateWithoutEmployeeInput, SalaryStructureMonthUncheckedCreateWithoutEmployeeInput> | SalaryStructureMonthCreateWithoutEmployeeInput[] | SalaryStructureMonthUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryStructureMonthCreateOrConnectWithoutEmployeeInput | SalaryStructureMonthCreateOrConnectWithoutEmployeeInput[]
+    upsert?: SalaryStructureMonthUpsertWithWhereUniqueWithoutEmployeeInput | SalaryStructureMonthUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: SalaryStructureMonthCreateManyEmployeeInputEnvelope
+    set?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    disconnect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    delete?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    connect?: SalaryStructureMonthWhereUniqueInput | SalaryStructureMonthWhereUniqueInput[]
+    update?: SalaryStructureMonthUpdateWithWhereUniqueWithoutEmployeeInput | SalaryStructureMonthUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: SalaryStructureMonthUpdateManyWithWhereWithoutEmployeeInput | SalaryStructureMonthUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: SalaryStructureMonthScalarWhereInput | SalaryStructureMonthScalarWhereInput[]
   }
 
   export type CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput = {
@@ -101354,6 +103413,14 @@ export namespace Prisma {
     connect?: LoanRepaymentWhereUniqueInput | LoanRepaymentWhereUniqueInput[]
   }
 
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type CompanyUpdateOneRequiredWithoutPayslipsNestedInput = {
     create?: XOR<CompanyCreateWithoutPayslipsInput, CompanyUncheckedCreateWithoutPayslipsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutPayslipsInput
@@ -101454,6 +103521,34 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutSalaryRevisionsInput, EmployeeUpdateWithoutSalaryRevisionsInput>, EmployeeUncheckedUpdateWithoutSalaryRevisionsInput>
   }
 
+  export type CompanyCreateNestedOneWithoutSalaryStructureMonthsInput = {
+    create?: XOR<CompanyCreateWithoutSalaryStructureMonthsInput, CompanyUncheckedCreateWithoutSalaryStructureMonthsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSalaryStructureMonthsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutSalaryStructureMonthsInput = {
+    create?: XOR<EmployeeCreateWithoutSalaryStructureMonthsInput, EmployeeUncheckedCreateWithoutSalaryStructureMonthsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSalaryStructureMonthsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutSalaryStructureMonthsNestedInput = {
+    create?: XOR<CompanyCreateWithoutSalaryStructureMonthsInput, CompanyUncheckedCreateWithoutSalaryStructureMonthsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSalaryStructureMonthsInput
+    upsert?: CompanyUpsertWithoutSalaryStructureMonthsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutSalaryStructureMonthsInput, CompanyUpdateWithoutSalaryStructureMonthsInput>, CompanyUncheckedUpdateWithoutSalaryStructureMonthsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutSalaryStructureMonthsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutSalaryStructureMonthsInput, EmployeeUncheckedCreateWithoutSalaryStructureMonthsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSalaryStructureMonthsInput
+    upsert?: EmployeeUpsertWithoutSalaryStructureMonthsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutSalaryStructureMonthsInput, EmployeeUpdateWithoutSalaryStructureMonthsInput>, EmployeeUncheckedUpdateWithoutSalaryStructureMonthsInput>
+  }
+
   export type CompanyCreateNestedOneWithoutBulkCtcUploadsInput = {
     create?: XOR<CompanyCreateWithoutBulkCtcUploadsInput, CompanyUncheckedCreateWithoutBulkCtcUploadsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutBulkCtcUploadsInput
@@ -101540,14 +103635,6 @@ export namespace Prisma {
     create?: XOR<BulkCtcUploadCreateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedCreateWithoutChangeHistoriesInput>
     connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutChangeHistoriesInput
     connect?: BulkCtcUploadWhereUniqueInput
-  }
-
-  export type NullableFloatFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type CompanyUpdateOneRequiredWithoutCtcChangeHistoryNestedInput = {
@@ -104174,6 +106261,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -104244,6 +106332,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -104624,10 +106713,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -104659,10 +106752,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -105234,6 +107331,68 @@ export namespace Prisma {
 
   export type SalaryRevisionCreateManyCompanyInputEnvelope = {
     data: SalaryRevisionCreateManyCompanyInput | SalaryRevisionCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SalaryStructureMonthCreateWithoutCompanyInput = {
+    id?: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutSalaryStructureMonthsInput
+  }
+
+  export type SalaryStructureMonthUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryStructureMonthCreateOrConnectWithoutCompanyInput = {
+    where: SalaryStructureMonthWhereUniqueInput
+    create: XOR<SalaryStructureMonthCreateWithoutCompanyInput, SalaryStructureMonthUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type SalaryStructureMonthCreateManyCompanyInputEnvelope = {
+    data: SalaryStructureMonthCreateManyCompanyInput | SalaryStructureMonthCreateManyCompanyInput[]
     skipDuplicates?: boolean
   }
 
@@ -106976,10 +109135,14 @@ export namespace Prisma {
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
+    bonusProvision?: FloatFilter<"Payslip"> | number
+    employerEsic?: FloatFilter<"Payslip"> | number
     lopDeduction?: FloatFilter<"Payslip"> | number
     gratuity?: FloatFilter<"Payslip"> | number
     totalDeductions?: FloatFilter<"Payslip"> | number
     netSalary?: FloatFilter<"Payslip"> | number
+    monthlyCtc?: FloatNullableFilter<"Payslip"> | number | null
+    periodKey?: StringNullableFilter<"Payslip"> | string | null
     workingDays?: IntFilter<"Payslip"> | number
     unpaidDays?: IntFilter<"Payslip"> | number
     remarks?: StringNullableFilter<"Payslip"> | string | null
@@ -107405,6 +109568,52 @@ export namespace Prisma {
     remarks?: StringNullableFilter<"SalaryRevision"> | string | null
     createdAt?: DateTimeFilter<"SalaryRevision"> | Date | string
     updatedAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+  }
+
+  export type SalaryStructureMonthUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: SalaryStructureMonthWhereUniqueInput
+    update: XOR<SalaryStructureMonthUpdateWithoutCompanyInput, SalaryStructureMonthUncheckedUpdateWithoutCompanyInput>
+    create: XOR<SalaryStructureMonthCreateWithoutCompanyInput, SalaryStructureMonthUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type SalaryStructureMonthUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: SalaryStructureMonthWhereUniqueInput
+    data: XOR<SalaryStructureMonthUpdateWithoutCompanyInput, SalaryStructureMonthUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type SalaryStructureMonthUpdateManyWithWhereWithoutCompanyInput = {
+    where: SalaryStructureMonthScalarWhereInput
+    data: XOR<SalaryStructureMonthUpdateManyMutationInput, SalaryStructureMonthUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type SalaryStructureMonthScalarWhereInput = {
+    AND?: SalaryStructureMonthScalarWhereInput | SalaryStructureMonthScalarWhereInput[]
+    OR?: SalaryStructureMonthScalarWhereInput[]
+    NOT?: SalaryStructureMonthScalarWhereInput | SalaryStructureMonthScalarWhereInput[]
+    id?: StringFilter<"SalaryStructureMonth"> | string
+    companyId?: StringFilter<"SalaryStructureMonth"> | string
+    employeeId?: StringFilter<"SalaryStructureMonth"> | string
+    periodKey?: StringFilter<"SalaryStructureMonth"> | string
+    monthlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
+    yearlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
+    basicDa?: FloatFilter<"SalaryStructureMonth"> | number
+    hra?: FloatFilter<"SalaryStructureMonth"> | number
+    grossSalary?: FloatFilter<"SalaryStructureMonth"> | number
+    pfEmployee?: FloatFilter<"SalaryStructureMonth"> | number
+    pfEmployer?: FloatFilter<"SalaryStructureMonth"> | number
+    pt?: FloatFilter<"SalaryStructureMonth"> | number
+    bonusAnnual?: FloatFilter<"SalaryStructureMonth"> | number
+    bonusMonthly?: FloatFilter<"SalaryStructureMonth"> | number
+    employerEsic?: FloatFilter<"SalaryStructureMonth"> | number
+    employeeEsic?: FloatFilter<"SalaryStructureMonth"> | number
+    employerContribution?: FloatFilter<"SalaryStructureMonth"> | number
+    totalDeductions?: FloatFilter<"SalaryStructureMonth"> | number
+    netSalary?: FloatFilter<"SalaryStructureMonth"> | number
+    source?: StringFilter<"SalaryStructureMonth"> | string
+    reason?: StringNullableFilter<"SalaryStructureMonth"> | string | null
+    createdById?: StringNullableFilter<"SalaryStructureMonth"> | string | null
+    createdAt?: DateTimeFilter<"SalaryStructureMonth"> | Date | string
+    updatedAt?: DateTimeFilter<"SalaryStructureMonth"> | Date | string
   }
 
   export type BulkCtcUploadUpsertWithWhereUniqueWithoutCompanyInput = {
@@ -108579,6 +110788,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -108642,6 +110852,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -108754,6 +110965,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -108824,6 +111036,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -109098,6 +111311,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -109161,6 +111375,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -109285,6 +111500,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -109355,6 +111571,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -109531,6 +111748,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -109594,6 +111812,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -109682,6 +111901,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -109752,6 +111972,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -109859,6 +112080,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -109922,6 +112144,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -110017,6 +112240,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -110080,6 +112304,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -110602,10 +112827,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -110637,10 +112866,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -110971,6 +113204,68 @@ export namespace Prisma {
 
   export type SalaryRevisionCreateManyEmployeeInputEnvelope = {
     data: SalaryRevisionCreateManyEmployeeInput | SalaryRevisionCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SalaryStructureMonthCreateWithoutEmployeeInput = {
+    id?: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSalaryStructureMonthsInput
+  }
+
+  export type SalaryStructureMonthUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryStructureMonthCreateOrConnectWithoutEmployeeInput = {
+    where: SalaryStructureMonthWhereUniqueInput
+    create: XOR<SalaryStructureMonthCreateWithoutEmployeeInput, SalaryStructureMonthUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type SalaryStructureMonthCreateManyEmployeeInputEnvelope = {
+    data: SalaryStructureMonthCreateManyEmployeeInput | SalaryStructureMonthCreateManyEmployeeInput[]
     skipDuplicates?: boolean
   }
 
@@ -111830,6 +114125,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -111893,6 +114189,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112438,6 +114735,22 @@ export namespace Prisma {
   export type SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput = {
     where: SalaryRevisionScalarWhereInput
     data: XOR<SalaryRevisionUpdateManyMutationInput, SalaryRevisionUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type SalaryStructureMonthUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: SalaryStructureMonthWhereUniqueInput
+    update: XOR<SalaryStructureMonthUpdateWithoutEmployeeInput, SalaryStructureMonthUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<SalaryStructureMonthCreateWithoutEmployeeInput, SalaryStructureMonthUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type SalaryStructureMonthUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: SalaryStructureMonthWhereUniqueInput
+    data: XOR<SalaryStructureMonthUpdateWithoutEmployeeInput, SalaryStructureMonthUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type SalaryStructureMonthUpdateManyWithWhereWithoutEmployeeInput = {
+    where: SalaryStructureMonthScalarWhereInput
+    data: XOR<SalaryStructureMonthUpdateManyMutationInput, SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeInput>
   }
 
   export type CtcChangeHistoryUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -112989,6 +115302,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -113052,6 +115366,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -113140,6 +115455,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -113210,6 +115526,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -113276,6 +115593,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -113339,6 +115657,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113433,6 +115752,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -113503,6 +115823,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -113554,6 +115875,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -113617,6 +115939,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -113705,6 +116028,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -113775,6 +116099,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -113841,6 +116166,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -113904,6 +116230,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -113998,6 +116325,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -114068,6 +116396,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -114117,6 +116446,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -114180,6 +116510,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -114268,6 +116599,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -114338,6 +116670,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -114458,6 +116791,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -114521,6 +116855,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114615,6 +116950,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -114685,6 +117021,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -114751,6 +117088,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -114814,6 +117152,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -114902,6 +117241,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -114972,6 +117312,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -115038,6 +117379,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -115101,6 +117443,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115195,6 +117538,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -115265,6 +117609,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -115315,6 +117660,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -115378,6 +117724,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -115466,6 +117813,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -115536,6 +117884,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -115602,6 +117951,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -115665,6 +118015,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115759,6 +118110,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -115829,6 +118181,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -115879,6 +118232,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -115942,6 +118296,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -116075,6 +118430,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -116138,6 +118494,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116217,6 +118574,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -116280,6 +118638,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -116368,6 +118727,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -116438,6 +118798,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -116584,6 +118945,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -116647,6 +119009,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116741,6 +119104,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -116811,6 +119175,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -116953,6 +119318,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -117016,6 +119382,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -117104,6 +119471,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -117174,6 +119542,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -117266,6 +119635,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -117329,6 +119699,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -117423,6 +119794,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -117493,6 +119865,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -117571,6 +119944,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutCompanyInput
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -117634,6 +120008,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -117722,6 +120097,7 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -117792,6 +120168,7 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -117858,6 +120235,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -117921,6 +120299,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118015,6 +120394,7 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -118085,6 +120465,7 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -118135,6 +120516,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutCompanyInput
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -118198,6 +120580,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -118286,6 +120669,7 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -118356,6 +120740,7 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -118422,6 +120807,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -118485,6 +120871,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118579,6 +120966,7 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -118649,6 +121037,579 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutSalaryStructureMonthsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutSalaryStructureMonthsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutSalaryStructureMonthsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutSalaryStructureMonthsInput, CompanyUncheckedCreateWithoutSalaryStructureMonthsInput>
+  }
+
+  export type EmployeeCreateWithoutSalaryStructureMonthsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    weeklyOff?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutSalaryStructureMonthsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    weeklyOff?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutSalaryStructureMonthsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutSalaryStructureMonthsInput, EmployeeUncheckedCreateWithoutSalaryStructureMonthsInput>
+  }
+
+  export type CompanyUpsertWithoutSalaryStructureMonthsInput = {
+    update: XOR<CompanyUpdateWithoutSalaryStructureMonthsInput, CompanyUncheckedUpdateWithoutSalaryStructureMonthsInput>
+    create: XOR<CompanyCreateWithoutSalaryStructureMonthsInput, CompanyUncheckedCreateWithoutSalaryStructureMonthsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutSalaryStructureMonthsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutSalaryStructureMonthsInput, CompanyUncheckedUpdateWithoutSalaryStructureMonthsInput>
+  }
+
+  export type CompanyUpdateWithoutSalaryStructureMonthsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutSalaryStructureMonthsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutSalaryStructureMonthsInput = {
+    update: XOR<EmployeeUpdateWithoutSalaryStructureMonthsInput, EmployeeUncheckedUpdateWithoutSalaryStructureMonthsInput>
+    create: XOR<EmployeeCreateWithoutSalaryStructureMonthsInput, EmployeeUncheckedCreateWithoutSalaryStructureMonthsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutSalaryStructureMonthsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutSalaryStructureMonthsInput, EmployeeUncheckedUpdateWithoutSalaryStructureMonthsInput>
+  }
+
+  export type EmployeeUpdateWithoutSalaryStructureMonthsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutSalaryStructureMonthsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -118700,6 +121661,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
@@ -118763,6 +121725,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
@@ -118880,6 +121843,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
@@ -118943,6 +121907,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119022,6 +121987,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
@@ -119085,6 +122051,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
@@ -119164,6 +122131,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
@@ -119227,6 +122195,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119290,6 +122259,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
@@ -119353,6 +122323,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
@@ -119441,6 +122412,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -119511,6 +122483,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -119622,6 +122595,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
@@ -119685,6 +122659,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119779,6 +122754,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -119849,6 +122825,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -119949,6 +122926,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -120012,6 +122990,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -120100,6 +123079,7 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -120170,6 +123150,7 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -120262,6 +123243,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -120325,6 +123307,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120419,6 +123402,7 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -120489,6 +123473,7 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -120584,10 +123569,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -120620,10 +123609,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -120715,10 +123708,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -120751,10 +123748,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -120795,6 +123796,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -120858,6 +123860,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -121073,6 +124076,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -121136,6 +124140,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121231,6 +124236,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -121294,6 +124300,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -121506,6 +124513,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -121569,6 +124577,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121720,6 +124729,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -121783,6 +124793,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -122114,6 +125125,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -122177,6 +125189,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122430,6 +125443,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -122493,6 +125507,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -122698,6 +125713,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -122761,6 +125777,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122962,6 +125979,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -123025,6 +126043,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -123207,6 +126226,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -123270,6 +126290,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123416,6 +126437,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -123479,6 +126501,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -123610,6 +126633,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -123680,6 +126704,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -123746,6 +126771,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -123809,6 +126835,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123952,6 +126979,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -124022,6 +127050,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -124072,6 +127101,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -124135,6 +127165,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -124266,6 +127297,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -124336,6 +127368,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -124402,6 +127435,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -124465,6 +127499,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124608,6 +127643,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -124678,6 +127714,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -124728,6 +127765,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -124791,6 +127829,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -124924,6 +127963,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -124994,6 +128034,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -125060,6 +128101,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -125123,6 +128165,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125268,6 +128311,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -125338,6 +128382,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -125388,6 +128433,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -125451,6 +128497,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -125530,6 +128577,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -125593,6 +128641,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125655,6 +128704,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -125718,6 +128768,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -125806,6 +128857,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -125876,6 +128928,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -125942,6 +128995,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -126005,6 +129059,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126099,6 +129154,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -126169,6 +129225,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -126219,6 +129276,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -126282,6 +129340,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -126370,6 +129429,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -126440,6 +129500,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -126506,6 +129567,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -126569,6 +129631,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126663,6 +129726,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -126733,6 +129797,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -126783,6 +129848,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -126846,6 +129912,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -126934,6 +130001,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -127004,6 +130072,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -127163,6 +130232,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -127226,6 +130296,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127320,6 +130391,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -127390,6 +130462,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -127533,6 +130606,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -127596,6 +130670,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -127763,6 +130838,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -127826,6 +130902,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127985,6 +131062,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -128055,6 +131133,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128190,6 +131269,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -128260,6 +131340,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -128389,6 +131470,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -128459,6 +131541,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128610,6 +131693,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -128680,6 +131764,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -128853,6 +131938,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -128916,6 +132002,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -129044,6 +132131,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -129107,6 +132195,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129225,6 +132314,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -129288,6 +132378,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -129416,6 +132507,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -129479,6 +132571,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129646,6 +132739,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -129709,6 +132803,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -129843,6 +132938,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -129906,6 +133002,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130074,6 +133171,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -130137,6 +133235,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -130224,6 +133323,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -130294,6 +133394,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -130406,6 +133507,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -130469,6 +133571,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130564,6 +133667,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -130627,6 +133731,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -130714,6 +133819,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -130784,6 +133890,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -130856,6 +133963,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -130919,6 +134027,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130998,6 +134107,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -131061,6 +134171,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -131183,6 +134294,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -131253,6 +134365,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -131325,6 +134438,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -131388,6 +134502,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131508,6 +134623,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -131571,6 +134687,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -131659,6 +134776,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -131729,6 +134847,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -131795,6 +134914,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -131858,6 +134978,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131952,6 +135073,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -132022,6 +135144,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -132072,6 +135195,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -132135,6 +135259,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -132223,6 +135348,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -132293,6 +135419,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -132359,6 +135486,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -132422,6 +135550,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132516,6 +135645,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -132586,6 +135716,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -132740,6 +135871,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -132803,6 +135935,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -132890,6 +136023,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -132960,6 +136094,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -133032,6 +136167,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -133095,6 +136231,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133194,6 +136331,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -133264,6 +136402,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -133350,6 +136489,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -133420,6 +136560,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -133470,6 +136611,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -133533,6 +136675,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -133657,6 +136800,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -133720,6 +136864,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133834,6 +136979,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -133897,6 +137043,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -133985,6 +137132,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -134055,6 +137203,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -134121,6 +137270,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -134184,6 +137334,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134278,6 +137429,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -134348,6 +137500,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -134398,6 +137551,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -134461,6 +137615,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -134540,6 +137695,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -134603,6 +137759,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134666,6 +137823,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -134729,6 +137887,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -134817,6 +137976,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -134887,6 +138047,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -134953,6 +138114,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -135016,6 +138178,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135110,6 +138273,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -135180,6 +138344,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -135230,6 +138395,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -135293,6 +138459,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -135421,6 +138588,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -135484,6 +138652,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135602,6 +138771,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -135665,6 +138835,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -135884,6 +139055,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -135947,6 +139119,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136058,6 +139231,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -136121,6 +139295,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -136297,6 +139472,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -136360,6 +139536,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136500,6 +139677,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -136563,6 +139741,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -136742,6 +139921,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -136805,6 +139985,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136980,6 +140161,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -137043,6 +140225,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -137131,6 +140314,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -137201,6 +140385,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -137322,6 +140507,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -137385,6 +140571,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -137479,6 +140666,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -137549,6 +140737,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -137660,6 +140849,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -137723,6 +140913,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -137811,6 +141002,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -137881,6 +141073,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -137947,6 +141140,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -138010,6 +141204,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -138104,6 +141299,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -138174,6 +141370,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -138224,6 +141421,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -138287,6 +141485,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -138375,6 +141574,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -138445,6 +141645,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -138511,6 +141712,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -138574,6 +141776,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -138668,6 +141871,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -138738,6 +141942,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -138788,6 +141993,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -138851,6 +142057,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -138939,6 +142146,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -139009,6 +142217,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -139075,6 +142284,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -139138,6 +142348,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -139232,6 +142443,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -139302,6 +142514,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -139352,6 +142565,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
@@ -139415,6 +142629,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
     bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -139503,6 +142718,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
@@ -139573,6 +142789,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
@@ -139639,6 +142856,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
@@ -139702,6 +142920,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
     bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
     bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -139796,6 +143015,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -139866,6 +143086,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -140111,10 +143332,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -140338,6 +143563,32 @@ export namespace Prisma {
     effectiveTo?: Date | string | null
     status?: string
     remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryStructureMonthCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -140995,6 +144246,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -141065,6 +144317,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -141533,10 +144786,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141568,10 +144825,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141602,10 +144863,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142283,6 +145548,84 @@ export namespace Prisma {
     effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutSalaryStructureMonthsNestedInput
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -144144,6 +147487,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -144214,6 +147558,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -144428,10 +147773,14 @@ export namespace Prisma {
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
+    bonusProvision?: number
+    employerEsic?: number
     lopDeduction?: number
     gratuity?: number
     totalDeductions?: number
     netSalary?: number
+    monthlyCtc?: number | null
+    periodKey?: string | null
     workingDays?: number
     unpaidDays?: number
     remarks?: string | null
@@ -144528,6 +147877,32 @@ export namespace Prisma {
     effectiveTo?: Date | string | null
     status?: string
     remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryStructureMonthCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    periodKey: string
+    monthlyCtc?: number
+    yearlyCtc?: number
+    basicDa?: number
+    hra?: number
+    grossSalary?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    bonusAnnual?: number
+    bonusMonthly?: number
+    employerEsic?: number
+    employeeEsic?: number
+    employerContribution?: number
+    totalDeductions?: number
+    netSalary?: number
+    source?: string
+    reason?: string | null
+    createdById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -145051,10 +148426,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145086,10 +148465,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145120,10 +148503,14 @@ export namespace Prisma {
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
+    bonusProvision?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
     gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    periodKey?: NullableStringFieldUpdateOperationsInput | string | null
     workingDays?: IntFieldUpdateOperationsInput | number
     unpaidDays?: IntFieldUpdateOperationsInput | number
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145408,6 +148795,84 @@ export namespace Prisma {
     effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSalaryStructureMonthsNestedInput
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    monthlyCtc?: FloatFieldUpdateOperationsInput | number
+    yearlyCtc?: FloatFieldUpdateOperationsInput | number
+    basicDa?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    bonusAnnual?: FloatFieldUpdateOperationsInput | number
+    bonusMonthly?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    employeeEsic?: FloatFieldUpdateOperationsInput | number
+    employerContribution?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    source?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -147237,6 +150702,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -147307,6 +150773,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -147504,6 +150971,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -147574,6 +151042,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -147726,6 +151195,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -147796,6 +151266,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -147948,6 +151419,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
@@ -148018,6 +151490,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -148513,6 +151986,10 @@ export namespace Prisma {
      * @deprecated Use SalaryRevisionDefaultArgs instead
      */
     export type SalaryRevisionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SalaryRevisionDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SalaryStructureMonthDefaultArgs instead
+     */
+    export type SalaryStructureMonthArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SalaryStructureMonthDefaultArgs<ExtArgs>
     /**
      * @deprecated Use BulkCtcUploadDefaultArgs instead
      */

@@ -58,6 +58,7 @@ export const authenticate = async (req, res, next) => {
                     department: user.employee.department,
                     designation: user.employee.designation,
                     branch: user.employee.branch,
+                    branchId: user.employee.branchId,
                     reportingManagerName: user.employee.reportingManagerName,
                     shift: user.employee.shift,
                 }

@@ -16,4 +16,18 @@ export declare class ExportService {
      * Export monthly attendance summary register as CSV
      */
     static exportAttendanceRegisterCsv(companyId: string, month: string, year: number): Promise<string>;
+    /**
+     * Generates CTC Salary Structure Excel workbook matching reference layout
+     */
+    static exportCtcStructureExcel(companyId: string, params: {
+        employeeId?: string;
+        employeeName?: string;
+        period?: string;
+        monthlyCtc?: number;
+        basicDa?: number;
+        bonusAnnual?: number;
+    }): Promise<{
+        buffer: Buffer;
+        fileName: string;
+    }>;
 }

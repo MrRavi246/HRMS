@@ -1,0 +1,776 @@
+import { prisma } from '../config/prisma.js';
+import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { AuditService } from './audit.service.js';
+export class SalaryStructureMonthService {
+    /**
+     * Parse various representations of month/year into a normalized periodKey ('YYYY-MM')
+     */
+    static normalizePeriod(monthInput, yearInput) {
+        const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        let year = Number(yearInput) || new Date().getFullYear();
+        let monthIdx = new Date().getMonth();
+        if (typeof monthInput === 'string') {
+            const trimmed = monthInput.trim();
+            // Check if format is 'YYYY-MM'
+            const matchYm = trimmed.match(/^(\d{4})-(\d{1,2})$/);
+            if (matchYm) {
+                year = parseInt(matchYm[1], 10);
+                monthIdx = Math.max(0, Math.min(11, parseInt(matchYm[2], 10) - 1));
+            }
+            else {
+                // Might be "October 2026" or "October"
+                const parts = trimmed.split(/\s+/);
+                const namePart = parts[0].toLowerCase();
+                const foundIdx = monthNames.findIndex((m) => m.toLowerCase().startsWith(namePart.slice(0, 3)));
+                if (foundIdx !== -1) {
+                    monthIdx = foundIdx;
+                }
+                if (parts.length > 1) {
+                    const parsedYear = parseInt(parts[1], 10);
+                    if (!isNaN(parsedYear)) {
+                        year = parsedYear;
+                    }
+                }
+            }
+        }
+        else if (typeof monthInput === 'number') {
+            if (monthInput >= 0 && monthInput <= 11) {
+                monthIdx = monthInput;
+            }
+            else if (monthInput >= 1 && monthInput <= 12) {
+                monthIdx = monthInput - 1;
+            }
+        }
+        const mm = String(monthIdx + 1).padStart(2, '0');
+        const periodKey = `${year}-${mm}`;
+        const monthName = monthNames[monthIdx];
+        return { periodKey, monthName, year, monthIdx };
+    }
+    /**
+     * Resolves the monthly CTC structure for a single employee in a given periodKey.
+     * Priority:
+     * 1. Specific SalaryStructureMonth record for (employeeId, periodKey).
+     * 2. Active SalaryRevision effective for that month (effectiveFrom <= periodEnd).
+     * 3. Base SalaryStructure record.
+     */
+    static async getStructureForMonth(companyId, employeeId, periodKey) {
+        const { year, monthIdx } = this.normalizePeriod(periodKey);
+        const periodEnd = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
+        // 1. Check direct monthly override / cached month record
+        const monthRow = await prisma.salaryStructureMonth.findUnique({
+            where: {
+                employeeId_periodKey: {
+                    employeeId,
+                    periodKey,
+                },
+            },
+        });
+        if (monthRow && monthRow.monthlyCtc > 0) {
+            return {
+                source: monthRow.source,
+                periodKey: monthRow.periodKey,
+                employeeId: monthRow.employeeId,
+                companyId: monthRow.companyId,
+                reason: monthRow.reason,
+                structureId: monthRow.id,
+                monthlyCtc: monthRow.monthlyCtc,
+                yearlyCtc: monthRow.yearlyCtc || monthRow.monthlyCtc * 12,
+                basicDa: monthRow.basicDa,
+                hra: monthRow.hra,
+                grossSalary: monthRow.grossSalary,
+                pfEmployee: monthRow.pfEmployee,
+                pfEmployer: monthRow.pfEmployer,
+                pfTotal: monthRow.pfEmployee + monthRow.pfEmployer,
+                pt: monthRow.pt,
+                bonusAnnual: monthRow.bonusAnnual,
+                bonusMonthly: monthRow.bonusMonthly,
+                employerEsic: monthRow.employerEsic,
+                employeeEsic: monthRow.employeeEsic,
+                employerContribution: monthRow.employerContribution,
+                totalDeductions: monthRow.totalDeductions,
+                netSalary: monthRow.netSalary,
+                bifurcation: {
+                    netSalary: monthRow.netSalary,
+                    pfTotal: monthRow.pfEmployee + monthRow.pfEmployer,
+                    pfEmployee: monthRow.pfEmployee,
+                    pfEmployer: monthRow.pfEmployer,
+                    pt: monthRow.pt,
+                    bonusMonthly: monthRow.bonusMonthly,
+                    bonusAnnual: monthRow.bonusAnnual,
+                    esicTotal: monthRow.employerEsic + monthRow.employeeEsic,
+                    monthlyCtc: monthRow.monthlyCtc,
+                    yearlyCtc: monthRow.yearlyCtc || monthRow.monthlyCtc * 12,
+                },
+                identityCheck: true,
+            };
+        }
+        // 2. Check SalaryRevision effective for this month
+        const revisions = await prisma.salaryRevision.findMany({
+            where: {
+                employeeId,
+                status: 'active',
+                OR: [
+                    { effectiveFrom: null },
+                    { effectiveFrom: { lte: periodEnd } },
+                ],
+            },
+            orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
+            take: 1,
+        });
+        if (revisions.length > 0 && revisions[0].ctc > 0) {
+            const rev = revisions[0];
+            const monthlyCtc = rev.ctc > 80000 && rev.basicSalary > 0 && rev.ctc / (rev.basicSalary / 0.6) >= 6
+                ? Math.round(rev.ctc / 12)
+                : Math.round(rev.ctc);
+            const computed = calculateCtcStructure({
+                monthlyCtc,
+                basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
+                bonusAnnual: rev.bonus ? rev.bonus * 12 : 0,
+            });
+            return {
+                ...computed,
+                source: 'revision',
+                periodKey,
+                employeeId,
+                companyId,
+                reason: rev.remarks,
+                structureId: rev.id,
+            };
+        }
+        // 3. Fallback to base SalaryStructure
+        const baseStructure = await prisma.salaryStructure.findUnique({
+            where: { employeeId },
+        });
+        if (baseStructure) {
+            let monthlyCtc = baseStructure.ctc;
+            if (baseStructure.ctc > 80000 && (baseStructure.grossSalary <= 0 || baseStructure.ctc / baseStructure.grossSalary >= 6)) {
+                monthlyCtc = Math.round(baseStructure.ctc / 12);
+            }
+            else if (baseStructure.ctc > 0) {
+                monthlyCtc = Math.round(baseStructure.ctc);
+            }
+            else if (baseStructure.grossSalary > 0) {
+                monthlyCtc = Math.round(baseStructure.grossSalary * 1.06);
+            }
+            if (monthlyCtc > 0) {
+                const bonusAnnual = baseStructure.diwaliBonusMonthlyDeduction
+                    ? baseStructure.diwaliBonusMonthlyDeduction * 12
+                    : 0;
+                const computed = calculateCtcStructure({
+                    monthlyCtc,
+                    basicDa: baseStructure.basicSalary > 0 ? baseStructure.basicSalary : undefined,
+                    bonusAnnual,
+                    esicApplicable: baseStructure.esicApplicable,
+                });
+                return {
+                    ...computed,
+                    source: 'base',
+                    periodKey,
+                    employeeId,
+                    companyId,
+                    reason: 'Base salary structure fallback',
+                    structureId: baseStructure.id,
+                };
+            }
+        }
+        throw new Error(`No salary structure found for employee ${employeeId}`);
+    }
+    /**
+     * Batch resolves structures for multiple employees in one month.
+     * Efficiently batch-queries overrides, revisions, and base structures.
+     */
+    static async getBatchStructuresForMonth(companyId, employeeIds, periodKey) {
+        const { year, monthIdx } = this.normalizePeriod(periodKey);
+        const periodEnd = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
+        const result = new Map();
+        if (employeeIds.length === 0)
+            return result;
+        // Batch query month overrides
+        const monthOverrides = await prisma.salaryStructureMonth.findMany({
+            where: {
+                companyId,
+                periodKey,
+                employeeId: { in: employeeIds },
+            },
+        });
+        for (const row of monthOverrides) {
+            if (row.monthlyCtc > 0) {
+                result.set(row.employeeId, {
+                    source: row.source,
+                    periodKey: row.periodKey,
+                    employeeId: row.employeeId,
+                    companyId: row.companyId,
+                    reason: row.reason,
+                    structureId: row.id,
+                    monthlyCtc: row.monthlyCtc,
+                    yearlyCtc: row.yearlyCtc || row.monthlyCtc * 12,
+                    basicDa: row.basicDa,
+                    hra: monthRowHra(row),
+                    grossSalary: row.grossSalary,
+                    pfEmployee: row.pfEmployee,
+                    pfEmployer: row.pfEmployer,
+                    pfTotal: row.pfEmployee + row.pfEmployer,
+                    pt: row.pt,
+                    bonusAnnual: row.bonusAnnual,
+                    bonusMonthly: row.bonusMonthly,
+                    employerEsic: row.employerEsic,
+                    employeeEsic: row.employeeEsic,
+                    employerContribution: row.employerContribution,
+                    totalDeductions: row.totalDeductions,
+                    netSalary: row.netSalary,
+                    bifurcation: {
+                        netSalary: row.netSalary,
+                        pfTotal: row.pfEmployee + row.pfEmployer,
+                        pfEmployee: row.pfEmployee,
+                        pfEmployer: row.pfEmployer,
+                        pt: row.pt,
+                        bonusMonthly: row.bonusMonthly,
+                        bonusAnnual: row.bonusAnnual,
+                        esicTotal: row.employerEsic + row.employeeEsic,
+                        monthlyCtc: row.monthlyCtc,
+                        yearlyCtc: row.yearlyCtc || row.monthlyCtc * 12,
+                    },
+                    identityCheck: true,
+                });
+            }
+        }
+        const missingEmpIds = employeeIds.filter((id) => !result.has(id));
+        if (missingEmpIds.length === 0)
+            return result;
+        // Batch query active revisions
+        const revisions = await prisma.salaryRevision.findMany({
+            where: {
+                companyId,
+                employeeId: { in: missingEmpIds },
+                status: 'active',
+                OR: [
+                    { effectiveFrom: null },
+                    { effectiveFrom: { lte: periodEnd } },
+                ],
+            },
+            orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
+        });
+        const revByEmp = new Map();
+        for (const rev of revisions) {
+            if (!revByEmp.has(rev.employeeId)) {
+                revByEmp.set(rev.employeeId, rev);
+            }
+        }
+        for (const empId of missingEmpIds) {
+            const rev = revByEmp.get(empId);
+            if (rev && rev.ctc > 0) {
+                const monthlyCtc = rev.ctc > 80000 && rev.basicSalary > 0 && rev.ctc / (rev.basicSalary / 0.6) >= 6
+                    ? Math.round(rev.ctc / 12)
+                    : Math.round(rev.ctc);
+                const computed = calculateCtcStructure({
+                    monthlyCtc,
+                    basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
+                    bonusAnnual: rev.bonus ? rev.bonus * 12 : 0,
+                });
+                result.set(empId, {
+                    ...computed,
+                    source: 'revision',
+                    periodKey,
+                    employeeId: empId,
+                    companyId,
+                    reason: rev.remarks,
+                    structureId: rev.id,
+                });
+            }
+        }
+        const stillMissing = employeeIds.filter((id) => !result.has(id));
+        if (stillMissing.length === 0)
+            return result;
+        // Batch query base salary structures
+        const baseStructures = await prisma.salaryStructure.findMany({
+            where: {
+                companyId,
+                employeeId: { in: stillMissing },
+            },
+        });
+        for (const base of baseStructures) {
+            let monthlyCtc = base.ctc;
+            if (base.ctc > 80000 && (base.grossSalary <= 0 || base.ctc / base.grossSalary >= 6)) {
+                monthlyCtc = Math.round(base.ctc / 12);
+            }
+            else if (base.ctc > 0) {
+                monthlyCtc = Math.round(base.ctc);
+            }
+            else if (base.grossSalary > 0) {
+                monthlyCtc = Math.round(base.grossSalary * 1.06);
+            }
+            if (monthlyCtc > 0) {
+                const bonusAnnual = base.diwaliBonusMonthlyDeduction
+                    ? base.diwaliBonusMonthlyDeduction * 12
+                    : 0;
+                const computed = calculateCtcStructure({
+                    monthlyCtc,
+                    basicDa: base.basicSalary > 0 ? base.basicSalary : undefined,
+                    bonusAnnual,
+                    esicApplicable: base.esicApplicable,
+                });
+                result.set(base.employeeId, {
+                    ...computed,
+                    source: 'base',
+                    periodKey,
+                    employeeId: base.employeeId,
+                    companyId,
+                    reason: 'Base salary structure fallback',
+                    structureId: base.id,
+                });
+            }
+        }
+        return result;
+    }
+    /**
+     * Apply a manual CTC edit for an employee:
+     * - scope = 'this_month' (DEFAULT): updates or creates `SalaryStructureMonth(source='monthly_override')`.
+     * - scope = 'from_this_month': creates a `SalaryRevision` effective from the start of the month,
+     *   updates base `SalaryStructure`, writes `CtcChangeHistory`, and records `SalaryStructureMonth(source='revision')`.
+     *
+     * Enforces payslip lock checks:
+     * - If payslip is 'paid': BLOCKS with clear error message.
+     * - If payslip is 'processed': allows update and signals if regeneration is required.
+     */
+    static async setMonthlyOverride(companyId, employeeId, periodKey, data) {
+        const { periodKey: normalizedPeriod, year, monthIdx, monthName } = this.normalizePeriod(periodKey);
+        const scope = data.scope || 'this_month';
+        if (!data.reason || !data.reason.trim()) {
+            throw new Error('A reason is required for CTC changes');
+        }
+        const employee = await prisma.employee.findUnique({
+            where: { id: employeeId },
+            include: { user: { select: { name: true } }, salaryStructure: true },
+        });
+        if (!employee || employee.companyId !== companyId) {
+            throw new Error('Employee not found in organization');
+        }
+        // Check if a payslip exists for this period
+        const existingPayslip = await prisma.payslip.findFirst({
+            where: {
+                companyId,
+                employeeId,
+                year,
+                OR: [
+                    { month: { contains: monthName } },
+                    { periodKey: normalizedPeriod },
+                ],
+            },
+        });
+        if (existingPayslip && existingPayslip.status === 'paid') {
+            throw new Error(`Cannot edit CTC for ${monthName} ${year}: The payslip for this employee is already disbursed and locked (Status: PAID). Historical paid records cannot be modified.`);
+        }
+        // Calculate new structure using pure calculator
+        const calculated = calculateCtcStructure({
+            monthlyCtc: data.monthlyCtc,
+            basicDa: data.basicDa,
+            bonusAnnual: data.bonusAnnual,
+        });
+        const monthStart = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0, 0));
+        const previousCtc = employee.salaryStructure?.ctc || 0;
+        const result = await prisma.$transaction(async (tx) => {
+            let resolvedSource = 'monthly_override';
+            if (scope === 'from_this_month') {
+                resolvedSource = 'revision';
+                // 1. Close current active revisions prior to this month
+                const prevEffectiveTo = new Date(Date.UTC(year, monthIdx, 0, 23, 59, 59, 999));
+                await tx.salaryRevision.updateMany({
+                    where: {
+                        employeeId,
+                        status: 'active',
+                        OR: [
+                            { effectiveFrom: null },
+                            { effectiveFrom: { lte: prevEffectiveTo } },
+                        ],
+                    },
+                    data: {
+                        effectiveTo: prevEffectiveTo,
+                        status: 'closed',
+                    },
+                });
+                // 2. Create new SalaryRevision
+                const revision = await tx.salaryRevision.create({
+                    data: {
+                        companyId,
+                        employeeId,
+                        ctc: calculated.monthlyCtc,
+                        basicSalary: calculated.basicDa,
+                        hra: calculated.hra,
+                        pfEmployee: calculated.pfEmployee,
+                        pfEmployer: calculated.pfEmployer,
+                        pt: calculated.pt,
+                        bonus: calculated.bonusMonthly,
+                        effectiveFrom: monthStart,
+                        status: 'active',
+                        remarks: data.reason.trim(),
+                    },
+                });
+                // 3. Update base SalaryStructure
+                await tx.salaryStructure.upsert({
+                    where: { employeeId },
+                    create: {
+                        companyId,
+                        employeeId,
+                        ctc: calculated.yearlyCtc,
+                        grossSalary: calculated.grossSalary,
+                        basicSalary: calculated.basicDa,
+                        hra: calculated.hra,
+                        pfValue: calculated.pfEmployee,
+                        pfType: 'amount',
+                        employerPfValue: calculated.pfEmployer,
+                        employerPfType: 'amount',
+                        ptAmount: calculated.pt,
+                        diwaliBonusMonthlyDeduction: calculated.bonusMonthly,
+                    },
+                    update: {
+                        ctc: calculated.yearlyCtc,
+                        grossSalary: calculated.grossSalary,
+                        basicSalary: calculated.basicDa,
+                        hra: calculated.hra,
+                        pfValue: calculated.pfEmployee,
+                        pfType: 'amount',
+                        employerPfValue: calculated.pfEmployer,
+                        employerPfType: 'amount',
+                        ptAmount: calculated.pt,
+                        diwaliBonusMonthlyDeduction: calculated.bonusMonthly,
+                    },
+                });
+                // 4. Record CtcChangeHistory
+                await tx.ctcChangeHistory.create({
+                    data: {
+                        companyId,
+                        employeeId,
+                        previousCtc,
+                        newCtc: calculated.monthlyCtc,
+                        previousBasic: employee.salaryStructure?.basicSalary,
+                        newBasic: calculated.basicDa,
+                        effectiveFrom: monthStart,
+                        reason: data.reason.trim(),
+                        changedById: data.createdById,
+                    },
+                });
+            }
+            // Upsert SalaryStructureMonth for this specific periodKey
+            const monthRow = await tx.salaryStructureMonth.upsert({
+                where: {
+                    employeeId_periodKey: {
+                        employeeId,
+                        periodKey: normalizedPeriod,
+                    },
+                },
+                create: {
+                    companyId,
+                    employeeId,
+                    periodKey: normalizedPeriod,
+                    monthlyCtc: calculated.monthlyCtc,
+                    yearlyCtc: calculated.yearlyCtc,
+                    basicDa: calculated.basicDa,
+                    hra: calculated.hra,
+                    grossSalary: calculated.grossSalary,
+                    pfEmployee: calculated.pfEmployee,
+                    pfEmployer: calculated.pfEmployer,
+                    pt: calculated.pt,
+                    bonusAnnual: calculated.bonusAnnual,
+                    bonusMonthly: calculated.bonusMonthly,
+                    employerEsic: calculated.employerEsic,
+                    employeeEsic: calculated.employeeEsic,
+                    employerContribution: calculated.employerContribution,
+                    totalDeductions: calculated.totalDeductions,
+                    netSalary: calculated.netSalary,
+                    source: resolvedSource,
+                    reason: data.reason.trim(),
+                    createdById: data.createdById,
+                },
+                update: {
+                    monthlyCtc: calculated.monthlyCtc,
+                    yearlyCtc: calculated.yearlyCtc,
+                    basicDa: calculated.basicDa,
+                    hra: calculated.hra,
+                    grossSalary: calculated.grossSalary,
+                    pfEmployee: calculated.pfEmployee,
+                    pfEmployer: calculated.pfEmployer,
+                    pt: calculated.pt,
+                    bonusAnnual: calculated.bonusAnnual,
+                    bonusMonthly: calculated.bonusMonthly,
+                    employerEsic: calculated.employerEsic,
+                    employeeEsic: calculated.employeeEsic,
+                    employerContribution: calculated.employerContribution,
+                    totalDeductions: calculated.totalDeductions,
+                    netSalary: calculated.netSalary,
+                    source: resolvedSource,
+                    reason: data.reason.trim(),
+                    createdById: data.createdById,
+                },
+            });
+            return {
+                monthRow,
+                resolvedSource,
+            };
+        });
+        await AuditService.record({
+            companyId,
+            event: 'CTC_MODIFIED',
+            category: 'payroll',
+            action: scope === 'from_this_month' ? 'revision' : 'override',
+            targetType: 'employee_ctc',
+            targetId: employeeId,
+            targetName: employee.user?.name || employee.employeeCode,
+            summary: `Modified CTC for ${monthName} ${year} (${scope}): Monthly ₹${calculated.monthlyCtc}, Net ₹${calculated.netSalary}. Reason: ${data.reason}`,
+            result: 'success',
+            source: 'ui',
+            payload: {
+                employeeId,
+                periodKey: normalizedPeriod,
+                scope,
+                oldCtc: previousCtc,
+                newMonthlyCtc: calculated.monthlyCtc,
+                newGross: calculated.grossSalary,
+                newNet: calculated.netSalary,
+                reason: data.reason,
+            },
+        }).catch(() => { });
+        return {
+            structure: {
+                ...calculated,
+                source: result.resolvedSource,
+                periodKey: normalizedPeriod,
+                employeeId,
+                companyId,
+                reason: data.reason.trim(),
+                structureId: result.monthRow.id,
+            },
+            payslipStatus: existingPayslip?.status,
+            requiresRegeneration: existingPayslip?.status === 'processed',
+            message: `CTC successfully updated for ${monthName} ${year} (${scope === 'this_month' ? 'This month only' : 'From this month onward'}).`,
+        };
+    }
+    /**
+     * Recalculates CTC structure for all active employees under the new client calculation spec.
+     * Default: dry run returning preview diff table.
+     * If apply = true: writes SalaryRevision and SalaryStructureMonth in an atomic transaction.
+     */
+    static async recalculateAllStructures(companyId, options) {
+        const { effectiveMonth, apply = false, createdById } = options;
+        const { periodKey, monthName, year, monthIdx } = this.normalizePeriod(effectiveMonth);
+        const monthStart = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0, 0));
+        // Check if paid payslips exist for this month
+        const paidSlips = await prisma.payslip.findMany({
+            where: {
+                companyId,
+                year,
+                status: 'paid',
+                OR: [
+                    { month: { contains: monthName } },
+                    { periodKey },
+                ],
+            },
+            select: { id: true, employeeId: true },
+        });
+        if (paidSlips.length > 0 && apply) {
+            throw new Error(`Cannot recalculate CTC for ${monthName} ${year}: ${paidSlips.length} employees already have disbursed/paid payslips for this month.`);
+        }
+        const employees = await prisma.employee.findMany({
+            where: {
+                companyId,
+                status: 'active',
+            },
+            include: {
+                user: { select: { name: true, email: true } },
+                salaryStructure: true,
+                bonusRecords: { where: { year } },
+            },
+            orderBy: { employeeCode: 'asc' },
+        });
+        const diffRows = [];
+        let grossChangedCount = 0;
+        let netChangedCount = 0;
+        let unchangedCount = 0;
+        let missingCtcCount = 0;
+        for (const emp of employees) {
+            const s = emp.salaryStructure;
+            if (!s || (!s.ctc && !s.grossSalary)) {
+                missingCtcCount++;
+                continue;
+            }
+            let monthlyCtc = s.ctc;
+            if (s.ctc > 80000 && (s.grossSalary <= 0 || s.ctc / s.grossSalary >= 6)) {
+                monthlyCtc = Math.round(s.ctc / 12);
+            }
+            else if (s.ctc > 0) {
+                monthlyCtc = Math.round(s.ctc);
+            }
+            else {
+                monthlyCtc = Math.round(s.grossSalary * 1.06);
+            }
+            const oldGross = s.grossSalary || 0;
+            const oldBasic = s.basicSalary || 0;
+            const oldPf = s.pfApplicable ? (s.pfType === 'amount' ? s.pfValue : (oldBasic >= 25000 ? 3000 : Math.round(oldBasic * 0.12))) : 0;
+            const oldPt = s.ptApplicable ? (s.ptAmount || 200) : 0;
+            const oldEsic = s.esicApplicable || oldGross <= 21000 ? Math.round(oldGross * 0.0075) : 0;
+            const oldDiwali = s.diwaliBonusApplicable !== false ? (s.diwaliBonusMonthlyDeduction || Math.round(oldBasic * 0.0833)) : 0;
+            const oldNet = Math.round(oldGross - (oldPf + oldPt + oldEsic + oldDiwali));
+            const bonusAnnual = emp.bonusRecords?.[0]?.totalAmount || (s.diwaliBonusMonthlyDeduction ? s.diwaliBonusMonthlyDeduction * 12 : 0);
+            const computed = calculateCtcStructure({
+                monthlyCtc,
+                bonusAnnual,
+                esicApplicable: s.esicApplicable,
+            });
+            const grossDiff = computed.grossSalary - oldGross;
+            const netDiff = computed.netSalary - oldNet;
+            if (grossDiff !== 0)
+                grossChangedCount++;
+            if (netDiff !== 0)
+                netChangedCount++;
+            if (grossDiff === 0 && netDiff === 0)
+                unchangedCount++;
+            diffRows.push({
+                employeeId: emp.id,
+                employeeCode: emp.employeeCode,
+                employeeName: emp.user?.name || emp.employeeCode,
+                department: emp.department,
+                designation: emp.designation,
+                monthlyCtc,
+                oldGross,
+                newGross: computed.grossSalary,
+                grossDiff,
+                oldNet,
+                newNet: computed.netSalary,
+                netDiff,
+                newBasicDa: computed.basicDa,
+                newHra: computed.hra,
+                pfEmployee: computed.pfEmployee,
+                pfEmployer: computed.pfEmployer,
+                pt: computed.pt,
+                bonusMonthly: computed.bonusMonthly,
+                employerContribution: computed.employerContribution,
+            });
+        }
+        if (apply) {
+            await prisma.$transaction(async (tx) => {
+                for (const row of diffRows) {
+                    // 1. Create SalaryRevision
+                    await tx.salaryRevision.create({
+                        data: {
+                            companyId,
+                            employeeId: row.employeeId,
+                            ctc: row.monthlyCtc,
+                            basicSalary: row.newBasicDa,
+                            hra: row.newHra,
+                            pfEmployee: row.pfEmployee,
+                            pfEmployer: row.pfEmployer,
+                            pt: row.pt,
+                            bonus: row.bonusMonthly,
+                            effectiveFrom: monthStart,
+                            status: 'active',
+                            remarks: `Global CTC calculation alignment applied for ${monthName} ${year}`,
+                        },
+                    });
+                    // 2. Upsert SalaryStructureMonth
+                    await tx.salaryStructureMonth.upsert({
+                        where: {
+                            employeeId_periodKey: {
+                                employeeId: row.employeeId,
+                                periodKey,
+                            },
+                        },
+                        create: {
+                            companyId,
+                            employeeId: row.employeeId,
+                            periodKey,
+                            monthlyCtc: row.monthlyCtc,
+                            yearlyCtc: row.monthlyCtc * 12,
+                            basicDa: row.newBasicDa,
+                            hra: row.newHra,
+                            grossSalary: row.newGross,
+                            pfEmployee: row.pfEmployee,
+                            pfEmployer: row.pfEmployer,
+                            pt: row.pt,
+                            bonusAnnual: row.bonusMonthly * 12,
+                            bonusMonthly: row.bonusMonthly,
+                            employerContribution: row.employerContribution,
+                            totalDeductions: row.pfEmployee + row.pt,
+                            netSalary: row.newNet,
+                            source: 'revision',
+                            reason: `Batch recalculation for ${monthName} ${year}`,
+                            createdById,
+                        },
+                        update: {
+                            monthlyCtc: row.monthlyCtc,
+                            yearlyCtc: row.monthlyCtc * 12,
+                            basicDa: row.newBasicDa,
+                            hra: row.newHra,
+                            grossSalary: row.newGross,
+                            pfEmployee: row.pfEmployee,
+                            pfEmployer: row.pfEmployer,
+                            pt: row.pt,
+                            bonusAnnual: row.bonusMonthly * 12,
+                            bonusMonthly: row.bonusMonthly,
+                            employerContribution: row.employerContribution,
+                            totalDeductions: row.pfEmployee + row.pt,
+                            netSalary: row.newNet,
+                            source: 'revision',
+                            reason: `Batch recalculation for ${monthName} ${year}`,
+                            createdById,
+                        },
+                    });
+                    // 3. Update base SalaryStructure
+                    await tx.salaryStructure.updateMany({
+                        where: { employeeId: row.employeeId },
+                        data: {
+                            ctc: row.monthlyCtc * 12,
+                            grossSalary: row.newGross,
+                            basicSalary: row.newBasicDa,
+                            hra: row.newHra,
+                            pfValue: row.pfEmployee,
+                            pfType: 'amount',
+                            employerPfValue: row.pfEmployer,
+                            employerPfType: 'amount',
+                            ptAmount: row.pt,
+                            diwaliBonusMonthlyDeduction: row.bonusMonthly,
+                        },
+                    });
+                }
+            });
+            await AuditService.record({
+                companyId,
+                event: 'CTC_BATCH_RECALCULATED',
+                category: 'payroll',
+                action: 'recalculate',
+                targetType: 'payroll_batch',
+                targetName: `${monthName} ${year}`,
+                summary: `Applied CTC recalculation for ${diffRows.length} active employees for ${monthName} ${year}`,
+                result: 'success',
+                source: 'ui',
+                payload: {
+                    periodKey,
+                    appliedCount: diffRows.length,
+                    grossChangedCount,
+                    netChangedCount,
+                },
+            }).catch(() => { });
+        }
+        return {
+            periodKey,
+            monthName,
+            year,
+            applied: apply,
+            summary: {
+                totalActiveEmployees: employees.length,
+                evaluatedCount: diffRows.length,
+                grossChangedCount,
+                netChangedCount,
+                unchangedCount,
+                missingCtcCount,
+            },
+            rows: diffRows,
+        };
+    }
+}
+function monthRowHra(row) {
+    if (row.hra && row.hra > 0)
+        return row.hra;
+    return Math.max(0, row.grossSalary - row.basicDa);
+}

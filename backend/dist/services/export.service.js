@@ -1,6 +1,9 @@
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from './attendance.service.js';
 import { isEmployedInMonth } from '../utils/employmentWindow.js';
+import xlsx from 'xlsx';
+import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 function escapeCsvField(val) {
     if (val === null || val === undefined)
         return '';
@@ -432,5 +435,68 @@ export class ExportService {
             ];
         });
         return toCsv(headers, rows);
+    }
+    /**
+     * Generates CTC Salary Structure Excel workbook matching reference layout
+     */
+    static async exportCtcStructureExcel(companyId, params) {
+        let name = params.employeeName || 'Test Employee';
+        let computed;
+        if (params.monthlyCtc && params.monthlyCtc > 0) {
+            computed = calculateCtcStructure({
+                monthlyCtc: params.monthlyCtc,
+                basicDa: params.basicDa,
+                bonusAnnual: params.bonusAnnual,
+            });
+        }
+        else if (params.employeeId) {
+            const emp = await prisma.employee.findUnique({
+                where: { id: params.employeeId },
+                include: { user: { select: { name: true } } },
+            });
+            if (emp?.user?.name)
+                name = emp.user.name;
+            const periodKey = params.period || SalaryStructureMonthService.normalizePeriod(new Date().getMonth(), new Date().getFullYear()).periodKey;
+            computed = await SalaryStructureMonthService.getStructureForMonth(companyId, params.employeeId, periodKey);
+        }
+        else {
+            throw new Error('Either monthlyCtc or employeeId is required to export CTC structure');
+        }
+        const data = [
+            ['CMK Electro Power Pvt. Ltd'],
+            ['CTC Salary Structure'],
+            [],
+            ['Name of Employee', name],
+            ['CTC (Monthly)', computed.monthlyCtc],
+            [],
+            ['Particulars', 'Amount'],
+            ['Basic + DA', computed.basicDa],
+            ['HRA', computed.hra],
+            ['Total Gross', computed.grossSalary],
+            ['PF', computed.pfEmployee],
+            ['PT', computed.pt],
+            ['Total Deduction', computed.totalDeductions],
+            ['Net Salary', computed.netSalary],
+            ['PF Employer', computed.pfEmployer],
+            ['Bonus (Annually)', computed.bonusAnnual],
+            ['Total Employer Contribution', computed.employerContribution],
+            ['CTC (Monthly)', computed.monthlyCtc],
+            ['CTC (Yearly)', computed.yearlyCtc],
+            [],
+            ['Salary Bifurcation', 'Amount'],
+            ['Net Salary', computed.bifurcation?.netSalary ?? computed.netSalary],
+            ['PF (Employee + Employer)', computed.bifurcation?.pfTotal ?? (computed.pfEmployee + computed.pfEmployer)],
+            ['PT', computed.bifurcation?.pt ?? computed.pt],
+            ['Bonus (Annual)', computed.bifurcation?.bonusAnnual ?? computed.bonusAnnual],
+            ['Total CTC', computed.bifurcation?.monthlyCtc ?? computed.monthlyCtc],
+        ];
+        const ws = xlsx.utils.aoa_to_sheet(data);
+        ws['!cols'] = [{ wch: 32 }, { wch: 18 }];
+        const wb = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(wb, ws, 'CTC Structure');
+        const buffer = xlsx.write(wb, { type: 'buffer', bookType: 'xlsx' });
+        const safeName = name.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const fileName = `CTC_Structure_${safeName}.xlsx`;
+        return { buffer, fileName };
     }
 }

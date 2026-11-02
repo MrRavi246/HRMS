@@ -15,6 +15,7 @@ export interface AuthenticatedUser {
         department: string;
         designation: string;
         branch: string;
+        branchId?: string | null;
         reportingManagerName?: string | null;
         shift: string;
     } | null;

@@ -81,11 +81,29 @@ export const PayslipModal: React.FC = () => {
     earningsList.push({ name: 'Overtime', amount: payslip.overtimePay });
   }
 
-  // Deductions items (both Employee PF & Employer PF are cut from gross salary)
+  // Employer contributions (not deducted from employee's net take-home pay)
+  const erPf = payslip.employerPf || 0;
+  const erBonusProvision = payslip.bonusProvision || 0;
+  const erEsic = payslip.employerEsic || 0;
+  const totalErContribution = payslip.employerContribution || (erPf + erBonusProvision + erEsic);
+  const monthlyCtcVal = payslip.monthlyCtc || (payslip.grossSalary + totalErContribution);
+  const yearlyCtcVal = payslip.yearlyCtc || (monthlyCtcVal * 12);
+
+  // Check if legacy payslip where employerPf was counted as an employee deduction
+  const isLegacyDeductedErPf = Boolean(
+    payslip.employerPf &&
+    payslip.employerPf > 0 &&
+    payslip.totalDeductions !== undefined &&
+    payslip.totalDeductions >= (payslip.pf || 0) + (payslip.pt || 0) + payslip.employerPf &&
+    !payslip.bonusProvision &&
+    !payslip.employerContribution
+  );
+
+  // Deductions items
   const deductionsList: { name: string; amount: number }[] = [];
   deductionsList.push({ name: 'PROV.FUND (EE)', amount: payslip.pf || 0 });
-  if (payslip.employerPf && payslip.employerPf > 0) {
-    deductionsList.push({ name: 'EMPLOYER PF (ER)', amount: payslip.employerPf });
+  if (isLegacyDeductedErPf) {
+    deductionsList.push({ name: 'EMPLOYER PF (ER)', amount: payslip.employerPf! });
   }
   deductionsList.push({ name: 'P.Tax', amount: payslip.pt || 0 });
   if (payslip.esic && payslip.esic > 0) {
@@ -106,10 +124,8 @@ export const PayslipModal: React.FC = () => {
 
   const earningsTotal = payslip.grossSalary || earningsList.reduce((s, e) => s + e.amount, 0);
   const calculatedDedsTotal = deductionsList.reduce((s, d) => s + d.amount, 0);
-  const deductionsTotal = payslip.totalDeductions !== undefined && payslip.totalDeductions >= calculatedDedsTotal
-    ? payslip.totalDeductions
-    : calculatedDedsTotal;
-  const netPay = Math.max(0, earningsTotal - deductionsTotal);
+  const deductionsTotal = payslip.totalDeductions !== undefined ? payslip.totalDeductions : calculatedDedsTotal;
+  const netPay = payslip.netSalary !== undefined ? payslip.netSalary : Math.max(0, earningsTotal - deductionsTotal);
   const netPayWords = numberToIndianWords(netPay);
 
   // Maximum rows between earnings and deductions for balanced presentation
@@ -386,6 +402,38 @@ export const PayslipModal: React.FC = () => {
       </tr>` : ''}
     </tbody>
   </table>
+
+  <!-- Employer Contribution & CTC Summary (Non-deducted) -->
+  ${totalErContribution > 0 || monthlyCtcVal > 0 ? `
+  <table class="stmt-tbl" style="margin-top: 10px; background-color: #fafbfc; border-collapse: collapse; border: 1px solid #dddddd; width: 100%;">
+    <thead>
+      <tr style="background-color: #f0f4f8;">
+        <th colspan="4" style="padding: 5px 8px; font-size: 10px; font-weight: bold; color: #1e3a8a; border-bottom: 1px solid #dddddd;">
+          EMPLOYER CONTRIBUTIONS &amp; CTC STRUCTURE (NOT DEDUCTED FROM TAKE-HOME PAY)
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding: 4px 8px; width: 30%; font-size: 10px; color: #555555;">Employer PF (ER) :</td>
+        <td style="padding: 4px 8px; width: 20%; font-size: 10px; font-weight: bold; color: #333333; text-align: right; border-right: 1px solid #dddddd;">₹${erPf.toFixed(2)}</td>
+        <td style="padding: 4px 8px; width: 30%; font-size: 10px; color: #555555;">Monthly CTC :</td>
+        <td style="padding: 4px 8px; width: 20%; font-size: 10px; font-weight: bold; color: #1e3a8a; text-align: right;">₹${monthlyCtcVal.toLocaleString('en-IN')}</td>
+      </tr>
+      <tr>
+        <td style="padding: 4px 8px; font-size: 10px; color: #555555;">Diwali Bonus Provision :</td>
+        <td style="padding: 4px 8px; font-size: 10px; font-weight: bold; color: #333333; text-align: right; border-right: 1px solid #dddddd;">₹${erBonusProvision.toFixed(2)}</td>
+        <td style="padding: 4px 8px; font-size: 10px; color: #555555;">Annual CTC :</td>
+        <td style="padding: 4px 8px; font-size: 10px; font-weight: bold; color: #1e3a8a; text-align: right;">₹${yearlyCtcVal.toLocaleString('en-IN')}</td>
+      </tr>
+      ${erEsic > 0 ? `
+      <tr>
+        <td style="padding: 4px 8px; font-size: 10px; color: #555555;">Employer ESIC (3.25%) :</td>
+        <td style="padding: 4px 8px; font-size: 10px; font-weight: bold; color: #333333; text-align: right; border-right: 1px solid #dddddd;">₹${erEsic.toFixed(2)}</td>
+        <td colspan="2"></td>
+      </tr>` : ''}
+    </tbody>
+  </table>` : ''}
 
   <!-- Footer Disclaimer & Signatures -->
   <div class="footer-box">
@@ -668,6 +716,33 @@ export const PayslipModal: React.FC = () => {
                 )}
               </tbody>
             </table>
+
+            {/* Employer Contributions & CTC Structure Preview */}
+            {(totalErContribution > 0 || monthlyCtcVal > 0) && (
+              <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
+                <h4 className="font-bold text-slate-800 text-[11px] mb-2 uppercase tracking-wider flex items-center gap-1.5">
+                  <span>Employer Contributions &amp; CTC (Not Deducted From You)</span>
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="p-2 rounded-lg bg-white border border-slate-200/60">
+                    <span className="text-[10px] text-slate-500 block">Employer PF (ER):</span>
+                    <strong className="text-slate-900 font-bold">₹{erPf.toLocaleString('en-IN')}</strong>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white border border-slate-200/60">
+                    <span className="text-[10px] text-slate-500 block">Bonus Provision:</span>
+                    <strong className="text-slate-900 font-bold">₹{erBonusProvision.toLocaleString('en-IN')}</strong>
+                  </div>
+                  <div className="p-2 rounded-lg bg-blue-50 border border-blue-200/60">
+                    <span className="text-[10px] text-blue-700 block font-medium">Monthly CTC:</span>
+                    <strong className="text-blue-900 font-bold">₹{monthlyCtcVal.toLocaleString('en-IN')}</strong>
+                  </div>
+                  <div className="p-2 rounded-lg bg-blue-50 border border-blue-200/60">
+                    <span className="text-[10px] text-blue-700 block font-medium">Annual CTC:</span>
+                    <strong className="text-blue-900 font-bold">₹{yearlyCtcVal.toLocaleString('en-IN')}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Footer Signatures */}
             <div className="flex items-end justify-between mt-10 pt-4 text-[11px] text-[#333333]">
