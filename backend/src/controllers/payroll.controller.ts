@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js';
 import { PayrollService } from '../services/payroll.service.js';
+import { SalaryStructureMonthService } from '../services/salaryStructureMonth.service.js';
+import { calculateCtcStructure } from '../services/ctcCalculator.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 
@@ -56,22 +58,24 @@ export class PayrollController {
         return sendForbidden(res, 'Only HR Managers and Administrators can generate payroll');
       }
 
-      const { month, year, diwaliBonusPercent, diwaliBonusFixedCut, disburseNow } = req.body;
-      if (!month || !year) {
-        return sendError(res, 'Month and year are required to generate payroll', 400);
+      const { month, year, period, confirmInProgress, diwaliBonusPercent, diwaliBonusFixedCut, disburseNow } = req.body;
+      if (!period && (!month || !year)) {
+        return sendError(res, 'Period or (month and year) are required to generate payroll', 400);
       }
 
       const result = await PayrollService.generateMonthlyPayroll(companyId, {
-        month,
-        year: Number(year),
+        month: month || '',
+        year: year ? Number(year) : undefined,
+        period,
+        confirmInProgress: !!confirmInProgress,
         diwaliBonusPercent: diwaliBonusPercent ? Number(diwaliBonusPercent) : 8.33,
         diwaliBonusFixedCut: diwaliBonusFixedCut ? Number(diwaliBonusFixedCut) : undefined,
         disburseNow: !!disburseNow,
       });
 
-      return sendSuccess(res, result, `Payroll generation completed for ${month} ${year}`, 201);
+      return sendSuccess(res, result, `Payroll generation completed for ${result.month}`, 201);
     } catch (error: any) {
-      return sendError(res, 'Failed to generate monthly payroll', 500, error.message);
+      return sendError(res, 'Failed to generate monthly payroll', 400, error.message);
     }
   }
 
@@ -115,6 +119,78 @@ export class PayrollController {
     }
   }
 
+  static async previewStructure(req: Request, res: Response) {
+    try {
+      const { monthlyCtc, basicDa, bonusAnnual, ctcBasicPercent, esicApplicable } = req.body;
+      if (!monthlyCtc || Number(monthlyCtc) <= 0) {
+        return sendError(res, 'Monthly CTC must be greater than 0', 400);
+      }
+
+      const preview = calculateCtcStructure({
+        monthlyCtc: Number(monthlyCtc),
+        basicDa: basicDa !== undefined ? Number(basicDa) : undefined,
+        bonusAnnual: bonusAnnual !== undefined ? Number(bonusAnnual) : 0,
+        ctcBasicPercent: ctcBasicPercent !== undefined ? Number(ctcBasicPercent) : 60,
+        esicApplicable: !!esicApplicable,
+      });
+
+      return sendSuccess(res, preview, 'CTC structure calculated successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to calculate CTC structure', 400, error.message);
+    }
+  }
+
+  static async setMonthlyOverride(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      if (req.user!.role === 'employee') {
+        return sendForbidden(res, 'Only HR Managers and Administrators can modify CTC structures');
+      }
+
+      const { employeeId, periodKey, monthlyCtc, basicDa, bonusAnnual, reason, scope } = req.body;
+      if (!employeeId || !periodKey || !monthlyCtc || !reason) {
+        return sendError(res, 'employeeId, periodKey, monthlyCtc, and reason are required', 400);
+      }
+
+      const result = await SalaryStructureMonthService.setMonthlyOverride(companyId, employeeId, periodKey, {
+        monthlyCtc: Number(monthlyCtc),
+        basicDa: basicDa !== undefined ? Number(basicDa) : undefined,
+        bonusAnnual: bonusAnnual !== undefined ? Number(bonusAnnual) : 0,
+        reason,
+        scope: scope || 'this_month',
+        createdById: req.user!.id,
+      });
+
+      return sendSuccess(res, result, result.message);
+    } catch (error: any) {
+      return sendError(res, 'Failed to update monthly CTC', 400, error.message);
+    }
+  }
+
+  static async recalculateStructures(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      if (req.user!.role === 'employee') {
+        return sendForbidden(res, 'Only HR Managers and Administrators can perform bulk recalculation');
+      }
+
+      const { effectiveMonth, apply } = req.body;
+      if (!effectiveMonth) {
+        return sendError(res, 'effectiveMonth (YYYY-MM) is required', 400);
+      }
+
+      const result = await SalaryStructureMonthService.recalculateAllStructures(companyId, {
+        effectiveMonth,
+        apply: !!apply,
+        createdById: req.user!.id,
+      });
+
+      return sendSuccess(res, result, apply ? 'Structures recalculated and applied successfully' : 'Recalculation preview generated');
+    } catch (error: any) {
+      return sendError(res, 'Failed to recalculate salary structures', 400, error.message);
+    }
+  }
+
   static async getSalaryStructure(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
@@ -127,8 +203,38 @@ export class PayrollController {
         return sendForbidden(res, 'Access denied: You are not authorized to view another employee\'s salary structure');
       }
 
+      const period = req.query.period as string | undefined;
+      if (period) {
+        try {
+          const monthStruct = await SalaryStructureMonthService.getStructureForMonth(companyId, employeeId, period);
+          return sendSuccess(res, monthStruct, 'Monthly salary structure retrieved successfully');
+        } catch {
+          // fall through to getOrCreateSalaryStructure
+        }
+      }
+
       const structure = await PayrollService.getOrCreateSalaryStructure(companyId, employeeId);
-      return sendSuccess(res, structure, 'Salary structure retrieved successfully');
+      let monthlyCtc = structure.ctc;
+      if (structure.ctc > 80000 && (structure.grossSalary <= 0 || structure.ctc / structure.grossSalary >= 6)) {
+        monthlyCtc = Math.round(structure.ctc / 12);
+      } else if (structure.ctc > 0) {
+        monthlyCtc = Math.round(structure.ctc);
+      } else {
+        monthlyCtc = Math.round(structure.grossSalary * 1.06);
+      }
+
+      let augmented: any = { ...structure, monthlyCtc, yearlyCtc: monthlyCtc * 12 };
+      try {
+        const computed = calculateCtcStructure({
+          monthlyCtc,
+          basicDa: structure.basicSalary > 0 ? structure.basicSalary : undefined,
+          bonusAnnual: (structure.diwaliBonusMonthlyDeduction || 0) * 12,
+          esicApplicable: structure.esicApplicable,
+        });
+        augmented = { ...augmented, ...computed };
+      } catch {}
+
+      return sendSuccess(res, augmented, 'Salary structure retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch salary structure', 500, error.message);
     }

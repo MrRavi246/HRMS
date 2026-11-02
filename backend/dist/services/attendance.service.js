@@ -1689,7 +1689,8 @@ export class AttendanceService {
             }
         }
         // Deduct both Employee PF & Employer PF from gross salary alongside other deductions
-        const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
+        const otherDeductions = struct?.otherDeductions || 0;
+        const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction + otherDeductions;
         const netSalary = Math.max(0, earnedGross - totalDeductions);
         // Live Accrual: calculate payable days earned up to current day
         const liveAccruedDays = Math.min(daysElapsed, daysPresent + lateDays + (halfDays * 0.5) + weeklyOffDaysToDate + leaveDaysToDate);
@@ -1743,10 +1744,12 @@ export class AttendanceService {
                 lopDeduction,
                 earnedGross,
                 pfDeduction,
+                employerPfDeduction,
                 esicDeduction,
                 ptDeduction,
                 tdsMonthly,
                 diwaliBonusDeduction,
+                otherDeductions,
                 totalDeductions,
                 netSalary,
                 liveAccruedDays,

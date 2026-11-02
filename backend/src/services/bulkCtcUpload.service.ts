@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
+import { calculateCtcStructure } from './ctcCalculator.service.js';
 
 export type CtcUploadMode = 'next_month' | 'current_month' | 'all_time';
 
@@ -365,18 +366,28 @@ export class BulkCtcUploadService {
         let hraVal = columnMap.hra !== undefined ? this.parseNumber(row[columnMap.hra]) : 0;
         let otherAllowanceVal = columnMap.otherAllowance !== undefined ? this.parseNumber(row[columnMap.otherAllowance]) : 0;
 
-        // If basic is 0 but ctc is present (e.g. for worker rows), supply clean baseline breakdown
-        if (basicVal === 0 && ctcVal > 0) {
-          basicVal = Math.round(ctcVal * 0.6);
-          hraVal = Math.round(ctcVal * 0.25);
-          otherAllowanceVal = Math.max(0, ctcVal - basicVal - hraVal);
-        }
-
-        const pfEmployee = columnMap.pfEmployee !== undefined ? this.parseNumber(row[columnMap.pfEmployee]) : 0;
-        const pfEmployer = columnMap.pfEmployer !== undefined ? this.parseNumber(row[columnMap.pfEmployer]) : 0;
-        const pt = columnMap.pt !== undefined ? this.parseNumber(row[columnMap.pt]) : 0;
+        let pfEmployee = columnMap.pfEmployee !== undefined ? this.parseNumber(row[columnMap.pfEmployee]) : 0;
+        let pfEmployer = columnMap.pfEmployer !== undefined ? this.parseNumber(row[columnMap.pfEmployer]) : 0;
+        let pt = columnMap.pt !== undefined ? this.parseNumber(row[columnMap.pt]) : 0;
         const tds = columnMap.tds !== undefined ? this.parseNumber(row[columnMap.tds]) : 0;
         const bonus = columnMap.bonus !== undefined ? this.parseNumber(row[columnMap.bonus]) : 0;
+
+        // When only CTC is supplied (or basic is 0), derive structure using calculateCtcStructure
+        if (basicVal === 0 && ctcVal > 0) {
+          try {
+            const computed = calculateCtcStructure({ monthlyCtc: ctcVal, bonusAnnual: bonus * 12 });
+            basicVal = computed.basicDa;
+            hraVal = computed.hra;
+            otherAllowanceVal = 0;
+            if (pfEmployee === 0) pfEmployee = computed.pfEmployee;
+            if (pfEmployer === 0) pfEmployer = computed.pfEmployer;
+            if (pt === 0) pt = computed.pt;
+          } catch {
+            basicVal = Math.round(ctcVal * 0.6);
+            hraVal = Math.round(ctcVal * 0.25);
+            otherAllowanceVal = Math.max(0, ctcVal - basicVal - hraVal);
+          }
+        }
 
         parsedRows.push({
           sheetName,
@@ -884,6 +895,59 @@ export class BulkCtcUploadService {
             ptAmount: row.pt,
             tdsMonthly: row.tds,
             diwaliBonusApplicable: row.bonus > 0,
+          },
+        });
+
+        // Record month-level structure
+        const targetPeriodKey = effectiveFrom
+          ? `${effectiveFrom.getUTCFullYear()}-${String(effectiveFrom.getUTCMonth() + 1).padStart(2, '0')}`
+          : `${currentYear}-${String(currentMonthIdx + 1).padStart(2, '0')}`;
+
+        await tx.salaryStructureMonth.upsert({
+          where: {
+            employeeId_periodKey: {
+              employeeId: row.employeeId,
+              periodKey: targetPeriodKey,
+            },
+          },
+          create: {
+            companyId,
+            employeeId: row.employeeId,
+            periodKey: targetPeriodKey,
+            monthlyCtc: row.newCtc,
+            yearlyCtc: row.newCtc * 12,
+            basicDa: row.newBasic,
+            hra: row.hra,
+            grossSalary,
+            pfEmployee: row.pfEmployee,
+            pfEmployer: row.pfEmployer,
+            pt: row.pt,
+            bonusAnnual: row.bonus * 12,
+            bonusMonthly: row.bonus,
+            employerContribution: row.pfEmployer + row.bonus,
+            totalDeductions: row.pfEmployee + row.pt,
+            netSalary: grossSalary - (row.pfEmployee + row.pt),
+            source: 'bulk_upload',
+            reason: `Bulk upload (${mode}) from ${uploadRecord.fileName}`,
+            createdById: appliedById || null,
+          },
+          update: {
+            monthlyCtc: row.newCtc,
+            yearlyCtc: row.newCtc * 12,
+            basicDa: row.newBasic,
+            hra: row.hra,
+            grossSalary,
+            pfEmployee: row.pfEmployee,
+            pfEmployer: row.pfEmployer,
+            pt: row.pt,
+            bonusAnnual: row.bonus * 12,
+            bonusMonthly: row.bonus,
+            employerContribution: row.pfEmployer + row.bonus,
+            totalDeductions: row.pfEmployee + row.pt,
+            netSalary: grossSalary - (row.pfEmployee + row.pt),
+            source: 'bulk_upload',
+            reason: `Bulk upload (${mode}) from ${uploadRecord.fileName}`,
+            createdById: appliedById || null,
           },
         });
 

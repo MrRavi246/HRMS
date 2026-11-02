@@ -843,8 +843,10 @@ export const payrollService = {
   },
 
   async generate(payload: {
-    month: string;
-    year: number;
+    month?: string;
+    year?: number;
+    period?: string;
+    confirmInProgress?: boolean;
     diwaliBonusPercent?: number;
     diwaliBonusFixedCut?: number;
     disburseNow?: boolean;
@@ -868,13 +870,47 @@ export const payrollService = {
     return response.data;
   },
 
-  async getSalaryStructure(employeeId: string): Promise<ApiResponse<any>> {
-    const response = await api.get<ApiResponse<any>>(`/payroll/structure/${employeeId}`);
+  async getSalaryStructure(employeeId: string, period?: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/payroll/structure/${employeeId}`, {
+      params: period ? { period } : undefined,
+    });
     return response.data;
   },
 
   async updateSalaryStructure(employeeId: string, data: any): Promise<ApiResponse<any>> {
     const response = await api.put<ApiResponse<any>>(`/payroll/structure/${employeeId}`, data);
+    return response.data;
+  },
+
+  async previewStructure(payload: {
+    monthlyCtc: number;
+    basicDa?: number;
+    bonusAnnual?: number;
+    ctcBasicPercent?: number;
+    esicApplicable?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/structure/preview', payload);
+    return response.data;
+  },
+
+  async setMonthlyOverride(payload: {
+    employeeId: string;
+    periodKey: string;
+    monthlyCtc: number;
+    basicDa?: number;
+    bonusAnnual?: number;
+    reason: string;
+    scope?: 'this_month' | 'from_this_month';
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/structure/monthly-override', payload);
+    return response.data;
+  },
+
+  async recalculateStructures(payload: {
+    effectiveMonth: string;
+    apply?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/structures/recalculate', payload);
     return response.data;
   },
 };
@@ -1711,6 +1747,32 @@ export const exportService = {
     const link = document.createElement('a');
     link.href = url;
     link.setAttribute('download', `cmk_attendance_register_${month || 'current'}_${year || new Date().getFullYear()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  async downloadCtcStructureExcel(params: {
+    employeeId?: string;
+    employeeName?: string;
+    period?: string;
+    monthlyCtc?: number;
+    basicDa?: number;
+    bonusAnnual?: number;
+  }): Promise<void> {
+    const response = await api.post('/export/ctc-structure', params, {
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(
+      new Blob([response.data], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      })
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    const safeName = (params.employeeName || 'Employee').replace(/[^a-zA-Z0-9_-]/g, '_');
+    link.setAttribute('download', `CTC_Structure_${safeName}.xlsx`);
     document.body.appendChild(link);
     link.click();
     link.remove();

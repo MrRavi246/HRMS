@@ -94,6 +94,7 @@ export declare class BulkLeaveUploadService {
         companyId: string;
         employeeId: string;
         createdById: string;
+        bulkUploadId: string | null;
         mode: string;
         asOfDate: Date;
         delta: number;
@@ -106,7 +107,6 @@ export declare class BulkLeaveUploadService {
         afterPending: number;
         afterRemaining: number;
         leaveBalanceId: string;
-        bulkUploadId: string | null;
     }>;
     /**
      * Get history of leave adjustments for audit and transparency.

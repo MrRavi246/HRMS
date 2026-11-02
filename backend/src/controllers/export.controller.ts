@@ -128,4 +128,29 @@ export class ExportController {
       return sendError(res, 'Failed to export attendance register', 500, error.message);
     }
   }
+
+  static async exportCtcStructure(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const { employeeId, employeeName, period, monthlyCtc, basicDa, bonusAnnual } = {
+        ...req.query,
+        ...req.body,
+      };
+
+      const { buffer, fileName } = await ExportService.exportCtcStructureExcel(companyId, {
+        employeeId: employeeId as string,
+        employeeName: employeeName as string,
+        period: period as string,
+        monthlyCtc: monthlyCtc ? Number(monthlyCtc) : undefined,
+        basicDa: basicDa ? Number(basicDa) : undefined,
+        bonusAnnual: bonusAnnual ? Number(bonusAnnual) : undefined,
+      });
+
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      return res.status(200).send(buffer);
+    } catch (error: any) {
+      return sendError(res, 'Failed to export CTC structure', 400, error.message);
+    }
+  }
 }

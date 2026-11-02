@@ -13,7 +13,10 @@ router.post('/disburse', authorize(['super_admin', 'hr_manager']), PayrollContro
 // Analytics & Reports (HR & Admin only)
 router.get('/summary', authorize(['super_admin', 'hr_manager']), PayrollController.getSummary);
 router.get('/diwali-bonus', authorize(['super_admin', 'hr_manager']), PayrollController.getDiwaliBonusSummary);
-// Salary Structure Management
+// Salary Structure Management & Monthly CTC
+router.post('/structure/preview', PayrollController.previewStructure);
+router.post('/structure/monthly-override', authorize(['super_admin', 'hr_manager']), PayrollController.setMonthlyOverride);
+router.post('/structures/recalculate', authorize(['super_admin', 'hr_manager']), PayrollController.recalculateStructures);
 router.get('/structure/:employeeId', PayrollController.getSalaryStructure);
 router.put('/structure/:employeeId', authorize(['super_admin', 'hr_manager']), PayrollController.updateSalaryStructure);
 router.patch('/structure/:employeeId', authorize(['super_admin', 'hr_manager']), PayrollController.updateSalaryStructure);

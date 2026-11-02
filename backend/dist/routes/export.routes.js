@@ -11,4 +11,6 @@ router.get('/payroll-register-csv', ExportController.exportPayrollRegister);
 router.get('/payroll/neft', ExportController.exportNeftBatch);
 router.get('/neft-batch', ExportController.exportNeftBatch);
 router.get('/attendance', ExportController.exportAttendance);
+router.get('/ctc-structure', ExportController.exportCtcStructure);
+router.post('/ctc-structure', ExportController.exportCtcStructure);
 export default router;

@@ -42,6 +42,8 @@ import { Avatar } from '../common/Avatar';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
 import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
 import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
+import { MonthlyCtcModal } from '../modals/MonthlyCtcModal';
+import { RecalculateCtcModal } from '../modals/RecalculateCtcModal';
 import { LoansAdvancesView } from './LoansAdvancesView';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
@@ -53,6 +55,13 @@ import { queryClient } from '../../queryClient';
 import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
+import {
+  getISTCurrentPeriodKey,
+  formatPeriodKeyToLabel,
+  parsePeriodLabelToKey,
+  generateAvailablePeriods,
+  useISTPeriodInfo,
+} from '../../utils/istDate';
 
 export interface PayrollRecordItem extends PayslipItem {
   backendEmployee: BackendEmployee;
@@ -95,20 +104,10 @@ export interface PayrollRecordItem extends PayslipItem {
   exitDate?: string | null;
 }
 
-const PAYROLL_CYCLES = [
-  'December 2026',
-  'November 2026',
-  'October 2026',
-  'September 2026',
-  'August 2026',
-  'July 2026',
-  'June 2026',
-  'May 2026',
-  'April 2026',
-  'March 2026',
-  'February 2026',
-  'January 2026',
-];
+const AVAILABLE_PERIOD_OPTIONS = generateAvailablePeriods('2025-01');
+const PAYROLL_CYCLES = AVAILABLE_PERIOD_OPTIONS.map((p) => p.label);
+const CURRENT_IST_PERIOD_KEY = getISTCurrentPeriodKey();
+const CURRENT_IST_PERIOD_LABEL = formatPeriodKeyToLabel(CURRENT_IST_PERIOD_KEY);
 
 const ALWAYS_PRESENT_CODES = new Set([
   '1001',
@@ -162,7 +161,12 @@ export const PayrollView: React.FC = () => {
   const [inspectAttendanceEmp, setInspectAttendanceEmp] = useState<any | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
-  const [selectedCycle, setSelectedCycle] = useState('October 2026');
+  const [selectedCycle, setSelectedCycle] = useState<string>(CURRENT_IST_PERIOD_LABEL);
+  const selectedPeriodKey = useMemo(() => parsePeriodLabelToKey(selectedCycle), [selectedCycle]);
+  const periodInfo = useISTPeriodInfo(selectedPeriodKey);
+  const [showMonthlyCtcModal, setShowMonthlyCtcModal] = useState(false);
+  const [monthlyCtcEmployee, setMonthlyCtcEmployee] = useState<any | null>(null);
+  const [showRecalculateModal, setShowRecalculateModal] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [cycleAttendanceSummary, setCycleAttendanceSummary] = useState<any>(null);
@@ -238,8 +242,10 @@ export const PayrollView: React.FC = () => {
   }, [modalState.editCompensation]);
 
   const getCycleParts = () => {
-    const parts = selectedCycle === 'all' ? ['October', '2026'] : selectedCycle.split(' ');
-    const cycleMonth = parts[0] || 'October';
+    const parts = selectedCycle === 'all'
+      ? [formatPeriodKeyToLabel(CURRENT_IST_PERIOD_KEY).split(' ')[0], CURRENT_IST_PERIOD_KEY.split('-')[0]]
+      : selectedCycle.split(' ');
+    const cycleMonth = parts[0] || 'November';
     const cycleYear = parseInt(parts[1], 10) || 2026;
     return { cycleMonth, cycleYear };
   };
@@ -259,14 +265,30 @@ export const PayrollView: React.FC = () => {
   }, [selectedCycle]);
 
   const handleGeneratePayroll = async () => {
+    if (periodInfo.isFutureMonth) {
+      showToast('⚠️ Cannot generate payroll for a future month.');
+      return;
+    }
+
+    let confirmInProgress = false;
+    if (periodInfo.isCurrentMonth && !periodInfo.isMonthEnded) {
+      const confirmed = window.confirm(
+        `⚠️ ${selectedCycle} is currently in progress (Day ${periodInfo.daysElapsed} of ${periodInfo.daysInMonth}). Attendance data is partial.\n\nDo you want to generate in-progress payslips for ${selectedCycle}?\n(Payslips will be marked "Partial month / in-progress generation")`
+      );
+      if (!confirmed) return;
+      confirmInProgress = true;
+    }
+
     setIsGenerating(true);
     try {
       const { cycleMonth, cycleYear } = getCycleParts();
       const res = await payrollService.generate({
+        period: selectedPeriodKey,
         month: cycleMonth,
         year: cycleYear,
         diwaliBonusPercent: 8.33,
         disburseNow: false,
+        confirmInProgress,
       });
 
       if (res.success) {
@@ -1284,7 +1306,7 @@ export const PayrollView: React.FC = () => {
                     >
                       {PAYROLL_CYCLES.map((cycle) => (
                         <option key={cycle} value={cycle}>
-                          {cycle} {cycle === 'October 2026' ? '(Active)' : ''}
+                          {cycle} {cycle === CURRENT_IST_PERIOD_LABEL ? '(Current)' : ''}
                         </option>
                       ))}
                       <option value="all">All Pay Cycles</option>
@@ -1357,13 +1379,13 @@ export const PayrollView: React.FC = () => {
 
                 {/* Filter Actions */}
                 <div className="flex items-center justify-between sm:justify-end gap-2">
-                  {searchTerm || selectedDept !== 'all' || selectedCycle !== 'October 2026' || selectedStatus !== 'all' || selectedDate ? (
+                  {searchTerm || selectedDept !== 'all' || selectedCycle !== CURRENT_IST_PERIOD_LABEL || selectedStatus !== 'all' || selectedDate ? (
                     <button
                       type="button"
                       onClick={() => {
                         setSearchTerm('');
                         setSelectedDept('all');
-                        setSelectedCycle('October 2026');
+                        setSelectedCycle(CURRENT_IST_PERIOD_LABEL);
                         setSelectedStatus('all');
                         setSelectedDate('');
                       }}
@@ -1380,13 +1402,13 @@ export const PayrollView: React.FC = () => {
               </div>
 
               {/* Active Filter Tags */}
-              {(selectedDate || selectedStatus !== 'all' || (selectedCycle !== 'October 2026' && selectedCycle !== 'all')) && (
+              {(selectedDate || selectedStatus !== 'all' || (selectedCycle !== CURRENT_IST_PERIOD_LABEL && selectedCycle !== 'all')) && (
                 <div className="flex items-center gap-2 flex-wrap pt-2">
                   <span className="text-[11px] text-slate-400 font-medium">Active Filters:</span>
-                  {selectedCycle !== 'October 2026' && (
+                  {selectedCycle !== CURRENT_IST_PERIOD_LABEL && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
                       Cycle: {selectedCycle}
-                      <button type="button" onClick={() => setSelectedCycle('October 2026')} className="hover:text-brand-900 dark:hover:text-white">✕</button>
+                      <button type="button" onClick={() => setSelectedCycle(CURRENT_IST_PERIOD_LABEL)} className="hover:text-brand-900 dark:hover:text-white">✕</button>
                     </span>
                   )}
                   {selectedDate && (
@@ -1404,6 +1426,35 @@ export const PayrollView: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {/* In-Progress Current Month Notice Banner */}
+            {periodInfo.isCurrentMonth && !periodInfo.isMonthEnded && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 mb-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <div>
+                    <span className="font-bold">{selectedCycle} is currently in progress</span>
+                    <span className="text-amber-700 dark:text-amber-300 ml-1">
+                      (Day {periodInfo.daysElapsed} of {periodInfo.daysInMonth}). Attendance and duties are ongoing.
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevIdx = PAYROLL_CYCLES.indexOf(selectedCycle);
+                      if (prevIdx !== -1 && prevIdx + 1 < PAYROLL_CYCLES.length) {
+                        setSelectedCycle(PAYROLL_CYCLES[prevIdx + 1]);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] transition-colors shadow-xs"
+                  >
+                    View Last Completed Month ({PAYROLL_CYCLES[PAYROLL_CYCLES.indexOf(selectedCycle) + 1] || 'Previous'})
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Display Mode: Table or Card View */}
             {filteredPayslips.length === 0 ? (
@@ -1423,7 +1474,7 @@ export const PayrollView: React.FC = () => {
                   onClick={() => {
                     setSearchTerm('');
                     setSelectedDept('all');
-                    setSelectedCycle('October 2026');
+                    setSelectedCycle(CURRENT_IST_PERIOD_LABEL);
                     setSelectedStatus('all');
                     setSelectedDate('');
                   }}
@@ -2112,6 +2163,16 @@ export const PayrollView: React.FC = () => {
                   </Button>
                   <Button
                     size="sm"
+                    variant="outline"
+                    onClick={() => setShowRecalculateModal(true)}
+                    icon={<RotateCcw className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                    className="text-xs rounded-xl border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                    title={`Dry run and recalculate CTC structure for all employees for ${selectedCycle}`}
+                  >
+                    Recalculate CTC
+                  </Button>
+                  <Button
+                    size="sm"
                     variant="primary"
                     onClick={() => setShowBulkCtcModal(true)}
                     icon={<Upload className="w-3.5 h-3.5" />}
@@ -2161,7 +2222,7 @@ export const PayrollView: React.FC = () => {
                   >
                     {PAYROLL_CYCLES.map((cycle) => (
                       <option key={cycle} value={cycle}>
-                        {cycle} {cycle === 'October 2026' ? '(Active)' : ''}
+                        {cycle} {cycle === CURRENT_IST_PERIOD_LABEL ? '(Current)' : ''}
                       </option>
                     ))}
                     <option value="all">All Pay Cycles</option>
@@ -2349,14 +2410,13 @@ export const PayrollView: React.FC = () => {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() =>
-                                setModalState((prev) => ({
-                                  ...prev,
-                                  editCompensation: p.backendEmployee || p,
-                                }))
-                              }
+                              onClick={() => {
+                                setMonthlyCtcEmployee(p.backendEmployee || p);
+                                setShowMonthlyCtcModal(true);
+                              }}
                               icon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
                               className="text-[10px] py-1 px-2 font-bold rounded-xl"
+                              title={`Edit CTC for ${selectedCycle} (One month only or permanent)`}
                             >
                               Edit CTC
                             </Button>
@@ -2937,6 +2997,36 @@ export const PayrollView: React.FC = () => {
           loadPayrollData();
           showToast('Diwali Bonus allocations updated and synchronized successfully!');
         }}
+      />
+
+      {/* 9. MONTHLY CTC MODAL */}
+      <MonthlyCtcModal
+        isOpen={showMonthlyCtcModal}
+        onClose={() => {
+          setShowMonthlyCtcModal(false);
+          setMonthlyCtcEmployee(null);
+        }}
+        employee={monthlyCtcEmployee}
+        periodKey={selectedPeriodKey}
+        onSuccess={() => {
+          loadPayrollData();
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          showToast('Salary structure updated successfully!');
+        }}
+        showToast={showToast}
+      />
+
+      {/* 10. RECALCULATE CTC MODAL */}
+      <RecalculateCtcModal
+        isOpen={showRecalculateModal}
+        onClose={() => setShowRecalculateModal(false)}
+        periodKey={selectedPeriodKey}
+        onSuccess={() => {
+          loadPayrollData();
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          showToast('Salary structures recalculated successfully!');
+        }}
+        showToast={showToast}
       />
     </div>
   );

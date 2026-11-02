@@ -27,9 +27,10 @@ import {
   Layers,
   Tag,
   HelpCircle,
+  Download,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
-import { loanService, employeeService } from '../../services/api';
+import { loanService, employeeService, exportService } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
 import { ModalLoader, ButtonLoader } from '../common/Loader';
@@ -691,6 +692,28 @@ export const EditCompensationModal: React.FC = () => {
       }
       footerRight={
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await exportService.downloadCtcStructureExcel({
+                  employeeId: emp?.id,
+                  employeeName: emp?.name,
+                  monthlyCtc: monthlyCtc,
+                  basicDa: basicSalary,
+                  bonusAnnual: 0,
+                });
+                showToast(`Downloaded CTC structure Excel for ${emp?.name || 'employee'}`);
+              } catch (err: any) {
+                showToast(`Failed to download Excel: ${err.message}`);
+              }
+            }}
+            className="h-9 px-3.5 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center gap-1.5"
+            title="Download reference CTC salary sheet in Excel format"
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span>Excel CTC</span>
+          </button>
           <button
             type="button"
             onClick={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}

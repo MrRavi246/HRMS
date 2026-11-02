@@ -28,19 +28,15 @@ import { Button } from '../common/Button';
 import { MetricCard } from '../common/MetricCard';
 import { Modal } from '../common/Modal';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
+import {
+  getISTCurrentPeriodKey,
+  formatPeriodKeyToLabel,
+  generateAvailablePeriods,
+} from '../../utils/istDate';
 
-const PF_CYCLES = [
-  'October 2026',
-  'September 2026',
-  'August 2026',
-  'July 2026',
-  'June 2026',
-  'May 2026',
-  'April 2026',
-  'March 2026',
-  'February 2026',
-  'January 2026',
-];
+const AVAILABLE_PF_CYCLES = generateAvailablePeriods('2025-01');
+const PF_CYCLES = AVAILABLE_PF_CYCLES.map((p) => p.label);
+const CURRENT_PF_CYCLE = formatPeriodKeyToLabel(getISTCurrentPeriodKey());
 
 export const EmployerPFView: React.FC = () => {
   const { employees, setModalState, showToast, updateEmployeeCompensation } = useHRMS();
@@ -49,7 +45,7 @@ export const EmployerPFView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'covered' | 'exempt'>('all');
-  const [selectedCycle, setSelectedCycle] = useState('September 2026');
+  const [selectedCycle, setSelectedCycle] = useState(PF_CYCLES[1] || CURRENT_PF_CYCLE);
   const [showGuidance, setShowGuidance] = useState(false);
 
   // Quick PF Adjust Modal state

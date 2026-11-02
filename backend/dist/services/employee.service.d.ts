@@ -322,10 +322,14 @@ export declare class EmployeeService {
             tds: number;
             loanEmi: number;
             diwaliBonusDeduction: number;
+            bonusProvision: number;
+            employerEsic: number;
             lopDeduction: number;
             gratuity: number;
             totalDeductions: number;
             netSalary: number;
+            monthlyCtc: number | null;
+            periodKey: string | null;
             workingDays: number;
             unpaidDays: number;
             remarks: string | null;
