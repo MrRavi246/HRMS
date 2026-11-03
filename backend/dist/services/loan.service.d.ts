@@ -24,6 +24,8 @@ export declare class LoanService {
         employeeCode: string;
         department: string;
         designation: string;
+        employeeStatus: string;
+        isEmployeeActive: boolean;
         avatar: string | null;
         loanType: string;
         amount: number;
@@ -260,6 +262,7 @@ export declare class LoanService {
         activeLoansCount: number;
         pendingLoansCount: number;
         completedLoansCount: number;
+        totalLoansCount: number;
         recoveryRate: number;
     }>;
 }

@@ -20,13 +20,13 @@ async function runTests() {
   const headers = rows[0];
 
   console.log('Template Headers:', headers);
-  if (!headers.includes('CTC (Per Month)*')) {
-    throw new Error('Template does not include "CTC (Per Month)*"');
+  if (!headers.includes('CTC (Per Month)*') && !headers.includes('Monthly CTC / Gross Salary*')) {
+    throw new Error('Template does not include "Monthly CTC / Gross Salary*" or "CTC (Per Month)*"');
   }
   if (!headers.includes('Special Allowance')) {
     throw new Error('Template does not include "Special Allowance"');
   }
-  console.log('✔ [PASS] 1. Template includes "CTC (Per Month)*" and "Special Allowance"');
+  console.log('✔ [PASS] 1. Template includes "Monthly CTC / Gross Salary*" and "Special Allowance"');
 
   // Test 2: Parse sheet with CTC (Per Month)* and Special Allowance
   const testData = [

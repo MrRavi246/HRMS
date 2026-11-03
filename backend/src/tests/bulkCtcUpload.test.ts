@@ -257,6 +257,29 @@ async function runAllTests() {
     assert.ok(applyResult.message.includes('Successfully applied CTC structure revisions'));
   });
 
+  // TEST 13: File with only 'CTC' column (like user screenshot: 27000, 49000...)
+  await test('13. User File Excerpt: File with only "CTC" column counts value as Monthly CTC / Gross Salary', async () => {
+    const wb = xlsx.utils.book_new();
+    const sheetData = [
+      ['Code', 'Employee Name', 'CTC'],
+      ['12', 'Ronak Rajeshbhai Chavda', 27000],
+    ];
+    const ws = xlsx.utils.aoa_to_sheet(sheetData);
+    xlsx.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const buffer = xlsx.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+
+    const scanResult = await BulkCtcUploadService.scanFile('comp-cmk-01', buffer, 'ctc_only.xlsx', 'next_month');
+    assert.strictEqual(scanResult.matched.length, 1, 'Should match employee 12');
+    const row = scanResult.matched[0];
+    assert.strictEqual(row.newCtc, 27000, 'newCtc should be 27000 (Monthly CTC / Gross Salary)');
+    assert.strictEqual(row.newBasic, Math.round(27000 * 0.6), 'Basic should default to 60% of Monthly CTC/Gross (16200)');
+    assert.strictEqual(row.hra, 27000 - row.newBasic, 'HRA should be remainder of Monthly CTC/Gross (10800)');
+    assert.strictEqual(row.newBasic + row.hra, 27000, 'Basic + HRA must equal 27000');
+    // Check that there is no breakdown sum warning
+    const sumWarnings = scanResult.issues.filter((i) => i.type === 'warning' && i.message.includes('differs from CTC'));
+    assert.strictEqual(sumWarnings.length, 0, 'Should have no breakdown sum warning for single CTC column');
+  });
+
   console.log(`\n========================================`);
   console.log(`All ${passedTests} of ${totalTests} Bulk CTC Unit Tests Passed Successfully!`);
   console.log(`========================================\n`);
