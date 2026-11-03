@@ -948,6 +948,49 @@ exports.Prisma.DocumentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.DocumentTypeScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  isMandatory: 'isMandatory',
+  hasExpiryDate: 'hasExpiryDate',
+  hasDocumentNumber: 'hasDocumentNumber',
+  allowedFormats: 'allowedFormats',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeDocumentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  documentTypeId: 'documentTypeId',
+  title: 'title',
+  documentNumber: 'documentNumber',
+  issueDate: 'issueDate',
+  expiryDate: 'expiryDate',
+  fileName: 'fileName',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  storagePath: 'storagePath',
+  uploadedById: 'uploadedById',
+  uploadedByRole: 'uploadedByRole',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  verifiedById: 'verifiedById',
+  verifiedAt: 'verifiedAt',
+  version: 'version',
+  isDeleted: 'isDeleted',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.EmployeeLifecycleEventScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
@@ -1400,6 +1443,8 @@ exports.Prisma.ModelName = {
   WorkingSite: 'WorkingSite',
   Designation: 'Designation',
   Document: 'Document',
+  DocumentType: 'DocumentType',
+  EmployeeDocument: 'EmployeeDocument',
   EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
   UserPreference: 'UserPreference',
   Shift: 'Shift',

@@ -80,7 +80,7 @@ export function getEffectiveAvatar(
 }
 
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
-const api = axios.create({
+export const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
@@ -1694,6 +1694,8 @@ export const documentService = {
     return `${API_BASE_URL}/documents/${id}/view${token ? `?token=${encodeURIComponent(token)}` : ''}`;
   },
 };
+
+export { employeeDocumentService } from './employeeDocumentService';
 
 export const exportService = {
   async downloadEmployeesCsv(): Promise<void> {

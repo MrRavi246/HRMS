@@ -560,6 +560,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           title: 'Organizational Hierarchy Tree',
           subtitle: 'Interactive enterprise reporting topology, executive structure, and department squad trees.',
         };
+      case 'documents':
+        return {
+          title: 'Employee Documents Vault',
+          subtitle: 'Official identity proofs, educational degrees, work certificates, and compliance verification status.',
+        };
       case 'shifts':
         return {
           title: 'Shift Timings & Rotational Rosters',

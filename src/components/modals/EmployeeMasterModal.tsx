@@ -45,6 +45,7 @@ import { MasterModal } from '../common/MasterModal';
 import { SectionLoader } from '../common/Loader';
 import { AvatarCropModal } from './AvatarCropModal';
 import { getDiffPayload } from '../../utils/partialUpdate';
+import { DocumentsManager } from '../documents/DocumentsManager';
 
 export interface EmployeeMasterModalProps {
   isOpen?: boolean;
@@ -2277,54 +2278,13 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
                     </div>
                   </div>
 
-                  {/* 10-DOCUMENT ONBOARDING CHECKLIST */}
-                  <div className="pt-2">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white mb-3">
-                      Required Joining Documents Checklist (10 Items)
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {[
-                        'Resume / CV',
-                        'Offer Letter',
-                        'Appointment Letter',
-                        'Joining Form',
-                        'Previous Experience Letter',
-                        'Relieving Letter',
-                        'Educational Degree Certificate',
-                        'Identity Proof (Aadhaar)',
-                        'Address Proof',
-                        'Photograph',
-                      ].map((docName) => {
-                        const status = formData.joiningDocuments?.[docName]?.status || 'pending';
-                        const isUploaded = status === 'uploaded';
-                        return (
-                          <div
-                            key={docName}
-                            className={`p-3 rounded-2xl border flex items-center justify-between transition-all ${
-                              isUploaded
-                                ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-950 dark:text-emerald-200'
-                                : 'bg-slate-50 dark:bg-white/[0.02] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <FileText className={`w-4 h-4 shrink-0 ${isUploaded ? 'text-emerald-500' : 'text-slate-400'}`} />
-                              <span className="text-xs font-bold truncate">{docName}</span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleDocStatus(docName)}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
-                                isUploaded
-                                  ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-                                  : 'bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-brand-500 hover:text-slate-900'
-                              }`}
-                            >
-                              {isUploaded ? '✓ Uploaded' : '+ Mark Uploaded'}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  {/* LIVE COMPLIANCE VAULT & DOCUMENTS MANAGER */}
+                  <div className="pt-4 border-t border-slate-100 dark:border-white/5">
+                    <DocumentsManager
+                      employeeId={employeeIdOrCode || 'me'}
+                      employeeName={formData.fullName || initialEmployee?.name}
+                      isHrView={isHrView}
+                    />
                   </div>
                 </div>
               )}

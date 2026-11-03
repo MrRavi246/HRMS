@@ -80,6 +80,7 @@ import { EmployeeAttendanceTab } from './employee-detail/EmployeeAttendanceTab';
 import { EmployeePayslipsTab } from './employee-detail/EmployeePayslipsTab';
 import { EmployeeLeavesTab } from './employee-detail/EmployeeLeavesTab';
 import { EmployeeLoansTab } from './employee-detail/EmployeeLoansTab';
+import { DocumentsManager } from '../documents/DocumentsManager';
 
 const SUB_CATEGORY_LABELS: Record<string, string> = {
   pan_proof: 'Income Tax PAN Card',
@@ -137,7 +138,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   const [employee, setEmployee] = useState<BackendEmployee>(currentEmp);
   const [activeTab, setActiveDetailTab] = useState<
-    'attendance' | 'payslips' | 'leaves' | 'salary' | 'loans' | 'personal' | 'statutory' | 'job' | 'timeline' | 'assets' | 'idcard'
+    'attendance' | 'payslips' | 'leaves' | 'salary' | 'loans' | 'personal' | 'statutory' | 'job' | 'timeline' | 'assets' | 'idcard' | 'documents'
   >('attendance');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -1511,6 +1512,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           { id: 'salary', label: 'Salary & Compensation', icon: <Coins className="w-3.5 h-3.5" /> },
           { id: 'loans', label: 'Loans & Advances', icon: <Wallet className="w-3.5 h-3.5" /> },
           { id: 'statutory', label: 'Statutory & Government Compliance', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+          { id: 'documents', label: 'Dossier Documents & Compliance', icon: <FileCheck className="w-3.5 h-3.5" /> },
           { id: 'personal', label: 'Personal & Family Info', icon: <User className="w-3.5 h-3.5" /> },
           { id: 'job', label: 'Job & Organizational Hierarchy', icon: <Briefcase className="w-3.5 h-3.5" /> },
           { id: 'timeline', label: 'Career Lifecycle & Milestones', icon: <TrendingUp className="w-3.5 h-3.5" /> },
@@ -2898,6 +2900,15 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         <EmployeeIdCardTabView
           employee={employee}
           onClose={() => setActiveDetailTab('salary')}
+        />
+      )}
+
+      {/* TAB 8: COMPLIANCE & DOSSIER DOCUMENTS */}
+      {activeTab === 'documents' && (
+        <DocumentsManager
+          employeeId={employee.id}
+          employeeName={employee.name || employee.employee_code}
+          isHrView={true}
         />
       )}
 

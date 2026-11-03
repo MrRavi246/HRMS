@@ -24,6 +24,7 @@ import {
   BarChart3,
   ScrollText,
   Coins,
+  FileCheck,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -82,6 +83,13 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         label: 'Company Hierarchy',
         shortLabel: 'Hierarchy',
         icon: GitFork,
+        roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
+      },
+      {
+        id: 'documents',
+        label: 'Documents Vault',
+        shortLabel: 'Documents',
+        icon: FileCheck,
         roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
       },
       {

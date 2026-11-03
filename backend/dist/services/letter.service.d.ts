@@ -37,10 +37,10 @@ export declare class LetterService {
         fileName: string;
         employeeId: string | null;
         applicationId: string | null;
+        version: number;
         letterType: string;
         refNo: string;
         fileUrl: string;
-        version: number;
         generatedById: string | null;
     }>;
     /**
@@ -191,10 +191,10 @@ export declare class LetterService {
         fileName: string;
         employeeId: string | null;
         applicationId: string | null;
+        version: number;
         letterType: string;
         refNo: string;
         fileUrl: string;
-        version: number;
         generatedById: string | null;
     })[]>;
     /**
