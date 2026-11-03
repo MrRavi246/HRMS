@@ -1907,3 +1907,21 @@ model BonusRecord {
   @@index([year])
   @@map("bonus_records")
 }
+
+model AppVersion {
+  id                      String   @id @default(uuid())
+  platform                String   @unique @db.VarChar(50)
+  latestVersion           String   @db.VarChar(50)
+  minimumSupportedVersion String   @db.VarChar(50)
+  forceUpdate             Boolean  @default(true)
+  updateUrl               String   @db.VarChar(500)
+  title                   String   @db.VarChar(191)
+  message                 String   @db.Text
+  isActive                Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([platform])
+  @@index([isActive])
+  @@map("app_versions")
+}

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AdminController } from '../controllers/admin.controller.js';
+import { AppVersionController } from '../controllers/appVersion.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { authorize } from '../middleware/rbac.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -44,5 +45,10 @@ router.get('/audit-logs', authorize(['super_admin', 'hr_manager']), AdminControl
 // System Settings & Configuration
 router.get('/settings', authorize(['super_admin', 'hr_manager']), AdminController.getSettings);
 router.post('/settings', authorize(['super_admin']), AdminController.updateSettings);
+
+// Mobile App Version Management
+router.get('/app-version', authorize(['super_admin', 'hr_manager']), AppVersionController.getAdminVersions);
+router.put('/app-version', authorize(['super_admin']), AppVersionController.updateAdminVersion);
+router.post('/app-version', authorize(['super_admin']), AppVersionController.updateAdminVersion);
 
 export default router;

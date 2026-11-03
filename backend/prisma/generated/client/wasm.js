@@ -1370,6 +1370,20 @@ exports.Prisma.BonusRecordScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AppVersionScalarFieldEnum = {
+  id: 'id',
+  platform: 'platform',
+  latestVersion: 'latestVersion',
+  minimumSupportedVersion: 'minimumSupportedVersion',
+  forceUpdate: 'forceUpdate',
+  updateUrl: 'updateUrl',
+  title: 'title',
+  message: 'message',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1461,7 +1475,8 @@ exports.Prisma.ModelName = {
   FaceEnrollment: 'FaceEnrollment',
   FingerprintEnrollment: 'FingerprintEnrollment',
   BiometricAuditLog: 'BiometricAuditLog',
-  BonusRecord: 'BonusRecord'
+  BonusRecord: 'BonusRecord',
+  AppVersion: 'AppVersion'
 };
 
 /**
