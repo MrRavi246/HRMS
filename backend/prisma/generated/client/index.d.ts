@@ -30750,7 +30750,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
-    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    employee?: boolean | Loan$employeeArgs<ExtArgs>
     repayments?: boolean | Loan$repaymentsArgs<ExtArgs>
     _count?: boolean | LoanCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["loan"]>
@@ -30776,7 +30776,7 @@ export namespace Prisma {
 
   export type LoanInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
-    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    employee?: boolean | Loan$employeeArgs<ExtArgs>
     repayments?: boolean | Loan$repaymentsArgs<ExtArgs>
     _count?: boolean | LoanCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -30785,7 +30785,7 @@ export namespace Prisma {
     name: "Loan"
     objects: {
       company: Prisma.$CompanyPayload<ExtArgs>
-      employee: Prisma.$EmployeePayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs> | null
       repayments: Prisma.$LoanRepaymentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -31145,7 +31145,7 @@ export namespace Prisma {
   export interface Prisma__LoanClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
-    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends Loan$employeeArgs<ExtArgs> = {}>(args?: Subset<T, Loan$employeeArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     repayments<T extends Loan$repaymentsArgs<ExtArgs> = {}>(args?: Subset<T, Loan$repaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanRepaymentPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -31487,6 +31487,21 @@ export namespace Prisma {
      * Filter which Loans to delete
      */
     where?: LoanWhereInput
+  }
+
+  /**
+   * Loan.employee
+   */
+  export type Loan$employeeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
   }
 
   /**
@@ -80087,7 +80102,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Loan"> | Date | string
     updatedAt?: DateTimeFilter<"Loan"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
-    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    employee?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
     repayments?: LoanRepaymentListRelationFilter
   }
 
@@ -80132,7 +80147,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Loan"> | Date | string
     updatedAt?: DateTimeFilter<"Loan"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
-    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    employee?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
     repayments?: LoanRepaymentListRelationFilter
   }, "id">
 
@@ -88188,7 +88203,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutLoansInput
-    employee: EmployeeCreateNestedOneWithoutLoansInput
+    employee?: EmployeeCreateNestedOneWithoutLoansInput
     repayments?: LoanRepaymentCreateNestedManyWithoutLoanInput
   }
 
@@ -88226,7 +88241,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutLoansNestedInput
-    employee?: EmployeeUpdateOneRequiredWithoutLoansNestedInput
+    employee?: EmployeeUpdateOneWithoutLoansNestedInput
     repayments?: LoanRepaymentUpdateManyWithoutLoanNestedInput
   }
 
@@ -103697,10 +103712,12 @@ export namespace Prisma {
     update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutLoansInput, CompanyUpdateWithoutLoansInput>, CompanyUncheckedUpdateWithoutLoansInput>
   }
 
-  export type EmployeeUpdateOneRequiredWithoutLoansNestedInput = {
+  export type EmployeeUpdateOneWithoutLoansNestedInput = {
     create?: XOR<EmployeeCreateWithoutLoansInput, EmployeeUncheckedCreateWithoutLoansInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutLoansInput
     upsert?: EmployeeUpsertWithoutLoansInput
+    disconnect?: EmployeeWhereInput | boolean
+    delete?: EmployeeWhereInput | boolean
     connect?: EmployeeWhereUniqueInput
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutLoansInput, EmployeeUpdateWithoutLoansInput>, EmployeeUncheckedUpdateWithoutLoansInput>
   }
@@ -107122,7 +107139,7 @@ export namespace Prisma {
     reason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    employee: EmployeeCreateNestedOneWithoutLoansInput
+    employee?: EmployeeCreateNestedOneWithoutLoansInput
     repayments?: LoanRepaymentCreateNestedManyWithoutLoanInput
   }
 
@@ -123524,7 +123541,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutLoansInput
-    employee: EmployeeCreateNestedOneWithoutLoansInput
+    employee?: EmployeeCreateNestedOneWithoutLoansInput
   }
 
   export type LoanUncheckedCreateWithoutRepaymentsInput = {
@@ -123657,7 +123674,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutLoansNestedInput
-    employee?: EmployeeUpdateOneRequiredWithoutLoansNestedInput
+    employee?: EmployeeUpdateOneWithoutLoansNestedInput
   }
 
   export type LoanUncheckedUpdateWithoutRepaymentsInput = {
@@ -145290,7 +145307,7 @@ export namespace Prisma {
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    employee?: EmployeeUpdateOneRequiredWithoutLoansNestedInput
+    employee?: EmployeeUpdateOneWithoutLoansNestedInput
     repayments?: LoanRepaymentUpdateManyWithoutLoanNestedInput
   }
 

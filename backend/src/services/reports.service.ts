@@ -2567,8 +2567,8 @@ export class ReportsService {
         });
 
         rows = loans.map((l) => ({
-          employeeCode: l.employee.employeeCode,
-          name: l.employee.user?.name || l.employee.employeeCode,
+          employeeCode: l.employee?.employeeCode || 'N/A',
+          name: l.employee?.user?.name || l.employee?.employeeCode || 'Former Employee',
           loanType: l.loanType,
           amount: l.amount,
           monthlyEmi: l.monthlyEmi,
@@ -2612,8 +2612,8 @@ export class ReportsService {
         });
 
         rows = loans.map((l) => ({
-          employeeCode: l.employee.employeeCode,
-          name: l.employee.user?.name || l.employee.employeeCode,
+          employeeCode: l.employee?.employeeCode || 'N/A',
+          name: l.employee?.user?.name || l.employee?.employeeCode || 'Former Employee',
           advanceAmount: l.amount,
           disbursedDate: formatDateIST(l.disbursedDate),
           tenureMonths: l.tenureMonths,

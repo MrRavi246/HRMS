@@ -306,8 +306,8 @@ export class PayrollService {
       exitedEmployeesWithActiveLoan = exitedLoans.map((l) => ({
         loanId: l.id,
         employeeId: l.employeeId,
-        employeeCode: l.employee.employeeCode,
-        employeeName: l.employee.user.name,
+        employeeCode: l.employee?.employeeCode || 'N/A',
+        employeeName: l.employee?.user?.name || 'Former Employee',
         loanType: l.loanType,
         balanceAmount: l.balanceAmount,
         monthlyEmi: l.monthlyEmi,
@@ -768,8 +768,8 @@ export class PayrollService {
         exitedEmployeesWithActiveLoan = remainingExitedLoans.map((l) => ({
           loanId: l.id,
           employeeId: l.employeeId,
-          employeeCode: l.employee.employeeCode,
-          employeeName: l.employee.user.name,
+          employeeCode: l.employee?.employeeCode || 'N/A',
+          employeeName: l.employee?.user?.name || 'Former Employee',
           loanType: l.loanType,
           balanceAmount: l.balanceAmount,
           monthlyEmi: l.monthlyEmi,

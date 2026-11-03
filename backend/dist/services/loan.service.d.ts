@@ -81,7 +81,7 @@ export declare class LoanService {
      * Apply for a new loan or salary advance (Issued by HR / Admin)
      */
     static applyLoan(companyId: string, input: ApplyLoanInput): Promise<{
-        employee: {
+        employee: ({
             user: {
                 email: string;
                 name: string;
@@ -126,7 +126,7 @@ export declare class LoanService {
             confirmationStatus: string;
             confirmedAt: Date | null;
             sourceCandidateId: string | null;
-        };
+        }) | null;
     } & {
         status: string;
         createdAt: Date;
