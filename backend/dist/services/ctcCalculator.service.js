@@ -17,36 +17,35 @@ export function calculateCtcStructure(input) {
     if (B < 0) {
         throw new Error('Basic+DA cannot be negative');
     }
+    // Gross G = C (Monthly CTC = Monthly Gross Salary)
+    const G = C;
+    if (B > G) {
+        throw new Error('Basic+DA exceeds gross');
+    }
     // Statutory rules from PayrollConfigService:
     // PF Employee P: Basic >= 25,000: 3,000; else 12% of Basic
     // PF Employer E: Basic >= 25,000: 3,250; else 13% of Basic
     const P = PayrollConfigService.calculatePF(B, true);
     const E = PayrollConfigService.calculateEmployerPF(B, true);
     // ESIC rule (gross <= 21,000)
-    // Provisional gross without ESIC
-    const provisionalGross = C - E - bonusMonthly;
-    const isEsicEligible = esicApplicable || provisionalGross <= 21000;
-    const employerEsic = isEsicEligible ? Math.round(provisionalGross * 0.0325) : 0;
-    const employeeEsic = isEsicEligible ? Math.round(provisionalGross * 0.0075) : 0;
+    const isEsicEligible = esicApplicable || G <= 21000;
+    const employerEsic = isEsicEligible ? Math.round(G * 0.0325) : 0;
+    const employeeEsic = isEsicEligible ? Math.round(G * 0.0075) : 0;
     // Employer contribution: E + bonusMonthly + employerEsic
     const employerContribution = E + bonusMonthly + employerEsic;
-    // Gross G = C - employerContribution
-    const G = C - employerContribution;
     // HRA = G - B (balancing figure)
-    const HRA = G - B;
-    if (HRA < 0) {
-        throw new Error('Basic+DA exceeds gross');
-    }
+    const HRA = Math.max(0, G - B);
     // Professional Tax: Gross >= 12,000: 200; else 0
     const PT = PayrollConfigService.calculatePT(G, true);
-    // Employee deductions: PF + PT + Employee ESIC
-    const totalDeductions = P + PT + employeeEsic;
+    // Total deductions cut from Gross/CTC to yield Net:
+    // Net = Monthly CTC (Gross) - Employee PF - Employer PF - PT - Bonus - ESIC
+    const totalDeductions = P + E + PT + bonusMonthly + employeeEsic + employerEsic;
     // Net Take-Home: G - Deductions
-    const netSalary = G - totalDeductions;
-    // Yearly CTC
-    const yearlyCtc = C * 12;
+    const netSalary = Math.max(0, G - totalDeductions);
+    // Yearly CTC = Monthly Gross × 12
+    const yearlyCtc = G * 12;
     // Bifurcation components:
-    // Net + (P + E) + PT + bonusMonthly + (employeeEsic + employerEsic) must equal C
+    // Net + (P + E) + PT + bonusMonthly + (employeeEsic + employerEsic) must equal C (Gross)
     const pfTotal = P + E;
     const esicTotal = employeeEsic + employerEsic;
     const bifurcationSum = netSalary + pfTotal + PT + bonusMonthly + esicTotal;

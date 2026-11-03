@@ -114,9 +114,9 @@ export const EmployerPFView: React.FC = () => {
         }
       }
 
-      // CTC Calculation: Employer PF is cut directly from Monthly CTC to form Gross Salary
-      const annualCtc = struct?.ctc ? Number(struct.ctc) : (grossSalary + totalEmployerPf) * 12;
-      const monthlyCtc = Math.round(annualCtc / 12);
+      // Monthly CTC = Gross Salary, Annual CTC = Gross * 12
+      const annualCtc = grossSalary * 12;
+      const monthlyCtc = grossSalary;
 
       const combinedRemittance = employeePf + totalEmployerPf + edliAdminShare;
 
@@ -293,8 +293,8 @@ export const EmployerPFView: React.FC = () => {
       const struct = emp.salaryStructure;
 
       const currentGross = quickPfRecord.grossSalary;
-      const newAnnualCtc = struct?.ctc || (currentGross * 12);
-      const newMonthlyCtc = Math.round(newAnnualCtc / 12);
+      const newAnnualCtc = currentGross * 12;
+      const newMonthlyCtc = currentGross;
 
       const newBasic = struct?.basicSalary || Math.round(currentGross * 0.6);
       const newHra = struct?.hra || Math.round(currentGross * 0.4);

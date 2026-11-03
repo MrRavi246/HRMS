@@ -49,8 +49,10 @@ export declare class EmployeeService {
         allowMobilePunch: boolean;
         role: string;
         salaryStructure: {
-            createdAt: Date;
+            monthlyCtc: number;
+            yearlyCtc: number;
             ctc: number;
+            createdAt: Date;
             id: string;
             companyId: string;
             updatedAt: Date;
@@ -188,9 +190,11 @@ export declare class EmployeeService {
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
         salaryStructure: {
+            monthlyCtc: number;
+            yearlyCtc: number;
+            ctc: number;
             accountNumber: string | null;
             createdAt: Date;
-            ctc: number;
             id: string;
             companyId: string;
             updatedAt: Date;
@@ -649,8 +653,10 @@ export declare class EmployeeService {
         accountNumber?: string | null;
         ifscCode?: string | null;
     }, updaterId?: string): Promise<{
-        createdAt: Date;
+        monthlyCtc: number;
+        yearlyCtc: number;
         ctc: number;
+        createdAt: Date;
         id: string;
         companyId: string;
         updatedAt: Date;

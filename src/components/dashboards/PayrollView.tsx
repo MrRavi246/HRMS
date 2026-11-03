@@ -539,8 +539,7 @@ export const PayrollView: React.FC = () => {
             : ext.employerPfContribution || 0;
         const annualCtc =
           Number(existingSlip.annualCtc) ||
-          Number(existingSlip.salaryStructure?.ctc) ||
-          (grossSalary + slipEmployerPf) * 12;
+          (grossSalary * 12);
         const workingDays = existingSlip.workingDays || 30;
 
         let unpaidDays = existingSlip.unpaidDays || 0;
@@ -656,7 +655,7 @@ export const PayrollView: React.FC = () => {
       // Dynamic calculation & Revised Active Compensation
       const grossSalary = ext.grossSalary;
       const employerPf = ext.employerPfContribution || 0;
-      const annualCtc = ext.annualCtc || (grossSalary + employerPf) * 12;
+      const annualCtc = ext.annualCtc || (grossSalary * 12);
       const workingDays = existingSlip?.workingDays || 30;
       let payableDays = 30;
       let unpaidDays = 0;
@@ -2288,7 +2287,7 @@ export const PayrollView: React.FC = () => {
                   {filteredPayslips.map((p) => {
                     const allowancesSum = (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
                     const erPf = Number(p.employerPf) || 0;
-                    const monthlyCtc = Math.round(Number(p.annualCtc) / 12);
+                    const monthlyCtc = Number(p.grossSalary) || Math.round(Number(p.annualCtc) / 12);
 
                     return (
                       <tr key={`ctc-row-${p.id || p.employeeCode}`} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/40 transition-colors">

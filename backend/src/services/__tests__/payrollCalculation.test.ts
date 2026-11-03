@@ -72,17 +72,17 @@ function computePayrollPure(input: AttendanceFixtureInput) {
 
   // 7. Loan EMI capped at disposable income
   const grossEarnings = ctc.grossSalary;
-  const statutoryDeductionsTotal = pf + employeeEsic + pt + tds + totalLopDeduction;
+  const statutoryDeductionsTotal = pf + employerPf + employeeEsic + employerEsic + pt + tds + bonusProvision + totalLopDeduction;
   const disposable = Math.max(0, grossEarnings - statutoryDeductionsTotal);
   const effectiveLoanEmi = Math.min(loanEmi, disposable);
 
-  // 8. Net salary
-  const totalDeductions = pf + employeeEsic + pt + tds + effectiveLoanEmi + totalLopDeduction;
+  // 8. Net salary: Net = Monthly CTC (Gross) - Employee PF - Employer PF - PT - Bonus - ESIC - Loan EMI - LOP
+  const totalDeductions = pf + employerPf + employeeEsic + employerEsic + pt + tds + bonusProvision + effectiveLoanEmi + totalLopDeduction;
   const netSalary = Math.max(0, Math.round(grossEarnings - totalDeductions));
 
   // Identities
   const identityGrossNet = (grossEarnings - totalDeductions) === netSalary;
-  const identityCtc = (ctc.grossSalary + ctc.employerContribution) === ctc.monthlyCtc;
+  const identityCtc = ctc.grossSalary === ctc.monthlyCtc;
   const noNegativeNet = netSalary >= 0;
 
   return {
@@ -149,7 +149,7 @@ function runFixtureTests() {
       holidayDays: 4,
     });
     if (!res.identityCtc || !res.identityGrossNet || !res.noNegativeNet) throw new Error('Fixture 2 identity failure');
-    const expectedPerDay = 56750 / 30;
+    const expectedPerDay = 60000 / 30;
     const expectedLop = Math.round(expectedPerDay * 2);
     if (res.totalLopDeduction !== expectedLop) throw new Error(`Fixture 2 LOP mismatch: got ${res.totalLopDeduction}, expected ${expectedLop}`);
     if (res.netSalary !== (53550 - expectedLop)) throw new Error(`Fixture 2 Net mismatch: got ${res.netSalary}, expected ${53550 - expectedLop}`);
@@ -194,7 +194,7 @@ function runFixtureTests() {
     });
     // dutyCredits = 18 + 3 + 5 + 4 - 0.5 = 29.5 -> 0.5 unpaid days
     if (res.unpaidDays !== 0.5) throw new Error(`Fixture 4 unpaidDays got ${res.unpaidDays}, expected 0.5`);
-    const expectedLop = Math.round((56750 / 30) * 0.5);
+    const expectedLop = Math.round((60000 / 30) * 0.5);
     if (res.totalLopDeduction !== expectedLop) throw new Error('Fixture 4 LOP mismatch');
     console.log(`✓ Fixture 4 Passed: 3 Late marks -> 0.5 day LOP penalty (₹${res.totalLopDeduction})`);
   }

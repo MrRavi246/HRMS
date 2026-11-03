@@ -442,9 +442,10 @@ export class ExportService {
     static async exportCtcStructureExcel(companyId, params) {
         let name = params.employeeName || 'Test Employee';
         let computed;
-        if (params.monthlyCtc && params.monthlyCtc > 0) {
+        const grossOrCtc = params.grossSalary || params.monthlyCtc;
+        if (grossOrCtc && grossOrCtc > 0) {
             computed = calculateCtcStructure({
-                monthlyCtc: params.monthlyCtc,
+                monthlyCtc: grossOrCtc,
                 basicDa: params.basicDa,
                 bonusAnnual: params.bonusAnnual,
             });

@@ -367,7 +367,7 @@ export const SuperAdminDashboard: React.FC = () => {
         0
       );
       const net = Math.max(0, gross - totDed);
-      const ctc = gross + erPf;
+      const ctc = gross;
 
       return {
         ctc,
@@ -394,7 +394,7 @@ export const SuperAdminDashboard: React.FC = () => {
       const other = d.otherDeductions || 5200;
       const totDed = d.total || (eePf + diwali + pt + other);
       const net = overview.payroll.totalNet || (gross - totDed);
-      const ctc = overview.payroll.totalCtc || (gross + erPf);
+      const ctc = overview.payroll.totalCtc || gross;
 
       return {
         ctc,
@@ -420,7 +420,7 @@ export const SuperAdminDashboard: React.FC = () => {
     const other = Math.round(gross * 0.015);
     const totDed = eePf + diwali + pt + other;
     const net = gross - totDed;
-    const ctc = gross + erPf;
+    const ctc = gross;
 
     return {
       ctc,

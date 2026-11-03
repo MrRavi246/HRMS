@@ -295,6 +295,7 @@ export interface PayslipItem {
 export interface SalaryStructureItem {
   id?: string;
   employeeId?: string;
+  /** @deprecated Separate CTC concept removed. From now on, Annual CTC = grossSalary * 12, Monthly CTC = grossSalary */
   ctc?: number;
   grossSalary?: number;
   basicSalary?: number;

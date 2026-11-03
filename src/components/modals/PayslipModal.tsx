@@ -86,7 +86,7 @@ export const PayslipModal: React.FC = () => {
   const erBonusProvision = payslip.bonusProvision || 0;
   const erEsic = payslip.employerEsic || 0;
   const totalErContribution = payslip.employerContribution || (erPf + erBonusProvision + erEsic);
-  const monthlyCtcVal = payslip.monthlyCtc || (payslip.grossSalary + totalErContribution);
+  const monthlyCtcVal = payslip.monthlyCtc || payslip.grossSalary;
   const yearlyCtcVal = payslip.yearlyCtc || (monthlyCtcVal * 12);
 
   // Check if legacy payslip where employerPf was counted as an employee deduction

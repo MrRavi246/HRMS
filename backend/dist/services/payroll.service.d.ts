@@ -82,8 +82,10 @@ export declare class PayrollService {
      * Update salary structure
      */
     static updateSalaryStructure(companyId: string, employeeId: string, data: any): Promise<{
-        createdAt: Date;
+        monthlyCtc: number;
+        yearlyCtc: number;
         ctc: number;
+        createdAt: Date;
         id: string;
         companyId: string;
         updatedAt: Date;

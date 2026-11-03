@@ -138,7 +138,12 @@ export class EmployeeService {
         exitDate: getExitDate(emp)?.toISOString().split('T')[0] || null,
         allowMobilePunch: Boolean(emp.allowMobilePunch),
         role: emp.user.role.name,
-        salaryStructure: emp.salaryStructure,
+        salaryStructure: emp.salaryStructure ? {
+          ...emp.salaryStructure,
+          monthlyCtc: emp.salaryStructure.grossSalary,
+          yearlyCtc: emp.salaryStructure.grossSalary * 12,
+          ctc: emp.salaryStructure.grossSalary * 12,
+        } : null,
         activeLoan: emp.loans?.[0] || null,
         hasFaceLinked: hasFace,
         facePhotoUrl,
@@ -344,6 +349,9 @@ export class EmployeeService {
       kycVerifiedBy: emp.kycVerifiedBy,
       salaryStructure: canViewFinancials && emp.salaryStructure ? {
         ...emp.salaryStructure,
+        monthlyCtc: emp.salaryStructure.grossSalary,
+        yearlyCtc: emp.salaryStructure.grossSalary * 12,
+        ctc: emp.salaryStructure.grossSalary * 12,
         accountNumber: isElevated || isSelf ? emp.salaryStructure.accountNumber : '••••••••' + (emp.salaryStructure.accountNumber?.slice(-4) || 'XXXX'),
       } : null,
       loans: canViewFinancials ? emp.loans : [],
@@ -861,15 +869,8 @@ export class EmployeeService {
       }
     }
 
-    // Cost To Company (Annual): if explicitly provided use it; otherwise Gross + Employer PF * 12
-    let ctc = (data.ctc !== undefined && data.ctc > 0)
-      ? (data.ctc < gross * 2 ? data.ctc * 12 : data.ctc)
-      : (data.monthlyCtc !== undefined && data.monthlyCtc > 0)
-        ? data.monthlyCtc * 12
-        : (data.grossSalary !== undefined ? (gross + employerPfMonthly) * 12 : (existing?.ctc ?? (gross + employerPfMonthly) * 12));
-    if (ctc > 0 && ctc < gross * 2) {
-      ctc = ctc * 12;
-    }
+    // Cost To Company (Annual): Monthly CTC = Monthly Gross Salary; Annual CTC = Monthly Gross * 12
+    const ctc = gross * 12;
 
     // Calculate monthly Diwali bonus deduction
     const diwaliApp = data.diwaliBonusApplicable !== undefined ? data.diwaliBonusApplicable : (existing?.diwaliBonusApplicable ?? true);
@@ -1017,6 +1018,7 @@ export class EmployeeService {
             lopDeduction,
             totalDeductions: totalDeds,
             netSalary: netSal,
+            monthlyCtc: gross,
           },
         });
       }
@@ -1036,7 +1038,12 @@ export class EmployeeService {
       },
     }).catch(() => {});
 
-    return structure;
+    return {
+      ...structure,
+      monthlyCtc: structure.grossSalary,
+      yearlyCtc: structure.grossSalary * 12,
+      ctc: structure.grossSalary * 12,
+    };
   }
 
   static async updateWorkingSite(

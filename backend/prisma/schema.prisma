@@ -484,8 +484,8 @@ model SalaryStructure {
   id                          String    @id @default(uuid())
   companyId                   String
   employeeId                  String    @unique
-  ctc                         Float     @default(0)
-  grossSalary                 Float     @default(0)
+  ctc                         Float     @default(0) // @deprecated Annual CTC is now grossSalary * 12; monthly CTC is grossSalary. Column maintained for legacy compatibility.
+  grossSalary                 Float     @default(0) // Monthly Gross Salary (source of truth for compensation & CTC)
   basicSalary                 Float     @default(0)
   hra                         Float     @default(0)
   conveyance                  Float     @default(0)
@@ -557,8 +557,8 @@ model SalaryStructureMonth {
   companyId            String
   employeeId           String
   periodKey            String    @db.VarChar(7) // 'YYYY-MM'
-  monthlyCtc           Float     @default(0)
-  yearlyCtc            Float     @default(0)
+  monthlyCtc           Float     @default(0) // Monthly CTC (now always equals grossSalary)
+  yearlyCtc            Float     @default(0) // @deprecated Annual CTC is grossSalary * 12. Maintained for legacy compatibility.
   basicDa              Float     @default(0)
   hra                  Float     @default(0)
   grossSalary          Float     @default(0)
