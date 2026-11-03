@@ -2514,4 +2514,6 @@ export const auditService = {
   exportAuditLogs: adminService.exportAuditLogs,
 };
 
+export * from './appVersionService';
+
 export default api;

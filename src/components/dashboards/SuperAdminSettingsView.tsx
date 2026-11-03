@@ -33,13 +33,15 @@ import {
   Phone,
   Camera,
   IdCard,
+  Smartphone,
 } from 'lucide-react';
 import { Avatar } from '../common/Avatar';
 import { ThemeSettingsPanel } from '../settings/ThemeSettingsPanel';
+import { AppVersionManagementPanel } from '../admin/AppVersionManagementPanel';
 
 export const SuperAdminSettingsView: React.FC = () => {
   const { currentUser, showToast, activeRole, setModalState } = useHRMS();
-  const [activeCategory, setActiveCategory] = useState<'profile' | 'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance'>(
+  const [activeCategory, setActiveCategory] = useState<'profile' | 'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance' | 'app_version'>(
     'profile'
   );
   const [saving, setSaving] = useState(false);
@@ -217,6 +219,7 @@ export const SuperAdminSettingsView: React.FC = () => {
     { id: 'appearance' as const, label: 'Appearance & Theme', icon: Palette, badge: 'Theme', roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
     { id: 'notifications' as const, label: 'Alerts & Escalations', icon: Bell, roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
     { id: 'security' as const, label: 'Security & 2FA', icon: ShieldCheck, badge: 'SOC2', roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
+    { id: 'app_version' as const, label: 'Mobile App Updates', icon: Smartphone, badge: 'Play Store', roles: ['super_admin', 'hr_manager'] },
     { id: 'database' as const, label: 'Database & Vault', icon: Database, roles: ['super_admin'] },
     { id: 'api' as const, label: 'API & Webhooks', icon: Key, roles: ['super_admin'] },
   ];
@@ -1141,6 +1144,11 @@ export const SuperAdminSettingsView: React.FC = () => {
       {/* CATEGORY 6: APPEARANCE & THEME CUSTOMIZATION */}
       {activeCategory === 'appearance' && (
         <ThemeSettingsPanel />
+      )}
+
+      {/* CATEGORY 7: MOBILE APP MANDATORY UPDATES & VERSION CONTROL */}
+      {activeCategory === 'app_version' && (
+        <AppVersionManagementPanel />
       )}
     </div>
   );
