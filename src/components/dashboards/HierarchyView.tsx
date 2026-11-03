@@ -71,7 +71,7 @@ export const HierarchyView: React.FC = () => {
   // Available Branches List
   const availableBranches = useMemo(() => {
     const branches = new Set<string>();
-    employees.forEach((e) => {
+    employees.forEach((e: any) => {
       if (e.branch) branches.add(e.branch.trim());
     });
     return Array.from(branches).filter(Boolean);
@@ -86,7 +86,7 @@ export const HierarchyView: React.FC = () => {
 
     const matchedMgr =
       employees.find(
-        (e) =>
+        (e: any) =>
           (currentUser.employeeCode && e.employee_code === currentUser.employeeCode) ||
           (currentUser.id && e.id === currentUser.id) ||
           e.name.toLowerCase() === currentUser.name?.toLowerCase()
@@ -135,7 +135,7 @@ export const HierarchyView: React.FC = () => {
 
     const matchedEmployee =
       employees.find(
-        (e) =>
+        (e: any) =>
           (currentUser.employeeCode && e.employee_code === currentUser.employeeCode) ||
           (currentUser.id && e.id === currentUser.id) ||
           e.name.toLowerCase() === currentUser.name?.toLowerCase()

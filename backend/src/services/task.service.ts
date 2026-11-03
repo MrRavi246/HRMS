@@ -20,6 +20,9 @@ export interface TaskFilterOptions {
   search?: string;
   assignedToMe?: boolean;
   projectId?: string;
+  page?: number | string;
+  limit?: number | string;
+  paginated?: boolean | string;
 }
 
 export class TaskService {
@@ -173,18 +176,40 @@ export class TaskService {
       ...(conditions.length > 0 ? { AND: conditions } : {}),
     };
 
-    const tasks = await prisma.task.findMany({
-      where,
-      include: {
-        subtasks: true,
-        assignedTo: { include: { user: true } },
-        project: { select: { id: true, name: true, color: true } },
-        assignees: { include: { employee: { include: { user: true } } } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const isPaginated = filters.paginated === true || filters.paginated === 'true' || filters.page !== undefined;
+    const pageNum = isPaginated ? Math.max(Number(filters.page) || 1, 1) : 1;
+    const take = isPaginated ? Math.min(Math.max(Number(filters.limit) || 20, 1), 200) : undefined;
+    const skip = isPaginated ? (pageNum - 1) * take! : undefined;
 
-    return tasks.map((t) => this.formatTask(t));
+    const [tasks, total] = await Promise.all([
+      prisma.task.findMany({
+        where,
+        include: {
+          subtasks: true,
+          assignedTo: { include: { user: true } },
+          project: { select: { id: true, name: true, color: true } },
+          assignees: { include: { employee: { include: { user: true } } } },
+        },
+        orderBy: { createdAt: 'desc' },
+        ...(isPaginated ? { skip, take } : {}),
+      }),
+      isPaginated ? prisma.task.count({ where }) : Promise.resolve(0),
+    ]);
+
+    const formattedTasks = tasks.map((t) => this.formatTask(t));
+
+    if (isPaginated) {
+      return {
+        data: formattedTasks,
+        tasks: formattedTasks,
+        total,
+        page: pageNum,
+        limit: take!,
+        totalPages: Math.ceil(total / take!) || 1,
+      };
+    }
+
+    return formattedTasks;
   }
 
   /**

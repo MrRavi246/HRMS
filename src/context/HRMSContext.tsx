@@ -3530,19 +3530,21 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    // 1. Core workspace identity & employee roster (Primary visible dependency)
     employeeService
       .getEmployees()
       .then((res) => {
-        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        const rawList = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || (res?.data as any)?.employees || [];
+        if (rawList.length > 0) {
           const cachedRaw = localStorage.getItem("hrms_user_data");
           let activeUser: any = null;
           try {
             if (cachedRaw) activeUser = JSON.parse(cachedRaw);
           } catch {}
 
-          let employeeList = res.data;
+          let employeeList = rawList;
           if (activeUser) {
-            const merged = res.data.map((emp) => {
+            const merged = rawList.map((emp: any) => {
               const isSelf =
                 (activeUser.employeeCode &&
                   (emp.employee_code === activeUser.employeeCode ||
@@ -3566,7 +3568,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
             employeeList = merged;
             setEmployees(merged);
           } else {
-            setEmployees(res.data);
+            setEmployees(rawList);
           }
 
           // Synchronize selectedEmployee from live backend data on hard refresh
@@ -3576,7 +3578,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
             const targetCode = savedCode || prev?.employee_code;
             const targetId = savedId || prev?.id;
             const fresh = employeeList.find(
-              (e) =>
+              (e: any) =>
                 (targetCode &&
                   String(e.employee_code).toLowerCase() ===
                     String(targetCode).toLowerCase()) ||
@@ -3600,77 +3602,72 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       })
       .catch(() => {});
 
-    leaveService
-      .getRequests()
-      .then((res) => {
-        if (res?.data && res.data.length > 0) {
-          setLeaveRequests(res.data as any);
-        }
-      })
-      .catch(() => {});
-
+    // 2. Active leave balances and requests (deduplicated: fired once)
     leaveService
       .getBalances()
       .then((res) => {
-        if (res?.data && res.data.length > 0) {
-          setLeaveBalances(res.data as any);
-        }
+        const raw = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || [];
+        if (raw.length > 0) setLeaveBalances(raw as any);
       })
       .catch(() => {});
 
+    leaveService
+      .getRequests()
+      .then((res) => {
+        const raw = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || [];
+        if (raw.length > 0) setLeaveRequests(raw as any);
+      })
+      .catch(() => {});
+
+    // 3. User tasks & personal todos
     taskService
       .getTasks()
       .then((res) => {
-        if (res?.data && res.data.length > 0) {
-          setTasks(res.data as any);
-        }
-      })
-      .catch(() => {});
-
-    attendanceService
-      .getAttendance()
-      .then((res) => {
-        if (res?.data && res.data.length > 0) {
-          setAttendanceRecords(res.data as any);
-        }
-      })
-      .catch(() => {});
-
-    recruitmentService
-      .getJobs()
-      .then((res) => {
-        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-          setJobOpenings(res.data as any);
-        }
-      })
-      .catch(() => {});
-
-    recruitmentService
-      .getCandidates()
-      .then((res) => {
-        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-          setCandidates(res.data as any);
-        }
+        const raw = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || [];
+        if (raw.length > 0) setTasks(raw as any);
       })
       .catch(() => {});
 
     refreshPersonalTodos().catch(() => {});
-    refreshEmployees().catch(() => {});
-    leaveService
-      .getBalances()
-      .then((res) => {
-        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-          setLeaveBalances(res.data as any);
-        }
-      })
-      .catch(() => {});
+
+    // 4. Deferred secondary modules: recruitment & general attendance loaded in background without blocking initial paint
+    const idleTimer = setTimeout(() => {
+      attendanceService
+        .getAttendance({ take: 100 })
+        .then((res) => {
+          const raw = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || [];
+          if (raw.length > 0) setAttendanceRecords(raw as any);
+        })
+        .catch(() => {});
+
+      recruitmentService
+        .getJobs()
+        .then((res) => {
+          if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+            setJobOpenings(res.data as any);
+          }
+        })
+        .catch(() => {});
+
+      recruitmentService
+        .getCandidates()
+        .then((res) => {
+          if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+            setCandidates(res.data as any);
+          }
+        })
+        .catch(() => {});
+    }, 150);
+
+    return () => clearTimeout(idleTimer);
   }, [isAuthenticated, activeRole, currentUser?.id]);
 
   const refreshEmployees = async () => {
     try {
       const res = await employeeService.getEmployees();
-      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-        setEmployees(res.data);
+      const raw = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || (res?.data as any)?.employees || [];
+      if (raw.length > 0) {
+        setEmployees(raw);
       }
     } catch (err) {
       console.warn("Failed to refresh employees:", err);

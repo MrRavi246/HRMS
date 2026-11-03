@@ -260,66 +260,22 @@ export class DashboardService {
         return { total, list: list.sort((a, b) => b.membersCount - a.membersCount) };
     }
     // ---------------------------------------------------------------------------
-    // Company-wide overview — Super Admin, HR Manager, Admin dashboards
+    // Modular Company Overview Endpoints (Progressive Loading Support)
     // ---------------------------------------------------------------------------
-    static async getCompanyOverview(companyId) {
-        const monthStart = this.monthStart();
-        const [workforce, departmentBreakdown, branches, newJoinersThisMonth, leavesByStatus, payrollRun, attendanceTrend, jobOpenings, candidatesByStage, assetsByStatus, expensesPending, tasksByStatus, pendingDar, pendingRegularizations, upcomingEvents, recentAudit, headcountByStatus,] = await Promise.all([
+    /** Critical KPI Stats (Workforce, Headcount, Leaves, Tasks, DAR, Approvals, Payroll) — Fast <20ms */
+    static async getOverviewStats(companyId) {
+        const [workforce, leavesByStatus, payrollRun, jobOpenings, assetsByStatus, expensesPending, tasksByStatus, pendingDar, pendingRegularizations, headcountByStatus,] = await Promise.all([
             AttendanceService.getStats(companyId),
-            this.getDepartmentBreakdown(companyId),
-            prisma.branch.findMany({
-                where: { companyId },
-                orderBy: { name: 'asc' },
-                select: {
-                    id: true,
-                    name: true,
-                    code: true,
-                    city: true,
-                    status: true,
-                    _count: {
-                        select: {
-                            employees: {
-                                where: { status: 'active' },
-                            },
-                        },
-                    },
-                },
-            }),
-            prisma.employee.findMany({
-                where: { companyId, status: 'active', joiningDate: { gte: monthStart } },
-                orderBy: { joiningDate: 'desc' },
-                select: { id: true, employeeCode: true, department: true, designation: true, branch: true, joiningDate: true, user: { select: { name: true, avatar: true } } },
-            }),
             prisma.leaveRequest.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
             this.getLatestPayrollRun(companyId),
-            this.getAttendanceTrend(companyId, 7),
             prisma.jobOpening.count({ where: { companyId, status: 'active' } }),
-            prisma.candidate.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
             prisma.asset.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
             prisma.expenseClaim.aggregate({ where: { companyId, status: 'pending' }, _count: { _all: true }, _sum: { amount: true } }),
             prisma.task.groupBy({ by: ['status'], where: { companyId, isDeleted: false }, _count: { _all: true } }),
             prisma.dailyActivityReport.count({ where: { companyId, status: { in: ['submitted', 'pending', 'late'] } } }),
             prisma.attendance.count({ where: { companyId, regularizationStatus: 'pending' } }),
-            prisma.companyEvent.findMany({
-                where: { companyId, eventDate: { gte: AttendanceService.getISTDate() }, status: { in: ['upcoming', 'ongoing'] } },
-                orderBy: { eventDate: 'asc' },
-                take: 5,
-                select: { id: true, title: true, eventType: true, eventDate: true, venue: true },
-            }),
-            prisma.auditLog.findMany({
-                where: { companyId },
-                orderBy: { createdAt: 'desc' },
-                take: 6,
-                select: { id: true, event: true, createdAt: true, user: { select: { name: true } } },
-            }),
             prisma.employee.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
         ]);
-        const funnelOrder = ['recommended', 'shortlisted', 'in_interview', 'offered', 'rejected'];
-        const candidateCounts = {};
-        for (const c of candidatesByStage)
-            candidateCounts[c.status] = c._count._all;
-        const recruitmentFunnel = funnelOrder.map((stage) => ({ stage, count: candidateCounts[stage] || 0 }));
-        const totalCandidates = candidatesByStage.reduce((s, c) => s + c._count._all, 0);
         const assetCounts = {};
         for (const a of assetsByStatus)
             assetCounts[a.status] = a._count._all;
@@ -338,33 +294,13 @@ export class DashboardService {
         const totalLeaves = pendingLeaves + approvedLeaves + rejectedLeaves;
         return {
             generatedAt: new Date().toISOString(),
-            scope: 'company',
-            workforce, // present/late/absent/onLeave/payroll (AttendanceService.getStats)
+            workforce,
             headcount: {
                 total: (statusCounts['active'] || 0) + (statusCounts['probation'] || 0) + (statusCounts['on_leave'] || 0),
                 active: (statusCounts['active'] || 0) + (statusCounts['probation'] || 0) + (statusCounts['on_leave'] || 0),
                 onLeave: statusCounts['on_leave'] || 0,
                 probation: statusCounts['probation'] || 0,
                 byStatus: statusCounts,
-            },
-            departments: departmentBreakdown,
-            branches: {
-                count: branches.length,
-                online: branches.filter((b) => b.status === 'active').length,
-                list: branches.map((b) => ({ id: b.id, name: b.name, code: b.code, city: b.city, status: b.status, employeeCount: b._count.employees })),
-            },
-            newJoiners: {
-                thisMonth: newJoinersThisMonth.length,
-                list: newJoinersThisMonth.map((e) => ({
-                    id: e.id,
-                    employeeCode: e.employeeCode,
-                    name: e.user?.name || 'New Joiner',
-                    avatar: e.user?.avatar || null,
-                    department: e.department,
-                    designation: e.designation,
-                    branch: e.branch,
-                    joiningDate: e.joiningDate,
-                })),
             },
             leaves: {
                 pending: pendingLeaves,
@@ -373,11 +309,8 @@ export class DashboardService {
                 total: totalLeaves,
             },
             payroll: payrollRun,
-            attendanceTrend,
             recruitment: {
                 openings: jobOpenings,
-                totalCandidates,
-                funnel: recruitmentFunnel,
             },
             assets: {
                 total: assetsByStatus.reduce((s, a) => s + a._count._all, 0),
@@ -399,12 +332,137 @@ export class DashboardService {
             },
             dar: { pendingReview: pendingDar },
             attendanceOps: { pendingRegularizations },
+        };
+    }
+    /** Overview Charts (Attendance Trend + Recruitment Funnel) */
+    static async getOverviewCharts(companyId) {
+        const [attendanceTrend, candidatesByStage] = await Promise.all([
+            this.getAttendanceTrend(companyId, 7),
+            prisma.candidate.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+        ]);
+        const funnelOrder = ['recommended', 'shortlisted', 'in_interview', 'offered', 'rejected'];
+        const candidateCounts = {};
+        for (const c of candidatesByStage)
+            candidateCounts[c.status] = c._count._all;
+        const recruitmentFunnel = funnelOrder.map((stage) => ({ stage, count: candidateCounts[stage] || 0 }));
+        const totalCandidates = candidatesByStage.reduce((s, c) => s + c._count._all, 0);
+        return {
+            attendanceTrend,
+            recruitment: {
+                totalCandidates,
+                funnel: recruitmentFunnel,
+            },
+        };
+    }
+    /** Department & Branch Breakdown */
+    static async getOverviewDepartments(companyId) {
+        const [departments, branches] = await Promise.all([
+            this.getDepartmentBreakdown(companyId),
+            prisma.branch.findMany({
+                where: { companyId },
+                orderBy: { name: 'asc' },
+                select: {
+                    id: true,
+                    name: true,
+                    code: true,
+                    city: true,
+                    status: true,
+                    _count: {
+                        select: {
+                            employees: {
+                                where: { status: 'active' },
+                            },
+                        },
+                    },
+                },
+            }),
+        ]);
+        return {
+            departments,
+            branches: {
+                count: branches.length,
+                online: branches.filter((b) => b.status === 'active').length,
+                list: branches.map((b) => ({ id: b.id, name: b.name, code: b.code, city: b.city, status: b.status, employeeCount: b._count.employees })),
+            },
+        };
+    }
+    /** Recent Activity, Events, and New Joiners (Non-blocking background feed) */
+    static async getOverviewActivity(companyId) {
+        const monthStart = this.monthStart();
+        const [newJoinersThisMonth, upcomingEvents, recentAudit] = await Promise.all([
+            prisma.employee.findMany({
+                where: { companyId, status: 'active', joiningDate: { gte: monthStart } },
+                orderBy: { joiningDate: 'desc' },
+                select: { id: true, employeeCode: true, department: true, designation: true, branch: true, joiningDate: true, user: { select: { name: true, avatar: true } } },
+            }),
+            prisma.companyEvent.findMany({
+                where: { companyId, eventDate: { gte: AttendanceService.getISTDate() }, status: { in: ['upcoming', 'ongoing'] } },
+                orderBy: { eventDate: 'asc' },
+                take: 5,
+                select: { id: true, title: true, eventType: true, eventDate: true, venue: true },
+            }),
+            prisma.auditLog.findMany({
+                where: { companyId },
+                orderBy: { createdAt: 'desc' },
+                take: 6,
+                select: { id: true, event: true, createdAt: true, user: { select: { name: true } } },
+            }),
+        ]);
+        return {
+            newJoiners: {
+                thisMonth: newJoinersThisMonth.length,
+                list: newJoinersThisMonth.map((e) => ({
+                    id: e.id,
+                    employeeCode: e.employeeCode,
+                    name: e.user?.name || 'New Joiner',
+                    avatar: e.user?.avatar || null,
+                    department: e.department,
+                    designation: e.designation,
+                    branch: e.branch,
+                    joiningDate: e.joiningDate,
+                })),
+            },
             events: {
                 upcoming: upcomingEvents.map((e) => ({ id: e.id, title: e.title, type: e.eventType, date: e.eventDate, venue: e.venue })),
             },
             audit: {
                 recent: recentAudit.map((a) => ({ id: a.id, event: a.event, at: a.createdAt, by: a.user?.name || 'System' })),
             },
+        };
+    }
+    // ---------------------------------------------------------------------------
+    // Company-wide overview — Super Admin, HR Manager, Admin dashboards
+    // ---------------------------------------------------------------------------
+    static async getCompanyOverview(companyId) {
+        const [stats, charts, depts, activity] = await Promise.all([
+            this.getOverviewStats(companyId),
+            this.getOverviewCharts(companyId),
+            this.getOverviewDepartments(companyId),
+            this.getOverviewActivity(companyId),
+        ]);
+        return {
+            generatedAt: stats.generatedAt,
+            scope: 'company',
+            workforce: stats.workforce,
+            headcount: stats.headcount,
+            departments: depts.departments,
+            branches: depts.branches,
+            newJoiners: activity.newJoiners,
+            leaves: stats.leaves,
+            payroll: stats.payroll,
+            attendanceTrend: charts.attendanceTrend,
+            recruitment: {
+                openings: stats.recruitment.openings,
+                totalCandidates: charts.recruitment.totalCandidates,
+                funnel: charts.recruitment.funnel,
+            },
+            assets: stats.assets,
+            expenses: stats.expenses,
+            tasks: stats.tasks,
+            dar: stats.dar,
+            attendanceOps: stats.attendanceOps,
+            events: activity.events,
+            audit: activity.audit,
         };
     }
     // ---------------------------------------------------------------------------

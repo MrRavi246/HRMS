@@ -44,6 +44,8 @@ import { Button } from '../common/Button';
 import { SectionLoader } from '../common/Loader';
 import { Badge } from '../common/Badge';
 import { Avatar } from '../common/Avatar';
+import { PaginationControl } from '../common/PaginationControl';
+import { useDebounce } from '../../hooks/useDebounce';
 import { employeeService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
@@ -323,6 +325,14 @@ export const AdminDashboard: React.FC = () => {
     return employees;
   }, [activeRole, viewScope, employees, teamEmployees, colleagueEmployees]);
 
+  const debouncedSearch = useDebounce(searchQuery, 350);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, selectedDept, selectedStatus, viewScope]);
+
   const filteredEmployees = baseEmployees.filter((emp) => {
     const matchesDept = selectedDept === 'all' || emp.department === selectedDept;
     const matchesStatus =
@@ -331,7 +341,7 @@ export const AdminDashboard: React.FC = () => {
         : selectedStatus === 'probation'
         ? isEmployeeProbation(emp)
         : emp.status === selectedStatus;
-    const s = searchQuery.toLowerCase().trim();
+    const s = debouncedSearch.toLowerCase().trim();
     const matchesSearch =
       !s ||
       emp.name.toLowerCase().includes(s) ||
@@ -342,6 +352,11 @@ export const AdminDashboard: React.FC = () => {
       emp.branch.toLowerCase().includes(s);
     return matchesDept && matchesStatus && matchesSearch;
   });
+
+  const paginatedEmployees = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredEmployees.slice(start, start + itemsPerPage);
+  }, [filteredEmployees, currentPage, itemsPerPage]);
 
   const presentCount =
     attendanceRecords.filter((r) => r.status === 'present').length ||
@@ -753,8 +768,9 @@ export const AdminDashboard: React.FC = () => {
               subtext="Synchronizing employee profiles, departments, and live presence"
             />
           ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredEmployees.map((emp) => {
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {paginatedEmployees.map((emp) => {
                 const deptTheme = getDeptTheme(emp.department);
                 const isExited = emp.status === 'resigned' || emp.status === 'terminated';
 
@@ -1006,6 +1022,16 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 );
               })}
+              </div>
+              <PaginationControl
+                currentPage={currentPage}
+                totalPages={Math.ceil(filteredEmployees.length / itemsPerPage) || 1}
+                totalRecords={filteredEmployees.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                onItemsPerPageChange={setItemsPerPage}
+                itemLabel="employees"
+              />
             </div>
           ) : (
             /* VIEW MODE 2: HIGH-DENSITY ENTERPRISE TABLE VIEW */
@@ -1025,7 +1051,7 @@ export const AdminDashboard: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                    {filteredEmployees.map((emp) => {
+                    {paginatedEmployees.map((emp) => {
                       const deptTheme = getDeptTheme(emp.department);
                       const isExited = emp.status === 'resigned' || emp.status === 'terminated';
 
@@ -1241,6 +1267,15 @@ export const AdminDashboard: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              <PaginationControl
+                currentPage={currentPage}
+                totalPages={Math.ceil(filteredEmployees.length / itemsPerPage) || 1}
+                totalRecords={filteredEmployees.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                onItemsPerPageChange={setItemsPerPage}
+                itemLabel="employees"
+              />
             </div>
           )}
 

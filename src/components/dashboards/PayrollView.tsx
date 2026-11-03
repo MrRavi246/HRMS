@@ -48,6 +48,8 @@ import { LoansAdvancesView } from './LoansAdvancesView';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { PaginationControl } from '../common/PaginationControl';
+import { useDebounce } from '../../hooks/useDebounce';
 import { PayslipItem } from '../../types/hrms';
 import { payrollService, loanService, exportService, attendanceService, bulkCtcService, bonusUploadService, BackendEmployee } from '../../services/api';
 import { useEmployeesQuery } from '../../hooks/useHRMSQueries';
@@ -160,6 +162,9 @@ export const PayrollView: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'register' | 'ctc' | 'diwali' | 'loans'>('register');
   const [inspectAttendanceEmp, setInspectAttendanceEmp] = useState<any | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebounce(searchTerm, 350);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedCycle, setSelectedCycle] = useState<string>(CURRENT_IST_PERIOD_LABEL);
   const selectedPeriodKey = useMemo(() => parsePeriodLabelToKey(selectedCycle), [selectedCycle]);
@@ -169,6 +174,10 @@ export const PayrollView: React.FC = () => {
   const [showRecalculateModal, setShowRecalculateModal] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedDate, setSelectedDate] = useState<string>('');
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, selectedDept, selectedStatus, selectedDate, selectedCycle, activeSubTab]);
   const [cycleAttendanceSummary, setCycleAttendanceSummary] = useState<any>(null);
   const [expandedEmpCode, setExpandedEmpCode] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -213,7 +222,7 @@ export const PayrollView: React.FC = () => {
       ]);
 
       if (psRes.success && psRes.data) {
-        setPayslipsList(psRes.data);
+        setPayslipsList(Array.isArray(psRes.data) ? psRes.data : (psRes.data.data || []));
       }
       if (dbRes.success && dbRes.data) {
         setDiwaliBonusList(dbRes.data);
@@ -515,7 +524,7 @@ export const PayrollView: React.FC = () => {
       return true;
     });
 
-    return eligibleBaseEmployees.map((emp) => {
+    return eligibleBaseEmployees.map((emp: any) => {
       const ext = getExtendedEmployeeDetails(emp);
       const cleanCode = String(emp.employee_code).trim().toLowerCase();
       const existingSlip = cyclePayslipMap.get(cleanCode) || cyclePayslipMap.get(String(emp.id));
@@ -773,7 +782,7 @@ export const PayrollView: React.FC = () => {
 
   const filteredPayslips: PayrollRecordItem[] = useMemo(() => {
     return allPayrollRecords.filter((p) => {
-      const q = searchTerm.toLowerCase().trim();
+      const q = debouncedSearch.toLowerCase().trim();
       const matchesSearch =
         !q ||
         (p.employeeName || '').toLowerCase().includes(q) ||
@@ -784,7 +793,12 @@ export const PayrollView: React.FC = () => {
       const matchesDate = !selectedDate || (p.paidOn && p.paidOn.includes(selectedDate));
       return matchesSearch && matchesDept && matchesStatus && matchesDate;
     });
-  }, [allPayrollRecords, searchTerm, selectedDept, selectedStatus, selectedDate]);
+  }, [allPayrollRecords, debouncedSearch, selectedDept, selectedStatus, selectedDate]);
+
+  const paginatedPayslips = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredPayslips.slice(start, start + itemsPerPage);
+  }, [filteredPayslips, currentPage, itemsPerPage]);
 
   const payrollTotals = useMemo(() => {
     return filteredPayslips.reduce(
@@ -1501,7 +1515,7 @@ export const PayrollView: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
-                    {filteredPayslips.map((p) => {
+                    {paginatedPayslips.map((p) => {
                       const isExpanded = expandedEmpCode === p.employeeCode;
                       const allowancesSum =
                         (Number(p.hra) || 0) +
@@ -1977,7 +1991,7 @@ export const PayrollView: React.FC = () => {
             ) : (
               /* CARD VIEW (Standardized with Tasks View Card) */
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredPayslips.map((p) => {
+                {paginatedPayslips.map((p) => {
                   const allowancesSum =
                     (Number(p.hra) || 0) +
                     (Number(p.conveyance) || 0) +
@@ -2123,6 +2137,16 @@ export const PayrollView: React.FC = () => {
                 })}
               </div>
             )}
+
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={Math.ceil(filteredPayslips.length / itemsPerPage) || 1}
+              totalRecords={filteredPayslips.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={setItemsPerPage}
+              itemLabel="payroll records"
+            />
           </Card>
         ) : activeSubTab === 'ctc' ? (
           /* CTC & COMPENSATION ROSTER */
@@ -2284,7 +2308,7 @@ export const PayrollView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
-                  {filteredPayslips.map((p) => {
+                  {paginatedPayslips.map((p) => {
                     const allowancesSum = (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
                     const erPf = Number(p.employerPf) || 0;
                     const monthlyCtc = Number(p.grossSalary) || Math.round(Number(p.annualCtc) / 12);
@@ -2436,6 +2460,16 @@ export const PayrollView: React.FC = () => {
                 </tbody>
               </table>
             </div>
+
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={Math.ceil(filteredPayslips.length / itemsPerPage) || 1}
+              totalRecords={filteredPayslips.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+              onItemsPerPageChange={setItemsPerPage}
+              itemLabel="compensation records"
+            />
           </Card>
         ) : activeSubTab === 'diwali' ? (
           /* DIWALI BONUS FUND REGISTER */

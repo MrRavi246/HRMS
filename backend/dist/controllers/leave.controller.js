@@ -67,7 +67,16 @@ export class LeaveController {
                 reportees.forEach((r) => ids.add(r.id));
                 employeeIds = Array.from(ids);
             }
-            const requests = await LeaveService.getRequests(companyId, employeeIds);
+            const { status, search, startDate, endDate, page, limit, paginated } = req.query;
+            const requests = await LeaveService.getRequests(companyId, employeeIds, {
+                status,
+                search,
+                startDate,
+                endDate,
+                page,
+                limit,
+                paginated,
+            });
             return sendSuccess(res, requests, 'Leave requests retrieved successfully');
         }
         catch (error) {

@@ -203,19 +203,41 @@ export class AttendanceService {
                 ],
             };
         }
-        // Default take limit: 5000 for single employee / month / date / regularization queries, 200 for generic feed
-        const takeLimit = filters?.take || (employeeId || monthIdx !== null || filters?.startDate || filters?.regularizationStatus ? 5000 : 200);
-        const [records, approvedLeaves] = await Promise.all([
+        const isPaginated = filters?.paginated === true || filters?.paginated === 'true' || filters?.page !== undefined;
+        const pageNum = isPaginated ? Math.max(Number(filters?.page) || 1, 1) : 1;
+        const takeLimit = isPaginated
+            ? Math.min(Math.max(Number(filters?.limit) || 20, 1), 200)
+            : (filters?.take || (employeeId || monthIdx !== null || filters?.startDate || filters?.regularizationStatus ? 5000 : 200));
+        const skip = isPaginated ? (pageNum - 1) * takeLimit : undefined;
+        const [records, total, approvedLeaves] = await Promise.all([
             prisma.attendance.findMany({
                 where,
                 include: {
                     employee: {
-                        include: { user: true, lifecycleEvents: true },
+                        select: {
+                            id: true,
+                            employeeCode: true,
+                            status: true,
+                            department: true,
+                            designation: true,
+                            branch: true,
+                            shift: true,
+                            user: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    email: true,
+                                    avatar: true,
+                                },
+                            },
+                        },
                     },
                 },
                 orderBy: { date: 'desc' },
                 take: takeLimit,
+                ...(isPaginated ? { skip } : {}),
             }),
+            isPaginated ? prisma.attendance.count({ where }) : Promise.resolve(0),
             prisma.leaveRequest.findMany({
                 where: {
                     companyId,
@@ -408,11 +430,22 @@ export class AttendanceService {
                 missedPunchOutAt: isAlwaysPresent ? null : (r.missedPunchOutAt ?? null),
             };
         });
+        let finalLogs = mappedLogs;
         if (filters?.source && filters.source !== 'all') {
             const targetSource = filters.source.toLowerCase();
-            return mappedLogs.filter((item) => item.source === targetSource);
+            finalLogs = mappedLogs.filter((item) => item.source === targetSource);
         }
-        return mappedLogs;
+        if (isPaginated) {
+            return {
+                data: finalLogs,
+                logs: finalLogs,
+                total,
+                page: pageNum,
+                limit: takeLimit,
+                totalPages: Math.ceil(total / takeLimit) || 1,
+            };
+        }
+        return finalLogs;
     }
     /**
      * Enterprise Monthly Attendance Matrix & Summary Register

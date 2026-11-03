@@ -813,7 +813,19 @@ export class PayrollService {
   /**
    * Get all payslips with filters
    */
-  static async getPayslips(companyId: string, filters?: { employeeId?: string; month?: string; year?: number; status?: string }) {
+  static async getPayslips(
+    companyId: string,
+    filters?: {
+      employeeId?: string;
+      month?: string;
+      year?: number;
+      status?: string;
+      search?: string;
+      page?: number | string;
+      limit?: number | string;
+      paginated?: boolean | string;
+    }
+  ) {
     const where: any = { companyId };
     if (filters?.employeeId) {
       where.OR = [
@@ -831,28 +843,60 @@ export class PayrollService {
     if (filters?.status) {
       where.status = filters.status;
     }
+    if (filters?.search && filters.search.trim()) {
+      const q = filters.search.trim();
+      where.employee = {
+        ...(where.employee || {}),
+        OR: [
+          { employeeCode: { contains: q } },
+          { user: { name: { contains: q } } },
+          { department: { contains: q } },
+        ],
+      };
+    }
 
-    const payslips = await prisma.payslip.findMany({
-      where,
-      include: {
-        employee: {
-          include: {
-            user: {
-              select: { name: true, email: true, avatar: true },
+    const isPaginated = filters?.paginated === true || filters?.paginated === 'true' || filters?.page !== undefined;
+    const pageNum = isPaginated ? Math.max(Number(filters?.page) || 1, 1) : 1;
+    const take = isPaginated ? Math.min(Math.max(Number(filters?.limit) || 20, 1), 200) : undefined;
+    const skip = isPaginated ? (pageNum - 1) * take! : undefined;
+
+    const [payslips, total] = await Promise.all([
+      prisma.payslip.findMany({
+        where,
+        include: {
+          employee: {
+            include: {
+              user: {
+                select: { name: true, email: true, avatar: true },
+              },
+              lifecycleEvents: {
+                select: {
+                  eventType: true,
+                  effectiveDate: true,
+                  createdAt: true,
+                  newValue: true,
+                },
+              },
+              salaryStructure: true,
+              master: {
+                select: {
+                  grade: true,
+                  division: true,
+                },
+              },
             },
-            lifecycleEvents: true,
-            salaryStructure: true,
-            master: true,
           },
+          loanRepayments: true,
         },
-        loanRepayments: true,
-      },
-      orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
-    });
+        orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+        ...(isPaginated ? { skip, take } : {}),
+      }),
+      isPaginated ? prisma.payslip.count({ where }) : Promise.resolve(0),
+    ]);
 
-    const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+    const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee as any, p.month, p.year));
 
-    return validPayslips.map((p) => ({
+    const formattedSlips = validPayslips.map((p) => ({
       id: p.id,
       employeeId: p.employeeId,
       employeeName: p.employee.user.name,
@@ -924,13 +968,26 @@ export class PayrollService {
         ifscCode: p.employee.salaryStructure.ifscCode,
       } : null,
       remarks: p.remarks,
-      exitDate: getExitDate(p.employee) ? getExitDate(p.employee)!.toISOString().split('T')[0] : null,
+      exitDate: getExitDate(p.employee as any) ? getExitDate(p.employee as any)!.toISOString().split('T')[0] : null,
       status: p.status,
       paidOn: p.paidOn || (p.status === 'paid' ? '2026-08-31' : 'Pending'),
       bankAccount: p.employee.salaryStructure?.accountNumber
         ? `${p.employee.salaryStructure.bankName || 'Bank'} •••• ${p.employee.salaryStructure.accountNumber.slice(-4)}`
         : 'Bank Account Verified',
     }));
+
+    if (isPaginated) {
+      return {
+        data: formattedSlips,
+        payslips: formattedSlips,
+        total,
+        page: pageNum,
+        limit: take!,
+        totalPages: Math.ceil(total / take!) || 1,
+      };
+    }
+
+    return formattedSlips;
   }
 
   /**

@@ -8,10 +8,15 @@ import { createUserSchema } from '../validators/admin.validator.js';
 
 const router = Router();
 
+const cacheMaster = (_req: any, res: any, next: any) => {
+  res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=120');
+  next();
+};
+
 router.use(authenticate);
 
 // Roles Directory & Permissions
-router.get('/roles', AdminController.getRoles);
+router.get('/roles', cacheMaster, AdminController.getRoles);
 
 // Super Admin & HR Manager User Directory & Permissions Management
 router.get('/users', authorize(['super_admin', 'hr_manager']), AdminController.getUsers);
@@ -26,15 +31,15 @@ router.post('/users/bulk', authorize(['super_admin', 'hr_manager']), AdminContro
 router.post('/users/:id/toggle-status', authorize(['super_admin', 'hr_manager']), AdminController.toggleUserStatus);
 
 // Organization Structure: Departments, Branches, Designations & Hierarchy
-router.get('/departments', AdminController.getDepartments);
+router.get('/departments', cacheMaster, AdminController.getDepartments);
 router.post('/departments', authorize(['super_admin', 'hr_manager']), AdminController.createDepartment);
-router.get('/branches', AdminController.getBranches);
+router.get('/branches', cacheMaster, AdminController.getBranches);
 router.post('/branches', authorize(['super_admin', 'hr_manager']), AdminController.createBranch);
 router.put('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.updateBranch);
 router.patch('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.updateBranch);
 router.delete('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.deleteBranch);
 router.get('/branches/:id/employees', authorize(['super_admin', 'hr_manager']), AdminController.getBranchEmployees);
-router.get('/designations', AdminController.getDesignations);
+router.get('/designations', cacheMaster, AdminController.getDesignations);
 router.post('/designations', authorize(['super_admin', 'hr_manager']), AdminController.createDesignation);
 router.get('/org-hierarchy', AdminController.getOrgHierarchy);
 

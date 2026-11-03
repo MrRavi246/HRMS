@@ -8,6 +8,9 @@ export interface TaskFilterOptions {
     search?: string;
     assignedToMe?: boolean;
     projectId?: string;
+    page?: number | string;
+    limit?: number | string;
+    paginated?: boolean | string;
 }
 export declare class TaskService {
     /**
@@ -50,7 +53,70 @@ export declare class TaskService {
         subtasks: any;
         createdAt: any;
         updatedAt: any;
-    }[]>;
+    }[] | {
+        data: {
+            id: any;
+            title: any;
+            description: any;
+            status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+            priority: any;
+            deadline: any;
+            dueDate: any;
+            assignedTo: any;
+            assignedToId: any;
+            assignedBy: any;
+            assignedById: any;
+            department: any;
+            attachments: any;
+            comments: any;
+            progress: any;
+            completed: any;
+            isDeleted: boolean;
+            taskType: any;
+            reviewStatus: any;
+            reviewerId: any;
+            projectId: any;
+            projectName: any;
+            projectColor: any;
+            assignees: any;
+            subtasks: any;
+            createdAt: any;
+            updatedAt: any;
+        }[];
+        tasks: {
+            id: any;
+            title: any;
+            description: any;
+            status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+            priority: any;
+            deadline: any;
+            dueDate: any;
+            assignedTo: any;
+            assignedToId: any;
+            assignedBy: any;
+            assignedById: any;
+            department: any;
+            attachments: any;
+            comments: any;
+            progress: any;
+            completed: any;
+            isDeleted: boolean;
+            taskType: any;
+            reviewStatus: any;
+            reviewerId: any;
+            projectId: any;
+            projectName: any;
+            projectColor: any;
+            assignees: any;
+            subtasks: any;
+            createdAt: any;
+            updatedAt: any;
+        }[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }>;
     /**
      * Get single task by ID. When currentUser is provided, the same role-based
      * visibility as the list is enforced (an employee cannot read another's task).

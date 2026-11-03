@@ -9,13 +9,17 @@ export class EmployeeController {
   static async index(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const { department, status, search } = req.query as any;
+      const { department, status, search, page, limit, paginated, sortBy, sortOrder } = req.query as any;
       const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
       const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
       const apiBase = `${proto}://${host}/api/v1`;
 
-      const employees = await EmployeeService.getEmployees(companyId, { department, status, search }, apiBase);
-      return sendSuccess(res, employees, 'Company employees retrieved successfully');
+      const result = await EmployeeService.getEmployees(
+        companyId,
+        { department, status, search, page, limit, paginated, sortBy, sortOrder },
+        apiBase
+      );
+      return sendSuccess(res, result, 'Company employees retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch employees', 500, error.message);
     }

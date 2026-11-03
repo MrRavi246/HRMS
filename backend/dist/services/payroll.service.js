@@ -768,25 +768,56 @@ export class PayrollService {
         if (filters?.status) {
             where.status = filters.status;
         }
-        const payslips = await prisma.payslip.findMany({
-            where,
-            include: {
-                employee: {
-                    include: {
-                        user: {
-                            select: { name: true, email: true, avatar: true },
+        if (filters?.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee = {
+                ...(where.employee || {}),
+                OR: [
+                    { employeeCode: { contains: q } },
+                    { user: { name: { contains: q } } },
+                    { department: { contains: q } },
+                ],
+            };
+        }
+        const isPaginated = filters?.paginated === true || filters?.paginated === 'true' || filters?.page !== undefined;
+        const pageNum = isPaginated ? Math.max(Number(filters?.page) || 1, 1) : 1;
+        const take = isPaginated ? Math.min(Math.max(Number(filters?.limit) || 20, 1), 200) : undefined;
+        const skip = isPaginated ? (pageNum - 1) * take : undefined;
+        const [payslips, total] = await Promise.all([
+            prisma.payslip.findMany({
+                where,
+                include: {
+                    employee: {
+                        include: {
+                            user: {
+                                select: { name: true, email: true, avatar: true },
+                            },
+                            lifecycleEvents: {
+                                select: {
+                                    eventType: true,
+                                    effectiveDate: true,
+                                    createdAt: true,
+                                    newValue: true,
+                                },
+                            },
+                            salaryStructure: true,
+                            master: {
+                                select: {
+                                    grade: true,
+                                    division: true,
+                                },
+                            },
                         },
-                        lifecycleEvents: true,
-                        salaryStructure: true,
-                        master: true,
                     },
+                    loanRepayments: true,
                 },
-                loanRepayments: true,
-            },
-            orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
-        });
+                orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+                ...(isPaginated ? { skip, take } : {}),
+            }),
+            isPaginated ? prisma.payslip.count({ where }) : Promise.resolve(0),
+        ]);
         const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
-        return validPayslips.map((p) => ({
+        const formattedSlips = validPayslips.map((p) => ({
             id: p.id,
             employeeId: p.employeeId,
             employeeName: p.employee.user.name,
@@ -865,6 +896,17 @@ export class PayrollService {
                 ? `${p.employee.salaryStructure.bankName || 'Bank'} •••• ${p.employee.salaryStructure.accountNumber.slice(-4)}`
                 : 'Bank Account Verified',
         }));
+        if (isPaginated) {
+            return {
+                data: formattedSlips,
+                payslips: formattedSlips,
+                total,
+                page: pageNum,
+                limit: take,
+                totalPages: Math.ceil(total / take) || 1,
+            };
+        }
+        return formattedSlips;
     }
     /**
      * Get detailed single payslip

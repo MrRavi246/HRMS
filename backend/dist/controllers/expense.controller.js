@@ -11,7 +11,15 @@ export class ExpenseController {
                 ? req.query.employeeId
                 : (req.user.employee?.id || req.user.id);
             const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
-            const claims = await ExpenseService.getClaims(companyId, employeeId);
+            const { status, category, search, page, limit, paginated } = req.query;
+            const claims = await ExpenseService.getClaims(companyId, employeeId, {
+                status,
+                category,
+                search,
+                page,
+                limit,
+                paginated,
+            });
             return sendSuccess(res, claims, 'Expense claims retrieved successfully');
         }
         catch (error) {

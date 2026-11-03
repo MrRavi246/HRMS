@@ -20,7 +20,20 @@ export class PayrollController {
             const month = req.query.month;
             const year = req.query.year ? Number(req.query.year) : undefined;
             const status = req.query.status;
-            const payslips = await PayrollService.getPayslips(companyId, { employeeId, month, year, status });
+            const search = req.query.search;
+            const page = req.query.page ? Number(req.query.page) : undefined;
+            const limit = req.query.limit ? Number(req.query.limit) : undefined;
+            const paginated = req.query.paginated === 'true' || Boolean(req.query.page);
+            const payslips = await PayrollService.getPayslips(companyId, {
+                employeeId,
+                month,
+                year,
+                status,
+                search,
+                page,
+                limit,
+                paginated,
+            });
             return sendSuccess(res, payslips, 'Payslips retrieved successfully');
         }
         catch (error) {

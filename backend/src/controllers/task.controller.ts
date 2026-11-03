@@ -19,6 +19,9 @@ export class TaskController {
         assignedToMe: req.query.assignedToMe === 'true',
         employeeId: req.query.employeeId as string,
         projectId: req.query.projectId as string,
+        page: req.query.page as string,
+        limit: req.query.limit as string,
+        paginated: req.query.paginated === 'true' || Boolean(req.query.page),
       };
 
       const tasks = await TaskService.getTasks(companyId, req.user!, filters);

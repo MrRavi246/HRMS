@@ -268,23 +268,33 @@ export const authService = {
 };
 
 export const employeeService = {
-  async getEmployees(params?: { department?: string; status?: string; search?: string }): Promise<ApiResponse<BackendEmployee[]>> {
+  async getEmployees(params?: {
+    department?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
+  }): Promise<ApiResponse<any>> {
     if (process.env.NODE_ENV !== 'production' || import.meta.env.DEV) {
       console.log('[EMPLOYEES] request started');
     }
-    const response = await api.get<ApiResponse<BackendEmployee[]>>('/employees', { params });
-    if (response.data?.data && Array.isArray(response.data.data)) {
-      response.data.data = response.data.data.map((emp) => ({
+    const response = await api.get<ApiResponse<any>>('/employees', { params });
+    const payload = response.data?.data;
+    if (Array.isArray(payload)) {
+      response.data.data = payload.map((emp: any) => ({
         ...emp,
         avatar: resolveAvatarUrl(emp.avatar),
         facePhotoUrl: emp.facePhotoUrl ? resolveAvatarUrl(emp.facePhotoUrl) : null,
       }));
-    }
-    if (process.env.NODE_ENV !== 'production' || import.meta.env.DEV) {
-      console.log(`[EMPLOYEES] response status: ${response.status}`);
-      const count = Array.isArray(response.data?.data) ? response.data.data.length : 0;
-      console.log(`[EMPLOYEES] employee count: ${count}`);
-      console.log(`[EMPLOYEES] company context: authenticated-session`);
+    } else if (payload && Array.isArray((payload as any).data)) {
+      (response.data.data as any).data = (payload as any).data.map((emp: any) => ({
+        ...emp,
+        avatar: resolveAvatarUrl(emp.avatar),
+        facePhotoUrl: emp.facePhotoUrl ? resolveAvatarUrl(emp.facePhotoUrl) : null,
+      }));
     }
     return response.data;
   },
@@ -670,14 +680,17 @@ export const attendanceService = {
     month?: string | number;
     year?: number;
     take?: number;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
     employeeId?: string;
     department?: string;
     status?: string;
     search?: string;
     source?: string;
     regularizationStatus?: string;
-  }): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/attendance', { params: filters });
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance', { params: filters });
     return response.data;
   },
 
@@ -768,8 +781,17 @@ export const leaveService = {
     return response.data;
   },
 
-  async getRequests(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/leaves/requests', { params });
+  async getRequests(params?: {
+    employeeId?: string;
+    status?: string;
+    search?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/leaves/requests', { params });
     return response.data;
   },
 
@@ -832,8 +854,17 @@ export const leaveService = {
 };
 
 export const payrollService = {
-  async getPayslips(params?: { employeeId?: string; month?: string; year?: number; status?: string }): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/payroll/payslips', { params });
+  async getPayslips(params?: {
+    employeeId?: string;
+    month?: string;
+    year?: number;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/payroll/payslips', { params });
     return response.data;
   },
 
@@ -1422,8 +1453,16 @@ export const letterService = {
 };
 
 export const expenseService = {
-  async getClaims(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/expenses', { params });
+  async getClaims(params?: {
+    employeeId?: string;
+    status?: string;
+    category?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/expenses', { params });
     return response.data;
   },
 
@@ -2444,6 +2483,30 @@ export interface EmployeeDashboardOverview {
 export const dashboardService = {
   async getOverview(): Promise<ApiResponse<CompanyDashboardOverview>> {
     const response = await api.get<ApiResponse<CompanyDashboardOverview>>('/dashboard/overview');
+    return response.data;
+  },
+
+  /** Critical KPI stats (<20ms) for instant first paint */
+  async getOverviewStats(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/dashboard/overview/stats');
+    return response.data;
+  },
+
+  /** Overview charts (attendance trend + recruitment funnel) */
+  async getOverviewCharts(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/dashboard/overview/charts');
+    return response.data;
+  },
+
+  /** Department & branch breakdown */
+  async getOverviewDepartments(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/dashboard/overview/departments');
+    return response.data;
+  },
+
+  /** Recent activity, new joiners, upcoming events */
+  async getOverviewActivity(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/dashboard/overview/activity');
     return response.data;
   },
 

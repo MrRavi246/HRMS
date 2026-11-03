@@ -70,7 +70,17 @@ export class LeaveController {
         employeeIds = Array.from(ids);
       }
 
-      const requests = await LeaveService.getRequests(companyId, employeeIds);
+      const { status, search, startDate, endDate, page, limit, paginated } = req.query as any;
+
+      const requests = await LeaveService.getRequests(companyId, employeeIds, {
+        status,
+        search,
+        startDate,
+        endDate,
+        page,
+        limit,
+        paginated,
+      });
       return sendSuccess(res, requests, 'Leave requests retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch leave requests', 500, error.message);

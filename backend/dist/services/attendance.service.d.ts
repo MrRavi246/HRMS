@@ -73,6 +73,9 @@ export declare class AttendanceService {
         month?: string | number;
         year?: number;
         take?: number;
+        page?: number | string;
+        limit?: number | string;
+        paginated?: boolean | string;
         department?: string;
         status?: string;
         search?: string;
@@ -127,7 +130,112 @@ export declare class AttendanceService {
         shiftEnd: string | null;
         missedPunchOut: any;
         missedPunchOutAt: any;
-    }[]>;
+    }[] | {
+        data: {
+            id: string;
+            date: string;
+            punchIn: string;
+            lunchOut: string | null;
+            lunchIn: string | null;
+            lunchMinutes: number | null;
+            punchOut: string;
+            workingHours: string;
+            overtime: string;
+            status: string;
+            location: string;
+            geofenceValid: boolean;
+            regularizationStatus: string;
+            regularizationReason: string | null;
+            source: "mobile" | "web" | "biometric";
+            sourceLabel: string;
+            sourceDetails: {
+                deviceId: string | null;
+                deviceName: string | null;
+                location: string;
+            };
+            employeeId: string;
+            breaks: AttendanceBreakSession[];
+            sessions: AttendancePunchSession[];
+            employeeName: string;
+            employeeCode: string;
+            department: string;
+            designation: string;
+            branch: string;
+            shift: string;
+            avatar: string;
+            isLeaveDay: boolean;
+            isOutdoorDuty: boolean;
+            leaveType: string | undefined;
+            leaveReason: string | undefined;
+            leaveApprovalStatus: any;
+            permission: {
+                id: any;
+                type: any;
+                durationMinutes: any;
+                expectedTime: any;
+                status: any;
+                reason: any;
+            } | null;
+            punchState: import("../utils/pendingPunchOut.js").PunchStateValue;
+            shiftEnd: string | null;
+            missedPunchOut: any;
+            missedPunchOutAt: any;
+        }[];
+        logs: {
+            id: string;
+            date: string;
+            punchIn: string;
+            lunchOut: string | null;
+            lunchIn: string | null;
+            lunchMinutes: number | null;
+            punchOut: string;
+            workingHours: string;
+            overtime: string;
+            status: string;
+            location: string;
+            geofenceValid: boolean;
+            regularizationStatus: string;
+            regularizationReason: string | null;
+            source: "mobile" | "web" | "biometric";
+            sourceLabel: string;
+            sourceDetails: {
+                deviceId: string | null;
+                deviceName: string | null;
+                location: string;
+            };
+            employeeId: string;
+            breaks: AttendanceBreakSession[];
+            sessions: AttendancePunchSession[];
+            employeeName: string;
+            employeeCode: string;
+            department: string;
+            designation: string;
+            branch: string;
+            shift: string;
+            avatar: string;
+            isLeaveDay: boolean;
+            isOutdoorDuty: boolean;
+            leaveType: string | undefined;
+            leaveReason: string | undefined;
+            leaveApprovalStatus: any;
+            permission: {
+                id: any;
+                type: any;
+                durationMinutes: any;
+                expectedTime: any;
+                status: any;
+                reason: any;
+            } | null;
+            punchState: import("../utils/pendingPunchOut.js").PunchStateValue;
+            shiftEnd: string | null;
+            missedPunchOut: any;
+            missedPunchOutAt: any;
+        }[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }>;
     /**
      * Enterprise Monthly Attendance Matrix & Summary Register
      * Returns complete month-wise attendance history including leave days for all employees
