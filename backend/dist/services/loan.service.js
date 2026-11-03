@@ -46,32 +46,48 @@ export class LoanService {
                 },
                 orderBy: { createdAt: 'desc' },
             });
-            return loans.map((l) => ({
-                id: l.id,
-                employeeId: l.employeeId,
-                employeeName: l.employee?.user?.name || 'Staff Member',
-                employeeCode: l.employee?.employeeCode || 'N/A',
-                department: l.employee?.department || 'Operations',
-                designation: l.employee?.designation || 'Staff',
-                avatar: l.employee?.user?.avatar || null,
-                loanType: l.loanType || 'personal',
-                amount: Number(l.amount || 0),
-                monthlyEmi: Number(l.monthlyEmi || 0),
-                tenureMonths: Number(l.tenureMonths || 0),
-                paidMonths: Number(l.paidMonths || 0),
-                totalPaid: Number(l.totalPaid || 0),
-                balanceAmount: Number(l.balanceAmount || 0),
-                status: l.status || 'pending',
-                disbursedDate: l.disbursedDate ? new Date(l.disbursedDate).toISOString().split('T')[0] : null,
-                reason: l.reason || '',
-                createdAt: l.createdAt ? new Date(l.createdAt).toISOString() : new Date().toISOString(),
-                repaymentsCount: Array.isArray(l.repayments) ? l.repayments.length : 0,
-                recentRepayments: Array.isArray(l.repayments) ? l.repayments : [],
-            }));
+            return loans.map((l) => {
+                let disbursedDateStr = null;
+                if (l.disbursedDate) {
+                    const d = new Date(l.disbursedDate);
+                    disbursedDateStr = isNaN(d.getTime()) ? null : d.toISOString().split('T')[0];
+                }
+                let createdAtStr = new Date().toISOString();
+                if (l.createdAt) {
+                    const c = new Date(l.createdAt);
+                    createdAtStr = isNaN(c.getTime()) ? new Date().toISOString() : c.toISOString();
+                }
+                const isEmpActive = l.employee ? l.employee.status === 'active' : false;
+                const empStatusTag = l.employee ? l.employee.status : 'inactive';
+                return {
+                    id: l.id,
+                    employeeId: l.employeeId,
+                    employeeName: l.employee?.user?.name || l.employee?.employeeCode || 'Former Employee',
+                    employeeCode: l.employee?.employeeCode || 'N/A',
+                    department: l.employee?.department || 'Operations',
+                    designation: l.employee?.designation || 'Staff',
+                    employeeStatus: empStatusTag,
+                    isEmployeeActive: isEmpActive,
+                    avatar: l.employee?.user?.avatar || null,
+                    loanType: l.loanType || 'personal',
+                    amount: Number(l.amount || 0),
+                    monthlyEmi: Number(l.monthlyEmi || 0),
+                    tenureMonths: Number(l.tenureMonths || 0),
+                    paidMonths: Number(l.paidMonths || 0),
+                    totalPaid: Number(l.totalPaid || 0),
+                    balanceAmount: Number(l.balanceAmount !== undefined && l.balanceAmount !== null ? l.balanceAmount : Math.max(0, Number(l.amount || 0) - Number(l.totalPaid || 0))),
+                    status: l.status || 'pending',
+                    disbursedDate: disbursedDateStr,
+                    reason: l.reason || '',
+                    createdAt: createdAtStr,
+                    repaymentsCount: Array.isArray(l.repayments) ? l.repayments.length : 0,
+                    recentRepayments: Array.isArray(l.repayments) ? l.repayments : [],
+                };
+            });
         }
         catch (err) {
             console.error('[LoanService.getLoans] Error fetching loans:', err?.message || err);
-            return [];
+            throw new Error(err?.message || 'Failed to retrieve loans portfolio');
         }
     }
     /**
@@ -313,13 +329,13 @@ export class LoanService {
         const loans = await prisma.loan.findMany({
             where: { companyId },
         });
-        const totalDisbursed = loans.reduce((sum, l) => sum + (l.status !== 'rejected' ? l.amount : 0), 0);
-        const totalRecovered = loans.reduce((sum, l) => sum + l.totalPaid, 0);
-        const activeBalance = loans.reduce((sum, l) => sum + (l.status === 'active' ? l.balanceAmount : 0), 0);
-        const activeMonthlyRun = loans.reduce((sum, l) => sum + (l.status === 'active' && l.balanceAmount > 0 ? l.monthlyEmi : 0), 0);
-        const activeLoansCount = loans.filter((l) => l.status === 'active' && l.balanceAmount > 0).length;
+        const totalDisbursed = loans.reduce((sum, l) => sum + (l.status !== 'rejected' ? Number(l.amount || 0) : 0), 0);
+        const totalRecovered = loans.reduce((sum, l) => sum + Number(l.totalPaid || 0), 0);
+        const activeBalance = loans.reduce((sum, l) => sum + (l.status === 'active' ? Number(l.balanceAmount ?? Math.max(0, l.amount - l.totalPaid)) : 0), 0);
+        const activeMonthlyRun = loans.reduce((sum, l) => sum + (l.status === 'active' && Number(l.balanceAmount ?? Math.max(0, l.amount - l.totalPaid)) > 0 ? Number(l.monthlyEmi || 0) : 0), 0);
+        const activeLoansCount = loans.filter((l) => l.status === 'active' && Number(l.balanceAmount ?? Math.max(0, l.amount - l.totalPaid)) > 0).length;
         const pendingLoansCount = loans.filter((l) => l.status === 'pending').length;
-        const completedLoansCount = loans.filter((l) => l.status === 'completed' || (l.status === 'active' && l.balanceAmount <= 0)).length;
+        const completedLoansCount = loans.filter((l) => l.status === 'completed' || (l.status === 'active' && Number(l.balanceAmount ?? Math.max(0, l.amount - l.totalPaid)) <= 0)).length;
         return {
             totalDisbursed,
             totalRecovered,
@@ -328,6 +344,7 @@ export class LoanService {
             activeLoansCount,
             pendingLoansCount,
             completedLoansCount,
+            totalLoansCount: loans.length,
             recoveryRate: totalDisbursed > 0 ? Math.round((totalRecovered / totalDisbursed) * 100) : 100,
         };
     }

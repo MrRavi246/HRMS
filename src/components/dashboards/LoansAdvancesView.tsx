@@ -36,6 +36,8 @@ export interface LoanRecord {
   employeeCode: string;
   department: string;
   designation?: string;
+  employeeStatus?: string;
+  isEmployeeActive?: boolean;
   avatar: string | null;
   loanType: string;
   amount: number;
@@ -64,6 +66,7 @@ export const LoansAdvancesView: React.FC = () => {
   const [loans, setLoans] = useState<LoanRecord[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -90,6 +93,7 @@ export const LoansAdvancesView: React.FC = () => {
 
   const fetchLoansData = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const [loansRes, summaryRes] = await Promise.all([
         loanService.getLoans(),
@@ -98,13 +102,18 @@ export const LoansAdvancesView: React.FC = () => {
 
       if (loansRes?.success && Array.isArray(loansRes.data)) {
         setLoans(loansRes.data);
+      } else if (loansRes && !loansRes.success) {
+        throw new Error(loansRes.message || 'Failed to fetch loans');
       }
+
       if (summaryRes?.success && summaryRes.data) {
         setSummary(summaryRes.data);
       }
     } catch (err: any) {
       console.error('Failed to fetch loans:', err);
-      showToast('Error loading loans portfolio');
+      const msg = err.response?.data?.message || err.message || 'Error loading loans portfolio';
+      setError(msg);
+      showToast(msg);
     } finally {
       setIsLoading(false);
     }
@@ -229,14 +238,33 @@ export const LoansAdvancesView: React.FC = () => {
     });
   }, [loans, selectedStatus, selectedType, searchTerm]);
 
-  // Derived Portfolio KPI Metrics
+  // Derived Portfolio KPI Metrics - strictly unified single source of truth
   const metrics = useMemo(() => {
-    const totalDisbursed = summary?.totalDisbursed ?? loans.reduce((s, l) => s + (l.status !== 'rejected' ? l.amount : 0), 0);
-    const totalRecovered = summary?.totalRecovered ?? loans.reduce((s, l) => s + l.totalPaid, 0);
-    const activeBalance = summary?.activeBalance ?? loans.reduce((s, l) => s + (l.status === 'active' ? l.balanceAmount : 0), 0);
-    const activeMonthlyRun = summary?.activeMonthlyRun ?? loans.reduce((s, l) => s + (l.status === 'active' && l.balanceAmount > 0 ? l.monthlyEmi : 0), 0);
-    const activeLoansCount = summary?.activeLoansCount ?? loans.filter((l) => l.status === 'active' && l.balanceAmount > 0).length;
-    const recoveryRate = totalDisbursed > 0 ? Math.round((totalRecovered / totalDisbursed) * 100) : 100;
+    const totalDisbursed = loans.length > 0
+      ? loans.reduce((s, l) => s + (l.status !== 'rejected' ? Number(l.amount || 0) : 0), 0)
+      : (summary?.totalDisbursed ?? 0);
+
+    const totalRecovered = loans.length > 0
+      ? loans.reduce((s, l) => s + Number(l.totalPaid || 0), 0)
+      : (summary?.totalRecovered ?? 0);
+
+    const activeBalance = loans.length > 0
+      ? loans.reduce((s, l) => s + (l.status === 'active' ? Number(l.balanceAmount || (l.amount - l.totalPaid)) : 0), 0)
+      : (summary?.activeBalance ?? 0);
+
+    const activeMonthlyRun = loans.length > 0
+      ? loans.reduce((s, l) => s + (l.status === 'active' && Number(l.balanceAmount || (l.amount - l.totalPaid)) > 0 ? Number(l.monthlyEmi || 0) : 0), 0)
+      : (summary?.activeMonthlyRun ?? 0);
+
+    const activeLoansCount = loans.length > 0
+      ? loans.filter((l) => l.status === 'active' && Number(l.balanceAmount || (l.amount - l.totalPaid)) > 0).length
+      : (summary?.activeLoansCount ?? 0);
+
+    const totalLoansCount = loans.length > 0
+      ? loans.length
+      : (summary?.totalLoansCount ?? (summary ? (summary.activeLoansCount + (summary.completedLoansCount || 0) + (summary.pendingLoansCount || 0)) : activeLoansCount));
+
+    const recoveryRate = totalDisbursed > 0 ? Math.round((totalRecovered / totalDisbursed) * 100) : (loans.length > 0 ? 100 : (summary?.recoveryRate ?? 0));
 
     return {
       totalDisbursed,
@@ -244,9 +272,35 @@ export const LoansAdvancesView: React.FC = () => {
       activeBalance,
       activeMonthlyRun,
       activeLoansCount,
+      totalLoansCount,
       recoveryRate,
     };
   }, [loans, summary]);
+
+  // Tab counts that dynamically update with search and loan type filters
+  const tabCounts = useMemo(() => {
+    const q = searchTerm.toLowerCase().trim();
+    const filterFn = (status: string) => {
+      return loans.filter((l) => {
+        const matchesStatus = status === 'all' || l.status === status;
+        const matchesType = selectedType === 'all' || l.loanType === selectedType;
+        const matchesSearch =
+          !q ||
+          l.employeeName.toLowerCase().includes(q) ||
+          l.employeeCode.toLowerCase().includes(q) ||
+          (l.reason && l.reason.toLowerCase().includes(q)) ||
+          l.department.toLowerCase().includes(q);
+        return matchesStatus && matchesType && matchesSearch;
+      }).length;
+    };
+
+    return {
+      all: filterFn('all'),
+      active: filterFn('active'),
+      completed: filterFn('completed'),
+      pending: filterFn('pending'),
+    };
+  }, [loans, selectedType, searchTerm]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 animate-in fade-in duration-200">
@@ -293,6 +347,27 @@ export const LoansAdvancesView: React.FC = () => {
         </div>
       </div>
 
+      {/* Error state banner with retry button */}
+      {error && !isLoading && (
+        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 flex items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-300 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div>
+              <p className="font-bold">Failed to load loans portfolio</p>
+              <p className="text-[11px] text-rose-700 dark:text-rose-400/80 mt-0.5">{error}</p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={fetchLoansData}
+            className="rounded-xl border-rose-300 text-rose-800 dark:border-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs shrink-0"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* 2. TOP 4 EXECUTIVE KPI METRIC CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Total Sanctioned */}
@@ -312,7 +387,7 @@ export const LoansAdvancesView: React.FC = () => {
           </div>
           <div className="pt-3 border-t border-indigo-200/60 dark:border-indigo-800/40 mt-3 flex items-center justify-between text-xs text-indigo-900 dark:text-indigo-300 font-medium">
             <span>All Historical Loans</span>
-            <span className="font-bold text-slate-900 dark:text-white">{loans.length} issued</span>
+            <span className="font-bold text-slate-900 dark:text-white">{metrics.totalLoansCount} issued</span>
           </div>
         </div>
 
@@ -388,10 +463,10 @@ export const LoansAdvancesView: React.FC = () => {
           {/* Status Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
             {[
-              { id: 'all', label: 'All Records', count: loans.length },
-              { id: 'active', label: 'Active', count: loans.filter((l) => l.status === 'active').length },
-              { id: 'completed', label: 'Completed', count: loans.filter((l) => l.status === 'completed').length },
-              { id: 'pending', label: 'Pending', count: loans.filter((l) => l.status === 'pending').length },
+              { id: 'all', label: 'All Records', count: tabCounts.all },
+              { id: 'active', label: 'Active', count: tabCounts.active },
+              { id: 'completed', label: 'Completed', count: tabCounts.completed },
+              { id: 'pending', label: 'Pending', count: tabCounts.pending },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -480,7 +555,14 @@ export const LoansAdvancesView: React.FC = () => {
                             className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-zinc-700"
                           />
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white leading-tight">{l.employeeName}</p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-bold text-slate-900 dark:text-white leading-tight">{l.employeeName}</p>
+                              {l.employeeStatus && l.employeeStatus !== 'active' && (
+                                <span className="text-[9px] px-1 py-0.2 rounded font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                  {l.employeeStatus}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-[10px] text-slate-400 font-mono">
                               #{l.employeeCode} • {l.department}
                             </p>
@@ -612,7 +694,26 @@ export const LoansAdvancesView: React.FC = () => {
                   </tr>
                 )}
 
-                {filteredLoans.length === 0 && !isLoading && (
+                {error && !isLoading && (
+                  <tr>
+                    <td colSpan={9} className="py-12 text-center space-y-3">
+                      <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center mx-auto text-rose-500">
+                        <AlertCircle className="w-6 h-6" />
+                      </div>
+                      <h4 className="text-sm font-bold text-rose-700 dark:text-rose-300">
+                        Failed to retrieve loans data
+                      </h4>
+                      <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                        {error}
+                      </p>
+                      <Button size="sm" variant="outline" onClick={fetchLoansData} className="rounded-xl text-xs">
+                        Retry Loading
+                      </Button>
+                    </td>
+                  </tr>
+                )}
+
+                {filteredLoans.length === 0 && !isLoading && !error && (
                   <tr>
                     <td colSpan={9} className="py-12 text-center space-y-3">
                       <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center mx-auto text-slate-400">

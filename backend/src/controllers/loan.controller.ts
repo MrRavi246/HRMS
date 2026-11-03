@@ -7,8 +7,12 @@ export class LoanController {
   static async getLoans(req: Request, res: Response) {
     try {
       const companyId = req.user?.companyId || '';
-      const targetEmp = req.user?.role === 'employee' ? req.user?.employee?.id : (req.query.employeeId as string);
-      const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
+      const isManagement = ['super_admin', 'hr_manager', 'admin'].includes(req.user?.role || '');
+      const queryEmp = req.query.employeeId as string;
+      const targetEmp = (!isManagement && req.user?.role === 'employee') ? req.user?.employee?.id : queryEmp;
+      const employeeId = targetEmp && targetEmp !== 'all' && targetEmp !== 'undefined'
+        ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp)
+        : undefined;
       const status = req.query.status as string;
       const loanType = req.query.loanType as string;
       const search = req.query.search as string;
@@ -16,7 +20,8 @@ export class LoanController {
       const loans = await LoanService.getLoans(companyId, { employeeId, status, loanType, search });
       return sendSuccess(res, loans, 'Loans and advances retrieved successfully');
     } catch (error: any) {
-      return sendSuccess(res, [], 'No loans available');
+      console.error('[LoanController.getLoans] Error:', error);
+      return sendError(res, error.message || 'Failed to retrieve loans and advances', 500);
     }
   }
 

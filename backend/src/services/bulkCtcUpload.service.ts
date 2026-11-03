@@ -362,24 +362,25 @@ export class BulkCtcUploadService {
         }
 
         const grossVal = columnMap.gross !== undefined ? this.parseNumber(row[columnMap.gross]) : 0;
-        let ctcVal = columnMap.ctc !== undefined ? this.parseNumber(row[columnMap.ctc]) : 0;
+        const fileCtcVal = columnMap.ctc !== undefined ? this.parseNumber(row[columnMap.ctc]) : 0;
         const perDayVal = columnMap.perDay !== undefined ? this.parseNumber(row[columnMap.perDay]) : 0;
 
-        // Unified Rule: Gross Salary is single source of truth for Monthly CTC
-        if (grossVal > 0) {
-          if (ctcVal > 0 && Math.abs(ctcVal - grossVal) > 1) {
-            parseIssues.push({
-              sheet: sheetName,
-              rowNumber,
-              code: rawCodeStr,
-              name: rawName,
-              type: 'warning',
-              message: `Monthly CTC (₹${ctcVal}) differs from Gross Salary (₹${grossVal}). Single source rule applied: Monthly CTC equals Gross Salary (₹${grossVal}).`,
-            });
-          }
-          ctcVal = grossVal;
-        } else if (ctcVal === 0 && isWorkerSheet && perDayVal > 0) {
+        // Rule: In bulk upload, CTC from file is counted as Monthly CTC / Gross Salary
+        let ctcVal = fileCtcVal > 0 ? fileCtcVal : (grossVal > 0 ? grossVal : 0);
+        if (ctcVal === 0 && isWorkerSheet && perDayVal > 0) {
           ctcVal = Math.round(perDayVal * 26);
+        }
+
+        // If file had both CTC and Gross with a difference, file CTC is counted as Monthly CTC / Gross Salary
+        if (fileCtcVal > 0 && grossVal > 0 && Math.abs(fileCtcVal - grossVal) > 1) {
+          parseIssues.push({
+            sheet: sheetName,
+            rowNumber,
+            code: rawCodeStr,
+            name: rawName,
+            type: 'warning',
+            message: `File CTC (₹${fileCtcVal}) counted as Monthly CTC / Gross Salary (file gross was ₹${grossVal}).`,
+          });
         }
 
         let basicVal = columnMap.basic !== undefined ? this.parseNumber(row[columnMap.basic]) : 0;
@@ -391,6 +392,11 @@ export class BulkCtcUploadService {
         let pt = columnMap.pt !== undefined ? this.parseNumber(row[columnMap.pt]) : 0;
         const tds = columnMap.tds !== undefined ? this.parseNumber(row[columnMap.tds]) : 0;
         const bonus = columnMap.bonus !== undefined ? this.parseNumber(row[columnMap.bonus]) : 0;
+
+        // Auto-absorb remainder into HRA if basic was provided without HRA/special allowance
+        if (basicVal > 0 && hraVal === 0 && otherAllowanceVal === 0 && ctcVal > basicVal) {
+          hraVal = ctcVal - basicVal;
+        }
 
         // When only CTC is supplied (or basic is 0), derive structure using calculateCtcStructure
         if (basicVal === 0 && ctcVal > 0) {
@@ -404,8 +410,8 @@ export class BulkCtcUploadService {
             if (pt === 0) pt = computed.pt;
           } catch {
             basicVal = Math.round(ctcVal * 0.6);
-            hraVal = Math.round(ctcVal * 0.25);
-            otherAllowanceVal = Math.max(0, ctcVal - basicVal - hraVal);
+            hraVal = Math.max(0, ctcVal - basicVal);
+            otherAllowanceVal = 0;
           }
         }
 
@@ -592,7 +598,11 @@ export class BulkCtcUploadService {
       if (!rowHasError) {
         // Matched row
         const currentStructure = dbEmp.salaryStructure;
-        const oldCtc = currentStructure ? (currentStructure.ctc > 0 ? (currentStructure.ctc > 500000 && currentStructure.grossSalary > 0 ? currentStructure.grossSalary : currentStructure.ctc) : currentStructure.grossSalary || 0) : 0;
+        const oldCtc = currentStructure
+          ? (currentStructure.grossSalary > 0
+              ? currentStructure.grossSalary
+              : (currentStructure.ctc > 50000 ? Math.round(currentStructure.ctc / 12) : currentStructure.ctc))
+          : 0;
         const oldBasic = currentStructure ? currentStructure.basicSalary : 0;
 
         matched.push({
@@ -628,7 +638,11 @@ export class BulkCtcUploadService {
     for (const emp of allDbEmployees) {
       const norm = emp.employeeCode.trim().toLowerCase();
       if (!seenCodesInFile.has(norm)) {
-        const curCtc = emp.salaryStructure ? (emp.salaryStructure.ctc > 0 ? emp.salaryStructure.ctc : emp.salaryStructure.grossSalary || 0) : 0;
+        const curCtc = emp.salaryStructure
+          ? (emp.salaryStructure.grossSalary > 0
+              ? emp.salaryStructure.grossSalary
+              : (emp.salaryStructure.ctc > 50000 ? Math.round(emp.salaryStructure.ctc / 12) : emp.salaryStructure.ctc))
+          : 0;
         missingFrom.push({
           code: emp.employeeCode,
           name: emp.user?.name || 'Staff Member',
@@ -877,13 +891,13 @@ export class BulkCtcUploadService {
         }
 
         // Synchronize live SalaryStructure model for active calculations
-        const grossSalary = row.newBasic + row.hra + row.otherAllowance;
+        const grossSalary = row.newCtc;
         await tx.salaryStructure.upsert({
           where: { employeeId: row.employeeId },
           create: {
             companyId,
             employeeId: row.employeeId,
-            ctc: row.newCtc,
+            ctc: row.newCtc * 12,
             grossSalary,
             basicSalary: row.newBasic,
             hra: row.hra,
@@ -900,7 +914,7 @@ export class BulkCtcUploadService {
             diwaliBonusApplicable: row.bonus > 0,
           },
           update: {
-            ctc: row.newCtc,
+            ctc: row.newCtc * 12,
             grossSalary,
             basicSalary: row.newBasic,
             hra: row.hra,
@@ -1083,7 +1097,7 @@ export class BulkCtcUploadService {
       'Department',
       'Designation',
       'Employee Type (Staff/Worker)',
-      'CTC (Per Month)*',
+      'Monthly CTC / Gross Salary*',
       'Basic*',
       'HRA',
       'Special Allowance',
@@ -1099,7 +1113,7 @@ export class BulkCtcUploadService {
     if (sampleEmployees.length > 0) {
       for (const emp of sampleEmployees) {
         const sal = emp.salaryStructure;
-        const monthlyCtc = sal ? (sal.ctc > 500000 && sal.grossSalary > 0 ? sal.grossSalary : sal.ctc || sal.grossSalary || 45000) : 45000;
+        const monthlyCtc = sal ? (sal.grossSalary > 0 ? sal.grossSalary : (sal.ctc > 50000 ? Math.round(sal.ctc / 12) : sal.ctc || 45000)) : 45000;
         const basic = sal ? sal.basicSalary || Math.round(monthlyCtc * 0.5) : 22500;
         const hra = sal ? sal.hra || Math.round(monthlyCtc * 0.3) : 13500;
         const special = sal ? sal.specialAllowance || Math.max(0, monthlyCtc - basic - hra) : 9000;
