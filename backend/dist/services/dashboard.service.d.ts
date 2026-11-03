@@ -95,6 +95,190 @@ export declare class DashboardService {
             status: string;
         }[];
     }>;
+    /** Critical KPI Stats (Workforce, Headcount, Leaves, Tasks, DAR, Approvals, Payroll) — Fast <20ms */
+    static getOverviewStats(companyId: string): Promise<{
+        generatedAt: string;
+        workforce: import("../utils/attendanceResolver.js").AttendanceSnapshot;
+        headcount: {
+            total: number;
+            active: number;
+            onLeave: number;
+            probation: number;
+            byStatus: Record<string, number>;
+        };
+        leaves: {
+            pending: number;
+            approved: number;
+            rejected: number;
+            total: number;
+        };
+        payroll: {
+            month: string;
+            year: number;
+            period: string;
+            headcount: number;
+            totalCtc: number;
+            totalCtcFormatted: string;
+            totalGross: number;
+            totalGrossFormatted: string;
+            totalNet: number;
+            totalNetFormatted: string;
+            totalDeductions: number;
+            totalDeductionsFormatted: string;
+            deductions: {
+                employerPf: number;
+                employerPfFormatted: string;
+                employeePf: number;
+                employeePfFormatted: string;
+                diwaliBonus: number;
+                diwaliBonusFormatted: string;
+                pt: number;
+                ptFormatted: string;
+                otherDeductions: number;
+                otherDeductionsFormatted: string;
+                total: number;
+                totalFormatted: string;
+            };
+            status: string;
+            source: "payslips";
+        } | {
+            month: null;
+            year: null;
+            period: string;
+            headcount: number;
+            totalCtc: number;
+            totalCtcFormatted: string;
+            totalGross: number;
+            totalGrossFormatted: string;
+            totalNet: number;
+            totalNetFormatted: string;
+            totalDeductions: number;
+            totalDeductionsFormatted: string;
+            deductions: {
+                employerPf: number;
+                employerPfFormatted: string;
+                employeePf: number;
+                employeePfFormatted: string;
+                diwaliBonus: number;
+                diwaliBonusFormatted: string;
+                pt: number;
+                ptFormatted: string;
+                otherDeductions: number;
+                otherDeductionsFormatted: string;
+                total: number;
+                totalFormatted: string;
+            };
+            status: string;
+            source: "projected";
+        };
+        recruitment: {
+            openings: number;
+        };
+        assets: {
+            total: number;
+            inUse: number;
+            available: number;
+            underRepair: number;
+        };
+        expenses: {
+            pending: number;
+            pendingAmount: number;
+            pendingAmountFormatted: string;
+        };
+        tasks: {
+            total: number;
+            todo: number;
+            inProgress: number;
+            underReview: number;
+            completed: number;
+        };
+        dar: {
+            pendingReview: number;
+        };
+        attendanceOps: {
+            pendingRegularizations: number;
+        };
+    }>;
+    /** Overview Charts (Attendance Trend + Recruitment Funnel) */
+    static getOverviewCharts(companyId: string): Promise<{
+        attendanceTrend: {
+            date: string;
+            label: string;
+            present: number;
+            late: number;
+            absent: number;
+            onLeave: number;
+            onTimePct: number;
+        }[];
+        recruitment: {
+            totalCandidates: number;
+            funnel: {
+                stage: string;
+                count: number;
+            }[];
+        };
+    }>;
+    /** Department & Branch Breakdown */
+    static getOverviewDepartments(companyId: string): Promise<{
+        departments: {
+            total: number;
+            list: {
+                id: string;
+                name: string;
+                code: string;
+                hod: string;
+                hodDesignation: string;
+                membersCount: number;
+                pct: number;
+                status: string;
+            }[];
+        };
+        branches: {
+            count: number;
+            online: number;
+            list: {
+                id: string;
+                name: string;
+                code: string;
+                city: string | null;
+                status: string;
+                employeeCount: number;
+            }[];
+        };
+    }>;
+    /** Recent Activity, Events, and New Joiners (Non-blocking background feed) */
+    static getOverviewActivity(companyId: string): Promise<{
+        newJoiners: {
+            thisMonth: number;
+            list: {
+                id: string;
+                employeeCode: string;
+                name: string;
+                avatar: string | null;
+                department: string;
+                designation: string;
+                branch: string;
+                joiningDate: Date;
+            }[];
+        };
+        events: {
+            upcoming: {
+                id: string;
+                title: string;
+                type: string;
+                date: Date;
+                venue: string | null;
+            }[];
+        };
+        audit: {
+            recent: {
+                id: string;
+                event: string;
+                at: Date;
+                by: string;
+            }[];
+        };
+    }>;
     static getCompanyOverview(companyId: string): Promise<{
         generatedAt: string;
         scope: string;

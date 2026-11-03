@@ -2,23 +2,69 @@ import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
 
 export class ExpenseService {
-  static async getClaims(companyId: string, employeeId?: string) {
+  static async getClaims(
+    companyId: string,
+    employeeId?: string,
+    filters?: {
+      status?: string;
+      category?: string;
+      search?: string;
+      page?: number | string;
+      limit?: number | string;
+      paginated?: boolean | string;
+    }
+  ) {
     const where: any = { companyId };
     if (employeeId) {
       where.employeeId = employeeId;
     }
+    if (filters?.status && filters.status !== 'all') {
+      where.status = filters.status;
+    }
+    if (filters?.category && filters.category !== 'all') {
+      where.category = filters.category;
+    }
+    if (filters?.search && filters.search.trim()) {
+      const q = filters.search.trim();
+      where.OR = [
+        { title: { contains: q } },
+        { category: { contains: q } },
+        { employee: { employeeCode: { contains: q } } },
+        { employee: { user: { name: { contains: q } } } },
+      ];
+    }
 
-    const claims = await prisma.expenseClaim.findMany({
-      where,
-      include: {
-        employee: {
-          include: { user: true },
+    const isPaginated = filters?.paginated === true || filters?.paginated === 'true' || filters?.page !== undefined;
+    const pageNum = isPaginated ? Math.max(Number(filters?.page) || 1, 1) : 1;
+    const take = isPaginated ? Math.min(Math.max(Number(filters?.limit) || 20, 1), 200) : undefined;
+    const skip = isPaginated ? (pageNum - 1) * take! : undefined;
+
+    const [claims, total] = await Promise.all([
+      prisma.expenseClaim.findMany({
+        where,
+        include: {
+          employee: {
+            select: {
+              id: true,
+              employeeCode: true,
+              department: true,
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                  avatar: true,
+                },
+              },
+            },
+          },
         },
-      },
-      orderBy: { date: 'desc' },
-    });
+        orderBy: { date: 'desc' },
+        ...(isPaginated ? { skip, take } : {}),
+      }),
+      isPaginated ? prisma.expenseClaim.count({ where }) : Promise.resolve(0),
+    ]);
 
-    return claims.map((c) => ({
+    const formattedClaims = claims.map((c) => ({
       id: c.id,
       title: c.title,
       category: c.category,
@@ -29,6 +75,19 @@ export class ExpenseService {
       submittedBy: c.employee.user.name,
       avatar: c.employee.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
     }));
+
+    if (isPaginated) {
+      return {
+        data: formattedClaims,
+        claims: formattedClaims,
+        total,
+        page: pageNum,
+        limit: take!,
+        totalPages: Math.ceil(total / take!) || 1,
+      };
+    }
+
+    return formattedClaims;
   }
 
   static async submitClaim(

@@ -18,13 +18,26 @@ import {
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
-export const useEmployeesQuery = (filters?: { department?: string; status?: string; search?: string }) => {
+export const useEmployeesQuery = (
+  filters?: {
+    department?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+    sortBy?: string;
+    sortOrder?: 'asc' | 'desc';
+  },
+  enabled: boolean = true
+) => {
   return useQuery({
     queryKey: ['employees', filters],
     queryFn: async () => {
       const res = await employeeService.getEmployees(filters);
       return res.data;
     },
+    enabled,
     staleTime: 60 * 1000,
   });
 };
@@ -249,13 +262,26 @@ export const useLeaveBalancesQuery = () => {
   });
 };
 
-export const useLeaveRequestsQuery = () => {
+export const useLeaveRequestsQuery = (
+  filters?: {
+    employeeId?: string;
+    status?: string;
+    search?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  },
+  enabled: boolean = true
+) => {
   return useQuery({
-    queryKey: ['leave-requests'],
+    queryKey: ['leave-requests', filters],
     queryFn: async () => {
-      const res = await leaveService.getRequests();
+      const res = await leaveService.getRequests(filters);
       return res.data;
     },
+    enabled,
     staleTime: 30 * 1000,
   });
 };
@@ -272,25 +298,49 @@ export const useApplyLeaveMutation = () => {
 };
 
 // ==================== PAYROLL ====================
-export const usePayslipsQuery = (filters?: { employeeId?: string; month?: string; year?: number; status?: string }) => {
+export const usePayslipsQuery = (
+  filters?: {
+    employeeId?: string;
+    month?: string;
+    year?: number;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  },
+  enabled: boolean = true
+) => {
   return useQuery({
     queryKey: ['payslips', filters],
     queryFn: async () => {
       const res = await payrollService.getPayslips(filters);
       return res.data;
     },
+    enabled,
     staleTime: 5 * 60 * 1000,
   });
 };
 
 // ==================== EXPENSES ====================
-export const useExpenseClaimsQuery = () => {
+export const useExpenseClaimsQuery = (
+  filters?: {
+    status?: string;
+    category?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  },
+  enabled: boolean = true
+) => {
   return useQuery({
-    queryKey: ['expenses'],
+    queryKey: ['expenses', filters],
     queryFn: async () => {
-      const res = await expenseService.getClaims();
+      const res = await expenseService.getClaims(filters);
       return res.data;
     },
+    enabled,
     staleTime: 30 * 1000,
   });
 };
@@ -320,13 +370,27 @@ export const useUpdateExpenseStatusMutation = () => {
 };
 
 // ==================== TASKS ====================
-export const useTasksQuery = () => {
+export const useTasksQuery = (
+  filters?: {
+    status?: string;
+    priority?: string;
+    department?: string;
+    assignedToMe?: boolean;
+    search?: string;
+    employeeId?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  },
+  enabled: boolean = true
+) => {
   return useQuery({
-    queryKey: ['tasks'],
+    queryKey: ['tasks', filters],
     queryFn: async () => {
-      const res = await taskService.getTasks();
+      const res = await taskService.getTasks(filters);
       return res.data;
     },
+    enabled,
     staleTime: 30 * 1000,
   });
 };
@@ -453,6 +517,61 @@ export const useDashboardOverviewQuery = (enabled: boolean = true, istDate?: str
     staleTime: 30 * 1000,
     refetchOnWindowFocus: true,
     refetchInterval: () => (typeof document !== 'undefined' && !document.hidden ? 60 * 1000 : false),
+  });
+};
+
+/** High-speed KPI stats query (<20ms) for instant first paint */
+export const useDashboardOverviewStatsQuery = (enabled: boolean = true, istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
+  return useQuery({
+    queryKey: ['dashboard-overview-stats', dateKey],
+    queryFn: async () => {
+      const res = await dashboardService.getOverviewStats();
+      return res.data;
+    },
+    enabled,
+    staleTime: 15 * 1000,
+    refetchOnWindowFocus: true,
+  });
+};
+
+/** Overview charts (attendance trend + recruitment funnel) */
+export const useDashboardOverviewChartsQuery = (enabled: boolean = true, istDate?: string) => {
+  const dateKey = istDate || getISTDateString();
+  return useQuery({
+    queryKey: ['dashboard-overview-charts', dateKey],
+    queryFn: async () => {
+      const res = await dashboardService.getOverviewCharts();
+      return res.data;
+    },
+    enabled,
+    staleTime: 60 * 1000,
+  });
+};
+
+/** Department & branch breakdown */
+export const useDashboardOverviewDepartmentsQuery = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['dashboard-overview-departments'],
+    queryFn: async () => {
+      const res = await dashboardService.getOverviewDepartments();
+      return res.data;
+    },
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+/** Recent activity, new joiners, upcoming events (background stream) */
+export const useDashboardOverviewActivityQuery = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['dashboard-overview-activity'],
+    queryFn: async () => {
+      const res = await dashboardService.getOverviewActivity();
+      return res.data;
+    },
+    enabled,
+    staleTime: 30 * 1000,
   });
 };
 

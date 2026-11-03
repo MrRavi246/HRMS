@@ -155,11 +155,11 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
 
   // Filter available employees for interviewer selection
   const filteredEmployees = useMemo(() => {
-    const active = employees.filter((e) => e.status === 'active');
+    const active = employees.filter((e: any) => e.status === 'active');
     if (!searchEmployee.trim()) return active;
     const q = searchEmployee.toLowerCase();
     return active.filter(
-      (e) =>
+      (e: any) =>
         e.name?.toLowerCase().includes(q) ||
         e.department?.toLowerCase().includes(q) ||
         e.designation?.toLowerCase().includes(q)
@@ -167,7 +167,7 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
   }, [employees, searchEmployee]);
 
   const selectedPanelistEmployees = useMemo(() => {
-    return employees.filter((e) => selectedPanelistIds.includes(e.id));
+    return employees.filter((e: any) => selectedPanelistIds.includes(e.id));
   }, [employees, selectedPanelistIds]);
 
   const togglePanelist = (empId: string) => {
@@ -465,7 +465,7 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
             {/* Selected Panelist Badges */}
             {selectedPanelistEmployees.length > 0 && (
               <div className="flex flex-wrap gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700">
-                {selectedPanelistEmployees.map((emp) => (
+                {selectedPanelistEmployees.map((emp: any) => (
                   <span
                     key={emp.id}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-zinc-700 border border-slate-200 dark:border-zinc-600 text-slate-800 dark:text-white shadow-2xs"
@@ -506,7 +506,7 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
                 {filteredEmployees.length === 0 ? (
                   <div className="p-3 text-center text-xs text-slate-400">No active employees found</div>
                 ) : (
-                  filteredEmployees.map((emp) => {
+                  filteredEmployees.map((emp: any) => {
                     const isSelected = selectedPanelistIds.includes(emp.id);
                     return (
                       <div

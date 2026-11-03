@@ -49,7 +49,15 @@ export declare class LeaveService {
         session?: string;
         reason?: string;
     }): Promise<import("../utils/leaveValidator.js").ValidateLeaveResult>;
-    static getRequests(companyId: string, employeeIds?: string[]): Promise<{
+    static getRequests(companyId: string, employeeIds?: string[], filters?: {
+        status?: string;
+        search?: string;
+        startDate?: string;
+        endDate?: string;
+        page?: number | string;
+        limit?: number | string;
+        paginated?: boolean | string;
+    }): Promise<{
         id: string;
         employeeId: string;
         employeeName: string;
@@ -76,7 +84,68 @@ export declare class LeaveService {
         stage: string;
         appliedOn: string;
         rejectionReason: string | null;
-    }[]>;
+    }[] | {
+        data: {
+            id: string;
+            employeeId: string;
+            employeeName: string;
+            avatar: string;
+            phone: string | null;
+            department: string;
+            reportingManager: string;
+            reportingManagerId: string | null;
+            reporting_manager: string;
+            reporting_manager_id: string | null;
+            type: string;
+            startDate: string;
+            endDate: string;
+            days: number;
+            session: string;
+            reason: string;
+            status: string;
+            managerApprovalStatus: string;
+            managerApprovedAt: string | null;
+            managerApprovedById: string | null;
+            hrApprovalStatus: string;
+            hrApprovedAt: string | null;
+            hrApprovedById: string | null;
+            stage: string;
+            appliedOn: string;
+            rejectionReason: string | null;
+        }[];
+        requests: {
+            id: string;
+            employeeId: string;
+            employeeName: string;
+            avatar: string;
+            phone: string | null;
+            department: string;
+            reportingManager: string;
+            reportingManagerId: string | null;
+            reporting_manager: string;
+            reporting_manager_id: string | null;
+            type: string;
+            startDate: string;
+            endDate: string;
+            days: number;
+            session: string;
+            reason: string;
+            status: string;
+            managerApprovalStatus: string;
+            managerApprovedAt: string | null;
+            managerApprovedById: string | null;
+            hrApprovalStatus: string;
+            hrApprovedAt: string | null;
+            hrApprovedById: string | null;
+            stage: string;
+            appliedOn: string;
+            rejectionReason: string | null;
+        }[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }>;
     /**
      * Apply leave with complete server-side validation against client policy.
      * Atomic deduction from remaining balance to pending balance.

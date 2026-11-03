@@ -120,11 +120,11 @@ export declare class EmployeeDocumentService {
             companyId: string | null;
             updatedAt: Date;
             isActive: boolean;
+            sortOrder: number;
             isMandatory: boolean;
             hasExpiryDate: boolean;
             hasDocumentNumber: boolean;
             allowedFormats: string;
-            sortOrder: number;
         };
     } & {
         status: string;
@@ -165,11 +165,11 @@ export declare class EmployeeDocumentService {
             companyId: string | null;
             updatedAt: Date;
             isActive: boolean;
+            sortOrder: number;
             isMandatory: boolean;
             hasExpiryDate: boolean;
             hasDocumentNumber: boolean;
             allowedFormats: string;
-            sortOrder: number;
         };
     } & {
         status: string;
@@ -291,11 +291,11 @@ export declare class EmployeeDocumentService {
             companyId: string | null;
             updatedAt: Date;
             isActive: boolean;
+            sortOrder: number;
             isMandatory: boolean;
             hasExpiryDate: boolean;
             hasDocumentNumber: boolean;
             allowedFormats: string;
-            sortOrder: number;
         };
     } & {
         status: string;
@@ -335,11 +335,11 @@ export declare class EmployeeDocumentService {
         companyId: string | null;
         updatedAt: Date;
         isActive: boolean;
+        sortOrder: number;
         isMandatory: boolean;
         hasExpiryDate: boolean;
         hasDocumentNumber: boolean;
         allowedFormats: string;
-        sortOrder: number;
     }[]>;
     /**
      * Create new Document Type (HR Only)
@@ -362,11 +362,11 @@ export declare class EmployeeDocumentService {
         companyId: string | null;
         updatedAt: Date;
         isActive: boolean;
+        sortOrder: number;
         isMandatory: boolean;
         hasExpiryDate: boolean;
         hasDocumentNumber: boolean;
         allowedFormats: string;
-        sortOrder: number;
     }>;
     /**
      * Update Document Type (HR Only)
@@ -389,10 +389,10 @@ export declare class EmployeeDocumentService {
         companyId: string | null;
         updatedAt: Date;
         isActive: boolean;
+        sortOrder: number;
         isMandatory: boolean;
         hasExpiryDate: boolean;
         hasDocumentNumber: boolean;
         allowedFormats: string;
-        sortOrder: number;
     }>;
 }

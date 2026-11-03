@@ -50,6 +50,8 @@ import { Button } from "../common/Button";
 import { Badge } from "../common/Badge";
 import { MetricCard } from "../common/MetricCard";
 import { Avatar } from "../common/Avatar";
+import { PaginationControl } from "../common/PaginationControl";
+import { useDebounce } from "../../hooks/useDebounce";
 import { MissedPunchOutRecord, TodayAttendanceStatus } from "../../types/hrms";
 
 const MONTH_NAMES = [
@@ -535,6 +537,14 @@ export const AttendanceView: React.FC = () => {
     return { all: liveLogs.length, biometric, mobile, web };
   }, [liveLogs]);
 
+  const debouncedSearch = useDebounce(searchTerm, 350);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, filterStatus, filterDept, filterSource, filterDate]);
+
   const filteredLogsList = useMemo(() => {
     return liveLogs.filter((log) => {
       const name = (log.employeeName || log.name || "").toLowerCase();
@@ -564,7 +574,7 @@ export const AttendanceView: React.FC = () => {
         resolvedSource = "mobile";
       }
 
-      const q = searchTerm.toLowerCase().trim();
+      const q = debouncedSearch.toLowerCase().trim();
       const matchesSearch = !q || name.includes(q) || code.includes(q);
       const matchesStatus =
         filterStatus === "all"
@@ -587,7 +597,12 @@ export const AttendanceView: React.FC = () => {
 
       return matchesSearch && matchesStatus && matchesDept && matchesSource && matchesDate;
     });
-  }, [liveLogs, searchTerm, filterStatus, filterDept, filterSource, filterDate]);
+  }, [liveLogs, debouncedSearch, filterStatus, filterDept, filterSource, filterDate]);
+
+  const paginatedLogsList = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredLogsList.slice(start, start + itemsPerPage);
+  }, [filteredLogsList, currentPage, itemsPerPage]);
 
   const formatTime = (secs: number) => {
     const hours = Math.floor(secs / 3600);
@@ -1962,7 +1977,7 @@ export const AttendanceView: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredLogsList.map((log) => {
+                  paginatedLogsList.map((log) => {
                     const isLeave = log.status === "on_leave" || log.isLeaveDay;
                     const loc = (log.location || "").toLowerCase();
                     const metaSrc = (log.source || "").toLowerCase();
@@ -2336,6 +2351,16 @@ export const AttendanceView: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={Math.ceil(filteredLogsList.length / itemsPerPage) || 1}
+            totalRecords={filteredLogsList.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={setItemsPerPage}
+            itemLabel="attendance logs"
+          />
         </Card>
       )}
 

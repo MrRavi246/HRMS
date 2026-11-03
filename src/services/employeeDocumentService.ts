@@ -117,7 +117,7 @@ export const employeeDocumentService = {
   async downloadFile(employeeId: string = 'me', docId: string, fallbackFileName: string): Promise<void> {
     const route = employeeId === 'me' ? `/me/documents/${docId}/download` : `/employees/${employeeId}/documents/${docId}/download`;
     const response = await api.get(route, { responseType: 'blob' });
-    const blob = new Blob([response.data], { type: response.headers['content-type'] });
+    const blob = new Blob([response.data], { type: (response.headers['content-type'] as string) || undefined });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

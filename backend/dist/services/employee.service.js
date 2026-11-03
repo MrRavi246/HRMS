@@ -23,7 +23,7 @@ export function isManualPhoto(avatar) {
     return true;
 }
 export class EmployeeService {
-    static async getEmployees(companyId, filters, apiBase) {
+    static async getEmployees(companyId, filters = {}, apiBase) {
         const where = { companyId };
         if (filters.department && filters.department !== 'all') {
             where.department = filters.department;
@@ -31,7 +31,7 @@ export class EmployeeService {
         if (filters.status && filters.status !== 'all') {
             where.status = filters.status;
         }
-        if (filters.search) {
+        if (filters.search && filters.search.trim()) {
             const s = filters.search.trim();
             where.OR = [
                 { employeeCode: { contains: s } },
@@ -41,34 +41,88 @@ export class EmployeeService {
                 { user: { email: { contains: s } } },
             ];
         }
-        const employees = await prisma.employee.findMany({
-            where,
-            include: {
-                user: {
-                    include: {
-                        role: true,
+        const isPaginated = filters.paginated === true || filters.paginated === 'true' || filters.page !== undefined || (filters.limit !== undefined && filters.limit !== 'all');
+        const take = isPaginated ? Math.min(Math.max(Number(filters.limit) || 20, 1), 200) : undefined;
+        const pageNum = isPaginated ? Math.max(Number(filters.page) || 1, 1) : 1;
+        const skip = isPaginated ? (pageNum - 1) * take : undefined;
+        const [employees, total] = await Promise.all([
+            prisma.employee.findMany({
+                where,
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            avatar: true,
+                            phone: true,
+                            role: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    displayName: true,
+                                },
+                            },
+                        },
                     },
-                },
-                salaryStructure: true,
-                shiftRel: true,
-                loans: { where: { status: 'active', balanceAmount: { gt: 0 } }, take: 1 },
-                faceEnrollment: {
-                    select: {
-                        id: true,
-                        enrolledAt: true,
-                        totalPunches: true,
-                        lastPunchAt: true,
-                        enrolledBy: true,
-                        confidenceThreshold: true,
+                    salaryStructure: {
+                        select: {
+                            id: true,
+                            grossSalary: true,
+                            basicSalary: true,
+                            ctc: true,
+                            pfApplicable: true,
+                            pfValue: true,
+                            ptApplicable: true,
+                            ptAmount: true,
+                            esicApplicable: true,
+                            tdsMonthly: true,
+                            bankName: true,
+                            accountNumber: true,
+                            ifscCode: true,
+                        },
                     },
+                    shiftRel: {
+                        select: {
+                            id: true,
+                            name: true,
+                            inTime: true,
+                            outTime: true,
+                            workingHours: true,
+                            status: true,
+                        },
+                    },
+                    loans: {
+                        where: { status: 'active', balanceAmount: { gt: 0 } },
+                        take: 1,
+                        select: {
+                            id: true,
+                            amount: true,
+                            monthlyEmi: true,
+                            balanceAmount: true,
+                            status: true,
+                        },
+                    },
+                    faceEnrollment: {
+                        select: {
+                            id: true,
+                            enrolledAt: true,
+                            totalPunches: true,
+                            lastPunchAt: true,
+                            enrolledBy: true,
+                            confidenceThreshold: true,
+                        },
+                    },
+                    lifecycleEvents: true,
                 },
-                lifecycleEvents: true,
-            },
-            orderBy: { createdAt: 'desc' },
-        });
+                orderBy: { createdAt: 'desc' },
+                ...(isPaginated ? { skip, take } : {}),
+            }),
+            isPaginated ? prisma.employee.count({ where }) : Promise.resolve(0),
+        ]);
         const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
         const base = (apiBase || '').replace(/\/$/, '') || '/api/v1';
-        return employees.map((emp) => {
+        const formattedList = employees.map((emp) => {
             const hasFace = Boolean(emp.faceEnrollment);
             const photoEndpoint = `${base}/employees/${emp.id}/photo`;
             let profilePhoto = defaultAvatar;
@@ -155,6 +209,17 @@ export class EmployeeService {
                 } : null,
             };
         });
+        if (isPaginated) {
+            return {
+                data: formattedList,
+                employees: formattedList,
+                total,
+                page: pageNum,
+                limit: take,
+                totalPages: Math.ceil(total / take) || 1,
+            };
+        }
+        return formattedList;
     }
     static buildEmployeeLookupWhere(companyId, id) {
         const raw = String(id || '').trim();

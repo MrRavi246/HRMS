@@ -1,5 +1,12 @@
 export declare class ExpenseService {
-    static getClaims(companyId: string, employeeId?: string): Promise<{
+    static getClaims(companyId: string, employeeId?: string, filters?: {
+        status?: string;
+        category?: string;
+        search?: string;
+        page?: number | string;
+        limit?: number | string;
+        paginated?: boolean | string;
+    }): Promise<{
         id: string;
         title: string;
         category: string;
@@ -9,7 +16,34 @@ export declare class ExpenseService {
         receiptUrl: string | null;
         submittedBy: string;
         avatar: string;
-    }[]>;
+    }[] | {
+        data: {
+            id: string;
+            title: string;
+            category: string;
+            amount: number;
+            date: string;
+            status: string;
+            receiptUrl: string | null;
+            submittedBy: string;
+            avatar: string;
+        }[];
+        claims: {
+            id: string;
+            title: string;
+            category: string;
+            amount: number;
+            date: string;
+            status: string;
+            receiptUrl: string | null;
+            submittedBy: string;
+            avatar: string;
+        }[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }>;
     static submitClaim(companyId: string, employeeId: string, payload: {
         title: string;
         category: string;

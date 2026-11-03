@@ -14,6 +14,50 @@ export class DashboardController {
     }
   }
 
+  /** Critical stats (<20ms) for immediate KPI rendering */
+  static async getOverviewStats(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const data = await DashboardService.getOverviewStats(companyId);
+      return sendSuccess(res, data, 'Overview stats retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch overview stats', 500, error.message);
+    }
+  }
+
+  /** Charts (attendance trend + recruitment funnel) */
+  static async getOverviewCharts(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const data = await DashboardService.getOverviewCharts(companyId);
+      return sendSuccess(res, data, 'Overview charts retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch overview charts', 500, error.message);
+    }
+  }
+
+  /** Department & Branch breakdown */
+  static async getOverviewDepartments(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const data = await DashboardService.getOverviewDepartments(companyId);
+      return sendSuccess(res, data, 'Overview departments retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch overview departments', 500, error.message);
+    }
+  }
+
+  /** Recent activity, new joiners, upcoming events */
+  static async getOverviewActivity(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const data = await DashboardService.getOverviewActivity(companyId);
+      return sendSuccess(res, data, 'Overview activity retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch overview activity', 500, error.message);
+    }
+  }
+
   /** Department / team scoped aggregation for Department Manager dashboard. */
   static async getManagerOverview(req: Request, res: Response) {
     try {

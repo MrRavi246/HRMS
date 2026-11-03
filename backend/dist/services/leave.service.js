@@ -195,21 +195,63 @@ export class LeaveService {
             sandwichPolicy: process.env.SANDWICH_POLICY || 'block',
         });
     }
-    static async getRequests(companyId, employeeIds) {
+    static async getRequests(companyId, employeeIds, filters) {
         const where = { companyId };
         if (employeeIds !== undefined) {
             where.employeeId = { in: employeeIds };
         }
-        const requests = await prisma.leaveRequest.findMany({
-            where,
-            include: {
-                employee: {
-                    include: { user: true },
+        if (filters?.status && filters.status !== 'all') {
+            where.status = filters.status;
+        }
+        if (filters?.startDate || filters?.endDate) {
+            where.startDate = {};
+            if (filters.startDate)
+                where.startDate.gte = new Date(filters.startDate);
+            if (filters.endDate)
+                where.startDate.lte = new Date(filters.endDate);
+        }
+        if (filters?.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.OR = [
+                { reason: { contains: q } },
+                { type: { contains: q } },
+                { employee: { employeeCode: { contains: q } } },
+                { employee: { user: { name: { contains: q } } } },
+            ];
+        }
+        const isPaginated = filters?.paginated === true || filters?.paginated === 'true' || filters?.page !== undefined;
+        const pageNum = isPaginated ? Math.max(Number(filters?.page) || 1, 1) : 1;
+        const take = isPaginated ? Math.min(Math.max(Number(filters?.limit) || 20, 1), 200) : undefined;
+        const skip = isPaginated ? (pageNum - 1) * take : undefined;
+        const [requests, total] = await Promise.all([
+            prisma.leaveRequest.findMany({
+                where,
+                include: {
+                    employee: {
+                        select: {
+                            id: true,
+                            employeeCode: true,
+                            department: true,
+                            phone: true,
+                            reportingManagerName: true,
+                            reportingManagerId: true,
+                            user: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    avatar: true,
+                                    phone: true,
+                                },
+                            },
+                        },
+                    },
                 },
-            },
-            orderBy: { appliedOn: 'desc' },
-        });
-        return requests.map((r) => ({
+                orderBy: { appliedOn: 'desc' },
+                ...(isPaginated ? { skip, take } : {}),
+            }),
+            isPaginated ? prisma.leaveRequest.count({ where }) : Promise.resolve(0),
+        ]);
+        const formattedRequests = requests.map((r) => ({
             id: r.id,
             employeeId: r.employee.employeeCode || r.employeeId,
             employeeName: r.employee.user?.name || 'Staff Member',
@@ -237,6 +279,17 @@ export class LeaveService {
             appliedOn: r.appliedOn.toISOString().split('T')[0],
             rejectionReason: r.rejectionReason,
         }));
+        if (isPaginated) {
+            return {
+                data: formattedRequests,
+                requests: formattedRequests,
+                total,
+                page: pageNum,
+                limit: take,
+                totalPages: Math.ceil(total / take) || 1,
+            };
+        }
+        return formattedRequests;
     }
     /**
      * Apply leave with complete server-side validation against client policy.

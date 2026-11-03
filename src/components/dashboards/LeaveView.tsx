@@ -19,6 +19,8 @@ import { useISTDate } from '../../utils/istDate';
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
 import { BulkLeaveUploadModal } from '../modals/BulkLeaveUploadModal';
 import { SingleLeaveAdjustmentModal } from '../modals/SingleLeaveAdjustmentModal';
+import { PaginationControl } from '../common/PaginationControl';
+import { useDebounce } from '../../hooks/useDebounce';
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
 const DEFAULT_2026_HOLIDAYS = [
@@ -227,8 +229,15 @@ export const LeaveView: React.FC = () => {
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'approved' | 'declined' | 'pending'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchQuery, 350);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
   const [isBulkUploadOpen, setIsBulkUploadOpen] = useState(false);
   const [adjustingEmployee, setAdjustingEmployee] = useState<any | null>(null);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, statusFilter, scopeTab]);
 
   // Count active leaves in each department to flag potential overlaps / capacity alerts
   const deptActiveCounts = useMemo(() => {
@@ -317,8 +326,8 @@ export const LeaveView: React.FC = () => {
         return false;
 
       // Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+      if (debouncedSearch.trim()) {
+        const q = debouncedSearch.toLowerCase();
         const matchName = req.employeeName?.toLowerCase().includes(q);
         const matchId = req.employeeId?.toLowerCase().includes(q);
         const matchDept = req.department?.toLowerCase().includes(q);
@@ -329,7 +338,12 @@ export const LeaveView: React.FC = () => {
 
       return true;
     });
-  }, [allLeaveRequests, scopeTab, statusFilter, searchQuery, currentUser]);
+  }, [allLeaveRequests, scopeTab, statusFilter, debouncedSearch, currentUser]);
+
+  const paginatedRequests = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredRequests.slice(start, start + itemsPerPage);
+  }, [filteredRequests, currentPage, itemsPerPage]);
 
   // Live holidays & branches
   const [isBulkHolidayModalOpen, setIsBulkHolidayModalOpen] = useState(false);
@@ -862,7 +876,7 @@ export const LeaveView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
-                {filteredRequests.map((req) => {
+                {paginatedRequests.map((req) => {
                   const isApproved = req.status === 'approved';
                   const isCancelled = req.status === 'cancelled';
                   const isDeclined = req.status === 'rejected' || (req.status as string) === 'declined' || isCancelled;
@@ -1109,6 +1123,16 @@ export const LeaveView: React.FC = () => {
               Revoking an approved request returns the days to the employee's balance.
             </span>
           </div>
+
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={Math.ceil(filteredRequests.length / itemsPerPage) || 1}
+            totalRecords={filteredRequests.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={setItemsPerPage}
+            itemLabel="leave requests"
+          />
         </div>
       </div>
 

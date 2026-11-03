@@ -26,6 +26,9 @@ export class AttendanceController {
             const status = req.query.status;
             const search = req.query.search;
             const take = req.query.take ? Number(req.query.take) : undefined;
+            const page = req.query.page ? Number(req.query.page) : undefined;
+            const limit = req.query.limit ? Number(req.query.limit) : undefined;
+            const paginated = req.query.paginated === 'true' || Boolean(req.query.page);
             const source = req.query.source;
             const regularizationStatus = req.query.regularizationStatus;
             const records = await AttendanceService.getAttendanceLogs(companyId, employeeId, {
@@ -37,6 +40,9 @@ export class AttendanceController {
                 status,
                 search,
                 take,
+                page,
+                limit,
+                paginated,
                 source,
                 regularizationStatus,
             });

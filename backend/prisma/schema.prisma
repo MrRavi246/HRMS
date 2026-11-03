@@ -231,6 +231,10 @@ model Employee {
   @@index([department])
   @@index([status])
   @@index([companyId, status])
+  @@index([companyId, department])
+  @@index([companyId, branchId])
+  @@index([companyId, employeeCode])
+  @@index([companyId, joiningDate])
   @@map("employees")
 }
 
@@ -271,7 +275,9 @@ model Attendance {
   @@index([companyId])
   @@index([date])
   @@index([status])
+  @@index([companyId, date])
   @@index([companyId, date, status])
+  @@index([employeeId, date, status])
   @@index([companyId, missedPunchOut, date])
   @@map("attendances")
 }
@@ -355,6 +361,9 @@ model LeaveRequest {
   @@index([companyId])
   @@index([employeeId])
   @@index([status])
+  @@index([companyId, status, appliedOn])
+  @@index([companyId, startDate, endDate])
+  @@index([employeeId, status])
   @@map("leave_requests")
 }
 
@@ -480,8 +489,12 @@ model Payslip {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([status])
+  @@index([companyId, status])
   @@index([companyId, month, year])
+  @@index([companyId, year, month, status])
   @@index([companyId, periodKey])
+  @@index([employeeId, year])
   @@map("payslips")
 }
 
@@ -969,6 +982,9 @@ model ExpenseClaim {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([companyId, status])
+  @@index([companyId, date])
+  @@index([employeeId, status])
   @@map("expense_claims")
 }
 
@@ -1029,6 +1045,9 @@ model Task {
   @@index([status])
   @@index([isDeleted])
   @@index([projectId])
+  @@index([companyId, status, priority])
+  @@index([companyId, isDeleted, status])
+  @@index([assignedToId, isDeleted, status])
   @@map("tasks")
 }
 
@@ -1582,6 +1601,8 @@ model Holiday {
   @@index([companyId])
   @@index([branchId])
   @@index([date])
+  @@index([companyId, date])
+  @@index([companyId, year])
   @@map("holidays")
 }
 
@@ -1615,6 +1636,7 @@ model DailyActivityReport {
   @@index([date])
   @@index([status])
   @@index([companyId, date])
+  @@index([companyId, date, status])
   @@map("daily_activity_reports")
 }
 
