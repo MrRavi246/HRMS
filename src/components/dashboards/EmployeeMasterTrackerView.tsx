@@ -92,9 +92,25 @@ export const EmployeeMasterTrackerView: React.FC = () => {
 
   // Client-side quick search filtering
   const filteredRecords = useMemo(() => {
-    if (!searchQuery.trim()) return records;
+    let result = records;
+
+    if (missingSectionFilter === 'mandatory_docs') {
+      result = result.filter(
+        (r) =>
+          !r.aadhaarNumber ||
+          !r.panNumber ||
+          (r.pendingItems || []).some(
+            (item) =>
+              item.toLowerCase().includes('document') ||
+              item.toLowerCase().includes('pan') ||
+              item.toLowerCase().includes('aadhaar')
+          )
+      );
+    }
+
+    if (!searchQuery.trim()) return result;
     const q = searchQuery.toLowerCase().trim();
-    return records.filter(
+    return result.filter(
       (r) =>
         r.name.toLowerCase().includes(q) ||
         r.employeeCode.toLowerCase().includes(q) ||
@@ -102,7 +118,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
         r.designation.toLowerCase().includes(q) ||
         r.email.toLowerCase().includes(q)
     );
-  }, [records, searchQuery]);
+  }, [records, searchQuery, missingSectionFilter]);
 
   // Get unique departments for filter dropdown
   const departmentOptions = useMemo(() => {
@@ -378,6 +394,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#3A3A3C] bg-slate-50/50 dark:bg-[#2C2C2E] text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="all">All Compliance Items</option>
+              <option value="mandatory_docs">Missing Mandatory Documents</option>
               <option value="statutory">Missing Statutory (PAN / Aadhaar)</option>
               <option value="emergency">Missing Emergency Contact</option>
               <option value="address">Missing Address Proof / Line</option>
@@ -424,6 +441,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
                 <th className="py-3.5 px-6">Employee</th>
                 <th className="py-3.5 px-4">Contact & IDs</th>
                 <th className="py-3.5 px-4">Master Health</th>
+                <th className="py-3.5 px-4">Documents Vault</th>
                 <th className="py-3.5 px-4">Pending Checklist</th>
                 <th className="py-3.5 px-4">Verification</th>
                 <th className="py-3.5 px-6 text-right">Actions</th>
@@ -432,7 +450,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                  <td colSpan={7} className="py-8 text-center text-slate-400">
                     <SectionLoader
                       minHeight={160}
                       text="Auditing employee master dossiers..."
@@ -442,7 +460,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
                 </tr>
               ) : filteredRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-slate-400">
+                  <td colSpan={7} className="py-16 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <AlertCircle className="w-8 h-8 text-slate-300 dark:text-slate-600" />
                       <p className="font-bold text-slate-600 dark:text-slate-400">No employee records match the filter</p>
@@ -536,6 +554,23 @@ export const EmployeeMasterTrackerView: React.FC = () => {
                             />
                           </div>
                         </div>
+                      </td>
+
+                      {/* DOCUMENTS VAULT COLUMN */}
+                      <td className="py-3.5 px-4">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenMasterModal(emp)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                            emp.aadhaarNumber && emp.panNumber
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20'
+                              : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20 hover:bg-rose-500/20'
+                          }`}
+                          title="Open employee dossier documents"
+                        >
+                          <FileCheck className="w-3.5 h-3.5 shrink-0" />
+                          <span>{emp.aadhaarNumber && emp.panNumber ? 'Vault Verified' : 'Missing Mandatory'}</span>
+                        </button>
                       </td>
 
                       {/* PENDING ITEMS LIST */}

@@ -151,6 +151,11 @@ const AuditLogsView = lazy(() =>
     default: m.AuditLogsView,
   })),
 );
+const DocumentsView = lazy(() =>
+  import("../components/dashboards/DocumentsView").then((m) => ({
+    default: m.DocumentsView,
+  })),
+);
 
 import { PageLoader } from "../components/common/Loader";
 
@@ -183,6 +188,7 @@ export const TAB_ROUTES: Record<string, string> = {
   admin_detail: "/admin-detail",
   hierarchy: "/hierarchy",
   shifts: "/shifts",
+  documents: "/documents",
   employee_master: "/employee-master",
   my_master_profile: "/my-master-profile",
   dar: "/dar",
@@ -216,6 +222,7 @@ export const PATH_TO_TAB: Record<string, string> = {
   "/admin-detail": "admin_detail",
   "/hierarchy": "hierarchy",
   "/shifts": "shifts",
+  "/documents": "documents",
   "/employee-master": "employee_master",
   "/my-master-profile": "my_master_profile",
   "/dar": "dar",
@@ -283,6 +290,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/employee-detail" element={<EmployeeDetailView />} />
         <Route path="/admin-detail" element={<AdminDashboard />} />
         <Route path="/hierarchy" element={<HierarchyView />} />
+        <Route path="/documents" element={<DocumentsView />} />
         <Route path="/shifts" element={<ShiftManagementView />} />
         <Route path="/dar" element={<DARView />} />
         <Route path="/upcoming-events" element={<UpcomingEventsView />} />

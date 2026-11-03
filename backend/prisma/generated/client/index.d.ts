@@ -245,6 +245,16 @@ export type Designation = $Result.DefaultSelection<Prisma.$DesignationPayload>
  */
 export type Document = $Result.DefaultSelection<Prisma.$DocumentPayload>
 /**
+ * Model DocumentType
+ * 
+ */
+export type DocumentType = $Result.DefaultSelection<Prisma.$DocumentTypePayload>
+/**
+ * Model EmployeeDocument
+ * 
+ */
+export type EmployeeDocument = $Result.DefaultSelection<Prisma.$EmployeeDocumentPayload>
+/**
  * Model EmployeeLifecycleEvent
  * 
  */
@@ -914,6 +924,26 @@ export class PrismaClient<
   get document(): Prisma.DocumentDelegate<ExtArgs>;
 
   /**
+   * `prisma.documentType`: Exposes CRUD operations for the **DocumentType** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DocumentTypes
+    * const documentTypes = await prisma.documentType.findMany()
+    * ```
+    */
+  get documentType(): Prisma.DocumentTypeDelegate<ExtArgs>;
+
+  /**
+   * `prisma.employeeDocument`: Exposes CRUD operations for the **EmployeeDocument** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeDocuments
+    * const employeeDocuments = await prisma.employeeDocument.findMany()
+    * ```
+    */
+  get employeeDocument(): Prisma.EmployeeDocumentDelegate<ExtArgs>;
+
+  /**
    * `prisma.employeeLifecycleEvent`: Exposes CRUD operations for the **EmployeeLifecycleEvent** model.
     * Example usage:
     * ```ts
@@ -1569,6 +1599,8 @@ export namespace Prisma {
     WorkingSite: 'WorkingSite',
     Designation: 'Designation',
     Document: 'Document',
+    DocumentType: 'DocumentType',
+    EmployeeDocument: 'EmployeeDocument',
     EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
     UserPreference: 'UserPreference',
     Shift: 'Shift',
@@ -1601,7 +1633,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "documentType" | "employeeDocument" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -4641,6 +4673,138 @@ export namespace Prisma {
           }
         }
       }
+      DocumentType: {
+        payload: Prisma.$DocumentTypePayload<ExtArgs>
+        fields: Prisma.DocumentTypeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DocumentTypeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DocumentTypeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>
+          }
+          findFirst: {
+            args: Prisma.DocumentTypeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DocumentTypeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>
+          }
+          findMany: {
+            args: Prisma.DocumentTypeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>[]
+          }
+          create: {
+            args: Prisma.DocumentTypeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>
+          }
+          createMany: {
+            args: Prisma.DocumentTypeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.DocumentTypeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>
+          }
+          update: {
+            args: Prisma.DocumentTypeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>
+          }
+          deleteMany: {
+            args: Prisma.DocumentTypeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DocumentTypeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.DocumentTypeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DocumentTypePayload>
+          }
+          aggregate: {
+            args: Prisma.DocumentTypeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDocumentType>
+          }
+          groupBy: {
+            args: Prisma.DocumentTypeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DocumentTypeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DocumentTypeCountArgs<ExtArgs>
+            result: $Utils.Optional<DocumentTypeCountAggregateOutputType> | number
+          }
+        }
+      }
+      EmployeeDocument: {
+        payload: Prisma.$EmployeeDocumentPayload<ExtArgs>
+        fields: Prisma.EmployeeDocumentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeDocumentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeDocumentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeDocumentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeDocumentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeDocumentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeDocumentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeDocumentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.EmployeeDocumentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>
+          }
+          update: {
+            args: Prisma.EmployeeDocumentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeDocumentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeDocumentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.EmployeeDocumentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeDocumentPayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeDocumentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeDocument>
+          }
+          groupBy: {
+            args: Prisma.EmployeeDocumentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeDocumentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeDocumentCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeDocumentCountAggregateOutputType> | number
+          }
+        }
+      }
       EmployeeLifecycleEvent: {
         payload: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>
         fields: Prisma.EmployeeLifecycleEventFieldRefs
@@ -5954,6 +6118,8 @@ export namespace Prisma {
     workingSites: number
     designations: number
     documents: number
+    documentTypes: number
+    employeeDocuments: number
     lifecycleEvents: number
     shifts: number
     holidays: number
@@ -6010,6 +6176,8 @@ export namespace Prisma {
     workingSites?: boolean | CompanyCountOutputTypeCountWorkingSitesArgs
     designations?: boolean | CompanyCountOutputTypeCountDesignationsArgs
     documents?: boolean | CompanyCountOutputTypeCountDocumentsArgs
+    documentTypes?: boolean | CompanyCountOutputTypeCountDocumentTypesArgs
+    employeeDocuments?: boolean | CompanyCountOutputTypeCountEmployeeDocumentsArgs
     lifecycleEvents?: boolean | CompanyCountOutputTypeCountLifecycleEventsArgs
     shifts?: boolean | CompanyCountOutputTypeCountShiftsArgs
     holidays?: boolean | CompanyCountOutputTypeCountHolidaysArgs
@@ -6259,6 +6427,20 @@ export namespace Prisma {
   /**
    * CompanyCountOutputType without action
    */
+  export type CompanyCountOutputTypeCountDocumentTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DocumentTypeWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountEmployeeDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeDocumentWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
   export type CompanyCountOutputTypeCountLifecycleEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeLifecycleEventWhereInput
   }
@@ -6458,6 +6640,8 @@ export namespace Prisma {
     personalTodos: number
     notifications: number
     pushDevices: number
+    uploadedDocuments: number
+    verifiedDocuments: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6465,6 +6649,8 @@ export namespace Prisma {
     personalTodos?: boolean | UserCountOutputTypeCountPersonalTodosArgs
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
     pushDevices?: boolean | UserCountOutputTypeCountPushDevicesArgs
+    uploadedDocuments?: boolean | UserCountOutputTypeCountUploadedDocumentsArgs
+    verifiedDocuments?: boolean | UserCountOutputTypeCountVerifiedDocumentsArgs
   }
 
   // Custom InputTypes
@@ -6504,6 +6690,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountPushDevicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PushDeviceWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountUploadedDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeDocumentWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVerifiedDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeDocumentWhereInput
   }
 
 
@@ -6566,6 +6766,7 @@ export namespace Prisma {
     salaryStructureMonths: number
     ctcChangeHistory: number
     documents: number
+    employeeDocuments: number
     lifecycleEvents: number
     dailyActivityReports: number
     achievements: number
@@ -6596,6 +6797,7 @@ export namespace Prisma {
     salaryStructureMonths?: boolean | EmployeeCountOutputTypeCountSalaryStructureMonthsArgs
     ctcChangeHistory?: boolean | EmployeeCountOutputTypeCountCtcChangeHistoryArgs
     documents?: boolean | EmployeeCountOutputTypeCountDocumentsArgs
+    employeeDocuments?: boolean | EmployeeCountOutputTypeCountEmployeeDocumentsArgs
     lifecycleEvents?: boolean | EmployeeCountOutputTypeCountLifecycleEventsArgs
     dailyActivityReports?: boolean | EmployeeCountOutputTypeCountDailyActivityReportsArgs
     achievements?: boolean | EmployeeCountOutputTypeCountAchievementsArgs
@@ -6718,6 +6920,13 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DocumentWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountEmployeeDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeDocumentWhereInput
   }
 
   /**
@@ -7319,6 +7528,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type DocumentTypeCountOutputType
+   */
+
+  export type DocumentTypeCountOutputType = {
+    employeeDocuments: number
+  }
+
+  export type DocumentTypeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employeeDocuments?: boolean | DocumentTypeCountOutputTypeCountEmployeeDocumentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * DocumentTypeCountOutputType without action
+   */
+  export type DocumentTypeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentTypeCountOutputType
+     */
+    select?: DocumentTypeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * DocumentTypeCountOutputType without action
+   */
+  export type DocumentTypeCountOutputTypeCountEmployeeDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeDocumentWhereInput
+  }
+
+
+  /**
    * Count Type ShiftCountOutputType
    */
 
@@ -7659,6 +7899,8 @@ export namespace Prisma {
     workingSites?: boolean | Company$workingSitesArgs<ExtArgs>
     designations?: boolean | Company$designationsArgs<ExtArgs>
     documents?: boolean | Company$documentsArgs<ExtArgs>
+    documentTypes?: boolean | Company$documentTypesArgs<ExtArgs>
+    employeeDocuments?: boolean | Company$employeeDocumentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Company$lifecycleEventsArgs<ExtArgs>
     shifts?: boolean | Company$shiftsArgs<ExtArgs>
     holidays?: boolean | Company$holidaysArgs<ExtArgs>
@@ -7729,6 +7971,8 @@ export namespace Prisma {
     workingSites?: boolean | Company$workingSitesArgs<ExtArgs>
     designations?: boolean | Company$designationsArgs<ExtArgs>
     documents?: boolean | Company$documentsArgs<ExtArgs>
+    documentTypes?: boolean | Company$documentTypesArgs<ExtArgs>
+    employeeDocuments?: boolean | Company$employeeDocumentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Company$lifecycleEventsArgs<ExtArgs>
     shifts?: boolean | Company$shiftsArgs<ExtArgs>
     holidays?: boolean | Company$holidaysArgs<ExtArgs>
@@ -7788,6 +8032,8 @@ export namespace Prisma {
       workingSites: Prisma.$WorkingSitePayload<ExtArgs>[]
       designations: Prisma.$DesignationPayload<ExtArgs>[]
       documents: Prisma.$DocumentPayload<ExtArgs>[]
+      documentTypes: Prisma.$DocumentTypePayload<ExtArgs>[]
+      employeeDocuments: Prisma.$EmployeeDocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
       shifts: Prisma.$ShiftPayload<ExtArgs>[]
       holidays: Prisma.$HolidayPayload<ExtArgs>[]
@@ -8192,6 +8438,8 @@ export namespace Prisma {
     workingSites<T extends Company$workingSitesArgs<ExtArgs> = {}>(args?: Subset<T, Company$workingSitesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkingSitePayload<ExtArgs>, T, "findMany"> | Null>
     designations<T extends Company$designationsArgs<ExtArgs> = {}>(args?: Subset<T, Company$designationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DesignationPayload<ExtArgs>, T, "findMany"> | Null>
     documents<T extends Company$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
+    documentTypes<T extends Company$documentTypesArgs<ExtArgs> = {}>(args?: Subset<T, Company$documentTypesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findMany"> | Null>
+    employeeDocuments<T extends Company$employeeDocumentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$employeeDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Company$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Company$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
     shifts<T extends Company$shiftsArgs<ExtArgs> = {}>(args?: Subset<T, Company$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany"> | Null>
     holidays<T extends Company$holidaysArgs<ExtArgs> = {}>(args?: Subset<T, Company$holidaysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findMany"> | Null>
@@ -9149,6 +9397,46 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DocumentScalarFieldEnum | DocumentScalarFieldEnum[]
+  }
+
+  /**
+   * Company.documentTypes
+   */
+  export type Company$documentTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    where?: DocumentTypeWhereInput
+    orderBy?: DocumentTypeOrderByWithRelationInput | DocumentTypeOrderByWithRelationInput[]
+    cursor?: DocumentTypeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DocumentTypeScalarFieldEnum | DocumentTypeScalarFieldEnum[]
+  }
+
+  /**
+   * Company.employeeDocuments
+   */
+  export type Company$employeeDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    where?: EmployeeDocumentWhereInput
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    cursor?: EmployeeDocumentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
   }
 
   /**
@@ -10846,6 +11134,8 @@ export namespace Prisma {
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     pushDevices?: boolean | User$pushDevicesArgs<ExtArgs>
     notificationPreference?: boolean | User$notificationPreferenceArgs<ExtArgs>
+    uploadedDocuments?: boolean | User$uploadedDocumentsArgs<ExtArgs>
+    verifiedDocuments?: boolean | User$verifiedDocumentsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -10876,6 +11166,8 @@ export namespace Prisma {
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     pushDevices?: boolean | User$pushDevicesArgs<ExtArgs>
     notificationPreference?: boolean | User$notificationPreferenceArgs<ExtArgs>
+    uploadedDocuments?: boolean | User$uploadedDocumentsArgs<ExtArgs>
+    verifiedDocuments?: boolean | User$verifiedDocumentsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -10891,6 +11183,8 @@ export namespace Prisma {
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       pushDevices: Prisma.$PushDevicePayload<ExtArgs>[]
       notificationPreference: Prisma.$NotificationPreferencePayload<ExtArgs> | null
+      uploadedDocuments: Prisma.$EmployeeDocumentPayload<ExtArgs>[]
+      verifiedDocuments: Prisma.$EmployeeDocumentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -11255,6 +11549,8 @@ export namespace Prisma {
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany"> | Null>
     pushDevices<T extends User$pushDevicesArgs<ExtArgs> = {}>(args?: Subset<T, User$pushDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushDevicePayload<ExtArgs>, T, "findMany"> | Null>
     notificationPreference<T extends User$notificationPreferenceArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationPreferenceArgs<ExtArgs>>): Prisma__NotificationPreferenceClient<$Result.GetResult<Prisma.$NotificationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    uploadedDocuments<T extends User$uploadedDocumentsArgs<ExtArgs> = {}>(args?: Subset<T, User$uploadedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findMany"> | Null>
+    verifiedDocuments<T extends User$verifiedDocumentsArgs<ExtArgs> = {}>(args?: Subset<T, User$verifiedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11718,6 +12014,46 @@ export namespace Prisma {
      */
     include?: NotificationPreferenceInclude<ExtArgs> | null
     where?: NotificationPreferenceWhereInput
+  }
+
+  /**
+   * User.uploadedDocuments
+   */
+  export type User$uploadedDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    where?: EmployeeDocumentWhereInput
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    cursor?: EmployeeDocumentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
+  }
+
+  /**
+   * User.verifiedDocuments
+   */
+  export type User$verifiedDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    where?: EmployeeDocumentWhereInput
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    cursor?: EmployeeDocumentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
   }
 
   /**
@@ -13256,6 +13592,7 @@ export namespace Prisma {
     salaryStructureMonths?: boolean | Employee$salaryStructureMonthsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Employee$ctcChangeHistoryArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
+    employeeDocuments?: boolean | Employee$employeeDocumentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
     master?: boolean | Employee$masterArgs<ExtArgs>
     dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
@@ -13340,6 +13677,7 @@ export namespace Prisma {
     salaryStructureMonths?: boolean | Employee$salaryStructureMonthsArgs<ExtArgs>
     ctcChangeHistory?: boolean | Employee$ctcChangeHistoryArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
+    employeeDocuments?: boolean | Employee$employeeDocumentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
     master?: boolean | Employee$masterArgs<ExtArgs>
     dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
@@ -13383,6 +13721,7 @@ export namespace Prisma {
       salaryStructureMonths: Prisma.$SalaryStructureMonthPayload<ExtArgs>[]
       ctcChangeHistory: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
       documents: Prisma.$DocumentPayload<ExtArgs>[]
+      employeeDocuments: Prisma.$EmployeeDocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
       master: Prisma.$EmployeeMasterPayload<ExtArgs> | null
       dailyActivityReports: Prisma.$DailyActivityReportPayload<ExtArgs>[]
@@ -13801,6 +14140,7 @@ export namespace Prisma {
     salaryStructureMonths<T extends Employee$salaryStructureMonthsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryStructureMonthsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructureMonthPayload<ExtArgs>, T, "findMany"> | Null>
     ctcChangeHistory<T extends Employee$ctcChangeHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Employee$ctcChangeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
     documents<T extends Employee$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
+    employeeDocuments<T extends Employee$employeeDocumentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$employeeDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Employee$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
     master<T extends Employee$masterArgs<ExtArgs> = {}>(args?: Subset<T, Employee$masterArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     dailyActivityReports<T extends Employee$dailyActivityReportsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$dailyActivityReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany"> | Null>
@@ -14550,6 +14890,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DocumentScalarFieldEnum | DocumentScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.employeeDocuments
+   */
+  export type Employee$employeeDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    where?: EmployeeDocumentWhereInput
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    cursor?: EmployeeDocumentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
   }
 
   /**
@@ -57571,6 +57931,2220 @@ export namespace Prisma {
 
 
   /**
+   * Model DocumentType
+   */
+
+  export type AggregateDocumentType = {
+    _count: DocumentTypeCountAggregateOutputType | null
+    _avg: DocumentTypeAvgAggregateOutputType | null
+    _sum: DocumentTypeSumAggregateOutputType | null
+    _min: DocumentTypeMinAggregateOutputType | null
+    _max: DocumentTypeMaxAggregateOutputType | null
+  }
+
+  export type DocumentTypeAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type DocumentTypeSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type DocumentTypeMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    name: string | null
+    code: string | null
+    description: string | null
+    isMandatory: boolean | null
+    hasExpiryDate: boolean | null
+    hasDocumentNumber: boolean | null
+    allowedFormats: string | null
+    isActive: boolean | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DocumentTypeMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    name: string | null
+    code: string | null
+    description: string | null
+    isMandatory: boolean | null
+    hasExpiryDate: boolean | null
+    hasDocumentNumber: boolean | null
+    allowedFormats: string | null
+    isActive: boolean | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DocumentTypeCountAggregateOutputType = {
+    id: number
+    companyId: number
+    name: number
+    code: number
+    description: number
+    isMandatory: number
+    hasExpiryDate: number
+    hasDocumentNumber: number
+    allowedFormats: number
+    isActive: number
+    sortOrder: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DocumentTypeAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type DocumentTypeSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type DocumentTypeMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    name?: true
+    code?: true
+    description?: true
+    isMandatory?: true
+    hasExpiryDate?: true
+    hasDocumentNumber?: true
+    allowedFormats?: true
+    isActive?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DocumentTypeMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    name?: true
+    code?: true
+    description?: true
+    isMandatory?: true
+    hasExpiryDate?: true
+    hasDocumentNumber?: true
+    allowedFormats?: true
+    isActive?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DocumentTypeCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    name?: true
+    code?: true
+    description?: true
+    isMandatory?: true
+    hasExpiryDate?: true
+    hasDocumentNumber?: true
+    allowedFormats?: true
+    isActive?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DocumentTypeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DocumentType to aggregate.
+     */
+    where?: DocumentTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DocumentTypes to fetch.
+     */
+    orderBy?: DocumentTypeOrderByWithRelationInput | DocumentTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DocumentTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DocumentTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DocumentTypes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DocumentTypes
+    **/
+    _count?: true | DocumentTypeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: DocumentTypeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: DocumentTypeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DocumentTypeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DocumentTypeMaxAggregateInputType
+  }
+
+  export type GetDocumentTypeAggregateType<T extends DocumentTypeAggregateArgs> = {
+        [P in keyof T & keyof AggregateDocumentType]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDocumentType[P]>
+      : GetScalarType<T[P], AggregateDocumentType[P]>
+  }
+
+
+
+
+  export type DocumentTypeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DocumentTypeWhereInput
+    orderBy?: DocumentTypeOrderByWithAggregationInput | DocumentTypeOrderByWithAggregationInput[]
+    by: DocumentTypeScalarFieldEnum[] | DocumentTypeScalarFieldEnum
+    having?: DocumentTypeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DocumentTypeCountAggregateInputType | true
+    _avg?: DocumentTypeAvgAggregateInputType
+    _sum?: DocumentTypeSumAggregateInputType
+    _min?: DocumentTypeMinAggregateInputType
+    _max?: DocumentTypeMaxAggregateInputType
+  }
+
+  export type DocumentTypeGroupByOutputType = {
+    id: string
+    companyId: string | null
+    name: string
+    code: string
+    description: string | null
+    isMandatory: boolean
+    hasExpiryDate: boolean
+    hasDocumentNumber: boolean
+    allowedFormats: string
+    isActive: boolean
+    sortOrder: number
+    createdAt: Date
+    updatedAt: Date
+    _count: DocumentTypeCountAggregateOutputType | null
+    _avg: DocumentTypeAvgAggregateOutputType | null
+    _sum: DocumentTypeSumAggregateOutputType | null
+    _min: DocumentTypeMinAggregateOutputType | null
+    _max: DocumentTypeMaxAggregateOutputType | null
+  }
+
+  type GetDocumentTypeGroupByPayload<T extends DocumentTypeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DocumentTypeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DocumentTypeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DocumentTypeGroupByOutputType[P]>
+            : GetScalarType<T[P], DocumentTypeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DocumentTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    name?: boolean
+    code?: boolean
+    description?: boolean
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: boolean
+    isActive?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | DocumentType$companyArgs<ExtArgs>
+    employeeDocuments?: boolean | DocumentType$employeeDocumentsArgs<ExtArgs>
+    _count?: boolean | DocumentTypeCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["documentType"]>
+
+
+  export type DocumentTypeSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    name?: boolean
+    code?: boolean
+    description?: boolean
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: boolean
+    isActive?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DocumentTypeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | DocumentType$companyArgs<ExtArgs>
+    employeeDocuments?: boolean | DocumentType$employeeDocumentsArgs<ExtArgs>
+    _count?: boolean | DocumentTypeCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $DocumentTypePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DocumentType"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs> | null
+      employeeDocuments: Prisma.$EmployeeDocumentPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string | null
+      name: string
+      code: string
+      description: string | null
+      isMandatory: boolean
+      hasExpiryDate: boolean
+      hasDocumentNumber: boolean
+      allowedFormats: string
+      isActive: boolean
+      sortOrder: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["documentType"]>
+    composites: {}
+  }
+
+  type DocumentTypeGetPayload<S extends boolean | null | undefined | DocumentTypeDefaultArgs> = $Result.GetResult<Prisma.$DocumentTypePayload, S>
+
+  type DocumentTypeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<DocumentTypeFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: DocumentTypeCountAggregateInputType | true
+    }
+
+  export interface DocumentTypeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DocumentType'], meta: { name: 'DocumentType' } }
+    /**
+     * Find zero or one DocumentType that matches the filter.
+     * @param {DocumentTypeFindUniqueArgs} args - Arguments to find a DocumentType
+     * @example
+     * // Get one DocumentType
+     * const documentType = await prisma.documentType.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DocumentTypeFindUniqueArgs>(args: SelectSubset<T, DocumentTypeFindUniqueArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one DocumentType that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {DocumentTypeFindUniqueOrThrowArgs} args - Arguments to find a DocumentType
+     * @example
+     * // Get one DocumentType
+     * const documentType = await prisma.documentType.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DocumentTypeFindUniqueOrThrowArgs>(args: SelectSubset<T, DocumentTypeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first DocumentType that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeFindFirstArgs} args - Arguments to find a DocumentType
+     * @example
+     * // Get one DocumentType
+     * const documentType = await prisma.documentType.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DocumentTypeFindFirstArgs>(args?: SelectSubset<T, DocumentTypeFindFirstArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first DocumentType that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeFindFirstOrThrowArgs} args - Arguments to find a DocumentType
+     * @example
+     * // Get one DocumentType
+     * const documentType = await prisma.documentType.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DocumentTypeFindFirstOrThrowArgs>(args?: SelectSubset<T, DocumentTypeFindFirstOrThrowArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more DocumentTypes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DocumentTypes
+     * const documentTypes = await prisma.documentType.findMany()
+     * 
+     * // Get first 10 DocumentTypes
+     * const documentTypes = await prisma.documentType.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const documentTypeWithIdOnly = await prisma.documentType.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DocumentTypeFindManyArgs>(args?: SelectSubset<T, DocumentTypeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a DocumentType.
+     * @param {DocumentTypeCreateArgs} args - Arguments to create a DocumentType.
+     * @example
+     * // Create one DocumentType
+     * const DocumentType = await prisma.documentType.create({
+     *   data: {
+     *     // ... data to create a DocumentType
+     *   }
+     * })
+     * 
+     */
+    create<T extends DocumentTypeCreateArgs>(args: SelectSubset<T, DocumentTypeCreateArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many DocumentTypes.
+     * @param {DocumentTypeCreateManyArgs} args - Arguments to create many DocumentTypes.
+     * @example
+     * // Create many DocumentTypes
+     * const documentType = await prisma.documentType.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DocumentTypeCreateManyArgs>(args?: SelectSubset<T, DocumentTypeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a DocumentType.
+     * @param {DocumentTypeDeleteArgs} args - Arguments to delete one DocumentType.
+     * @example
+     * // Delete one DocumentType
+     * const DocumentType = await prisma.documentType.delete({
+     *   where: {
+     *     // ... filter to delete one DocumentType
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DocumentTypeDeleteArgs>(args: SelectSubset<T, DocumentTypeDeleteArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one DocumentType.
+     * @param {DocumentTypeUpdateArgs} args - Arguments to update one DocumentType.
+     * @example
+     * // Update one DocumentType
+     * const documentType = await prisma.documentType.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DocumentTypeUpdateArgs>(args: SelectSubset<T, DocumentTypeUpdateArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more DocumentTypes.
+     * @param {DocumentTypeDeleteManyArgs} args - Arguments to filter DocumentTypes to delete.
+     * @example
+     * // Delete a few DocumentTypes
+     * const { count } = await prisma.documentType.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DocumentTypeDeleteManyArgs>(args?: SelectSubset<T, DocumentTypeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DocumentTypes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DocumentTypes
+     * const documentType = await prisma.documentType.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DocumentTypeUpdateManyArgs>(args: SelectSubset<T, DocumentTypeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one DocumentType.
+     * @param {DocumentTypeUpsertArgs} args - Arguments to update or create a DocumentType.
+     * @example
+     * // Update or create a DocumentType
+     * const documentType = await prisma.documentType.upsert({
+     *   create: {
+     *     // ... data to create a DocumentType
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DocumentType we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DocumentTypeUpsertArgs>(args: SelectSubset<T, DocumentTypeUpsertArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of DocumentTypes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeCountArgs} args - Arguments to filter DocumentTypes to count.
+     * @example
+     * // Count the number of DocumentTypes
+     * const count = await prisma.documentType.count({
+     *   where: {
+     *     // ... the filter for the DocumentTypes we want to count
+     *   }
+     * })
+    **/
+    count<T extends DocumentTypeCountArgs>(
+      args?: Subset<T, DocumentTypeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DocumentTypeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DocumentType.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DocumentTypeAggregateArgs>(args: Subset<T, DocumentTypeAggregateArgs>): Prisma.PrismaPromise<GetDocumentTypeAggregateType<T>>
+
+    /**
+     * Group by DocumentType.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DocumentTypeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DocumentTypeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DocumentTypeGroupByArgs['orderBy'] }
+        : { orderBy?: DocumentTypeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DocumentTypeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDocumentTypeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DocumentType model
+   */
+  readonly fields: DocumentTypeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DocumentType.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DocumentTypeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends DocumentType$companyArgs<ExtArgs> = {}>(args?: Subset<T, DocumentType$companyArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    employeeDocuments<T extends DocumentType$employeeDocumentsArgs<ExtArgs> = {}>(args?: Subset<T, DocumentType$employeeDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DocumentType model
+   */ 
+  interface DocumentTypeFieldRefs {
+    readonly id: FieldRef<"DocumentType", 'String'>
+    readonly companyId: FieldRef<"DocumentType", 'String'>
+    readonly name: FieldRef<"DocumentType", 'String'>
+    readonly code: FieldRef<"DocumentType", 'String'>
+    readonly description: FieldRef<"DocumentType", 'String'>
+    readonly isMandatory: FieldRef<"DocumentType", 'Boolean'>
+    readonly hasExpiryDate: FieldRef<"DocumentType", 'Boolean'>
+    readonly hasDocumentNumber: FieldRef<"DocumentType", 'Boolean'>
+    readonly allowedFormats: FieldRef<"DocumentType", 'String'>
+    readonly isActive: FieldRef<"DocumentType", 'Boolean'>
+    readonly sortOrder: FieldRef<"DocumentType", 'Int'>
+    readonly createdAt: FieldRef<"DocumentType", 'DateTime'>
+    readonly updatedAt: FieldRef<"DocumentType", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DocumentType findUnique
+   */
+  export type DocumentTypeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which DocumentType to fetch.
+     */
+    where: DocumentTypeWhereUniqueInput
+  }
+
+  /**
+   * DocumentType findUniqueOrThrow
+   */
+  export type DocumentTypeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which DocumentType to fetch.
+     */
+    where: DocumentTypeWhereUniqueInput
+  }
+
+  /**
+   * DocumentType findFirst
+   */
+  export type DocumentTypeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which DocumentType to fetch.
+     */
+    where?: DocumentTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DocumentTypes to fetch.
+     */
+    orderBy?: DocumentTypeOrderByWithRelationInput | DocumentTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DocumentTypes.
+     */
+    cursor?: DocumentTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DocumentTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DocumentTypes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DocumentTypes.
+     */
+    distinct?: DocumentTypeScalarFieldEnum | DocumentTypeScalarFieldEnum[]
+  }
+
+  /**
+   * DocumentType findFirstOrThrow
+   */
+  export type DocumentTypeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which DocumentType to fetch.
+     */
+    where?: DocumentTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DocumentTypes to fetch.
+     */
+    orderBy?: DocumentTypeOrderByWithRelationInput | DocumentTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DocumentTypes.
+     */
+    cursor?: DocumentTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DocumentTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DocumentTypes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DocumentTypes.
+     */
+    distinct?: DocumentTypeScalarFieldEnum | DocumentTypeScalarFieldEnum[]
+  }
+
+  /**
+   * DocumentType findMany
+   */
+  export type DocumentTypeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which DocumentTypes to fetch.
+     */
+    where?: DocumentTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DocumentTypes to fetch.
+     */
+    orderBy?: DocumentTypeOrderByWithRelationInput | DocumentTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DocumentTypes.
+     */
+    cursor?: DocumentTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DocumentTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DocumentTypes.
+     */
+    skip?: number
+    distinct?: DocumentTypeScalarFieldEnum | DocumentTypeScalarFieldEnum[]
+  }
+
+  /**
+   * DocumentType create
+   */
+  export type DocumentTypeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DocumentType.
+     */
+    data: XOR<DocumentTypeCreateInput, DocumentTypeUncheckedCreateInput>
+  }
+
+  /**
+   * DocumentType createMany
+   */
+  export type DocumentTypeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DocumentTypes.
+     */
+    data: DocumentTypeCreateManyInput | DocumentTypeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DocumentType update
+   */
+  export type DocumentTypeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DocumentType.
+     */
+    data: XOR<DocumentTypeUpdateInput, DocumentTypeUncheckedUpdateInput>
+    /**
+     * Choose, which DocumentType to update.
+     */
+    where: DocumentTypeWhereUniqueInput
+  }
+
+  /**
+   * DocumentType updateMany
+   */
+  export type DocumentTypeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DocumentTypes.
+     */
+    data: XOR<DocumentTypeUpdateManyMutationInput, DocumentTypeUncheckedUpdateManyInput>
+    /**
+     * Filter which DocumentTypes to update
+     */
+    where?: DocumentTypeWhereInput
+  }
+
+  /**
+   * DocumentType upsert
+   */
+  export type DocumentTypeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DocumentType to update in case it exists.
+     */
+    where: DocumentTypeWhereUniqueInput
+    /**
+     * In case the DocumentType found by the `where` argument doesn't exist, create a new DocumentType with this data.
+     */
+    create: XOR<DocumentTypeCreateInput, DocumentTypeUncheckedCreateInput>
+    /**
+     * In case the DocumentType was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DocumentTypeUpdateInput, DocumentTypeUncheckedUpdateInput>
+  }
+
+  /**
+   * DocumentType delete
+   */
+  export type DocumentTypeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+    /**
+     * Filter which DocumentType to delete.
+     */
+    where: DocumentTypeWhereUniqueInput
+  }
+
+  /**
+   * DocumentType deleteMany
+   */
+  export type DocumentTypeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DocumentTypes to delete
+     */
+    where?: DocumentTypeWhereInput
+  }
+
+  /**
+   * DocumentType.company
+   */
+  export type DocumentType$companyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Company
+     */
+    select?: CompanySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyInclude<ExtArgs> | null
+    where?: CompanyWhereInput
+  }
+
+  /**
+   * DocumentType.employeeDocuments
+   */
+  export type DocumentType$employeeDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    where?: EmployeeDocumentWhereInput
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    cursor?: EmployeeDocumentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
+  }
+
+  /**
+   * DocumentType without action
+   */
+  export type DocumentTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DocumentType
+     */
+    select?: DocumentTypeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DocumentTypeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EmployeeDocument
+   */
+
+  export type AggregateEmployeeDocument = {
+    _count: EmployeeDocumentCountAggregateOutputType | null
+    _avg: EmployeeDocumentAvgAggregateOutputType | null
+    _sum: EmployeeDocumentSumAggregateOutputType | null
+    _min: EmployeeDocumentMinAggregateOutputType | null
+    _max: EmployeeDocumentMaxAggregateOutputType | null
+  }
+
+  export type EmployeeDocumentAvgAggregateOutputType = {
+    sizeBytes: number | null
+    version: number | null
+  }
+
+  export type EmployeeDocumentSumAggregateOutputType = {
+    sizeBytes: number | null
+    version: number | null
+  }
+
+  export type EmployeeDocumentMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    documentTypeId: string | null
+    title: string | null
+    documentNumber: string | null
+    issueDate: Date | null
+    expiryDate: Date | null
+    fileName: string | null
+    originalName: string | null
+    mimeType: string | null
+    sizeBytes: number | null
+    storagePath: string | null
+    uploadedById: string | null
+    uploadedByRole: string | null
+    status: string | null
+    rejectionReason: string | null
+    verifiedById: string | null
+    verifiedAt: Date | null
+    version: number | null
+    isDeleted: boolean | null
+    deletedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeDocumentMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    documentTypeId: string | null
+    title: string | null
+    documentNumber: string | null
+    issueDate: Date | null
+    expiryDate: Date | null
+    fileName: string | null
+    originalName: string | null
+    mimeType: string | null
+    sizeBytes: number | null
+    storagePath: string | null
+    uploadedById: string | null
+    uploadedByRole: string | null
+    status: string | null
+    rejectionReason: string | null
+    verifiedById: string | null
+    verifiedAt: Date | null
+    version: number | null
+    isDeleted: boolean | null
+    deletedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeDocumentCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    documentTypeId: number
+    title: number
+    documentNumber: number
+    issueDate: number
+    expiryDate: number
+    fileName: number
+    originalName: number
+    mimeType: number
+    sizeBytes: number
+    storagePath: number
+    uploadedById: number
+    uploadedByRole: number
+    status: number
+    rejectionReason: number
+    verifiedById: number
+    verifiedAt: number
+    version: number
+    isDeleted: number
+    deletedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EmployeeDocumentAvgAggregateInputType = {
+    sizeBytes?: true
+    version?: true
+  }
+
+  export type EmployeeDocumentSumAggregateInputType = {
+    sizeBytes?: true
+    version?: true
+  }
+
+  export type EmployeeDocumentMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    documentTypeId?: true
+    title?: true
+    documentNumber?: true
+    issueDate?: true
+    expiryDate?: true
+    fileName?: true
+    originalName?: true
+    mimeType?: true
+    sizeBytes?: true
+    storagePath?: true
+    uploadedById?: true
+    uploadedByRole?: true
+    status?: true
+    rejectionReason?: true
+    verifiedById?: true
+    verifiedAt?: true
+    version?: true
+    isDeleted?: true
+    deletedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeDocumentMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    documentTypeId?: true
+    title?: true
+    documentNumber?: true
+    issueDate?: true
+    expiryDate?: true
+    fileName?: true
+    originalName?: true
+    mimeType?: true
+    sizeBytes?: true
+    storagePath?: true
+    uploadedById?: true
+    uploadedByRole?: true
+    status?: true
+    rejectionReason?: true
+    verifiedById?: true
+    verifiedAt?: true
+    version?: true
+    isDeleted?: true
+    deletedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeDocumentCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    documentTypeId?: true
+    title?: true
+    documentNumber?: true
+    issueDate?: true
+    expiryDate?: true
+    fileName?: true
+    originalName?: true
+    mimeType?: true
+    sizeBytes?: true
+    storagePath?: true
+    uploadedById?: true
+    uploadedByRole?: true
+    status?: true
+    rejectionReason?: true
+    verifiedById?: true
+    verifiedAt?: true
+    version?: true
+    isDeleted?: true
+    deletedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EmployeeDocumentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeDocument to aggregate.
+     */
+    where?: EmployeeDocumentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeDocuments to fetch.
+     */
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeDocumentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeDocuments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeDocuments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeDocuments
+    **/
+    _count?: true | EmployeeDocumentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EmployeeDocumentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EmployeeDocumentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeDocumentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeDocumentMaxAggregateInputType
+  }
+
+  export type GetEmployeeDocumentAggregateType<T extends EmployeeDocumentAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeDocument]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeDocument[P]>
+      : GetScalarType<T[P], AggregateEmployeeDocument[P]>
+  }
+
+
+
+
+  export type EmployeeDocumentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeDocumentWhereInput
+    orderBy?: EmployeeDocumentOrderByWithAggregationInput | EmployeeDocumentOrderByWithAggregationInput[]
+    by: EmployeeDocumentScalarFieldEnum[] | EmployeeDocumentScalarFieldEnum
+    having?: EmployeeDocumentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeDocumentCountAggregateInputType | true
+    _avg?: EmployeeDocumentAvgAggregateInputType
+    _sum?: EmployeeDocumentSumAggregateInputType
+    _min?: EmployeeDocumentMinAggregateInputType
+    _max?: EmployeeDocumentMaxAggregateInputType
+  }
+
+  export type EmployeeDocumentGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber: string | null
+    issueDate: Date | null
+    expiryDate: Date | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes: number
+    storagePath: string
+    uploadedById: string | null
+    uploadedByRole: string
+    status: string
+    rejectionReason: string | null
+    verifiedById: string | null
+    verifiedAt: Date | null
+    version: number
+    isDeleted: boolean
+    deletedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: EmployeeDocumentCountAggregateOutputType | null
+    _avg: EmployeeDocumentAvgAggregateOutputType | null
+    _sum: EmployeeDocumentSumAggregateOutputType | null
+    _min: EmployeeDocumentMinAggregateOutputType | null
+    _max: EmployeeDocumentMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeDocumentGroupByPayload<T extends EmployeeDocumentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeDocumentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeDocumentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeDocumentGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeDocumentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeDocumentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    documentTypeId?: boolean
+    title?: boolean
+    documentNumber?: boolean
+    issueDate?: boolean
+    expiryDate?: boolean
+    fileName?: boolean
+    originalName?: boolean
+    mimeType?: boolean
+    sizeBytes?: boolean
+    storagePath?: boolean
+    uploadedById?: boolean
+    uploadedByRole?: boolean
+    status?: boolean
+    rejectionReason?: boolean
+    verifiedById?: boolean
+    verifiedAt?: boolean
+    version?: boolean
+    isDeleted?: boolean
+    deletedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    documentType?: boolean | DocumentTypeDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | EmployeeDocument$uploadedByArgs<ExtArgs>
+    verifiedBy?: boolean | EmployeeDocument$verifiedByArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeDocument"]>
+
+
+  export type EmployeeDocumentSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    documentTypeId?: boolean
+    title?: boolean
+    documentNumber?: boolean
+    issueDate?: boolean
+    expiryDate?: boolean
+    fileName?: boolean
+    originalName?: boolean
+    mimeType?: boolean
+    sizeBytes?: boolean
+    storagePath?: boolean
+    uploadedById?: boolean
+    uploadedByRole?: boolean
+    status?: boolean
+    rejectionReason?: boolean
+    verifiedById?: boolean
+    verifiedAt?: boolean
+    version?: boolean
+    isDeleted?: boolean
+    deletedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EmployeeDocumentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    documentType?: boolean | DocumentTypeDefaultArgs<ExtArgs>
+    uploadedBy?: boolean | EmployeeDocument$uploadedByArgs<ExtArgs>
+    verifiedBy?: boolean | EmployeeDocument$verifiedByArgs<ExtArgs>
+  }
+
+  export type $EmployeeDocumentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeDocument"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+      documentType: Prisma.$DocumentTypePayload<ExtArgs>
+      uploadedBy: Prisma.$UserPayload<ExtArgs> | null
+      verifiedBy: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      documentTypeId: string
+      title: string
+      documentNumber: string | null
+      issueDate: Date | null
+      expiryDate: Date | null
+      fileName: string
+      originalName: string
+      mimeType: string
+      sizeBytes: number
+      storagePath: string
+      uploadedById: string | null
+      uploadedByRole: string
+      status: string
+      rejectionReason: string | null
+      verifiedById: string | null
+      verifiedAt: Date | null
+      version: number
+      isDeleted: boolean
+      deletedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["employeeDocument"]>
+    composites: {}
+  }
+
+  type EmployeeDocumentGetPayload<S extends boolean | null | undefined | EmployeeDocumentDefaultArgs> = $Result.GetResult<Prisma.$EmployeeDocumentPayload, S>
+
+  type EmployeeDocumentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<EmployeeDocumentFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: EmployeeDocumentCountAggregateInputType | true
+    }
+
+  export interface EmployeeDocumentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeDocument'], meta: { name: 'EmployeeDocument' } }
+    /**
+     * Find zero or one EmployeeDocument that matches the filter.
+     * @param {EmployeeDocumentFindUniqueArgs} args - Arguments to find a EmployeeDocument
+     * @example
+     * // Get one EmployeeDocument
+     * const employeeDocument = await prisma.employeeDocument.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeDocumentFindUniqueArgs>(args: SelectSubset<T, EmployeeDocumentFindUniqueArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one EmployeeDocument that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {EmployeeDocumentFindUniqueOrThrowArgs} args - Arguments to find a EmployeeDocument
+     * @example
+     * // Get one EmployeeDocument
+     * const employeeDocument = await prisma.employeeDocument.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeDocumentFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeDocumentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first EmployeeDocument that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentFindFirstArgs} args - Arguments to find a EmployeeDocument
+     * @example
+     * // Get one EmployeeDocument
+     * const employeeDocument = await prisma.employeeDocument.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeDocumentFindFirstArgs>(args?: SelectSubset<T, EmployeeDocumentFindFirstArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first EmployeeDocument that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentFindFirstOrThrowArgs} args - Arguments to find a EmployeeDocument
+     * @example
+     * // Get one EmployeeDocument
+     * const employeeDocument = await prisma.employeeDocument.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeDocumentFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeDocumentFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more EmployeeDocuments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeDocuments
+     * const employeeDocuments = await prisma.employeeDocument.findMany()
+     * 
+     * // Get first 10 EmployeeDocuments
+     * const employeeDocuments = await prisma.employeeDocument.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeDocumentWithIdOnly = await prisma.employeeDocument.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeDocumentFindManyArgs>(args?: SelectSubset<T, EmployeeDocumentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a EmployeeDocument.
+     * @param {EmployeeDocumentCreateArgs} args - Arguments to create a EmployeeDocument.
+     * @example
+     * // Create one EmployeeDocument
+     * const EmployeeDocument = await prisma.employeeDocument.create({
+     *   data: {
+     *     // ... data to create a EmployeeDocument
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeDocumentCreateArgs>(args: SelectSubset<T, EmployeeDocumentCreateArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many EmployeeDocuments.
+     * @param {EmployeeDocumentCreateManyArgs} args - Arguments to create many EmployeeDocuments.
+     * @example
+     * // Create many EmployeeDocuments
+     * const employeeDocument = await prisma.employeeDocument.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeDocumentCreateManyArgs>(args?: SelectSubset<T, EmployeeDocumentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a EmployeeDocument.
+     * @param {EmployeeDocumentDeleteArgs} args - Arguments to delete one EmployeeDocument.
+     * @example
+     * // Delete one EmployeeDocument
+     * const EmployeeDocument = await prisma.employeeDocument.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeDocument
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeDocumentDeleteArgs>(args: SelectSubset<T, EmployeeDocumentDeleteArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one EmployeeDocument.
+     * @param {EmployeeDocumentUpdateArgs} args - Arguments to update one EmployeeDocument.
+     * @example
+     * // Update one EmployeeDocument
+     * const employeeDocument = await prisma.employeeDocument.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeDocumentUpdateArgs>(args: SelectSubset<T, EmployeeDocumentUpdateArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more EmployeeDocuments.
+     * @param {EmployeeDocumentDeleteManyArgs} args - Arguments to filter EmployeeDocuments to delete.
+     * @example
+     * // Delete a few EmployeeDocuments
+     * const { count } = await prisma.employeeDocument.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeDocumentDeleteManyArgs>(args?: SelectSubset<T, EmployeeDocumentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeDocuments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeDocuments
+     * const employeeDocument = await prisma.employeeDocument.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeDocumentUpdateManyArgs>(args: SelectSubset<T, EmployeeDocumentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one EmployeeDocument.
+     * @param {EmployeeDocumentUpsertArgs} args - Arguments to update or create a EmployeeDocument.
+     * @example
+     * // Update or create a EmployeeDocument
+     * const employeeDocument = await prisma.employeeDocument.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeDocument
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeDocument we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeDocumentUpsertArgs>(args: SelectSubset<T, EmployeeDocumentUpsertArgs<ExtArgs>>): Prisma__EmployeeDocumentClient<$Result.GetResult<Prisma.$EmployeeDocumentPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of EmployeeDocuments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentCountArgs} args - Arguments to filter EmployeeDocuments to count.
+     * @example
+     * // Count the number of EmployeeDocuments
+     * const count = await prisma.employeeDocument.count({
+     *   where: {
+     *     // ... the filter for the EmployeeDocuments we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeDocumentCountArgs>(
+      args?: Subset<T, EmployeeDocumentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeDocumentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeDocument.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeDocumentAggregateArgs>(args: Subset<T, EmployeeDocumentAggregateArgs>): Prisma.PrismaPromise<GetEmployeeDocumentAggregateType<T>>
+
+    /**
+     * Group by EmployeeDocument.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeDocumentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeDocumentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeDocumentGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeDocumentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeDocumentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeDocumentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeDocument model
+   */
+  readonly fields: EmployeeDocumentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeDocument.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeDocumentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    documentType<T extends DocumentTypeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DocumentTypeDefaultArgs<ExtArgs>>): Prisma__DocumentTypeClient<$Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    uploadedBy<T extends EmployeeDocument$uploadedByArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDocument$uploadedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    verifiedBy<T extends EmployeeDocument$verifiedByArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDocument$verifiedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeDocument model
+   */ 
+  interface EmployeeDocumentFieldRefs {
+    readonly id: FieldRef<"EmployeeDocument", 'String'>
+    readonly companyId: FieldRef<"EmployeeDocument", 'String'>
+    readonly employeeId: FieldRef<"EmployeeDocument", 'String'>
+    readonly documentTypeId: FieldRef<"EmployeeDocument", 'String'>
+    readonly title: FieldRef<"EmployeeDocument", 'String'>
+    readonly documentNumber: FieldRef<"EmployeeDocument", 'String'>
+    readonly issueDate: FieldRef<"EmployeeDocument", 'DateTime'>
+    readonly expiryDate: FieldRef<"EmployeeDocument", 'DateTime'>
+    readonly fileName: FieldRef<"EmployeeDocument", 'String'>
+    readonly originalName: FieldRef<"EmployeeDocument", 'String'>
+    readonly mimeType: FieldRef<"EmployeeDocument", 'String'>
+    readonly sizeBytes: FieldRef<"EmployeeDocument", 'Int'>
+    readonly storagePath: FieldRef<"EmployeeDocument", 'String'>
+    readonly uploadedById: FieldRef<"EmployeeDocument", 'String'>
+    readonly uploadedByRole: FieldRef<"EmployeeDocument", 'String'>
+    readonly status: FieldRef<"EmployeeDocument", 'String'>
+    readonly rejectionReason: FieldRef<"EmployeeDocument", 'String'>
+    readonly verifiedById: FieldRef<"EmployeeDocument", 'String'>
+    readonly verifiedAt: FieldRef<"EmployeeDocument", 'DateTime'>
+    readonly version: FieldRef<"EmployeeDocument", 'Int'>
+    readonly isDeleted: FieldRef<"EmployeeDocument", 'Boolean'>
+    readonly deletedAt: FieldRef<"EmployeeDocument", 'DateTime'>
+    readonly createdAt: FieldRef<"EmployeeDocument", 'DateTime'>
+    readonly updatedAt: FieldRef<"EmployeeDocument", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeDocument findUnique
+   */
+  export type EmployeeDocumentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeDocument to fetch.
+     */
+    where: EmployeeDocumentWhereUniqueInput
+  }
+
+  /**
+   * EmployeeDocument findUniqueOrThrow
+   */
+  export type EmployeeDocumentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeDocument to fetch.
+     */
+    where: EmployeeDocumentWhereUniqueInput
+  }
+
+  /**
+   * EmployeeDocument findFirst
+   */
+  export type EmployeeDocumentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeDocument to fetch.
+     */
+    where?: EmployeeDocumentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeDocuments to fetch.
+     */
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeDocuments.
+     */
+    cursor?: EmployeeDocumentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeDocuments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeDocuments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeDocuments.
+     */
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeDocument findFirstOrThrow
+   */
+  export type EmployeeDocumentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeDocument to fetch.
+     */
+    where?: EmployeeDocumentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeDocuments to fetch.
+     */
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeDocuments.
+     */
+    cursor?: EmployeeDocumentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeDocuments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeDocuments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeDocuments.
+     */
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeDocument findMany
+   */
+  export type EmployeeDocumentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeDocuments to fetch.
+     */
+    where?: EmployeeDocumentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeDocuments to fetch.
+     */
+    orderBy?: EmployeeDocumentOrderByWithRelationInput | EmployeeDocumentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeDocuments.
+     */
+    cursor?: EmployeeDocumentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeDocuments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeDocuments.
+     */
+    skip?: number
+    distinct?: EmployeeDocumentScalarFieldEnum | EmployeeDocumentScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeDocument create
+   */
+  export type EmployeeDocumentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeDocument.
+     */
+    data: XOR<EmployeeDocumentCreateInput, EmployeeDocumentUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeDocument createMany
+   */
+  export type EmployeeDocumentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeDocuments.
+     */
+    data: EmployeeDocumentCreateManyInput | EmployeeDocumentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeDocument update
+   */
+  export type EmployeeDocumentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeDocument.
+     */
+    data: XOR<EmployeeDocumentUpdateInput, EmployeeDocumentUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeDocument to update.
+     */
+    where: EmployeeDocumentWhereUniqueInput
+  }
+
+  /**
+   * EmployeeDocument updateMany
+   */
+  export type EmployeeDocumentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeDocuments.
+     */
+    data: XOR<EmployeeDocumentUpdateManyMutationInput, EmployeeDocumentUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeDocuments to update
+     */
+    where?: EmployeeDocumentWhereInput
+  }
+
+  /**
+   * EmployeeDocument upsert
+   */
+  export type EmployeeDocumentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeDocument to update in case it exists.
+     */
+    where: EmployeeDocumentWhereUniqueInput
+    /**
+     * In case the EmployeeDocument found by the `where` argument doesn't exist, create a new EmployeeDocument with this data.
+     */
+    create: XOR<EmployeeDocumentCreateInput, EmployeeDocumentUncheckedCreateInput>
+    /**
+     * In case the EmployeeDocument was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeDocumentUpdateInput, EmployeeDocumentUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeDocument delete
+   */
+  export type EmployeeDocumentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeDocument to delete.
+     */
+    where: EmployeeDocumentWhereUniqueInput
+  }
+
+  /**
+   * EmployeeDocument deleteMany
+   */
+  export type EmployeeDocumentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeDocuments to delete
+     */
+    where?: EmployeeDocumentWhereInput
+  }
+
+  /**
+   * EmployeeDocument.uploadedBy
+   */
+  export type EmployeeDocument$uploadedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * EmployeeDocument.verifiedBy
+   */
+  export type EmployeeDocument$verifiedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * EmployeeDocument without action
+   */
+  export type EmployeeDocumentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeDocument
+     */
+    select?: EmployeeDocumentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeDocumentInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model EmployeeLifecycleEvent
    */
 
@@ -76829,6 +79403,55 @@ export namespace Prisma {
   export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
 
 
+  export const DocumentTypeScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    name: 'name',
+    code: 'code',
+    description: 'description',
+    isMandatory: 'isMandatory',
+    hasExpiryDate: 'hasExpiryDate',
+    hasDocumentNumber: 'hasDocumentNumber',
+    allowedFormats: 'allowedFormats',
+    isActive: 'isActive',
+    sortOrder: 'sortOrder',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DocumentTypeScalarFieldEnum = (typeof DocumentTypeScalarFieldEnum)[keyof typeof DocumentTypeScalarFieldEnum]
+
+
+  export const EmployeeDocumentScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    documentTypeId: 'documentTypeId',
+    title: 'title',
+    documentNumber: 'documentNumber',
+    issueDate: 'issueDate',
+    expiryDate: 'expiryDate',
+    fileName: 'fileName',
+    originalName: 'originalName',
+    mimeType: 'mimeType',
+    sizeBytes: 'sizeBytes',
+    storagePath: 'storagePath',
+    uploadedById: 'uploadedById',
+    uploadedByRole: 'uploadedByRole',
+    status: 'status',
+    rejectionReason: 'rejectionReason',
+    verifiedById: 'verifiedById',
+    verifiedAt: 'verifiedAt',
+    version: 'version',
+    isDeleted: 'isDeleted',
+    deletedAt: 'deletedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EmployeeDocumentScalarFieldEnum = (typeof EmployeeDocumentScalarFieldEnum)[keyof typeof EmployeeDocumentScalarFieldEnum]
+
+
   export const EmployeeLifecycleEventScalarFieldEnum: {
     id: 'id',
     companyId: 'companyId',
@@ -77392,6 +80015,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteListRelationFilter
     designations?: DesignationListRelationFilter
     documents?: DocumentListRelationFilter
+    documentTypes?: DocumentTypeListRelationFilter
+    employeeDocuments?: EmployeeDocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     shifts?: ShiftListRelationFilter
     holidays?: HolidayListRelationFilter
@@ -77457,6 +80082,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteOrderByRelationAggregateInput
     designations?: DesignationOrderByRelationAggregateInput
     documents?: DocumentOrderByRelationAggregateInput
+    documentTypes?: DocumentTypeOrderByRelationAggregateInput
+    employeeDocuments?: EmployeeDocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
     shifts?: ShiftOrderByRelationAggregateInput
     holidays?: HolidayOrderByRelationAggregateInput
@@ -77525,6 +80152,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteListRelationFilter
     designations?: DesignationListRelationFilter
     documents?: DocumentListRelationFilter
+    documentTypes?: DocumentTypeListRelationFilter
+    employeeDocuments?: EmployeeDocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     shifts?: ShiftListRelationFilter
     holidays?: HolidayListRelationFilter
@@ -77673,6 +80302,8 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     pushDevices?: PushDeviceListRelationFilter
     notificationPreference?: XOR<NotificationPreferenceNullableRelationFilter, NotificationPreferenceWhereInput> | null
+    uploadedDocuments?: EmployeeDocumentListRelationFilter
+    verifiedDocuments?: EmployeeDocumentListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -77698,6 +80329,8 @@ export namespace Prisma {
     notifications?: NotificationOrderByRelationAggregateInput
     pushDevices?: PushDeviceOrderByRelationAggregateInput
     notificationPreference?: NotificationPreferenceOrderByWithRelationInput
+    uploadedDocuments?: EmployeeDocumentOrderByRelationAggregateInput
+    verifiedDocuments?: EmployeeDocumentOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -77726,6 +80359,8 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     pushDevices?: PushDeviceListRelationFilter
     notificationPreference?: XOR<NotificationPreferenceNullableRelationFilter, NotificationPreferenceWhereInput> | null
+    uploadedDocuments?: EmployeeDocumentListRelationFilter
+    verifiedDocuments?: EmployeeDocumentListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -77926,6 +80561,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     documents?: DocumentListRelationFilter
+    employeeDocuments?: EmployeeDocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
     dailyActivityReports?: DailyActivityReportListRelationFilter
@@ -78005,6 +80641,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthOrderByRelationAggregateInput
     ctcChangeHistory?: CtcChangeHistoryOrderByRelationAggregateInput
     documents?: DocumentOrderByRelationAggregateInput
+    employeeDocuments?: EmployeeDocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
     master?: EmployeeMasterOrderByWithRelationInput
     dailyActivityReports?: DailyActivityReportOrderByRelationAggregateInput
@@ -78087,6 +80724,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthListRelationFilter
     ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     documents?: DocumentListRelationFilter
+    employeeDocuments?: EmployeeDocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
     dailyActivityReports?: DailyActivityReportListRelationFilter
@@ -82722,6 +85360,270 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Document"> | Date | string
   }
 
+  export type DocumentTypeWhereInput = {
+    AND?: DocumentTypeWhereInput | DocumentTypeWhereInput[]
+    OR?: DocumentTypeWhereInput[]
+    NOT?: DocumentTypeWhereInput | DocumentTypeWhereInput[]
+    id?: StringFilter<"DocumentType"> | string
+    companyId?: StringNullableFilter<"DocumentType"> | string | null
+    name?: StringFilter<"DocumentType"> | string
+    code?: StringFilter<"DocumentType"> | string
+    description?: StringNullableFilter<"DocumentType"> | string | null
+    isMandatory?: BoolFilter<"DocumentType"> | boolean
+    hasExpiryDate?: BoolFilter<"DocumentType"> | boolean
+    hasDocumentNumber?: BoolFilter<"DocumentType"> | boolean
+    allowedFormats?: StringFilter<"DocumentType"> | string
+    isActive?: BoolFilter<"DocumentType"> | boolean
+    sortOrder?: IntFilter<"DocumentType"> | number
+    createdAt?: DateTimeFilter<"DocumentType"> | Date | string
+    updatedAt?: DateTimeFilter<"DocumentType"> | Date | string
+    company?: XOR<CompanyNullableRelationFilter, CompanyWhereInput> | null
+    employeeDocuments?: EmployeeDocumentListRelationFilter
+  }
+
+  export type DocumentTypeOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrderInput | SortOrder
+    name?: SortOrder
+    code?: SortOrder
+    description?: SortOrderInput | SortOrder
+    isMandatory?: SortOrder
+    hasExpiryDate?: SortOrder
+    hasDocumentNumber?: SortOrder
+    allowedFormats?: SortOrder
+    isActive?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employeeDocuments?: EmployeeDocumentOrderByRelationAggregateInput
+  }
+
+  export type DocumentTypeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    code?: string
+    AND?: DocumentTypeWhereInput | DocumentTypeWhereInput[]
+    OR?: DocumentTypeWhereInput[]
+    NOT?: DocumentTypeWhereInput | DocumentTypeWhereInput[]
+    companyId?: StringNullableFilter<"DocumentType"> | string | null
+    name?: StringFilter<"DocumentType"> | string
+    description?: StringNullableFilter<"DocumentType"> | string | null
+    isMandatory?: BoolFilter<"DocumentType"> | boolean
+    hasExpiryDate?: BoolFilter<"DocumentType"> | boolean
+    hasDocumentNumber?: BoolFilter<"DocumentType"> | boolean
+    allowedFormats?: StringFilter<"DocumentType"> | string
+    isActive?: BoolFilter<"DocumentType"> | boolean
+    sortOrder?: IntFilter<"DocumentType"> | number
+    createdAt?: DateTimeFilter<"DocumentType"> | Date | string
+    updatedAt?: DateTimeFilter<"DocumentType"> | Date | string
+    company?: XOR<CompanyNullableRelationFilter, CompanyWhereInput> | null
+    employeeDocuments?: EmployeeDocumentListRelationFilter
+  }, "id" | "code">
+
+  export type DocumentTypeOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrderInput | SortOrder
+    name?: SortOrder
+    code?: SortOrder
+    description?: SortOrderInput | SortOrder
+    isMandatory?: SortOrder
+    hasExpiryDate?: SortOrder
+    hasDocumentNumber?: SortOrder
+    allowedFormats?: SortOrder
+    isActive?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DocumentTypeCountOrderByAggregateInput
+    _avg?: DocumentTypeAvgOrderByAggregateInput
+    _max?: DocumentTypeMaxOrderByAggregateInput
+    _min?: DocumentTypeMinOrderByAggregateInput
+    _sum?: DocumentTypeSumOrderByAggregateInput
+  }
+
+  export type DocumentTypeScalarWhereWithAggregatesInput = {
+    AND?: DocumentTypeScalarWhereWithAggregatesInput | DocumentTypeScalarWhereWithAggregatesInput[]
+    OR?: DocumentTypeScalarWhereWithAggregatesInput[]
+    NOT?: DocumentTypeScalarWhereWithAggregatesInput | DocumentTypeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DocumentType"> | string
+    companyId?: StringNullableWithAggregatesFilter<"DocumentType"> | string | null
+    name?: StringWithAggregatesFilter<"DocumentType"> | string
+    code?: StringWithAggregatesFilter<"DocumentType"> | string
+    description?: StringNullableWithAggregatesFilter<"DocumentType"> | string | null
+    isMandatory?: BoolWithAggregatesFilter<"DocumentType"> | boolean
+    hasExpiryDate?: BoolWithAggregatesFilter<"DocumentType"> | boolean
+    hasDocumentNumber?: BoolWithAggregatesFilter<"DocumentType"> | boolean
+    allowedFormats?: StringWithAggregatesFilter<"DocumentType"> | string
+    isActive?: BoolWithAggregatesFilter<"DocumentType"> | boolean
+    sortOrder?: IntWithAggregatesFilter<"DocumentType"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"DocumentType"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DocumentType"> | Date | string
+  }
+
+  export type EmployeeDocumentWhereInput = {
+    AND?: EmployeeDocumentWhereInput | EmployeeDocumentWhereInput[]
+    OR?: EmployeeDocumentWhereInput[]
+    NOT?: EmployeeDocumentWhereInput | EmployeeDocumentWhereInput[]
+    id?: StringFilter<"EmployeeDocument"> | string
+    companyId?: StringFilter<"EmployeeDocument"> | string
+    employeeId?: StringFilter<"EmployeeDocument"> | string
+    documentTypeId?: StringFilter<"EmployeeDocument"> | string
+    title?: StringFilter<"EmployeeDocument"> | string
+    documentNumber?: StringNullableFilter<"EmployeeDocument"> | string | null
+    issueDate?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    expiryDate?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    fileName?: StringFilter<"EmployeeDocument"> | string
+    originalName?: StringFilter<"EmployeeDocument"> | string
+    mimeType?: StringFilter<"EmployeeDocument"> | string
+    sizeBytes?: IntFilter<"EmployeeDocument"> | number
+    storagePath?: StringFilter<"EmployeeDocument"> | string
+    uploadedById?: StringNullableFilter<"EmployeeDocument"> | string | null
+    uploadedByRole?: StringFilter<"EmployeeDocument"> | string
+    status?: StringFilter<"EmployeeDocument"> | string
+    rejectionReason?: StringNullableFilter<"EmployeeDocument"> | string | null
+    verifiedById?: StringNullableFilter<"EmployeeDocument"> | string | null
+    verifiedAt?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    version?: IntFilter<"EmployeeDocument"> | number
+    isDeleted?: BoolFilter<"EmployeeDocument"> | boolean
+    deletedAt?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    createdAt?: DateTimeFilter<"EmployeeDocument"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeDocument"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    documentType?: XOR<DocumentTypeRelationFilter, DocumentTypeWhereInput>
+    uploadedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    verifiedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+  }
+
+  export type EmployeeDocumentOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    documentTypeId?: SortOrder
+    title?: SortOrder
+    documentNumber?: SortOrderInput | SortOrder
+    issueDate?: SortOrderInput | SortOrder
+    expiryDate?: SortOrderInput | SortOrder
+    fileName?: SortOrder
+    originalName?: SortOrder
+    mimeType?: SortOrder
+    sizeBytes?: SortOrder
+    storagePath?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    uploadedByRole?: SortOrder
+    status?: SortOrder
+    rejectionReason?: SortOrderInput | SortOrder
+    verifiedById?: SortOrderInput | SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
+    version?: SortOrder
+    isDeleted?: SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+    documentType?: DocumentTypeOrderByWithRelationInput
+    uploadedBy?: UserOrderByWithRelationInput
+    verifiedBy?: UserOrderByWithRelationInput
+  }
+
+  export type EmployeeDocumentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: EmployeeDocumentWhereInput | EmployeeDocumentWhereInput[]
+    OR?: EmployeeDocumentWhereInput[]
+    NOT?: EmployeeDocumentWhereInput | EmployeeDocumentWhereInput[]
+    companyId?: StringFilter<"EmployeeDocument"> | string
+    employeeId?: StringFilter<"EmployeeDocument"> | string
+    documentTypeId?: StringFilter<"EmployeeDocument"> | string
+    title?: StringFilter<"EmployeeDocument"> | string
+    documentNumber?: StringNullableFilter<"EmployeeDocument"> | string | null
+    issueDate?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    expiryDate?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    fileName?: StringFilter<"EmployeeDocument"> | string
+    originalName?: StringFilter<"EmployeeDocument"> | string
+    mimeType?: StringFilter<"EmployeeDocument"> | string
+    sizeBytes?: IntFilter<"EmployeeDocument"> | number
+    storagePath?: StringFilter<"EmployeeDocument"> | string
+    uploadedById?: StringNullableFilter<"EmployeeDocument"> | string | null
+    uploadedByRole?: StringFilter<"EmployeeDocument"> | string
+    status?: StringFilter<"EmployeeDocument"> | string
+    rejectionReason?: StringNullableFilter<"EmployeeDocument"> | string | null
+    verifiedById?: StringNullableFilter<"EmployeeDocument"> | string | null
+    verifiedAt?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    version?: IntFilter<"EmployeeDocument"> | number
+    isDeleted?: BoolFilter<"EmployeeDocument"> | boolean
+    deletedAt?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    createdAt?: DateTimeFilter<"EmployeeDocument"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeDocument"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    documentType?: XOR<DocumentTypeRelationFilter, DocumentTypeWhereInput>
+    uploadedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    verifiedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+  }, "id">
+
+  export type EmployeeDocumentOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    documentTypeId?: SortOrder
+    title?: SortOrder
+    documentNumber?: SortOrderInput | SortOrder
+    issueDate?: SortOrderInput | SortOrder
+    expiryDate?: SortOrderInput | SortOrder
+    fileName?: SortOrder
+    originalName?: SortOrder
+    mimeType?: SortOrder
+    sizeBytes?: SortOrder
+    storagePath?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    uploadedByRole?: SortOrder
+    status?: SortOrder
+    rejectionReason?: SortOrderInput | SortOrder
+    verifiedById?: SortOrderInput | SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
+    version?: SortOrder
+    isDeleted?: SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EmployeeDocumentCountOrderByAggregateInput
+    _avg?: EmployeeDocumentAvgOrderByAggregateInput
+    _max?: EmployeeDocumentMaxOrderByAggregateInput
+    _min?: EmployeeDocumentMinOrderByAggregateInput
+    _sum?: EmployeeDocumentSumOrderByAggregateInput
+  }
+
+  export type EmployeeDocumentScalarWhereWithAggregatesInput = {
+    AND?: EmployeeDocumentScalarWhereWithAggregatesInput | EmployeeDocumentScalarWhereWithAggregatesInput[]
+    OR?: EmployeeDocumentScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeDocumentScalarWhereWithAggregatesInput | EmployeeDocumentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    companyId?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    employeeId?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    documentTypeId?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    title?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    documentNumber?: StringNullableWithAggregatesFilter<"EmployeeDocument"> | string | null
+    issueDate?: DateTimeNullableWithAggregatesFilter<"EmployeeDocument"> | Date | string | null
+    expiryDate?: DateTimeNullableWithAggregatesFilter<"EmployeeDocument"> | Date | string | null
+    fileName?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    originalName?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    mimeType?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    sizeBytes?: IntWithAggregatesFilter<"EmployeeDocument"> | number
+    storagePath?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    uploadedById?: StringNullableWithAggregatesFilter<"EmployeeDocument"> | string | null
+    uploadedByRole?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    status?: StringWithAggregatesFilter<"EmployeeDocument"> | string
+    rejectionReason?: StringNullableWithAggregatesFilter<"EmployeeDocument"> | string | null
+    verifiedById?: StringNullableWithAggregatesFilter<"EmployeeDocument"> | string | null
+    verifiedAt?: DateTimeNullableWithAggregatesFilter<"EmployeeDocument"> | Date | string | null
+    version?: IntWithAggregatesFilter<"EmployeeDocument"> | number
+    isDeleted?: BoolWithAggregatesFilter<"EmployeeDocument"> | boolean
+    deletedAt?: DateTimeNullableWithAggregatesFilter<"EmployeeDocument"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"EmployeeDocument"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EmployeeDocument"> | Date | string
+  }
+
   export type EmployeeLifecycleEventWhereInput = {
     AND?: EmployeeLifecycleEventWhereInput | EmployeeLifecycleEventWhereInput[]
     OR?: EmployeeLifecycleEventWhereInput[]
@@ -84997,6 +87899,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -85062,6 +87966,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -85127,6 +88033,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -85192,6 +88100,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -85345,6 +88255,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -85368,6 +88280,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUpdateInput = {
@@ -85391,6 +88305,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -85414,6 +88330,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -85622,6 +88540,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -85694,6 +88613,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -85766,6 +88686,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -85838,6 +88759,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -91107,6 +94029,305 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DocumentTypeCreateInput = {
+    id?: string
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company?: CompanyCreateNestedOneWithoutDocumentTypesInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutDocumentTypeInput
+  }
+
+  export type DocumentTypeUncheckedCreateInput = {
+    id?: string
+    companyId?: string | null
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutDocumentTypeInput
+  }
+
+  export type DocumentTypeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneWithoutDocumentTypesNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutDocumentTypeNestedInput
+  }
+
+  export type DocumentTypeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutDocumentTypeNestedInput
+  }
+
+  export type DocumentTypeCreateManyInput = {
+    id?: string
+    companyId?: string | null
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DocumentTypeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DocumentTypeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentCreateInput = {
+    id?: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeDocumentsInput
+    employee: EmployeeCreateNestedOneWithoutEmployeeDocumentsInput
+    documentType: DocumentTypeCreateNestedOneWithoutEmployeeDocumentsInput
+    uploadedBy?: UserCreateNestedOneWithoutUploadedDocumentsInput
+    verifiedBy?: UserCreateNestedOneWithoutVerifiedDocumentsInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    documentType?: DocumentTypeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    uploadedBy?: UserUpdateOneWithoutUploadedDocumentsNestedInput
+    verifiedBy?: UserUpdateOneWithoutVerifiedDocumentsNestedInput
+  }
+
+  export type EmployeeDocumentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type EmployeeLifecycleEventCreateInput = {
     id?: string
     eventType: string
@@ -93973,6 +97194,18 @@ export namespace Prisma {
     none?: DocumentWhereInput
   }
 
+  export type DocumentTypeListRelationFilter = {
+    every?: DocumentTypeWhereInput
+    some?: DocumentTypeWhereInput
+    none?: DocumentTypeWhereInput
+  }
+
+  export type EmployeeDocumentListRelationFilter = {
+    every?: EmployeeDocumentWhereInput
+    some?: EmployeeDocumentWhereInput
+    none?: EmployeeDocumentWhereInput
+  }
+
   export type EmployeeLifecycleEventListRelationFilter = {
     every?: EmployeeLifecycleEventWhereInput
     some?: EmployeeLifecycleEventWhereInput
@@ -94233,6 +97466,14 @@ export namespace Prisma {
   }
 
   export type DocumentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DocumentTypeOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EmployeeDocumentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -97797,6 +101038,163 @@ export namespace Prisma {
     fileSize?: SortOrder
   }
 
+  export type CompanyNullableRelationFilter = {
+    is?: CompanyWhereInput | null
+    isNot?: CompanyWhereInput | null
+  }
+
+  export type DocumentTypeCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    name?: SortOrder
+    code?: SortOrder
+    description?: SortOrder
+    isMandatory?: SortOrder
+    hasExpiryDate?: SortOrder
+    hasDocumentNumber?: SortOrder
+    allowedFormats?: SortOrder
+    isActive?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DocumentTypeAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type DocumentTypeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    name?: SortOrder
+    code?: SortOrder
+    description?: SortOrder
+    isMandatory?: SortOrder
+    hasExpiryDate?: SortOrder
+    hasDocumentNumber?: SortOrder
+    allowedFormats?: SortOrder
+    isActive?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DocumentTypeMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    name?: SortOrder
+    code?: SortOrder
+    description?: SortOrder
+    isMandatory?: SortOrder
+    hasExpiryDate?: SortOrder
+    hasDocumentNumber?: SortOrder
+    allowedFormats?: SortOrder
+    isActive?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DocumentTypeSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type DocumentTypeRelationFilter = {
+    is?: DocumentTypeWhereInput
+    isNot?: DocumentTypeWhereInput
+  }
+
+  export type EmployeeDocumentCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    documentTypeId?: SortOrder
+    title?: SortOrder
+    documentNumber?: SortOrder
+    issueDate?: SortOrder
+    expiryDate?: SortOrder
+    fileName?: SortOrder
+    originalName?: SortOrder
+    mimeType?: SortOrder
+    sizeBytes?: SortOrder
+    storagePath?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByRole?: SortOrder
+    status?: SortOrder
+    rejectionReason?: SortOrder
+    verifiedById?: SortOrder
+    verifiedAt?: SortOrder
+    version?: SortOrder
+    isDeleted?: SortOrder
+    deletedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeDocumentAvgOrderByAggregateInput = {
+    sizeBytes?: SortOrder
+    version?: SortOrder
+  }
+
+  export type EmployeeDocumentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    documentTypeId?: SortOrder
+    title?: SortOrder
+    documentNumber?: SortOrder
+    issueDate?: SortOrder
+    expiryDate?: SortOrder
+    fileName?: SortOrder
+    originalName?: SortOrder
+    mimeType?: SortOrder
+    sizeBytes?: SortOrder
+    storagePath?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByRole?: SortOrder
+    status?: SortOrder
+    rejectionReason?: SortOrder
+    verifiedById?: SortOrder
+    verifiedAt?: SortOrder
+    version?: SortOrder
+    isDeleted?: SortOrder
+    deletedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeDocumentMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    documentTypeId?: SortOrder
+    title?: SortOrder
+    documentNumber?: SortOrder
+    issueDate?: SortOrder
+    expiryDate?: SortOrder
+    fileName?: SortOrder
+    originalName?: SortOrder
+    mimeType?: SortOrder
+    sizeBytes?: SortOrder
+    storagePath?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByRole?: SortOrder
+    status?: SortOrder
+    rejectionReason?: SortOrder
+    verifiedById?: SortOrder
+    verifiedAt?: SortOrder
+    version?: SortOrder
+    isDeleted?: SortOrder
+    deletedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeDocumentSumOrderByAggregateInput = {
+    sizeBytes?: SortOrder
+    version?: SortOrder
+  }
+
   export type EmployeeLifecycleEventCountOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
@@ -99276,6 +102674,20 @@ export namespace Prisma {
     connect?: DocumentWhereUniqueInput | DocumentWhereUniqueInput[]
   }
 
+  export type DocumentTypeCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<DocumentTypeCreateWithoutCompanyInput, DocumentTypeUncheckedCreateWithoutCompanyInput> | DocumentTypeCreateWithoutCompanyInput[] | DocumentTypeUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DocumentTypeCreateOrConnectWithoutCompanyInput | DocumentTypeCreateOrConnectWithoutCompanyInput[]
+    createMany?: DocumentTypeCreateManyCompanyInputEnvelope
+    connect?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+  }
+
+  export type EmployeeDocumentCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutCompanyInput, EmployeeDocumentUncheckedCreateWithoutCompanyInput> | EmployeeDocumentCreateWithoutCompanyInput[] | EmployeeDocumentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutCompanyInput | EmployeeDocumentCreateOrConnectWithoutCompanyInput[]
+    createMany?: EmployeeDocumentCreateManyCompanyInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
   export type EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput = {
     create?: XOR<EmployeeLifecycleEventCreateWithoutCompanyInput, EmployeeLifecycleEventUncheckedCreateWithoutCompanyInput> | EmployeeLifecycleEventCreateWithoutCompanyInput[] | EmployeeLifecycleEventUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: EmployeeLifecycleEventCreateOrConnectWithoutCompanyInput | EmployeeLifecycleEventCreateOrConnectWithoutCompanyInput[]
@@ -99645,6 +103057,20 @@ export namespace Prisma {
     connectOrCreate?: DocumentCreateOrConnectWithoutCompanyInput | DocumentCreateOrConnectWithoutCompanyInput[]
     createMany?: DocumentCreateManyCompanyInputEnvelope
     connect?: DocumentWhereUniqueInput | DocumentWhereUniqueInput[]
+  }
+
+  export type DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<DocumentTypeCreateWithoutCompanyInput, DocumentTypeUncheckedCreateWithoutCompanyInput> | DocumentTypeCreateWithoutCompanyInput[] | DocumentTypeUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DocumentTypeCreateOrConnectWithoutCompanyInput | DocumentTypeCreateOrConnectWithoutCompanyInput[]
+    createMany?: DocumentTypeCreateManyCompanyInputEnvelope
+    connect?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+  }
+
+  export type EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutCompanyInput, EmployeeDocumentUncheckedCreateWithoutCompanyInput> | EmployeeDocumentCreateWithoutCompanyInput[] | EmployeeDocumentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutCompanyInput | EmployeeDocumentCreateOrConnectWithoutCompanyInput[]
+    createMany?: EmployeeDocumentCreateManyCompanyInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
   }
 
   export type EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -100242,6 +103668,34 @@ export namespace Prisma {
     update?: DocumentUpdateWithWhereUniqueWithoutCompanyInput | DocumentUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: DocumentUpdateManyWithWhereWithoutCompanyInput | DocumentUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: DocumentScalarWhereInput | DocumentScalarWhereInput[]
+  }
+
+  export type DocumentTypeUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<DocumentTypeCreateWithoutCompanyInput, DocumentTypeUncheckedCreateWithoutCompanyInput> | DocumentTypeCreateWithoutCompanyInput[] | DocumentTypeUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DocumentTypeCreateOrConnectWithoutCompanyInput | DocumentTypeCreateOrConnectWithoutCompanyInput[]
+    upsert?: DocumentTypeUpsertWithWhereUniqueWithoutCompanyInput | DocumentTypeUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: DocumentTypeCreateManyCompanyInputEnvelope
+    set?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    disconnect?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    delete?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    connect?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    update?: DocumentTypeUpdateWithWhereUniqueWithoutCompanyInput | DocumentTypeUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: DocumentTypeUpdateManyWithWhereWithoutCompanyInput | DocumentTypeUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: DocumentTypeScalarWhereInput | DocumentTypeScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutCompanyInput, EmployeeDocumentUncheckedCreateWithoutCompanyInput> | EmployeeDocumentCreateWithoutCompanyInput[] | EmployeeDocumentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutCompanyInput | EmployeeDocumentCreateOrConnectWithoutCompanyInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutCompanyInput | EmployeeDocumentUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: EmployeeDocumentCreateManyCompanyInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutCompanyInput | EmployeeDocumentUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutCompanyInput | EmployeeDocumentUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
   }
 
   export type EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput = {
@@ -100986,6 +104440,34 @@ export namespace Prisma {
     deleteMany?: DocumentScalarWhereInput | DocumentScalarWhereInput[]
   }
 
+  export type DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<DocumentTypeCreateWithoutCompanyInput, DocumentTypeUncheckedCreateWithoutCompanyInput> | DocumentTypeCreateWithoutCompanyInput[] | DocumentTypeUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DocumentTypeCreateOrConnectWithoutCompanyInput | DocumentTypeCreateOrConnectWithoutCompanyInput[]
+    upsert?: DocumentTypeUpsertWithWhereUniqueWithoutCompanyInput | DocumentTypeUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: DocumentTypeCreateManyCompanyInputEnvelope
+    set?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    disconnect?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    delete?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    connect?: DocumentTypeWhereUniqueInput | DocumentTypeWhereUniqueInput[]
+    update?: DocumentTypeUpdateWithWhereUniqueWithoutCompanyInput | DocumentTypeUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: DocumentTypeUpdateManyWithWhereWithoutCompanyInput | DocumentTypeUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: DocumentTypeScalarWhereInput | DocumentTypeScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutCompanyInput, EmployeeDocumentUncheckedCreateWithoutCompanyInput> | EmployeeDocumentCreateWithoutCompanyInput[] | EmployeeDocumentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutCompanyInput | EmployeeDocumentCreateOrConnectWithoutCompanyInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutCompanyInput | EmployeeDocumentUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: EmployeeDocumentCreateManyCompanyInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutCompanyInput | EmployeeDocumentUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutCompanyInput | EmployeeDocumentUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+  }
+
   export type EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<EmployeeLifecycleEventCreateWithoutCompanyInput, EmployeeLifecycleEventUncheckedCreateWithoutCompanyInput> | EmployeeLifecycleEventCreateWithoutCompanyInput[] | EmployeeLifecycleEventUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: EmployeeLifecycleEventCreateOrConnectWithoutCompanyInput | EmployeeLifecycleEventCreateOrConnectWithoutCompanyInput[]
@@ -101416,6 +104898,20 @@ export namespace Prisma {
     connect?: NotificationPreferenceWhereUniqueInput
   }
 
+  export type EmployeeDocumentCreateNestedManyWithoutUploadedByInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutUploadedByInput, EmployeeDocumentUncheckedCreateWithoutUploadedByInput> | EmployeeDocumentCreateWithoutUploadedByInput[] | EmployeeDocumentUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutUploadedByInput | EmployeeDocumentCreateOrConnectWithoutUploadedByInput[]
+    createMany?: EmployeeDocumentCreateManyUploadedByInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
+  export type EmployeeDocumentCreateNestedManyWithoutVerifiedByInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutVerifiedByInput, EmployeeDocumentUncheckedCreateWithoutVerifiedByInput> | EmployeeDocumentCreateWithoutVerifiedByInput[] | EmployeeDocumentUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutVerifiedByInput | EmployeeDocumentCreateOrConnectWithoutVerifiedByInput[]
+    createMany?: EmployeeDocumentCreateManyVerifiedByInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -101460,6 +104956,20 @@ export namespace Prisma {
     create?: XOR<NotificationPreferenceCreateWithoutUserInput, NotificationPreferenceUncheckedCreateWithoutUserInput>
     connectOrCreate?: NotificationPreferenceCreateOrConnectWithoutUserInput
     connect?: NotificationPreferenceWhereUniqueInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutUploadedByInput, EmployeeDocumentUncheckedCreateWithoutUploadedByInput> | EmployeeDocumentCreateWithoutUploadedByInput[] | EmployeeDocumentUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutUploadedByInput | EmployeeDocumentCreateOrConnectWithoutUploadedByInput[]
+    createMany?: EmployeeDocumentCreateManyUploadedByInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
+  export type EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutVerifiedByInput, EmployeeDocumentUncheckedCreateWithoutVerifiedByInput> | EmployeeDocumentCreateWithoutVerifiedByInput[] | EmployeeDocumentUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutVerifiedByInput | EmployeeDocumentCreateOrConnectWithoutVerifiedByInput[]
+    createMany?: EmployeeDocumentCreateManyVerifiedByInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -101568,6 +105078,34 @@ export namespace Prisma {
     update?: XOR<XOR<NotificationPreferenceUpdateToOneWithWhereWithoutUserInput, NotificationPreferenceUpdateWithoutUserInput>, NotificationPreferenceUncheckedUpdateWithoutUserInput>
   }
 
+  export type EmployeeDocumentUpdateManyWithoutUploadedByNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutUploadedByInput, EmployeeDocumentUncheckedCreateWithoutUploadedByInput> | EmployeeDocumentCreateWithoutUploadedByInput[] | EmployeeDocumentUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutUploadedByInput | EmployeeDocumentCreateOrConnectWithoutUploadedByInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutUploadedByInput | EmployeeDocumentUpsertWithWhereUniqueWithoutUploadedByInput[]
+    createMany?: EmployeeDocumentCreateManyUploadedByInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutUploadedByInput | EmployeeDocumentUpdateWithWhereUniqueWithoutUploadedByInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutUploadedByInput | EmployeeDocumentUpdateManyWithWhereWithoutUploadedByInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutVerifiedByInput, EmployeeDocumentUncheckedCreateWithoutVerifiedByInput> | EmployeeDocumentCreateWithoutVerifiedByInput[] | EmployeeDocumentUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutVerifiedByInput | EmployeeDocumentCreateOrConnectWithoutVerifiedByInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutVerifiedByInput | EmployeeDocumentUpsertWithWhereUniqueWithoutVerifiedByInput[]
+    createMany?: EmployeeDocumentCreateManyVerifiedByInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutVerifiedByInput | EmployeeDocumentUpdateWithWhereUniqueWithoutVerifiedByInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutVerifiedByInput | EmployeeDocumentUpdateManyWithWhereWithoutVerifiedByInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+  }
+
   export type EmployeeUncheckedUpdateOneWithoutUserNestedInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -101652,6 +105190,34 @@ export namespace Prisma {
     delete?: NotificationPreferenceWhereInput | boolean
     connect?: NotificationPreferenceWhereUniqueInput
     update?: XOR<XOR<NotificationPreferenceUpdateToOneWithWhereWithoutUserInput, NotificationPreferenceUpdateWithoutUserInput>, NotificationPreferenceUncheckedUpdateWithoutUserInput>
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutUploadedByInput, EmployeeDocumentUncheckedCreateWithoutUploadedByInput> | EmployeeDocumentCreateWithoutUploadedByInput[] | EmployeeDocumentUncheckedCreateWithoutUploadedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutUploadedByInput | EmployeeDocumentCreateOrConnectWithoutUploadedByInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutUploadedByInput | EmployeeDocumentUpsertWithWhereUniqueWithoutUploadedByInput[]
+    createMany?: EmployeeDocumentCreateManyUploadedByInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutUploadedByInput | EmployeeDocumentUpdateWithWhereUniqueWithoutUploadedByInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutUploadedByInput | EmployeeDocumentUpdateManyWithWhereWithoutUploadedByInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutVerifiedByInput, EmployeeDocumentUncheckedCreateWithoutVerifiedByInput> | EmployeeDocumentCreateWithoutVerifiedByInput[] | EmployeeDocumentUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutVerifiedByInput | EmployeeDocumentCreateOrConnectWithoutVerifiedByInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutVerifiedByInput | EmployeeDocumentUpsertWithWhereUniqueWithoutVerifiedByInput[]
+    createMany?: EmployeeDocumentCreateManyVerifiedByInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutVerifiedByInput | EmployeeDocumentUpdateWithWhereUniqueWithoutVerifiedByInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutVerifiedByInput | EmployeeDocumentUpdateManyWithWhereWithoutVerifiedByInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutDepartmentsInput = {
@@ -101898,6 +105464,13 @@ export namespace Prisma {
     connect?: DocumentWhereUniqueInput | DocumentWhereUniqueInput[]
   }
 
+  export type EmployeeDocumentCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutEmployeeInput, EmployeeDocumentUncheckedCreateWithoutEmployeeInput> | EmployeeDocumentCreateWithoutEmployeeInput[] | EmployeeDocumentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutEmployeeInput | EmployeeDocumentCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeDocumentCreateManyEmployeeInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
   export type EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<EmployeeLifecycleEventCreateWithoutEmployeeInput, EmployeeLifecycleEventUncheckedCreateWithoutEmployeeInput> | EmployeeLifecycleEventCreateWithoutEmployeeInput[] | EmployeeLifecycleEventUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: EmployeeLifecycleEventCreateOrConnectWithoutEmployeeInput | EmployeeLifecycleEventCreateOrConnectWithoutEmployeeInput[]
@@ -102103,6 +105676,13 @@ export namespace Prisma {
     connectOrCreate?: DocumentCreateOrConnectWithoutEmployeeInput | DocumentCreateOrConnectWithoutEmployeeInput[]
     createMany?: DocumentCreateManyEmployeeInputEnvelope
     connect?: DocumentWhereUniqueInput | DocumentWhereUniqueInput[]
+  }
+
+  export type EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutEmployeeInput, EmployeeDocumentUncheckedCreateWithoutEmployeeInput> | EmployeeDocumentCreateWithoutEmployeeInput[] | EmployeeDocumentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutEmployeeInput | EmployeeDocumentCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeDocumentCreateManyEmployeeInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
   }
 
   export type EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput = {
@@ -102478,6 +106058,20 @@ export namespace Prisma {
     update?: DocumentUpdateWithWhereUniqueWithoutEmployeeInput | DocumentUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: DocumentUpdateManyWithWhereWithoutEmployeeInput | DocumentUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: DocumentScalarWhereInput | DocumentScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutEmployeeInput, EmployeeDocumentUncheckedCreateWithoutEmployeeInput> | EmployeeDocumentCreateWithoutEmployeeInput[] | EmployeeDocumentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutEmployeeInput | EmployeeDocumentCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeDocumentUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeDocumentCreateManyEmployeeInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeDocumentUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutEmployeeInput | EmployeeDocumentUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
   }
 
   export type EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput = {
@@ -102886,6 +106480,20 @@ export namespace Prisma {
     update?: DocumentUpdateWithWhereUniqueWithoutEmployeeInput | DocumentUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: DocumentUpdateManyWithWhereWithoutEmployeeInput | DocumentUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: DocumentScalarWhereInput | DocumentScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutEmployeeInput, EmployeeDocumentUncheckedCreateWithoutEmployeeInput> | EmployeeDocumentCreateWithoutEmployeeInput[] | EmployeeDocumentUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutEmployeeInput | EmployeeDocumentCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeDocumentUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeDocumentCreateManyEmployeeInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeDocumentUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutEmployeeInput | EmployeeDocumentUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
   }
 
   export type EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput = {
@@ -105170,6 +108778,138 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutDocumentsInput, EmployeeUpdateWithoutDocumentsInput>, EmployeeUncheckedUpdateWithoutDocumentsInput>
   }
 
+  export type CompanyCreateNestedOneWithoutDocumentTypesInput = {
+    create?: XOR<CompanyCreateWithoutDocumentTypesInput, CompanyUncheckedCreateWithoutDocumentTypesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDocumentTypesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeDocumentCreateNestedManyWithoutDocumentTypeInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutDocumentTypeInput, EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput> | EmployeeDocumentCreateWithoutDocumentTypeInput[] | EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput | EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput[]
+    createMany?: EmployeeDocumentCreateManyDocumentTypeInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
+  export type EmployeeDocumentUncheckedCreateNestedManyWithoutDocumentTypeInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutDocumentTypeInput, EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput> | EmployeeDocumentCreateWithoutDocumentTypeInput[] | EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput | EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput[]
+    createMany?: EmployeeDocumentCreateManyDocumentTypeInputEnvelope
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+  }
+
+  export type CompanyUpdateOneWithoutDocumentTypesNestedInput = {
+    create?: XOR<CompanyCreateWithoutDocumentTypesInput, CompanyUncheckedCreateWithoutDocumentTypesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDocumentTypesInput
+    upsert?: CompanyUpsertWithoutDocumentTypesInput
+    disconnect?: CompanyWhereInput | boolean
+    delete?: CompanyWhereInput | boolean
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutDocumentTypesInput, CompanyUpdateWithoutDocumentTypesInput>, CompanyUncheckedUpdateWithoutDocumentTypesInput>
+  }
+
+  export type EmployeeDocumentUpdateManyWithoutDocumentTypeNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutDocumentTypeInput, EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput> | EmployeeDocumentCreateWithoutDocumentTypeInput[] | EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput | EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput | EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput[]
+    createMany?: EmployeeDocumentCreateManyDocumentTypeInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutDocumentTypeInput | EmployeeDocumentUpdateWithWhereUniqueWithoutDocumentTypeInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutDocumentTypeInput | EmployeeDocumentUpdateManyWithWhereWithoutDocumentTypeInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutDocumentTypeNestedInput = {
+    create?: XOR<EmployeeDocumentCreateWithoutDocumentTypeInput, EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput> | EmployeeDocumentCreateWithoutDocumentTypeInput[] | EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput[]
+    connectOrCreate?: EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput | EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput[]
+    upsert?: EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput | EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput[]
+    createMany?: EmployeeDocumentCreateManyDocumentTypeInputEnvelope
+    set?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    disconnect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    delete?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    connect?: EmployeeDocumentWhereUniqueInput | EmployeeDocumentWhereUniqueInput[]
+    update?: EmployeeDocumentUpdateWithWhereUniqueWithoutDocumentTypeInput | EmployeeDocumentUpdateWithWhereUniqueWithoutDocumentTypeInput[]
+    updateMany?: EmployeeDocumentUpdateManyWithWhereWithoutDocumentTypeInput | EmployeeDocumentUpdateManyWithWhereWithoutDocumentTypeInput[]
+    deleteMany?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutEmployeeDocumentsInput = {
+    create?: XOR<CompanyCreateWithoutEmployeeDocumentsInput, CompanyUncheckedCreateWithoutEmployeeDocumentsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutEmployeeDocumentsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutEmployeeDocumentsInput = {
+    create?: XOR<EmployeeCreateWithoutEmployeeDocumentsInput, EmployeeUncheckedCreateWithoutEmployeeDocumentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutEmployeeDocumentsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type DocumentTypeCreateNestedOneWithoutEmployeeDocumentsInput = {
+    create?: XOR<DocumentTypeCreateWithoutEmployeeDocumentsInput, DocumentTypeUncheckedCreateWithoutEmployeeDocumentsInput>
+    connectOrCreate?: DocumentTypeCreateOrConnectWithoutEmployeeDocumentsInput
+    connect?: DocumentTypeWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutUploadedDocumentsInput = {
+    create?: XOR<UserCreateWithoutUploadedDocumentsInput, UserUncheckedCreateWithoutUploadedDocumentsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutUploadedDocumentsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutVerifiedDocumentsInput = {
+    create?: XOR<UserCreateWithoutVerifiedDocumentsInput, UserUncheckedCreateWithoutVerifiedDocumentsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVerifiedDocumentsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutEmployeeDocumentsNestedInput = {
+    create?: XOR<CompanyCreateWithoutEmployeeDocumentsInput, CompanyUncheckedCreateWithoutEmployeeDocumentsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutEmployeeDocumentsInput
+    upsert?: CompanyUpsertWithoutEmployeeDocumentsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutEmployeeDocumentsInput, CompanyUpdateWithoutEmployeeDocumentsInput>, CompanyUncheckedUpdateWithoutEmployeeDocumentsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutEmployeeDocumentsInput, EmployeeUncheckedCreateWithoutEmployeeDocumentsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutEmployeeDocumentsInput
+    upsert?: EmployeeUpsertWithoutEmployeeDocumentsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutEmployeeDocumentsInput, EmployeeUpdateWithoutEmployeeDocumentsInput>, EmployeeUncheckedUpdateWithoutEmployeeDocumentsInput>
+  }
+
+  export type DocumentTypeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput = {
+    create?: XOR<DocumentTypeCreateWithoutEmployeeDocumentsInput, DocumentTypeUncheckedCreateWithoutEmployeeDocumentsInput>
+    connectOrCreate?: DocumentTypeCreateOrConnectWithoutEmployeeDocumentsInput
+    upsert?: DocumentTypeUpsertWithoutEmployeeDocumentsInput
+    connect?: DocumentTypeWhereUniqueInput
+    update?: XOR<XOR<DocumentTypeUpdateToOneWithWhereWithoutEmployeeDocumentsInput, DocumentTypeUpdateWithoutEmployeeDocumentsInput>, DocumentTypeUncheckedUpdateWithoutEmployeeDocumentsInput>
+  }
+
+  export type UserUpdateOneWithoutUploadedDocumentsNestedInput = {
+    create?: XOR<UserCreateWithoutUploadedDocumentsInput, UserUncheckedCreateWithoutUploadedDocumentsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutUploadedDocumentsInput
+    upsert?: UserUpsertWithoutUploadedDocumentsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutUploadedDocumentsInput, UserUpdateWithoutUploadedDocumentsInput>, UserUncheckedUpdateWithoutUploadedDocumentsInput>
+  }
+
+  export type UserUpdateOneWithoutVerifiedDocumentsNestedInput = {
+    create?: XOR<UserCreateWithoutVerifiedDocumentsInput, UserUncheckedCreateWithoutVerifiedDocumentsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVerifiedDocumentsInput
+    upsert?: UserUpsertWithoutVerifiedDocumentsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVerifiedDocumentsInput, UserUpdateWithoutVerifiedDocumentsInput>, UserUncheckedUpdateWithoutVerifiedDocumentsInput>
+  }
+
   export type CompanyCreateNestedOneWithoutLifecycleEventsInput = {
     create?: XOR<CompanyCreateWithoutLifecycleEventsInput, CompanyUncheckedCreateWithoutLifecycleEventsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutLifecycleEventsInput
@@ -106125,6 +109865,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCompanyInput = {
@@ -106147,6 +109889,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCompanyInput = {
@@ -106281,6 +110025,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -106352,6 +110097,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -107720,6 +111466,110 @@ export namespace Prisma {
 
   export type DocumentCreateManyCompanyInputEnvelope = {
     data: DocumentCreateManyCompanyInput | DocumentCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DocumentTypeCreateWithoutCompanyInput = {
+    id?: string
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutDocumentTypeInput
+  }
+
+  export type DocumentTypeUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutDocumentTypeInput
+  }
+
+  export type DocumentTypeCreateOrConnectWithoutCompanyInput = {
+    where: DocumentTypeWhereUniqueInput
+    create: XOR<DocumentTypeCreateWithoutCompanyInput, DocumentTypeUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type DocumentTypeCreateManyCompanyInputEnvelope = {
+    data: DocumentTypeCreateManyCompanyInput | DocumentTypeCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeDocumentCreateWithoutCompanyInput = {
+    id?: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutEmployeeDocumentsInput
+    documentType: DocumentTypeCreateNestedOneWithoutEmployeeDocumentsInput
+    uploadedBy?: UserCreateNestedOneWithoutUploadedDocumentsInput
+    verifiedBy?: UserCreateNestedOneWithoutVerifiedDocumentsInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateOrConnectWithoutCompanyInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    create: XOR<EmployeeDocumentCreateWithoutCompanyInput, EmployeeDocumentUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type EmployeeDocumentCreateManyCompanyInputEnvelope = {
+    data: EmployeeDocumentCreateManyCompanyInput | EmployeeDocumentCreateManyCompanyInput[]
     skipDuplicates?: boolean
   }
 
@@ -109888,6 +113738,87 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Document"> | Date | string
   }
 
+  export type DocumentTypeUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: DocumentTypeWhereUniqueInput
+    update: XOR<DocumentTypeUpdateWithoutCompanyInput, DocumentTypeUncheckedUpdateWithoutCompanyInput>
+    create: XOR<DocumentTypeCreateWithoutCompanyInput, DocumentTypeUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type DocumentTypeUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: DocumentTypeWhereUniqueInput
+    data: XOR<DocumentTypeUpdateWithoutCompanyInput, DocumentTypeUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type DocumentTypeUpdateManyWithWhereWithoutCompanyInput = {
+    where: DocumentTypeScalarWhereInput
+    data: XOR<DocumentTypeUpdateManyMutationInput, DocumentTypeUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type DocumentTypeScalarWhereInput = {
+    AND?: DocumentTypeScalarWhereInput | DocumentTypeScalarWhereInput[]
+    OR?: DocumentTypeScalarWhereInput[]
+    NOT?: DocumentTypeScalarWhereInput | DocumentTypeScalarWhereInput[]
+    id?: StringFilter<"DocumentType"> | string
+    companyId?: StringNullableFilter<"DocumentType"> | string | null
+    name?: StringFilter<"DocumentType"> | string
+    code?: StringFilter<"DocumentType"> | string
+    description?: StringNullableFilter<"DocumentType"> | string | null
+    isMandatory?: BoolFilter<"DocumentType"> | boolean
+    hasExpiryDate?: BoolFilter<"DocumentType"> | boolean
+    hasDocumentNumber?: BoolFilter<"DocumentType"> | boolean
+    allowedFormats?: StringFilter<"DocumentType"> | string
+    isActive?: BoolFilter<"DocumentType"> | boolean
+    sortOrder?: IntFilter<"DocumentType"> | number
+    createdAt?: DateTimeFilter<"DocumentType"> | Date | string
+    updatedAt?: DateTimeFilter<"DocumentType"> | Date | string
+  }
+
+  export type EmployeeDocumentUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    update: XOR<EmployeeDocumentUpdateWithoutCompanyInput, EmployeeDocumentUncheckedUpdateWithoutCompanyInput>
+    create: XOR<EmployeeDocumentCreateWithoutCompanyInput, EmployeeDocumentUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type EmployeeDocumentUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    data: XOR<EmployeeDocumentUpdateWithoutCompanyInput, EmployeeDocumentUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type EmployeeDocumentUpdateManyWithWhereWithoutCompanyInput = {
+    where: EmployeeDocumentScalarWhereInput
+    data: XOR<EmployeeDocumentUpdateManyMutationInput, EmployeeDocumentUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type EmployeeDocumentScalarWhereInput = {
+    AND?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+    OR?: EmployeeDocumentScalarWhereInput[]
+    NOT?: EmployeeDocumentScalarWhereInput | EmployeeDocumentScalarWhereInput[]
+    id?: StringFilter<"EmployeeDocument"> | string
+    companyId?: StringFilter<"EmployeeDocument"> | string
+    employeeId?: StringFilter<"EmployeeDocument"> | string
+    documentTypeId?: StringFilter<"EmployeeDocument"> | string
+    title?: StringFilter<"EmployeeDocument"> | string
+    documentNumber?: StringNullableFilter<"EmployeeDocument"> | string | null
+    issueDate?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    expiryDate?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    fileName?: StringFilter<"EmployeeDocument"> | string
+    originalName?: StringFilter<"EmployeeDocument"> | string
+    mimeType?: StringFilter<"EmployeeDocument"> | string
+    sizeBytes?: IntFilter<"EmployeeDocument"> | number
+    storagePath?: StringFilter<"EmployeeDocument"> | string
+    uploadedById?: StringNullableFilter<"EmployeeDocument"> | string | null
+    uploadedByRole?: StringFilter<"EmployeeDocument"> | string
+    status?: StringFilter<"EmployeeDocument"> | string
+    rejectionReason?: StringNullableFilter<"EmployeeDocument"> | string | null
+    verifiedById?: StringNullableFilter<"EmployeeDocument"> | string | null
+    verifiedAt?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    version?: IntFilter<"EmployeeDocument"> | number
+    isDeleted?: BoolFilter<"EmployeeDocument"> | boolean
+    deletedAt?: DateTimeNullableFilter<"EmployeeDocument"> | Date | string | null
+    createdAt?: DateTimeFilter<"EmployeeDocument"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeDocument"> | Date | string
+  }
+
   export type EmployeeLifecycleEventUpsertWithWhereUniqueWithoutCompanyInput = {
     where: EmployeeLifecycleEventWhereUniqueInput
     update: XOR<EmployeeLifecycleEventUpdateWithoutCompanyInput, EmployeeLifecycleEventUncheckedUpdateWithoutCompanyInput>
@@ -110724,6 +114655,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutRoleInput = {
@@ -110746,6 +114679,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutRoleInput = {
@@ -110813,6 +114748,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -110877,6 +114814,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -110985,6 +114924,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -111056,6 +114996,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -111286,6 +115227,130 @@ export namespace Prisma {
     create: XOR<NotificationPreferenceCreateWithoutUserInput, NotificationPreferenceUncheckedCreateWithoutUserInput>
   }
 
+  export type EmployeeDocumentCreateWithoutUploadedByInput = {
+    id?: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeDocumentsInput
+    employee: EmployeeCreateNestedOneWithoutEmployeeDocumentsInput
+    documentType: DocumentTypeCreateNestedOneWithoutEmployeeDocumentsInput
+    verifiedBy?: UserCreateNestedOneWithoutVerifiedDocumentsInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateWithoutUploadedByInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateOrConnectWithoutUploadedByInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    create: XOR<EmployeeDocumentCreateWithoutUploadedByInput, EmployeeDocumentUncheckedCreateWithoutUploadedByInput>
+  }
+
+  export type EmployeeDocumentCreateManyUploadedByInputEnvelope = {
+    data: EmployeeDocumentCreateManyUploadedByInput | EmployeeDocumentCreateManyUploadedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeDocumentCreateWithoutVerifiedByInput = {
+    id?: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeDocumentsInput
+    employee: EmployeeCreateNestedOneWithoutEmployeeDocumentsInput
+    documentType: DocumentTypeCreateNestedOneWithoutEmployeeDocumentsInput
+    uploadedBy?: UserCreateNestedOneWithoutUploadedDocumentsInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateWithoutVerifiedByInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateOrConnectWithoutVerifiedByInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    create: XOR<EmployeeDocumentCreateWithoutVerifiedByInput, EmployeeDocumentUncheckedCreateWithoutVerifiedByInput>
+  }
+
+  export type EmployeeDocumentCreateManyVerifiedByInputEnvelope = {
+    data: EmployeeDocumentCreateManyVerifiedByInput | EmployeeDocumentCreateManyVerifiedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutUsersInput = {
     update: XOR<CompanyUpdateWithoutUsersInput, CompanyUncheckedUpdateWithoutUsersInput>
     create: XOR<CompanyCreateWithoutUsersInput, CompanyUncheckedCreateWithoutUsersInput>
@@ -111336,6 +115401,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -111400,6 +115467,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -111520,6 +115589,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -111591,6 +115661,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -111734,6 +115805,38 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmployeeDocumentUpsertWithWhereUniqueWithoutUploadedByInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    update: XOR<EmployeeDocumentUpdateWithoutUploadedByInput, EmployeeDocumentUncheckedUpdateWithoutUploadedByInput>
+    create: XOR<EmployeeDocumentCreateWithoutUploadedByInput, EmployeeDocumentUncheckedCreateWithoutUploadedByInput>
+  }
+
+  export type EmployeeDocumentUpdateWithWhereUniqueWithoutUploadedByInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    data: XOR<EmployeeDocumentUpdateWithoutUploadedByInput, EmployeeDocumentUncheckedUpdateWithoutUploadedByInput>
+  }
+
+  export type EmployeeDocumentUpdateManyWithWhereWithoutUploadedByInput = {
+    where: EmployeeDocumentScalarWhereInput
+    data: XOR<EmployeeDocumentUpdateManyMutationInput, EmployeeDocumentUncheckedUpdateManyWithoutUploadedByInput>
+  }
+
+  export type EmployeeDocumentUpsertWithWhereUniqueWithoutVerifiedByInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    update: XOR<EmployeeDocumentUpdateWithoutVerifiedByInput, EmployeeDocumentUncheckedUpdateWithoutVerifiedByInput>
+    create: XOR<EmployeeDocumentCreateWithoutVerifiedByInput, EmployeeDocumentUncheckedCreateWithoutVerifiedByInput>
+  }
+
+  export type EmployeeDocumentUpdateWithWhereUniqueWithoutVerifiedByInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    data: XOR<EmployeeDocumentUpdateWithoutVerifiedByInput, EmployeeDocumentUncheckedUpdateWithoutVerifiedByInput>
+  }
+
+  export type EmployeeDocumentUpdateManyWithWhereWithoutVerifiedByInput = {
+    where: EmployeeDocumentScalarWhereInput
+    data: XOR<EmployeeDocumentUpdateManyMutationInput, EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByInput>
+  }
+
   export type CompanyCreateWithoutDepartmentsInput = {
     id?: string
     name: string
@@ -111773,6 +115876,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -111837,6 +115942,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -111921,6 +116028,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -111992,6 +116100,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -112105,6 +116214,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -112169,6 +116280,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -112265,6 +116378,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -112329,6 +116444,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -112379,6 +116496,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -112401,6 +116520,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -113374,6 +117495,68 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmployeeDocumentCreateWithoutEmployeeInput = {
+    id?: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeDocumentsInput
+    documentType: DocumentTypeCreateNestedOneWithoutEmployeeDocumentsInput
+    uploadedBy?: UserCreateNestedOneWithoutUploadedDocumentsInput
+    verifiedBy?: UserCreateNestedOneWithoutVerifiedDocumentsInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    create: XOR<EmployeeDocumentCreateWithoutEmployeeInput, EmployeeDocumentUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeDocumentCreateManyEmployeeInputEnvelope = {
+    data: EmployeeDocumentCreateManyEmployeeInput | EmployeeDocumentCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type EmployeeLifecycleEventCreateWithoutEmployeeInput = {
     id?: string
     eventType: string
@@ -114150,6 +118333,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -114214,6 +118399,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -114270,6 +118457,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -114292,6 +118481,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type DepartmentUpsertWithoutEmployeesInput = {
@@ -114800,6 +118991,22 @@ export namespace Prisma {
   export type DocumentUpdateManyWithWhereWithoutEmployeeInput = {
     where: DocumentScalarWhereInput
     data: XOR<DocumentUpdateManyMutationInput, DocumentUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type EmployeeDocumentUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    update: XOR<EmployeeDocumentUpdateWithoutEmployeeInput, EmployeeDocumentUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeDocumentCreateWithoutEmployeeInput, EmployeeDocumentUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeDocumentUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    data: XOR<EmployeeDocumentUpdateWithoutEmployeeInput, EmployeeDocumentUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeDocumentUpdateManyWithWhereWithoutEmployeeInput = {
+    where: EmployeeDocumentScalarWhereInput
+    data: XOR<EmployeeDocumentUpdateManyMutationInput, EmployeeDocumentUncheckedUpdateManyWithoutEmployeeInput>
   }
 
   export type EmployeeLifecycleEventUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -115327,6 +119534,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -115391,6 +119600,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -115475,6 +119686,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -115546,6 +119758,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -115618,6 +119831,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -115682,6 +119897,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -115772,6 +119989,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -115843,6 +120061,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -115900,6 +120119,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -115964,6 +120185,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -116048,6 +120271,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -116119,6 +120343,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -116191,6 +120416,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -116255,6 +120482,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116345,6 +120574,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -116416,6 +120646,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -116471,6 +120702,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -116535,6 +120768,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -116619,6 +120854,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -116690,6 +120926,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -116816,6 +121053,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -116880,6 +121119,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -116970,6 +121211,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -117041,6 +121283,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -117113,6 +121356,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -117177,6 +121422,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -117261,6 +121508,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -117332,6 +121580,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -117404,6 +121653,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -117468,6 +121719,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -117558,6 +121811,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -117629,6 +121883,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -117685,6 +121940,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -117749,6 +122006,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -117833,6 +122092,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -117904,6 +122164,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -117976,6 +122237,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -118040,6 +122303,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118130,6 +122395,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -118201,6 +122467,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -118257,6 +122524,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -118321,6 +122590,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -118455,6 +122726,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -118519,6 +122792,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -118599,6 +122874,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -118663,6 +122940,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -118747,6 +123026,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -118818,6 +123098,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -118970,6 +123251,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -119034,6 +123317,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119124,6 +123409,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -119195,6 +123481,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -119343,6 +123630,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -119407,6 +123696,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -119491,6 +123782,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -119562,6 +123854,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -119660,6 +123953,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -119724,6 +124019,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -119814,6 +124111,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -119885,6 +124183,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -119969,6 +124268,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -120033,6 +124334,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -120117,6 +124420,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -120188,6 +124492,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -120260,6 +124565,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -120324,6 +124631,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120414,6 +124723,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -120485,6 +124795,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -120541,6 +124852,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -120605,6 +124918,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -120689,6 +125004,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -120760,6 +125076,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -120832,6 +125149,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -120896,6 +125215,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -120986,6 +125307,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -121057,6 +125379,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -121113,6 +125436,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -121177,6 +125502,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -121261,6 +125588,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -121332,6 +125660,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -121404,6 +125733,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -121468,6 +125799,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -121558,6 +125891,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -121629,6 +125963,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -121685,6 +126020,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -121749,6 +126086,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -121867,6 +126206,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -121931,6 +126272,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122011,6 +126354,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -122075,6 +126420,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -122155,6 +126502,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -122219,6 +126568,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122283,6 +126634,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -122347,6 +126700,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -122431,6 +126786,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -122502,6 +126858,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -122619,6 +126976,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -122683,6 +127042,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -122773,6 +127134,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -122844,6 +127206,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -122951,6 +127314,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -123015,6 +127380,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -123099,6 +127466,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -123170,6 +127538,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -123268,6 +127637,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -123332,6 +127703,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -123422,6 +127795,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -123493,6 +127867,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -123821,6 +128196,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -123885,6 +128262,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -124101,6 +128480,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -124165,6 +128546,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124261,6 +128644,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -124325,6 +128710,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -124538,6 +128925,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -124602,6 +128991,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -124754,6 +129145,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -124818,6 +129211,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -125150,6 +129545,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -125214,6 +129611,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -125468,6 +129867,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -125532,6 +129933,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -125738,6 +130141,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -125802,6 +130207,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126004,6 +130411,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -126068,6 +130477,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -126251,6 +130662,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -126315,6 +130728,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126462,6 +130877,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -126526,6 +130943,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -126653,6 +131072,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -126724,6 +131144,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -126796,6 +131217,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -126860,6 +131283,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -126999,6 +131424,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -127070,6 +131496,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -127126,6 +131553,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -127190,6 +131619,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -127317,6 +131748,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -127388,6 +131820,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -127460,6 +131893,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -127524,6 +131959,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -127663,6 +132100,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -127734,6 +132172,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -127790,6 +132229,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -127854,6 +132295,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -127983,6 +132426,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -128054,6 +132498,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128126,6 +132571,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -128190,6 +132637,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128331,6 +132780,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -128402,6 +132852,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -128458,6 +132909,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -128522,6 +132975,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -128602,6 +133057,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -128666,6 +133123,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -128729,6 +133188,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -128793,6 +133254,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -128877,6 +133340,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -128948,6 +133412,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -129020,6 +133485,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -129084,6 +133551,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129174,6 +133643,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -129245,6 +133715,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -129301,6 +133772,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -129365,6 +133838,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -129449,6 +133924,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -129520,6 +133996,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -129592,6 +134069,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -129656,6 +134135,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -129746,6 +134227,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -129817,6 +134299,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -129873,6 +134356,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -129937,6 +134422,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -130021,6 +134508,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -130092,6 +134580,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -130257,6 +134746,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -130321,6 +134812,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -130411,6 +134904,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -130482,6 +134976,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -130631,6 +135126,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -130695,6 +135192,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -130863,6 +135362,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -130927,6 +135428,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -131082,6 +135585,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -131153,6 +135657,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -131289,6 +135794,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -131360,6 +135866,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -131490,6 +135997,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -131561,6 +136069,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -131713,6 +136222,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -131784,6 +136294,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -131963,6 +136474,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -132027,6 +136540,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -132077,6 +136592,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -132099,6 +136616,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -132156,6 +136675,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -132220,6 +136741,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132276,6 +136799,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -132298,6 +136823,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type CompanyCreateWithoutNotificationsInput = {
@@ -132339,6 +136866,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -132403,6 +136932,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -132453,6 +136984,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -132475,6 +137008,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -132532,6 +137067,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -132596,6 +137133,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -132652,6 +137191,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -132674,6 +137215,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserCreateWithoutPushDevicesInput = {
@@ -132696,6 +137239,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutPushDevicesInput = {
@@ -132718,6 +137263,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutPushDevicesInput = {
@@ -132764,6 +137311,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -132828,6 +137377,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -132889,6 +137440,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPushDevicesInput = {
@@ -132911,6 +137464,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type CompanyUpsertWithoutPushDevicesInput = {
@@ -132963,6 +137518,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -133027,6 +137584,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133072,6 +137631,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
@@ -133094,6 +137655,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
@@ -133132,6 +137695,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
@@ -133154,6 +137719,8 @@ export namespace Prisma {
     personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type CompanyCreateWithoutBranchesInput = {
@@ -133195,6 +137762,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -133259,6 +137828,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -133343,6 +137914,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -133414,6 +137986,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -133531,6 +138104,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -133595,6 +138170,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -133691,6 +138268,8 @@ export namespace Prisma {
     branches?: BranchCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -133755,6 +138334,8 @@ export namespace Prisma {
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -133839,6 +138420,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -133910,6 +138492,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -133987,6 +138570,8 @@ export namespace Prisma {
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -134051,6 +138636,8 @@ export namespace Prisma {
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134131,6 +138718,8 @@ export namespace Prisma {
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -134195,6 +138784,8 @@ export namespace Prisma {
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -134314,6 +138905,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -134385,6 +138977,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -134462,6 +139055,8 @@ export namespace Prisma {
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -134526,6 +139121,8 @@ export namespace Prisma {
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -134647,6 +139244,8 @@ export namespace Prisma {
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -134711,6 +139310,8 @@ export namespace Prisma {
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -134795,6 +139396,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -134866,6 +139468,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -134938,6 +139541,8 @@ export namespace Prisma {
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -135002,6 +139607,8 @@ export namespace Prisma {
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135092,6 +139699,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -135163,6 +139771,7 @@ export namespace Prisma {
     salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -135178,6 +139787,1252 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutDocumentTypesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutDocumentTypesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutDocumentTypesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutDocumentTypesInput, CompanyUncheckedCreateWithoutDocumentTypesInput>
+  }
+
+  export type EmployeeDocumentCreateWithoutDocumentTypeInput = {
+    id?: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeDocumentsInput
+    employee: EmployeeCreateNestedOneWithoutEmployeeDocumentsInput
+    uploadedBy?: UserCreateNestedOneWithoutUploadedDocumentsInput
+    verifiedBy?: UserCreateNestedOneWithoutVerifiedDocumentsInput
+  }
+
+  export type EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateOrConnectWithoutDocumentTypeInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    create: XOR<EmployeeDocumentCreateWithoutDocumentTypeInput, EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput>
+  }
+
+  export type EmployeeDocumentCreateManyDocumentTypeInputEnvelope = {
+    data: EmployeeDocumentCreateManyDocumentTypeInput | EmployeeDocumentCreateManyDocumentTypeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyUpsertWithoutDocumentTypesInput = {
+    update: XOR<CompanyUpdateWithoutDocumentTypesInput, CompanyUncheckedUpdateWithoutDocumentTypesInput>
+    create: XOR<CompanyCreateWithoutDocumentTypesInput, CompanyUncheckedCreateWithoutDocumentTypesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutDocumentTypesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutDocumentTypesInput, CompanyUncheckedUpdateWithoutDocumentTypesInput>
+  }
+
+  export type CompanyUpdateWithoutDocumentTypesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutDocumentTypesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    update: XOR<EmployeeDocumentUpdateWithoutDocumentTypeInput, EmployeeDocumentUncheckedUpdateWithoutDocumentTypeInput>
+    create: XOR<EmployeeDocumentCreateWithoutDocumentTypeInput, EmployeeDocumentUncheckedCreateWithoutDocumentTypeInput>
+  }
+
+  export type EmployeeDocumentUpdateWithWhereUniqueWithoutDocumentTypeInput = {
+    where: EmployeeDocumentWhereUniqueInput
+    data: XOR<EmployeeDocumentUpdateWithoutDocumentTypeInput, EmployeeDocumentUncheckedUpdateWithoutDocumentTypeInput>
+  }
+
+  export type EmployeeDocumentUpdateManyWithWhereWithoutDocumentTypeInput = {
+    where: EmployeeDocumentScalarWhereInput
+    data: XOR<EmployeeDocumentUpdateManyMutationInput, EmployeeDocumentUncheckedUpdateManyWithoutDocumentTypeInput>
+  }
+
+  export type CompanyCreateWithoutEmployeeDocumentsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutEmployeeDocumentsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutEmployeeDocumentsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutEmployeeDocumentsInput, CompanyUncheckedCreateWithoutEmployeeDocumentsInput>
+  }
+
+  export type EmployeeCreateWithoutEmployeeDocumentsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    weeklyOff?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutEmployeeDocumentsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    weeklyOff?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutEmployeeDocumentsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutEmployeeDocumentsInput, EmployeeUncheckedCreateWithoutEmployeeDocumentsInput>
+  }
+
+  export type DocumentTypeCreateWithoutEmployeeDocumentsInput = {
+    id?: string
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company?: CompanyCreateNestedOneWithoutDocumentTypesInput
+  }
+
+  export type DocumentTypeUncheckedCreateWithoutEmployeeDocumentsInput = {
+    id?: string
+    companyId?: string | null
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DocumentTypeCreateOrConnectWithoutEmployeeDocumentsInput = {
+    where: DocumentTypeWhereUniqueInput
+    create: XOR<DocumentTypeCreateWithoutEmployeeDocumentsInput, DocumentTypeUncheckedCreateWithoutEmployeeDocumentsInput>
+  }
+
+  export type UserCreateWithoutUploadedDocumentsInput = {
+    id?: string
+    name: string
+    email: string
+    password: string
+    phone?: string | null
+    avatar?: string | null
+    status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutUsersInput
+    role: RoleCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
+    notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
+  }
+
+  export type UserUncheckedCreateWithoutUploadedDocumentsInput = {
+    id?: string
+    companyId: string
+    roleId: number
+    name: string
+    email: string
+    password: string
+    phone?: string | null
+    avatar?: string | null
+    status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
+    notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
+  }
+
+  export type UserCreateOrConnectWithoutUploadedDocumentsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutUploadedDocumentsInput, UserUncheckedCreateWithoutUploadedDocumentsInput>
+  }
+
+  export type UserCreateWithoutVerifiedDocumentsInput = {
+    id?: string
+    name: string
+    email: string
+    password: string
+    phone?: string | null
+    avatar?: string | null
+    status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutUsersInput
+    role: RoleCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
+    notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+  }
+
+  export type UserUncheckedCreateWithoutVerifiedDocumentsInput = {
+    id?: string
+    companyId: string
+    roleId: number
+    name: string
+    email: string
+    password: string
+    phone?: string | null
+    avatar?: string | null
+    status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
+    notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  }
+
+  export type UserCreateOrConnectWithoutVerifiedDocumentsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVerifiedDocumentsInput, UserUncheckedCreateWithoutVerifiedDocumentsInput>
+  }
+
+  export type CompanyUpsertWithoutEmployeeDocumentsInput = {
+    update: XOR<CompanyUpdateWithoutEmployeeDocumentsInput, CompanyUncheckedUpdateWithoutEmployeeDocumentsInput>
+    create: XOR<CompanyCreateWithoutEmployeeDocumentsInput, CompanyUncheckedCreateWithoutEmployeeDocumentsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutEmployeeDocumentsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutEmployeeDocumentsInput, CompanyUncheckedUpdateWithoutEmployeeDocumentsInput>
+  }
+
+  export type CompanyUpdateWithoutEmployeeDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutEmployeeDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutEmployeeDocumentsInput = {
+    update: XOR<EmployeeUpdateWithoutEmployeeDocumentsInput, EmployeeUncheckedUpdateWithoutEmployeeDocumentsInput>
+    create: XOR<EmployeeCreateWithoutEmployeeDocumentsInput, EmployeeUncheckedCreateWithoutEmployeeDocumentsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutEmployeeDocumentsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutEmployeeDocumentsInput, EmployeeUncheckedUpdateWithoutEmployeeDocumentsInput>
+  }
+
+  export type EmployeeUpdateWithoutEmployeeDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutEmployeeDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type DocumentTypeUpsertWithoutEmployeeDocumentsInput = {
+    update: XOR<DocumentTypeUpdateWithoutEmployeeDocumentsInput, DocumentTypeUncheckedUpdateWithoutEmployeeDocumentsInput>
+    create: XOR<DocumentTypeCreateWithoutEmployeeDocumentsInput, DocumentTypeUncheckedCreateWithoutEmployeeDocumentsInput>
+    where?: DocumentTypeWhereInput
+  }
+
+  export type DocumentTypeUpdateToOneWithWhereWithoutEmployeeDocumentsInput = {
+    where?: DocumentTypeWhereInput
+    data: XOR<DocumentTypeUpdateWithoutEmployeeDocumentsInput, DocumentTypeUncheckedUpdateWithoutEmployeeDocumentsInput>
+  }
+
+  export type DocumentTypeUpdateWithoutEmployeeDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneWithoutDocumentTypesNestedInput
+  }
+
+  export type DocumentTypeUncheckedUpdateWithoutEmployeeDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUpsertWithoutUploadedDocumentsInput = {
+    update: XOR<UserUpdateWithoutUploadedDocumentsInput, UserUncheckedUpdateWithoutUploadedDocumentsInput>
+    create: XOR<UserCreateWithoutUploadedDocumentsInput, UserUncheckedCreateWithoutUploadedDocumentsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutUploadedDocumentsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutUploadedDocumentsInput, UserUncheckedUpdateWithoutUploadedDocumentsInput>
+  }
+
+  export type UserUpdateWithoutUploadedDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutUsersNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
+    notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutUploadedDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    roleId?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
+    notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
+  }
+
+  export type UserUpsertWithoutVerifiedDocumentsInput = {
+    update: XOR<UserUpdateWithoutVerifiedDocumentsInput, UserUncheckedUpdateWithoutVerifiedDocumentsInput>
+    create: XOR<UserCreateWithoutVerifiedDocumentsInput, UserUncheckedCreateWithoutVerifiedDocumentsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVerifiedDocumentsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVerifiedDocumentsInput, UserUncheckedUpdateWithoutVerifiedDocumentsInput>
+  }
+
+  export type UserUpdateWithoutVerifiedDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutUsersNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
+    notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVerifiedDocumentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    roleId?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
+    notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   }
 
   export type CompanyCreateWithoutLifecycleEventsInput = {
@@ -135220,6 +141075,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
@@ -135284,6 +141141,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
@@ -135368,6 +141227,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
@@ -135439,6 +141299,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
@@ -135511,6 +141372,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
@@ -135575,6 +141438,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
@@ -135665,6 +141530,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
@@ -135736,6 +141602,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -135772,6 +141639,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutPreferenceInput = {
@@ -135794,6 +141663,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutPreferenceInput = {
@@ -135832,6 +141703,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferenceInput = {
@@ -135854,6 +141727,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type CompanyCreateWithoutShiftsInput = {
@@ -135896,6 +141771,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
@@ -135960,6 +141837,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
@@ -136043,6 +141922,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -136114,6 +141994,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -136192,6 +142073,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
@@ -136256,6 +142139,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
@@ -136351,6 +142236,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
@@ -136422,6 +142308,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
@@ -136509,6 +142396,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
@@ -136580,6 +142468,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -136636,6 +142525,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
@@ -136700,6 +142591,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
@@ -136825,6 +142718,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
@@ -136889,6 +142784,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
@@ -137004,6 +142901,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -137068,6 +142967,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -137152,6 +143053,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
@@ -137223,6 +143125,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
@@ -137295,6 +143198,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -137359,6 +143264,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -137449,6 +143356,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
@@ -137520,6 +143428,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -137576,6 +143485,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -137640,6 +143551,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -137720,6 +143633,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -137784,6 +143699,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -137848,6 +143765,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -137912,6 +143831,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -137996,6 +143917,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -138067,6 +143989,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -138139,6 +144062,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -138203,6 +144128,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -138293,6 +144220,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -138364,6 +144292,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -138420,6 +144349,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -138484,6 +144415,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -138533,6 +144466,8 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutPersonalTodosInput = {
@@ -138555,6 +144490,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutUserInput
     notificationPreference?: NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+    uploadedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+    verifiedDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutPersonalTodosInput = {
@@ -138613,6 +144550,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -138677,6 +144616,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -138732,6 +144673,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPersonalTodosInput = {
@@ -138754,6 +144697,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type CompanyCreateWithoutIntegrationDevicesInput = {
@@ -138796,6 +144741,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -138860,6 +144807,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -139080,6 +145029,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -139144,6 +145095,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -139256,6 +145209,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -139320,6 +145275,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -139497,6 +145454,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -139561,6 +145520,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -139702,6 +145663,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -139766,6 +145729,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -139946,6 +145911,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -140010,6 +145977,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -140186,6 +146155,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -140250,6 +146221,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -140334,6 +146307,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -140405,6 +146379,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -140532,6 +146507,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -140596,6 +146573,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -140686,6 +146665,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -140757,6 +146737,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -140874,6 +146855,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -140938,6 +146921,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -141022,6 +147007,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -141093,6 +147079,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -141165,6 +147152,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -141229,6 +147218,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -141319,6 +147310,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -141390,6 +147382,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -141446,6 +147439,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -141510,6 +147505,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -141594,6 +147591,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -141665,6 +147663,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -141737,6 +147736,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -141801,6 +147802,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -141891,6 +147894,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -141962,6 +147966,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -142018,6 +148023,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -142082,6 +148089,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -142166,6 +148175,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -142237,6 +148247,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -142309,6 +148320,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -142373,6 +148386,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -142463,6 +148478,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -142534,6 +148550,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -142590,6 +148607,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
@@ -142654,6 +148673,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
@@ -142738,6 +148759,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -142809,6 +148831,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -142881,6 +148904,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
@@ -142945,6 +148970,8 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
@@ -143035,6 +149062,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -143106,6 +149134,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -143725,6 +149754,47 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type DocumentTypeCreateManyCompanyInput = {
+    id?: string
+    name: string
+    code: string
+    description?: string | null
+    isMandatory?: boolean
+    hasExpiryDate?: boolean
+    hasDocumentNumber?: boolean
+    allowedFormats?: string
+    isActive?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type EmployeeLifecycleEventCreateManyCompanyInput = {
     id?: string
     employeeId: string
@@ -144101,6 +150171,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -144123,6 +150195,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutCompanyInput = {
@@ -144266,6 +150340,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -144337,6 +150412,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -146002,6 +152078,131 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DocumentTypeUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutDocumentTypeNestedInput
+  }
+
+  export type DocumentTypeUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutDocumentTypeNestedInput
+  }
+
+  export type DocumentTypeUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isMandatory?: BoolFieldUpdateOperationsInput | boolean
+    hasExpiryDate?: BoolFieldUpdateOperationsInput | boolean
+    hasDocumentNumber?: BoolFieldUpdateOperationsInput | boolean
+    allowedFormats?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    documentType?: DocumentTypeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    uploadedBy?: UserUpdateOneWithoutUploadedDocumentsNestedInput
+    verifiedBy?: UserUpdateOneWithoutVerifiedDocumentsNestedInput
+  }
+
+  export type EmployeeDocumentUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type EmployeeLifecycleEventUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     eventType?: StringFieldUpdateOperationsInput | string
@@ -147125,6 +153326,8 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoleInput = {
@@ -147147,6 +153350,8 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     pushDevices?: PushDeviceUncheckedUpdateManyWithoutUserNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    uploadedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+    verifiedDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -147219,6 +153424,58 @@ export namespace Prisma {
     companyId: string
     token: string
     platform?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateManyUploadedByInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateManyVerifiedByInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -147400,6 +153657,162 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmployeeDocumentUpdateWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    documentType?: DocumentTypeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    verifiedBy?: UserUpdateOneWithoutVerifiedDocumentsNestedInput
+  }
+
+  export type EmployeeDocumentUncheckedUpdateWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutUploadedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUpdateWithoutVerifiedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    documentType?: DocumentTypeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    uploadedBy?: UserUpdateOneWithoutUploadedDocumentsNestedInput
+  }
+
+  export type EmployeeDocumentUncheckedUpdateWithoutVerifiedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutVerifiedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type EmployeeCreateManyDepartmentRelInput = {
     id?: string
     companyId: string
@@ -147507,6 +153920,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -147578,6 +153992,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -147954,6 +154369,32 @@ export namespace Prisma {
     verifiedAt?: Date | string | null
     verifiedBy?: string | null
     status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    documentTypeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -148992,6 +155433,84 @@ export namespace Prisma {
     verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    documentType?: DocumentTypeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    uploadedBy?: UserUpdateOneWithoutUploadedDocumentsNestedInput
+    verifiedBy?: UserUpdateOneWithoutVerifiedDocumentsNestedInput
+  }
+
+  export type EmployeeDocumentUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    documentTypeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -150722,6 +157241,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -150793,6 +157313,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -150991,6 +157512,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -151062,6 +157584,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -151215,6 +157738,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -151286,6 +157810,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -151340,6 +157865,110 @@ export namespace Prisma {
     confirmationStatus?: StringFieldUpdateOperationsInput | string
     confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentCreateManyDocumentTypeInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    title: string
+    documentNumber?: string | null
+    issueDate?: Date | string | null
+    expiryDate?: Date | string | null
+    fileName: string
+    originalName: string
+    mimeType: string
+    sizeBytes?: number
+    storagePath: string
+    uploadedById?: string | null
+    uploadedByRole?: string
+    status?: string
+    rejectionReason?: string | null
+    verifiedById?: string | null
+    verifiedAt?: Date | string | null
+    version?: number
+    isDeleted?: boolean
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeDocumentUpdateWithoutDocumentTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutEmployeeDocumentsNestedInput
+    uploadedBy?: UserUpdateOneWithoutUploadedDocumentsNestedInput
+    verifiedBy?: UserUpdateOneWithoutVerifiedDocumentsNestedInput
+  }
+
+  export type EmployeeDocumentUncheckedUpdateWithoutDocumentTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeDocumentUncheckedUpdateManyWithoutDocumentTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    documentNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    issueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    storagePath?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedByRole?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedById?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -151439,6 +158068,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -151510,6 +158140,7 @@ export namespace Prisma {
     salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
     ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -151932,6 +158563,10 @@ export namespace Prisma {
      */
     export type DesignationCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = DesignationCountOutputTypeDefaultArgs<ExtArgs>
     /**
+     * @deprecated Use DocumentTypeCountOutputTypeDefaultArgs instead
+     */
+    export type DocumentTypeCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = DocumentTypeCountOutputTypeDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use ShiftCountOutputTypeDefaultArgs instead
      */
     export type ShiftCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShiftCountOutputTypeDefaultArgs<ExtArgs>
@@ -152127,6 +158762,14 @@ export namespace Prisma {
      * @deprecated Use DocumentDefaultArgs instead
      */
     export type DocumentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = DocumentDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use DocumentTypeDefaultArgs instead
+     */
+    export type DocumentTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = DocumentTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use EmployeeDocumentDefaultArgs instead
+     */
+    export type EmployeeDocumentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = EmployeeDocumentDefaultArgs<ExtArgs>
     /**
      * @deprecated Use EmployeeLifecycleEventDefaultArgs instead
      */

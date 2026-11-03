@@ -50,6 +50,8 @@ model Company {
   workingSites WorkingSite[]
   designations Designation[]
   documents   Document[]
+  documentTypes DocumentType[]
+  employeeDocuments EmployeeDocument[]
   lifecycleEvents EmployeeLifecycleEvent[]
   shifts      Shift[]
   holidays    Holiday[]
@@ -115,6 +117,8 @@ model User {
   notifications Notification[]
   pushDevices   PushDevice[]
   notificationPreference NotificationPreference?
+  uploadedDocuments EmployeeDocument[] @relation("DocUploader")
+  verifiedDocuments EmployeeDocument[] @relation("DocVerifier")
 
   @@index([companyId])
   @@index([roleId])
@@ -206,6 +210,7 @@ model Employee {
   salaryStructureMonths SalaryStructureMonth[]
   ctcChangeHistory    CtcChangeHistory[]
   documents           Document[]
+  employeeDocuments   EmployeeDocument[]
   lifecycleEvents     EmployeeLifecycleEvent[]
   master              EmployeeMaster?
   dailyActivityReports DailyActivityReport[]
@@ -1301,6 +1306,71 @@ model Document {
   @@index([employeeId])
   @@index([category])
   @@map("documents")
+}
+
+model DocumentType {
+  id                String             @id @default(uuid())
+  companyId         String?            @db.VarChar(191)
+  name              String             @db.VarChar(100)
+  code              String             @unique @db.VarChar(50)
+  description       String?            @db.Text
+  isMandatory       Boolean            @default(false)
+  hasExpiryDate     Boolean            @default(false)
+  hasDocumentNumber Boolean            @default(false)
+  allowedFormats    String             @default("pdf,jpg,jpeg,png") @db.VarChar(100)
+  isActive          Boolean            @default(true)
+  sortOrder         Int                @default(0)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  company           Company?           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeDocuments EmployeeDocument[]
+
+  @@index([companyId])
+  @@index([code])
+  @@index([isActive])
+  @@map("document_types")
+}
+
+model EmployeeDocument {
+  id              String        @id @default(uuid())
+  companyId       String        @db.VarChar(191)
+  employeeId      String        @db.VarChar(191)
+  documentTypeId  String        @db.VarChar(191)
+  title           String        @db.VarChar(200)
+  documentNumber  String?       @db.VarChar(100)
+  issueDate       DateTime?     @db.Date
+  expiryDate      DateTime?     @db.Date
+  fileName        String        @db.VarChar(255)
+  originalName    String        @db.VarChar(255)
+  mimeType        String        @db.VarChar(100)
+  sizeBytes       Int           @default(0)
+  storagePath     String        @db.Text
+  uploadedById    String?       @db.VarChar(100)
+  uploadedByRole  String        @default("EMPLOYEE") @db.VarChar(20) // EMPLOYEE | HR
+  status          String        @default("PENDING") @db.VarChar(30) // PENDING | VERIFIED | REJECTED
+  rejectionReason String?       @db.Text
+  verifiedById    String?       @db.VarChar(100)
+  verifiedAt      DateTime?
+  version         Int           @default(1)
+  isDeleted       Boolean       @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  company         Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  documentType    DocumentType  @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+  uploadedBy      User?         @relation("DocUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  verifiedBy      User?         @relation("DocVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([documentTypeId])
+  @@index([status])
+  @@index([expiryDate])
+  @@index([isDeleted])
+  @@map("employee_documents")
 }
 
 model EmployeeLifecycleEvent {
