@@ -18,8 +18,10 @@ export declare class AppVersionService {
         platform: string;
         latestVersion: string;
         minimumSupportedVersion: string;
+        minSupportedVersion: string;
         forceUpdate: boolean;
         updateUrl: string;
+        storeUrl: string;
         title: string;
         message: string;
         isActive: boolean;
