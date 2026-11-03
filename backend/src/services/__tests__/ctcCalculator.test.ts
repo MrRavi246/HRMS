@@ -9,7 +9,7 @@ function assertEqual(actual: any, expected: any, desc: string) {
 function runTests() {
   console.log('Running calculateCtcStructure unit tests...\n');
 
-  // Acceptance Test 1: Fake employee C=60000, B=36000, bonusAnnual=0
+  // Acceptance Test 1: Fake employee C=60000, B=36000, bonusAnnual=0 (Gross = CTC = 60000)
   {
     const res = calculateCtcStructure({ monthlyCtc: 60000, basicDa: 36000, bonusAnnual: 0 });
     assertEqual(res.monthlyCtc, 60000, 'Test 1 monthlyCtc');
@@ -17,17 +17,17 @@ function runTests() {
     assertEqual(res.bonusMonthly, 0, 'Test 1 bonusMonthly');
     assertEqual(res.pfEmployer, 3250, 'Test 1 pfEmployer');
     assertEqual(res.employerContribution, 3250, 'Test 1 employerContribution');
-    assertEqual(res.grossSalary, 56750, 'Test 1 grossSalary');
-    assertEqual(res.hra, 20750, 'Test 1 hra');
+    assertEqual(res.grossSalary, 60000, 'Test 1 grossSalary');
+    assertEqual(res.hra, 24000, 'Test 1 hra');
     assertEqual(res.pfEmployee, 3000, 'Test 1 pfEmployee');
     assertEqual(res.pt, 200, 'Test 1 pt');
-    assertEqual(res.totalDeductions, 3200, 'Test 1 totalDeductions');
-    assertEqual(res.netSalary, 53550, 'Test 1 netSalary');
+    assertEqual(res.totalDeductions, 6450, 'Test 1 totalDeductions (3000 + 3250 + 200)');
+    assertEqual(res.netSalary, 53550, 'Test 1 netSalary (60000 - 6450)');
     assertEqual(res.yearlyCtc, 720000, 'Test 1 yearlyCtc');
     assertEqual(res.identityCheck, true, 'Test 1 identityCheck');
     const bif = res.bifurcation.netSalary + res.bifurcation.pfTotal + res.bifurcation.pt + res.bifurcation.bonusMonthly + res.bifurcation.esicTotal;
     assertEqual(bif, 60000, 'Test 1 bifurcation sum');
-    console.log('✓ Acceptance Test 1 Passed: C=60000, B=36000, bonus=0 -> Net 53550, Gross 56750, HRA 20750');
+    console.log('✓ Acceptance Test 1 Passed: C=60000, B=36000, bonus=0 -> Net 53550, Gross 60000, HRA 24000');
   }
 
   // Acceptance Test 2: bonusAnnual=12000 (monthly 1000)
@@ -35,12 +35,12 @@ function runTests() {
     const res = calculateCtcStructure({ monthlyCtc: 60000, basicDa: 36000, bonusAnnual: 12000 });
     assertEqual(res.bonusMonthly, 1000, 'Test 2 bonusMonthly');
     assertEqual(res.employerContribution, 4250, 'Test 2 employerContribution');
-    assertEqual(res.grossSalary, 55750, 'Test 2 grossSalary');
-    assertEqual(res.hra, 19750, 'Test 2 hra');
-    assertEqual(res.totalDeductions, 3200, 'Test 2 totalDeductions');
+    assertEqual(res.grossSalary, 60000, 'Test 2 grossSalary');
+    assertEqual(res.hra, 24000, 'Test 2 hra');
+    assertEqual(res.totalDeductions, 7450, 'Test 2 totalDeductions (6450 + 1000)');
     assertEqual(res.netSalary, 52550, 'Test 2 netSalary');
     assertEqual(res.identityCheck, true, 'Test 2 identityCheck');
-    console.log('✓ Acceptance Test 2 Passed: bonusAnnual 12000 -> Gross 55750, HRA 19750, Net 52550');
+    console.log('✓ Acceptance Test 2 Passed: bonusAnnual 12000 -> Gross 60000, HRA 24000, Net 52550');
   }
 
   // Test 3: basic < 25000 (12% / 13% PF)
@@ -52,11 +52,11 @@ function runTests() {
     assertEqual(res.pfEmployee, 2160, 'Test 3 pfEmployee');
     assertEqual(res.pfEmployer, 2340, 'Test 3 pfEmployer');
     assertEqual(res.employerContribution, 2340, 'Test 3 employerContribution');
-    assertEqual(res.grossSalary, 27660, 'Test 3 grossSalary');
-    assertEqual(res.hra, 9660, 'Test 3 hra');
+    assertEqual(res.grossSalary, 30000, 'Test 3 grossSalary');
+    assertEqual(res.hra, 12000, 'Test 3 hra');
     assertEqual(res.pt, 200, 'Test 3 pt');
-    assertEqual(res.totalDeductions, 2360, 'Test 3 totalDeductions (2160 + 200)');
-    assertEqual(res.netSalary, 25300, 'Test 3 netSalary (27660 - 2360)');
+    assertEqual(res.totalDeductions, 4700, 'Test 3 totalDeductions (2160 + 2340 + 200)');
+    assertEqual(res.netSalary, 25300, 'Test 3 netSalary (30000 - 4700)');
     assertEqual(res.identityCheck, true, 'Test 3 identityCheck');
     console.log('✓ Test 3 Passed: Basic < 25000 -> PF 12% (2160) & Employer PF 13% (2340), Net 25300');
   }
@@ -67,15 +67,17 @@ function runTests() {
     // B = 6000
     // P = 6000 * 0.12 = 720
     // E = 6000 * 0.13 = 780
-    // provGross = 10000 - 780 = 9220 <= 21000 -> ESIC applies
-    // employerEsic = round(9220 * 0.0325) = 300
-    // employeeEsic = round(9220 * 0.0075) = 69
-    // employerContribution = 780 + 300 = 1080
-    // G = 10000 - 1080 = 8920
+    // G = 10000 <= 21000 -> ESIC applies
+    // employerEsic = round(10000 * 0.0325) = 325
+    // employeeEsic = round(10000 * 0.0075) = 75
+    // totalDeductions = 720 + 780 + 325 + 75 = 1900
+    // netSalary = 10000 - 1900 = 8100
     // PT = G < 12000 ? 0
+    assertEqual(res.grossSalary, 10000, 'Test 4 grossSalary');
     assertEqual(res.pt, 0, 'Test 4 PT is 0 for gross < 12000');
+    assertEqual(res.netSalary, 8100, 'Test 4 netSalary');
     assertEqual(res.identityCheck, true, 'Test 4 identityCheck');
-    console.log('✓ Test 4 Passed: Gross < 12000 -> PT = 0');
+    console.log('✓ Test 4 Passed: Gross < 12000 -> PT = 0, Net 8100');
   }
 
   // Test 5: B > G error

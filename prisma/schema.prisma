@@ -470,8 +470,8 @@ model SalaryStructure {
   id                          String    @id @default(uuid())
   companyId                   String
   employeeId                  String    @unique
-  ctc                         Float     @default(0)
-  grossSalary                 Float     @default(0)
+  ctc                         Float     @default(0) // @deprecated Annual CTC is now grossSalary * 12; monthly CTC is grossSalary. Column maintained for legacy compatibility.
+  grossSalary                 Float     @default(0) // Monthly Gross Salary (source of truth for compensation & CTC)
   basicSalary                 Float     @default(0)
   hra                         Float     @default(0)
   conveyance                  Float     @default(0)

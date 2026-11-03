@@ -55,14 +55,12 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
     let initialMonthlyCtc = 60000;
 
     if (struct) {
-      if (struct.monthlyCtc && struct.monthlyCtc > 0) {
+      if (struct.grossSalary && struct.grossSalary > 0) {
+        initialMonthlyCtc = struct.grossSalary;
+      } else if (struct.monthlyCtc && struct.monthlyCtc > 0) {
         initialMonthlyCtc = struct.monthlyCtc;
-      } else if (struct.ctc > 80000 && (struct.grossSalary <= 0 || struct.ctc / struct.grossSalary >= 6)) {
-        initialMonthlyCtc = Math.round(struct.ctc / 12);
       } else if (struct.ctc > 0) {
-        initialMonthlyCtc = Math.round(struct.ctc);
-      } else if (struct.grossSalary > 0) {
-        initialMonthlyCtc = Math.round(struct.grossSalary * 1.06);
+        initialMonthlyCtc = struct.ctc > 80000 ? Math.round(struct.ctc / 12) : Math.round(struct.ctc);
       }
     }
 

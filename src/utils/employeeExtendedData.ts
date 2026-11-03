@@ -294,11 +294,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       diwaliBonusSavings = 0;
     }
 
-    if (struct.ctc && struct.ctc > 0) {
-      annualCtc = struct.ctc < grossSalary * 2 ? struct.ctc * 12 : struct.ctc;
-    } else {
-      annualCtc = (grossSalary + employerPfContribution) * 12;
-    }
+    annualCtc = grossSalary * 12;
   }
 
   // Both Employee PF and Employer PF are cut from gross salary alongside other deductions

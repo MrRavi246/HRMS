@@ -24,6 +24,7 @@ export declare class ExportService {
         employeeName?: string;
         period?: string;
         monthlyCtc?: number;
+        grossSalary?: number;
         basicDa?: number;
         bonusAnnual?: number;
     }): Promise<{

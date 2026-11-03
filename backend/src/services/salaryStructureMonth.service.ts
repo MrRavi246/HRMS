@@ -91,7 +91,11 @@ export class SalaryStructureMonthService {
       },
     });
 
-    if (monthRow && monthRow.monthlyCtc > 0) {
+    if (monthRow && (monthRow.monthlyCtc > 0 || monthRow.grossSalary > 0)) {
+      const grossSalary = monthRow.grossSalary > 0 ? monthRow.grossSalary : monthRow.monthlyCtc;
+      const monthlyCtc = grossSalary;
+      const yearlyCtc = grossSalary * 12;
+
       return {
         source: monthRow.source as any,
         periodKey: monthRow.periodKey,
@@ -99,11 +103,11 @@ export class SalaryStructureMonthService {
         companyId: monthRow.companyId,
         reason: monthRow.reason,
         structureId: monthRow.id,
-        monthlyCtc: monthRow.monthlyCtc,
-        yearlyCtc: monthRow.yearlyCtc || monthRow.monthlyCtc * 12,
+        monthlyCtc,
+        yearlyCtc,
         basicDa: monthRow.basicDa,
         hra: monthRow.hra,
-        grossSalary: monthRow.grossSalary,
+        grossSalary,
         pfEmployee: monthRow.pfEmployee,
         pfEmployer: monthRow.pfEmployer,
         pfTotal: monthRow.pfEmployee + monthRow.pfEmployer,
@@ -124,8 +128,8 @@ export class SalaryStructureMonthService {
           bonusMonthly: monthRow.bonusMonthly,
           bonusAnnual: monthRow.bonusAnnual,
           esicTotal: monthRow.employerEsic + monthRow.employeeEsic,
-          monthlyCtc: monthRow.monthlyCtc,
-          yearlyCtc: monthRow.yearlyCtc || monthRow.monthlyCtc * 12,
+          monthlyCtc,
+          yearlyCtc,
         },
         identityCheck: true,
       };
@@ -145,11 +149,11 @@ export class SalaryStructureMonthService {
       take: 1,
     });
 
-    if (revisions.length > 0 && revisions[0].ctc > 0) {
+    if (revisions.length > 0 && (revisions[0].ctc > 0 || revisions[0].basicSalary > 0)) {
       const rev = revisions[0];
-      const monthlyCtc = rev.ctc > 80000 && rev.basicSalary > 0 && rev.ctc / (rev.basicSalary / 0.6) >= 6
-        ? Math.round(rev.ctc / 12)
-        : Math.round(rev.ctc);
+      const monthlyCtc = rev.basicSalary > 0 && rev.hra >= 0
+        ? (rev.basicSalary + rev.hra + rev.otherAllowance)
+        : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
 
       const computed = calculateCtcStructure({
         monthlyCtc,
@@ -174,14 +178,9 @@ export class SalaryStructureMonthService {
     });
 
     if (baseStructure) {
-      let monthlyCtc = baseStructure.ctc;
-      if (baseStructure.ctc > 80000 && (baseStructure.grossSalary <= 0 || baseStructure.ctc / baseStructure.grossSalary >= 6)) {
-        monthlyCtc = Math.round(baseStructure.ctc / 12);
-      } else if (baseStructure.ctc > 0) {
-        monthlyCtc = Math.round(baseStructure.ctc);
-      } else if (baseStructure.grossSalary > 0) {
-        monthlyCtc = Math.round(baseStructure.grossSalary * 1.06);
-      }
+      const monthlyCtc = baseStructure.grossSalary > 0
+        ? baseStructure.grossSalary
+        : (baseStructure.ctc > 80000 ? Math.round(baseStructure.ctc / 12) : baseStructure.ctc);
 
       if (monthlyCtc > 0) {
         const bonusAnnual = baseStructure.diwaliBonusMonthlyDeduction
@@ -302,10 +301,10 @@ export class SalaryStructureMonthService {
 
     for (const empId of missingEmpIds) {
       const rev = revByEmp.get(empId);
-      if (rev && rev.ctc > 0) {
-        const monthlyCtc = rev.ctc > 80000 && rev.basicSalary > 0 && rev.ctc / (rev.basicSalary / 0.6) >= 6
-          ? Math.round(rev.ctc / 12)
-          : Math.round(rev.ctc);
+      if (rev && (rev.ctc > 0 || rev.basicSalary > 0)) {
+        const monthlyCtc = rev.basicSalary > 0 && rev.hra >= 0
+          ? (rev.basicSalary + rev.hra + rev.otherAllowance)
+          : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
 
         const computed = calculateCtcStructure({
           monthlyCtc,
@@ -337,14 +336,9 @@ export class SalaryStructureMonthService {
     });
 
     for (const base of baseStructures) {
-      let monthlyCtc = base.ctc;
-      if (base.ctc > 80000 && (base.grossSalary <= 0 || base.ctc / base.grossSalary >= 6)) {
-        monthlyCtc = Math.round(base.ctc / 12);
-      } else if (base.ctc > 0) {
-        monthlyCtc = Math.round(base.ctc);
-      } else if (base.grossSalary > 0) {
-        monthlyCtc = Math.round(base.grossSalary * 1.06);
-      }
+      const monthlyCtc = base.grossSalary > 0
+        ? base.grossSalary
+        : (base.ctc > 80000 ? Math.round(base.ctc / 12) : base.ctc);
 
       if (monthlyCtc > 0) {
         const bonusAnnual = base.diwaliBonusMonthlyDeduction
@@ -695,14 +689,9 @@ export class SalaryStructureMonthService {
         continue;
       }
 
-      let monthlyCtc = s.ctc;
-      if (s.ctc > 80000 && (s.grossSalary <= 0 || s.ctc / s.grossSalary >= 6)) {
-        monthlyCtc = Math.round(s.ctc / 12);
-      } else if (s.ctc > 0) {
-        monthlyCtc = Math.round(s.ctc);
-      } else {
-        monthlyCtc = Math.round(s.grossSalary * 1.06);
-      }
+      const monthlyCtc = s.grossSalary > 0
+        ? s.grossSalary
+        : (s.ctc > 80000 ? Math.round(s.ctc / 12) : s.ctc);
 
       const oldGross = s.grossSalary || 0;
       const oldBasic = s.basicSalary || 0;

@@ -129,7 +129,7 @@ export class DashboardService {
         0
       );
       const totalNet = slips.reduce((s, p) => s + (p.netSalary || 0), 0);
-      const totalCtc = totalGross + totalEmployerPf;
+      const totalCtc = totalGross;
       const allPaid = slips.length > 0 && slips.every((p) => p.status === 'paid');
 
       return {
@@ -186,7 +186,7 @@ export class DashboardService {
     const totalOtherDeductions = Math.round(totalGross * 0.02);
     const totalDeductions = totalEmployeePf + totalDiwaliBonus + totalPt + totalOtherDeductions;
     const totalNet = Math.max(0, totalGross - totalDeductions);
-    const totalCtc = totalGross + totalEmployerPf;
+    const totalCtc = totalGross;
 
     return {
       month: null,

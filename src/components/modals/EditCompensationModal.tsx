@@ -54,10 +54,8 @@ export const EditCompensationModal: React.FC = () => {
   // Active Navigation Tab for clean, focused workflow
   const [activeSection, setActiveSection] = useState<'wages' | 'deductions' | 'loans_site' | 'all'>('wages');
 
-  // Calculation Basis: 'ctc' (Employer PF cut from CTC) | 'gross'
-  const [calculationBasis, setCalculationBasis] = useState<'ctc' | 'gross'>('ctc');
-  const [monthlyCtc, setMonthlyCtc] = useState<number>(46800);
-  const [annualCtc, setAnnualCtc] = useState<number>(561600);
+  const [monthlyCtc, setMonthlyCtc] = useState<number>(45000);
+  const [annualCtc, setAnnualCtc] = useState<number>(540000);
 
   // Gross and Wage breakdown: Basic Salary, HRA & Special Allowance
   // Breakdown mode: 'manual' (Amount edit, auto-calculates %) | 'percentage' (% edit, auto-calculates ₹)
@@ -170,8 +168,8 @@ export const EditCompensationModal: React.FC = () => {
         const erPfT = (struct?.employerPfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
         const erPfV = struct?.employerPfValue ?? (basic >= 25000 ? 3250 : 13);
 
-        const aCtc = struct?.ctc && struct.ctc > 0 ? (struct.ctc < gross * 2 ? struct.ctc * 12 : struct.ctc) : gross * 12;
-        const mCtc = Math.round(aCtc / 12);
+        const aCtc = Math.round(gross * 12);
+        const mCtc = gross;
 
         setMonthlyCtc(mCtc);
         setAnnualCtc(aCtc);
@@ -345,27 +343,7 @@ export const EditCompensationModal: React.FC = () => {
     }
   };
 
-  // Handle Monthly CTC input change (Package gross where Employer PF is cut from Gross alongside Employee PF)
-  const handleMonthlyCtcChange = (val: number) => {
-    const mCtc = Math.max(0, val);
-    const aCtc = Math.round(mCtc * 12);
-    setMonthlyCtc(mCtc);
-    setAnnualCtc(aCtc);
-    setGrossSalary(mCtc);
-    updateWageBreakdownFromGross(mCtc);
-  };
-
-  // Handle Annual CTC input change
-  const handleAnnualCtcChange = (val: number) => {
-    const aCtc = Math.max(0, val);
-    const mCtc = Math.round(aCtc / 12);
-    setMonthlyCtc(mCtc);
-    setAnnualCtc(aCtc);
-    setGrossSalary(mCtc);
-    updateWageBreakdownFromGross(mCtc);
-  };
-
-  // Handle Gross Salary change directly
+  // Handle Monthly CTC / Gross Salary change (Gross = Monthly CTC, Annual CTC = Gross * 12)
   const handleGrossChange = (val: number) => {
     const gross = Math.max(0, val);
     setGrossSalary(gross);
@@ -816,51 +794,20 @@ export const EditCompensationModal: React.FC = () => {
                     <span>Base Salary Package & CTC</span>
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
-                    Define monthly gross wage or annual CTC. Employer PF cut is deducted from gross alongside employee deductions.
+                    Monthly CTC equals Monthly Gross Salary. Annual CTC is auto-calculated as 12 × monthly.
                   </p>
-                </div>
-
-                <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] shrink-0 self-start sm:self-auto">
-                  <button
-                    type="button"
-                    onClick={() => setCalculationBasis('gross')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      calculationBasis === 'gross'
-                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    Gross Basis
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCalculationBasis('ctc')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      calculationBasis === 'ctc'
-                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    CTC Basis
-                  </button>
                 </div>
               </div>
 
-              {/* 3 Package Inputs */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* Monthly Gross Salary */}
-                <div
-                  className={`p-3 rounded-xl border transition-all ${
-                    calculationBasis === 'gross'
-                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 ring-1 ring-emerald-400/40'
-                      : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)]'
-                  }`}
-                >
-                  <label className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              {/* 2 Package Inputs: Monthly CTC / Gross Salary (editable) and Annual CTC (read-only) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Monthly CTC / Gross Salary */}
+                <div className="p-3.5 rounded-xl border bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 ring-1 ring-emerald-400/40 transition-all">
+                  <label className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     <span>
-                      Monthly Gross Salary <span className="text-rose-500">*</span>
+                      Monthly CTC / Gross Salary <span className="text-rose-500">*</span>
                     </span>
-                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-100/80 dark:bg-emerald-900/50 px-1.5 py-0.5 rounded">
                       Base Wage
                     </span>
                   </label>
@@ -875,53 +822,17 @@ export const EditCompensationModal: React.FC = () => {
                       value={grossSalary || ''}
                       onChange={(e) => handleGrossChange(Number(e.target.value))}
                       placeholder="e.g. 25000"
-                      className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 tabular-nums"
+                      className="w-full pl-6 pr-2 py-2 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 tabular-nums"
                       required
                     />
                   </div>
                 </div>
 
-                {/* Monthly CTC */}
-                <div
-                  className={`p-3 rounded-xl border transition-all ${
-                    calculationBasis === 'ctc'
-                      ? 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 ring-1 ring-blue-400/40'
-                      : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)]'
-                  }`}
-                >
-                  <label className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
-                    <span>Monthly CTC Package</span>
-                    <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400">
-                      Cost to Co.
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 dark:text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="500"
-                      value={monthlyCtc || ''}
-                      onChange={(e) => handleMonthlyCtcChange(Number(e.target.value))}
-                      placeholder="e.g. 25000"
-                      className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/30 tabular-nums"
-                    />
-                  </div>
-                </div>
-
-                {/* Annual CTC */}
-                <div
-                  className={`p-3 rounded-xl border transition-all ${
-                    calculationBasis === 'ctc'
-                      ? 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 ring-1 ring-blue-400/40'
-                      : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)]'
-                  }`}
-                >
+                {/* Annual CTC Package (Read-Only) */}
+                <div className="p-3.5 rounded-xl border bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)] transition-all">
                   <label className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
                     <span>Annual CTC Package</span>
-                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded border border-blue-200/60 dark:border-blue-900/40">
                       12 × Monthly
                     </span>
                   </label>
@@ -931,12 +842,12 @@ export const EditCompensationModal: React.FC = () => {
                     </span>
                     <input
                       type="number"
-                      min="0"
-                      step="1000"
                       value={annualCtc || ''}
-                      onChange={(e) => handleAnnualCtcChange(Number(e.target.value))}
+                      readOnly
+                      tabIndex={-1}
+                      aria-readonly="true"
                       placeholder="e.g. 300000"
-                      className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/30 tabular-nums"
+                      className="w-full pl-6 pr-2 py-2 bg-slate-100/90 dark:bg-[var(--surface-2)]/90 border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-700 dark:text-slate-300 outline-none cursor-default select-none tabular-nums"
                     />
                   </div>
                 </div>

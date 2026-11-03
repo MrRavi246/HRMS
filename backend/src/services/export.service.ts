@@ -468,6 +468,7 @@ export class ExportService {
       employeeName?: string;
       period?: string;
       monthlyCtc?: number;
+      grossSalary?: number;
       basicDa?: number;
       bonusAnnual?: number;
     }
@@ -475,9 +476,10 @@ export class ExportService {
     let name = params.employeeName || 'Test Employee';
     let computed: any;
 
-    if (params.monthlyCtc && params.monthlyCtc > 0) {
+    const grossOrCtc = params.grossSalary || params.monthlyCtc;
+    if (grossOrCtc && grossOrCtc > 0) {
       computed = calculateCtcStructure({
-        monthlyCtc: params.monthlyCtc,
+        monthlyCtc: grossOrCtc,
         basicDa: params.basicDa,
         bonusAnnual: params.bonusAnnual,
       });

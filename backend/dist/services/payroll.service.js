@@ -145,11 +145,14 @@ export class PayrollService {
                 cleanData[key] = data[key];
             }
         }
-        if (cleanData.ctc === undefined && data.monthlyCtc !== undefined) {
-            cleanData.ctc = Number(data.monthlyCtc) * 12;
-        }
+        const gross = cleanData.grossSalary !== undefined
+            ? Number(cleanData.grossSalary)
+            : (existing?.grossSalary ?? (data.monthlyCtc !== undefined ? Number(data.monthlyCtc) : 45000));
+        cleanData.grossSalary = gross;
+        cleanData.ctc = gross * 12;
+        let updated;
         if (!existing) {
-            return await prisma.salaryStructure.create({
+            updated = await prisma.salaryStructure.create({
                 data: {
                     companyId,
                     employeeId,
@@ -157,10 +160,18 @@ export class PayrollService {
                 },
             });
         }
-        return await prisma.salaryStructure.update({
-            where: { employeeId },
-            data: cleanData,
-        });
+        else {
+            updated = await prisma.salaryStructure.update({
+                where: { employeeId },
+                data: cleanData,
+            });
+        }
+        return {
+            ...updated,
+            monthlyCtc: updated.grossSalary,
+            yearlyCtc: updated.grossSalary * 12,
+            ctc: updated.grossSalary * 12,
+        };
     }
     /**
      * Automated, Atomic, and Batch-Optimized Salary Calculation Engine
@@ -804,8 +815,8 @@ export class PayrollService {
             netSalary: p.netSalary,
             bonusProvision: p.bonusProvision || 0,
             employerEsic: p.employerEsic || 0,
-            monthlyCtc: p.monthlyCtc || (p.employee.salaryStructure?.ctc ? (p.employee.salaryStructure.ctc > 80000 ? Math.round(p.employee.salaryStructure.ctc / 12) : p.employee.salaryStructure.ctc) : Math.round(p.grossSalary + (p.employerPf || 0) + (p.bonusProvision || 0))),
-            yearlyCtc: (p.monthlyCtc ? p.monthlyCtc * 12 : (p.employee.salaryStructure?.ctc || ((p.grossSalary + (p.employerPf || 0)) * 12))),
+            monthlyCtc: p.monthlyCtc || p.grossSalary,
+            yearlyCtc: (p.monthlyCtc ? p.monthlyCtc * 12 : p.grossSalary * 12),
             employerContribution: (p.employerPf || 0) + (p.bonusProvision || 0) + (p.employerEsic || 0),
             periodKey: p.periodKey || `${p.year}-${String(PayrollService.parseMonthIndex(p.month) + 1).padStart(2, '0')}`,
             workingDays: p.workingDays,
@@ -875,7 +886,7 @@ export class PayrollService {
             throw new Error('PAYSLIP_NOT_FOUND');
         }
         const rawP = payslip;
-        const monthlyCtc = rawP.monthlyCtc || (payslip.employee?.salaryStructure?.ctc ? (payslip.employee.salaryStructure.ctc > 80000 ? Math.round(payslip.employee.salaryStructure.ctc / 12) : payslip.employee.salaryStructure.ctc) : Math.round(payslip.grossSalary + (payslip.employerPf || 0) + (rawP.bonusProvision || 0)));
+        const monthlyCtc = rawP.monthlyCtc || payslip.grossSalary;
         return {
             ...payslip,
             bonusProvision: rawP.bonusProvision || 0,

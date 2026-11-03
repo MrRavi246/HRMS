@@ -37,7 +37,16 @@ const ALIASES = {
         'worker/staff',
         'emp type',
     ],
+    gross: [
+        'total gross',
+        'gross salary',
+        'monthly gross',
+        'gross',
+        'gross_salary',
+    ],
     ctc: [
+        'monthly ctc / gross salary*',
+        'monthly ctc / gross salary',
         'ctc (per month)*',
         'ctc (per month)',
         'per month ctc',
@@ -49,8 +58,6 @@ const ALIASES = {
         'ctc monthly',
         'monthly',
         'monthly wage',
-        'monthly gross',
-        'gross salary',
         'monthly salary',
         'ctc pm',
         'ctc / month',
@@ -240,10 +247,24 @@ export class BulkCtcUploadService {
                 if (!empType) {
                     empType = isWorkerSheet ? 'Worker' : 'Staff';
                 }
+                const grossVal = columnMap.gross !== undefined ? this.parseNumber(row[columnMap.gross]) : 0;
                 let ctcVal = columnMap.ctc !== undefined ? this.parseNumber(row[columnMap.ctc]) : 0;
                 const perDayVal = columnMap.perDay !== undefined ? this.parseNumber(row[columnMap.perDay]) : 0;
-                // On worker rows, if ctc is 0 and Monthly is mapped to ctc, or if Per day exists
-                if (ctcVal === 0 && isWorkerSheet && perDayVal > 0) {
+                // Unified Rule: Gross Salary is single source of truth for Monthly CTC
+                if (grossVal > 0) {
+                    if (ctcVal > 0 && Math.abs(ctcVal - grossVal) > 1) {
+                        parseIssues.push({
+                            sheet: sheetName,
+                            rowNumber,
+                            code: rawCodeStr,
+                            name: rawName,
+                            type: 'warning',
+                            message: `Monthly CTC (₹${ctcVal}) differs from Gross Salary (₹${grossVal}). Single source rule applied: Monthly CTC equals Gross Salary (₹${grossVal}).`,
+                        });
+                    }
+                    ctcVal = grossVal;
+                }
+                else if (ctcVal === 0 && isWorkerSheet && perDayVal > 0) {
                     ctcVal = Math.round(perDayVal * 26);
                 }
                 let basicVal = columnMap.basic !== undefined ? this.parseNumber(row[columnMap.basic]) : 0;
@@ -730,53 +751,60 @@ export class BulkCtcUploadService {
                 const targetPeriodKey = effectiveFrom
                     ? `${effectiveFrom.getUTCFullYear()}-${String(effectiveFrom.getUTCMonth() + 1).padStart(2, '0')}`
                     : `${currentYear}-${String(currentMonthIdx + 1).padStart(2, '0')}`;
-                await tx.salaryStructureMonth.upsert({
-                    where: {
-                        employeeId_periodKey: {
+                try {
+                    await tx.salaryStructureMonth.upsert({
+                        where: {
+                            employeeId_periodKey: {
+                                employeeId: row.employeeId,
+                                periodKey: targetPeriodKey,
+                            },
+                        },
+                        create: {
+                            companyId,
                             employeeId: row.employeeId,
                             periodKey: targetPeriodKey,
+                            monthlyCtc: row.newCtc,
+                            yearlyCtc: row.newCtc * 12,
+                            basicDa: row.newBasic,
+                            hra: row.hra,
+                            grossSalary,
+                            pfEmployee: row.pfEmployee,
+                            pfEmployer: row.pfEmployer,
+                            pt: row.pt,
+                            bonusAnnual: row.bonus * 12,
+                            bonusMonthly: row.bonus,
+                            employerContribution: row.pfEmployer + row.bonus,
+                            totalDeductions: row.pfEmployee + row.pt,
+                            netSalary: grossSalary - (row.pfEmployee + row.pt),
+                            source: 'bulk_upload',
+                            reason: `Bulk upload (${mode}) from ${uploadRecord.fileName}`,
+                            createdById: appliedById || null,
                         },
-                    },
-                    create: {
-                        companyId,
-                        employeeId: row.employeeId,
-                        periodKey: targetPeriodKey,
-                        monthlyCtc: row.newCtc,
-                        yearlyCtc: row.newCtc * 12,
-                        basicDa: row.newBasic,
-                        hra: row.hra,
-                        grossSalary,
-                        pfEmployee: row.pfEmployee,
-                        pfEmployer: row.pfEmployer,
-                        pt: row.pt,
-                        bonusAnnual: row.bonus * 12,
-                        bonusMonthly: row.bonus,
-                        employerContribution: row.pfEmployer + row.bonus,
-                        totalDeductions: row.pfEmployee + row.pt,
-                        netSalary: grossSalary - (row.pfEmployee + row.pt),
-                        source: 'bulk_upload',
-                        reason: `Bulk upload (${mode}) from ${uploadRecord.fileName}`,
-                        createdById: appliedById || null,
-                    },
-                    update: {
-                        monthlyCtc: row.newCtc,
-                        yearlyCtc: row.newCtc * 12,
-                        basicDa: row.newBasic,
-                        hra: row.hra,
-                        grossSalary,
-                        pfEmployee: row.pfEmployee,
-                        pfEmployer: row.pfEmployer,
-                        pt: row.pt,
-                        bonusAnnual: row.bonus * 12,
-                        bonusMonthly: row.bonus,
-                        employerContribution: row.pfEmployer + row.bonus,
-                        totalDeductions: row.pfEmployee + row.pt,
-                        netSalary: grossSalary - (row.pfEmployee + row.pt),
-                        source: 'bulk_upload',
-                        reason: `Bulk upload (${mode}) from ${uploadRecord.fileName}`,
-                        createdById: appliedById || null,
-                    },
-                });
+                        update: {
+                            monthlyCtc: row.newCtc,
+                            yearlyCtc: row.newCtc * 12,
+                            basicDa: row.newBasic,
+                            hra: row.hra,
+                            grossSalary,
+                            pfEmployee: row.pfEmployee,
+                            pfEmployer: row.pfEmployer,
+                            pt: row.pt,
+                            bonusAnnual: row.bonus * 12,
+                            bonusMonthly: row.bonus,
+                            employerContribution: row.pfEmployer + row.bonus,
+                            totalDeductions: row.pfEmployee + row.pt,
+                            netSalary: grossSalary - (row.pfEmployee + row.pt),
+                            source: 'bulk_upload',
+                            reason: `Bulk upload (${mode}) from ${uploadRecord.fileName}`,
+                            createdById: appliedById || null,
+                        },
+                    });
+                }
+                catch (monthErr) {
+                    if (monthErr?.code !== 'P2021') {
+                        throw monthErr;
+                    }
+                }
                 // If mode is current_month, synchronize open draft ('processed') payslips for this employee
                 if (mode === 'current_month') {
                     await tx.payslip.updateMany({

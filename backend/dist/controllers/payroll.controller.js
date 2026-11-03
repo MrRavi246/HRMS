@@ -192,17 +192,11 @@ export class PayrollController {
                 }
             }
             const structure = await PayrollService.getOrCreateSalaryStructure(companyId, employeeId);
-            let monthlyCtc = structure.ctc;
-            if (structure.ctc > 80000 && (structure.grossSalary <= 0 || structure.ctc / structure.grossSalary >= 6)) {
-                monthlyCtc = Math.round(structure.ctc / 12);
-            }
-            else if (structure.ctc > 0) {
-                monthlyCtc = Math.round(structure.ctc);
-            }
-            else {
-                monthlyCtc = Math.round(structure.grossSalary * 1.06);
-            }
-            let augmented = { ...structure, monthlyCtc, yearlyCtc: monthlyCtc * 12 };
+            const monthlyCtc = structure.grossSalary > 0
+                ? structure.grossSalary
+                : (structure.ctc > 80000 ? Math.round(structure.ctc / 12) : (structure.ctc || 45000));
+            const yearlyCtc = monthlyCtc * 12;
+            let augmented = { ...structure, monthlyCtc, yearlyCtc, ctc: yearlyCtc };
             try {
                 const computed = calculateCtcStructure({
                     monthlyCtc,
