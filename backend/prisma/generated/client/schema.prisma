@@ -685,7 +685,7 @@ model Loan {
   updatedAt     DateTime  @updatedAt
 
   company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee   Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee   Employee?       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   repayments LoanRepayment[]
 
   @@index([companyId])
