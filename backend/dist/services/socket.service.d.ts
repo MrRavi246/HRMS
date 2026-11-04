@@ -64,9 +64,9 @@ declare class SocketManager {
      * (e.g. missed punch-out flag updates from the midnight cron).
      */
     emitToCompany(companyId: string, event: string, payload: any): void;
-    emitDARSubmitted(companyId: string, darData: any): void;
-    emitDARReviewed(companyId: string, userId: string, darData: any): void;
-    emitDARRejected(companyId: string, userId: string, darData: any): void;
+    emitDARSubmitted(companyId: string, darData: any, managerUserId?: string | null): void;
+    emitDARReviewed(companyId: string, employeeUserId: string, darData: any): void;
+    emitDARRejected(companyId: string, employeeUserId: string, darData: any): void;
     emitDARReminder(userId: string, reminderData: any): void;
     getIO(): SocketIOServer | null;
 }

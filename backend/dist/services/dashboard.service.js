@@ -264,7 +264,10 @@ export class DashboardService {
     // ---------------------------------------------------------------------------
     /** Critical KPI Stats (Workforce, Headcount, Leaves, Tasks, DAR, Approvals, Payroll) — Fast <20ms */
     static async getOverviewStats(companyId) {
-        const [workforce, leavesByStatus, payrollRun, jobOpenings, assetsByStatus, expensesPending, tasksByStatus, pendingDar, pendingRegularizations, headcountByStatus,] = await Promise.all([
+        const today = AttendanceService.getISTDate();
+        const past7Days = new Date(today);
+        past7Days.setDate(past7Days.getDate() - 6);
+        const [workforce, leavesByStatus, payrollRun, jobOpenings, assetsByStatus, expensesPending, tasksByStatus, pendingDar, pendingRegularizations, headcountByStatus, todayDARs, todayLeavesCount, recentDARSubmissions, trendDARs,] = await Promise.all([
             AttendanceService.getStats(companyId),
             prisma.leaveRequest.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
             this.getLatestPayrollRun(companyId),
@@ -275,6 +278,32 @@ export class DashboardService {
             prisma.dailyActivityReport.count({ where: { companyId, status: { in: ['submitted', 'pending', 'late'] } } }),
             prisma.attendance.count({ where: { companyId, regularizationStatus: 'pending' } }),
             prisma.employee.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+            prisma.dailyActivityReport.findMany({
+                where: { companyId, date: today },
+                select: { id: true, status: true, totalHoursWorked: true, revisionCount: true },
+            }),
+            prisma.leaveRequest.count({
+                where: {
+                    companyId,
+                    status: 'approved',
+                    startDate: { lte: today },
+                    endDate: { gte: today },
+                },
+            }),
+            prisma.dailyActivityReport.findMany({
+                where: { companyId, status: { not: 'draft' } },
+                orderBy: [{ submittedAt: 'desc' }, { date: 'desc' }],
+                take: 8,
+                include: {
+                    employee: {
+                        include: { user: { select: { name: true, avatar: true } } },
+                    },
+                },
+            }),
+            prisma.dailyActivityReport.findMany({
+                where: { companyId, date: { gte: past7Days, lte: today }, status: { not: 'draft' } },
+                select: { date: true, status: true },
+            }),
         ]);
         const assetCounts = {};
         for (const a of assetsByStatus)
@@ -292,6 +321,33 @@ export class DashboardService {
         const approvedLeaves = leaveStatusMap['approved'] || 0;
         const rejectedLeaves = (leaveStatusMap['rejected'] || 0) + (leaveStatusMap['cancelled'] || 0);
         const totalLeaves = pendingLeaves + approvedLeaves + rejectedLeaves;
+        const totalActiveCount = (statusCounts['active'] || 0) + (statusCounts['probation'] || 0);
+        const expectedToday = Math.max(0, totalActiveCount - todayLeavesCount);
+        const nonDraftToday = todayDARs.filter((d) => d.status !== 'draft');
+        const submittedToday = nonDraftToday.length;
+        const lateToday = nonDraftToday.filter((d) => d.status === 'late').length;
+        const rejectedToday = nonDraftToday.filter((d) => d.status === 'rejected').length;
+        const reviewedToday = nonDraftToday.filter((d) => d.status === 'reviewed' || d.status === 'approved').length;
+        const notSubmittedToday = Math.max(0, expectedToday - submittedToday);
+        const complianceRateToday = expectedToday > 0 ? Math.round((submittedToday / expectedToday) * 100) : 0;
+        // Trend grouping by day for past 7 days
+        const trendMap = new Map();
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(past7Days);
+            d.setDate(d.getDate() + i);
+            trendMap.set(d.toISOString().split('T')[0], 0);
+        }
+        trendDARs.forEach((r) => {
+            const k = r.date.toISOString().split('T')[0];
+            if (trendMap.has(k)) {
+                trendMap.set(k, (trendMap.get(k) || 0) + 1);
+            }
+        });
+        const trend = Array.from(trendMap.entries()).map(([date, count]) => ({
+            date,
+            submitted: count,
+            complianceRate: totalActiveCount > 0 ? Math.round((count / totalActiveCount) * 100) : 0,
+        }));
         return {
             generatedAt: new Date().toISOString(),
             workforce,
@@ -330,7 +386,28 @@ export class DashboardService {
                 underReview: taskCounts['under_review'] || 0,
                 completed: (taskCounts['completed'] || 0) + (taskCounts['closed'] || 0),
             },
-            dar: { pendingReview: pendingDar },
+            dar: {
+                pendingReview: pendingDar,
+                submittedToday,
+                expectedToday,
+                notSubmitted: notSubmittedToday,
+                late: lateToday,
+                rejected: rejectedToday,
+                reviewed: reviewedToday,
+                complianceRate: complianceRateToday,
+                latestSubmissions: recentDARSubmissions.map((r) => ({
+                    id: r.id,
+                    employeeId: r.employeeId,
+                    employeeName: r.employee.user.name,
+                    employeeCode: r.employee.employeeCode,
+                    department: r.employee.department,
+                    avatar: r.employee.user.avatar,
+                    time: r.submittedAt ? r.submittedAt.toISOString() : null,
+                    status: r.status,
+                    totalHoursWorked: r.totalHoursWorked,
+                })),
+                trend,
+            },
             attendanceOps: { pendingRegularizations },
         };
     }
@@ -490,7 +567,7 @@ export class DashboardService {
             },
         });
         const teamIds = team.map((t) => t.id);
-        const [teamLeaves, holidays, pendingLeaves, pendingDar, pendingTasks, attendanceTrend, pendingExpenses] = await Promise.all([
+        const [teamLeaves, holidays, pendingLeaves, pendingDar, pendingTasks, attendanceTrend, pendingExpenses, teamDarToday, teamRecentDAR,] = await Promise.all([
             teamIds.length
                 ? prisma.leaveRequest.findMany({
                     where: {
@@ -519,6 +596,20 @@ export class DashboardService {
             teamIds.length
                 ? prisma.expenseClaim.aggregate({ where: { companyId, employeeId: { in: teamIds }, status: 'pending' }, _count: { _all: true }, _sum: { amount: true } })
                 : { _count: { _all: 0 }, _sum: { amount: 0 } },
+            teamIds.length
+                ? prisma.dailyActivityReport.findMany({
+                    where: { companyId, employeeId: { in: teamIds }, date: today },
+                    select: { id: true, status: true, totalHoursWorked: true },
+                })
+                : [],
+            teamIds.length
+                ? prisma.dailyActivityReport.findMany({
+                    where: { companyId, employeeId: { in: teamIds }, status: { not: 'draft' } },
+                    orderBy: [{ submittedAt: 'desc' }, { date: 'desc' }],
+                    take: 6,
+                    include: { employee: { include: { user: { select: { name: true, avatar: true } } } } },
+                })
+                : [],
         ]);
         const teamAttendanceRows = team.flatMap((m) => m.attendances);
         const snapshot = computeAttendanceSnapshot({
@@ -584,6 +675,23 @@ export class DashboardService {
                 pendingExpenses: pendingExpenses._count._all,
                 pendingExpensesAmount: pendingExpenses._sum.amount || 0,
             },
+            dar: {
+                pendingReview: pendingDar,
+                submittedToday: teamDarToday.filter((r) => r.status !== 'draft').length,
+                expectedToday: Math.max(0, team.length - teamLeaves.length),
+                notSubmitted: Math.max(0, team.length - teamLeaves.length - teamDarToday.filter((r) => r.status !== 'draft').length),
+                latestSubmissions: teamRecentDAR.map((r) => ({
+                    id: r.id,
+                    employeeId: r.employeeId,
+                    employeeName: r.employee.user.name,
+                    employeeCode: r.employee.employeeCode,
+                    department: r.employee.department,
+                    avatar: r.employee.user.avatar,
+                    time: r.submittedAt ? r.submittedAt.toISOString() : null,
+                    status: r.status,
+                    totalHoursWorked: r.totalHoursWorked,
+                })),
+            },
             tasks: { pending: pendingTasks },
             attendanceTrend,
         };
@@ -592,7 +700,8 @@ export class DashboardService {
     // Employee self overview
     // ---------------------------------------------------------------------------
     static async getEmployeeOverview(companyId, employeeId) {
-        const [myStats, leaveBalances, pendingLeaves, latestPayslip, myTasks, myAttendanceTrend, myExpenses, myAssets] = await Promise.all([
+        const today = AttendanceService.getISTDate();
+        const [myStats, leaveBalances, pendingLeaves, latestPayslip, myTasks, myAttendanceTrend, myExpenses, myAssets, todayDAR] = await Promise.all([
             AttendanceService.getMyStats(companyId, employeeId).catch(() => null),
             prisma.leaveBalance.findMany({
                 where: { companyId, employeeId },
@@ -608,6 +717,17 @@ export class DashboardService {
             this.getAttendanceTrend(companyId, 7, [employeeId]),
             prisma.expenseClaim.aggregate({ where: { companyId, employeeId }, _count: { _all: true }, _sum: { amount: true } }),
             prisma.asset.count({ where: { companyId, employeeId } }),
+            prisma.dailyActivityReport.findFirst({
+                where: { companyId, employeeId, date: today },
+                select: {
+                    id: true,
+                    status: true,
+                    submittedAt: true,
+                    totalHoursWorked: true,
+                    revisionCount: true,
+                    rejectionReason: true,
+                },
+            }),
         ]);
         const taskCounts = {};
         for (const t of myTasks)
@@ -638,6 +758,11 @@ export class DashboardService {
             attendanceTrend: myAttendanceTrend,
             expenses: { total: myExpenses._count._all, totalAmount: myExpenses._sum.amount || 0 },
             assets: { assigned: myAssets },
+            dar: {
+                submittedToday: !!todayDAR && todayDAR.status !== 'draft',
+                status: todayDAR?.status || 'pending',
+                todayReport: todayDAR || null,
+            },
         };
     }
 }

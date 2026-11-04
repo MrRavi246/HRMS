@@ -1323,28 +1323,28 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
-  const [dailyActivityReports, setDailyActivityReports] = useState<
-    DailyActivityReport[]
-  >(() => {
-    try {
-      const saved = localStorage.getItem("cmk_hrms_dar_records");
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error("Error loading saved DARs:", e);
-    }
-    return initialDARs;
-  });
+  const [dailyActivityReports, setDailyActivityReports] = useState<DailyActivityReport[]>([]);
 
+  // Fetch real Daily Activity Reports for authenticated user & role scope
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        "cmk_hrms_dar_records",
-        JSON.stringify(dailyActivityReports),
-      );
-    } catch (e) {
-      console.error("Error storing DARs:", e);
+    if (!isAuthenticated || !currentUser?.id) {
+      setDailyActivityReports([]);
+      return;
     }
-  }, [dailyActivityReports]);
+    let isSubscribed = true;
+    darApi.getDARs()
+      .then((res) => {
+        if (isSubscribed && res.success && Array.isArray(res.data)) {
+          setDailyActivityReports(res.data);
+        }
+      })
+      .catch((err) => {
+        console.warn('[HRMSContext] Failed to load DARs:', err);
+      });
+    return () => {
+      isSubscribed = false;
+    };
+  }, [isAuthenticated, currentUser?.id]);
 
   const submitDAR = async (
     input: Partial<DailyActivityReport> & { isDraft?: boolean },
@@ -1362,12 +1362,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       status = isOnTime ? "submitted" : "late";
     }
 
-    const empId = input.employeeId || currentUser.id || "emp-1045";
+    const empId = currentUser.id || currentUser.employeeCode || '';
     const existingIndex = dailyActivityReports.findIndex(
       (r) =>
         r.date === targetDate &&
         (r.employeeId === empId ||
-          r.employeeCode === (input.employeeCode || currentUser.employeeCode)),
+          r.employeeCode === (currentUser.employeeCode || ''))
     );
 
     const existingDAR =
@@ -1385,22 +1385,24 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       status = existingDAR.status;
     }
 
+    const validTasks = input.tasksCompleted || [];
+    const calculatedHours = input.totalHoursWorked || (validTasks.length > 0 ? validTasks.reduce((s, t) => s + (Number(t.hours) || 0), 0) : 8.0);
+
     const reportData: DailyActivityReport = {
       id:
         existingIndex >= 0
           ? dailyActivityReports[existingIndex].id
           : `dar-${targetDate}-${empId}`,
       employeeId: empId,
-      employeeCode: input.employeeCode || currentUser.employeeCode || "1045",
-      employeeName:
-        input.employeeName || currentUser.name || "Riddhi Yogesh Puranik",
-      department: input.department || currentUser.department || "HR _ADMIN",
-      designation: input.designation || currentUser.designation || "EXECUTIVE",
-      branch: input.branch || currentUser.branch || "Head Office",
+      employeeCode: currentUser.employeeCode || '',
+      employeeName: currentUser.name || '',
+      department: currentUser.department || '',
+      designation: currentUser.designation || '',
+      branch: currentUser.branch || '',
       avatar: currentUser.avatar,
       date: targetDate,
-      tasksCompleted: input.tasksCompleted || [],
-      totalHoursWorked: input.totalHoursWorked || 8.5,
+      tasksCompleted: validTasks,
+      totalHoursWorked: calculatedHours,
       summary: input.summary || "",
       challenges: input.challenges || "",
       nextDayPlan: input.nextDayPlan || "",
@@ -1439,9 +1441,29 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     try {
-      await darApi.submitDAR({ ...reportData, isDraft: input.isDraft });
-    } catch (err) {
-      // Offline fallback
+      const res = await darApi.submitDAR({
+        date: targetDate,
+        tasksCompleted: reportData.tasksCompleted,
+        totalHoursWorked: reportData.totalHoursWorked,
+        summary: reportData.summary,
+        challenges: reportData.challenges,
+        nextDayPlan: reportData.nextDayPlan,
+        attachments: reportData.attachments,
+        isDraft: input.isDraft,
+      });
+      if (res?.success && res.data) {
+        setDailyActivityReports((prev) => {
+          const idx = prev.findIndex((r) => r.id === res.data.id || (r.date === targetDate && r.employeeId === res.data.employeeId));
+          if (idx >= 0) {
+            const next = [...prev];
+            next[idx] = res.data;
+            return next;
+          }
+          return [res.data, ...prev];
+        });
+      }
+    } catch (err: any) {
+      console.warn('[HRMSContext.submitDAR] Server submit error:', err);
     }
   };
 
@@ -1450,61 +1472,41 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     status: "reviewed" | "approved" = "reviewed",
     remarks?: string,
   ) => {
-    const updated = dailyActivityReports.map((r) => {
-      if (r.id === id) {
-        return {
-          ...r,
-          status,
-          reviewedById: currentUser.id,
-          reviewedByName: currentUser.name,
-          reviewedAt: new Date().toISOString(),
-          reviewRemarks: remarks || "Reviewed and verified by HR management.",
-        };
-      }
-      return r;
-    });
-    setDailyActivityReports(updated);
-    showToast(`DAR marked as ${status} successfully.`);
-
     try {
-      await darApi.reviewDAR(id, { status, remarks });
-    } catch (err) {
-      // Offline fallback
+      const res = await darApi.reviewDAR(id, { status, remarks });
+      if (res?.success) {
+        setDailyActivityReports((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, status, reviewedByName: currentUser.name, reviewRemarks: remarks } : r))
+        );
+        showToast(`DAR marked as ${status} successfully.`);
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to review DAR.');
     }
   };
 
   const rejectDAR = async (id: string, rejectionReason: string) => {
-    const updated = dailyActivityReports.map((r) => {
-      if (r.id === id) {
-        return {
-          ...r,
-          status: "rejected" as const,
-          reviewedById: currentUser.id,
-          reviewedByName: currentUser.name,
-          reviewedAt: new Date().toISOString(),
-          rejectionReason,
-        };
-      }
-      return r;
-    });
-    setDailyActivityReports(updated);
-    showToast("DAR rejected and sent back to employee for revision.");
-
     try {
-      await darApi.rejectDAR(id, { rejectionReason });
-    } catch (err) {
-      // Offline fallback
+      const res = await darApi.rejectDAR(id, { rejectionReason });
+      if (res?.success) {
+        setDailyActivityReports((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, status: 'rejected', rejectionReason } : r))
+        );
+        showToast("DAR rejected and sent back to employee for revision.");
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to reject DAR.');
     }
   };
 
   const remindPendingDAR = async (employeeId: string, employeeName: string) => {
-    showToast(
-      `Broadcast reminder dispatched to ${employeeName} for today's DAR (Cutoff: 11:59 PM).`,
-    );
     try {
-      await darApi.sendReminder(employeeId);
-    } catch (err) {
-      // Offline fallback
+      const res = await darApi.sendReminder(employeeId);
+      if (res?.success) {
+        showToast(`DAR submission reminder sent to ${employeeName}`);
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to send reminder.');
     }
   };
 

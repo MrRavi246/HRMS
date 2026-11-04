@@ -17,7 +17,10 @@ import {
   ScanFace,
   Award,
   ArrowRight,
+  AlertCircle,
+  XCircle,
 } from 'lucide-react';
+import { Avatar } from '../common/Avatar';
 import {
   useEmployeesQuery,
   useAttendanceQuery,
@@ -437,6 +440,167 @@ export const HRDashboard: React.FC = () => {
         showToast={showToast}
         setActiveTab={setActiveTab}
       />
+
+      {/* Dedicated Daily Activity Reports (DAR) Tracking Section */}
+      <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
+                <FileText className="w-4 h-4" />
+              </span>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                Daily Activity Reports (DAR) Tracking & Compliance
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100/80 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                Cutoff: 11:59 PM
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              Individual employee filings, verification status, supervisor reviews, and departmental submission rates
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveTab('dar')}
+              className="text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <span>Open DAR Console & Pending List</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* 4 DAR Metrics */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div
+            onClick={() => setActiveTab('dar')}
+            className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-800/50 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-blue-800 dark:text-blue-300">SUBMITTED TODAY</span>
+              <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform">
+                <CheckCircle2 className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-2">
+              <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                {overview?.dar?.submittedToday ?? todayDARs.length}
+              </span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                / {overview?.dar?.expectedToday ?? totalStaffCount}
+              </span>
+            </div>
+            <div className="mt-2 text-[11px] text-blue-700 dark:text-blue-400 font-semibold">
+              {overview?.dar?.complianceRate ?? darComplianceRate}% on-time submission rate
+            </div>
+          </div>
+
+          <div
+            onClick={() => setActiveTab('dar')}
+            className="p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-800 dark:text-amber-300">PENDING (MISSING)</span>
+              <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform">
+                <Clock className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-2">
+              <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                {overview?.dar?.notSubmitted ?? Math.max(0, totalStaffCount - todayDARs.length)}
+              </span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                employees
+              </span>
+            </div>
+            <div className="mt-2 text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
+              Awaiting 11:59 PM cutoff
+            </div>
+          </div>
+
+          <div
+            onClick={() => setActiveTab('dar')}
+            className="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-rose-800 dark:text-rose-300">LATE SUBMISSIONS</span>
+              <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-105 transition-transform">
+                <AlertCircle className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-2">
+              <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                {overview?.dar?.late ?? 0}
+              </span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                past cutoff
+              </span>
+            </div>
+            <div className="mt-2 text-[11px] text-rose-700 dark:text-rose-400 font-semibold">
+              Submitted past cutoff
+            </div>
+          </div>
+
+          <div
+            onClick={() => setActiveTab('dar')}
+            className="p-4 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/70 dark:border-purple-800/50 hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-purple-800 dark:text-purple-300">REJECTED / REVISION</span>
+              <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-105 transition-transform">
+                <XCircle className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-2">
+              <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+                {overview?.dar?.rejected ?? 0}
+              </span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
+                reports
+              </span>
+            </div>
+            <div className="mt-2 text-[11px] text-purple-700 dark:text-purple-400 font-semibold">
+              Awaiting revision
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Submissions Strip */}
+        {overview?.dar?.latestSubmissions && overview.dar.latestSubmissions.length > 0 && (
+          <div className="p-4 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-800/20 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">Recent Employee Submissions</span>
+              <button
+                onClick={() => setActiveTab('dar')}
+                className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                View all in DAR Console
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {overview.dar.latestSubmissions.slice(0, 4).map((sub: any) => (
+                <div key={sub.id} className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center gap-2">
+                  <Avatar src={sub.avatar} name={sub.employeeName} className="w-7 h-7 rounded-full shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{sub.employeeName}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{sub.department} • {sub.totalHoursWorked || 8}h</p>
+                  </div>
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
+                    sub.status === 'approved' || sub.status === 'reviewed' ? 'bg-emerald-100 text-emerald-800' :
+                    sub.status === 'late' ? 'bg-rose-100 text-rose-800' :
+                    sub.status === 'rejected' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'
+                  }`}>
+                    {sub.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* 4. Core HR Action Center: Approvals & Department Headcount */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

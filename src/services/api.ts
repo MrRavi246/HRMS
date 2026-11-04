@@ -2023,8 +2023,29 @@ export const darApi = {
     return response.data;
   },
 
-  async getDARs(params?: { date?: string; department?: string; employeeId?: string; status?: string }): Promise<ApiResponse<DailyActivityReport[]>> {
+  async getDARs(params?: {
+    date?: string;
+    startDate?: string;
+    endDate?: string;
+    department?: string;
+    employeeId?: string;
+    status?: string;
+    scope?: 'mine' | 'team' | 'all';
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ApiResponse<DailyActivityReport[]>> {
     const response = await api.get<ApiResponse<DailyActivityReport[]>>('/dar', { params });
+    return response.data;
+  },
+
+  async getMyDARs(params?: { date?: string; startDate?: string; endDate?: string; status?: string }): Promise<ApiResponse<DailyActivityReport[]>> {
+    const response = await api.get<ApiResponse<DailyActivityReport[]>>('/dar/mine', { params });
+    return response.data;
+  },
+
+  async getDARById(id: string): Promise<ApiResponse<DailyActivityReport>> {
+    const response = await api.get<ApiResponse<DailyActivityReport>>(`/dar/${id}`);
     return response.data;
   },
 

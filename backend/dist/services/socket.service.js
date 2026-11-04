@@ -58,6 +58,9 @@ class SocketManager {
             logger.info(`[SocketIO] Client connected: ${socket.id}${user ? ` (${user.email} - ${user.role})` : ' (Guest)'}`);
             if (user?.companyId) {
                 socket.join(`company_${user.companyId}`);
+                if (user?.role === 'super_admin' || user?.role === 'hr_manager') {
+                    socket.join(`company_${user.companyId}:hr`);
+                }
             }
             if (user?.id) {
                 socket.join(`user_${user.id}`);
@@ -76,6 +79,9 @@ class SocketManager {
                         };
                         if (socket.user.companyId) {
                             socket.join(`company_${socket.user.companyId}`);
+                            if (socket.user.role === 'super_admin' || socket.user.role === 'hr_manager') {
+                                socket.join(`company_${socket.user.companyId}:hr`);
+                            }
                         }
                         if (socket.user.id) {
                             socket.join(`user_${socket.user.id}`);
@@ -223,26 +229,33 @@ class SocketManager {
             return;
         this.io.to(`company_${companyId}`).emit(event, payload);
     }
-    emitDARSubmitted(companyId, darData) {
+    emitDARSubmitted(companyId, darData, managerUserId) {
         if (!this.io)
             return;
-        this.io.to(`company_${companyId}`).emit('dar:submitted', darData);
-    }
-    emitDARReviewed(companyId, userId, darData) {
-        if (!this.io)
-            return;
-        if (userId) {
-            this.io.to(`user_${userId}`).emit('dar:reviewed', darData);
+        // Deliver strictly to HR/Super Admin room
+        this.io.to(`company_${companyId}:hr`).emit('dar:submitted', darData);
+        // If employee has a manager, deliver strictly to manager's private user room
+        if (managerUserId) {
+            this.io.to(`user_${managerUserId}`).emit('dar:submitted', darData);
         }
-        this.io.to(`company_${companyId}`).emit('dar:reviewed', darData);
     }
-    emitDARRejected(companyId, userId, darData) {
+    emitDARReviewed(companyId, employeeUserId, darData) {
         if (!this.io)
             return;
-        if (userId) {
-            this.io.to(`user_${userId}`).emit('dar:rejected', darData);
+        if (employeeUserId) {
+            this.io.to(`user_${employeeUserId}`).emit('dar:reviewed', darData);
         }
-        this.io.to(`company_${companyId}`).emit('dar:rejected', darData);
+        // Deliver to HR/Admin room for real-time dashboard updates
+        this.io.to(`company_${companyId}:hr`).emit('dar:reviewed', darData);
+    }
+    emitDARRejected(companyId, employeeUserId, darData) {
+        if (!this.io)
+            return;
+        if (employeeUserId) {
+            this.io.to(`user_${employeeUserId}`).emit('dar:rejected', darData);
+        }
+        // Deliver to HR/Admin room for real-time dashboard updates
+        this.io.to(`company_${companyId}:hr`).emit('dar:rejected', darData);
     }
     emitDARReminder(userId, reminderData) {
         if (!this.io)

@@ -130,13 +130,13 @@ export const DARView: React.FC = () => {
   }, [selectedDate]);
 
   // Check if current user has already submitted DAR for formDate
-  const currentEmpId = currentUser.id || currentUser.employeeCode || '1045';
+  const currentEmpId = currentUser.id || currentUser.employeeCode || '';
   const existingTodayDAR = useMemo(() => {
     return dailyActivityReports.find(
       (r) =>
         (r.employeeId === currentEmpId ||
-          r.employeeCode === currentUser.employeeCode ||
-          r.employeeName === currentUser.name) &&
+          (currentUser.employeeCode && r.employeeCode === currentUser.employeeCode) ||
+          (currentUser.name && r.employeeName === currentUser.name)) &&
         r.date === formDate
     );
   }, [dailyActivityReports, currentEmpId, currentUser, formDate]);
@@ -147,8 +147,8 @@ export const DARView: React.FC = () => {
       (r) =>
         r.status === 'rejected' &&
         (r.employeeId === currentEmpId ||
-          r.employeeCode === currentUser.employeeCode ||
-          r.employeeName === currentUser.name)
+          (currentUser.employeeCode && r.employeeCode === currentUser.employeeCode) ||
+          (currentUser.name && r.employeeName === currentUser.name))
     );
   }, [dailyActivityReports, currentEmpId, currentUser]);
 
@@ -301,7 +301,7 @@ export const DARView: React.FC = () => {
   }, [employees, submittedEmpIdentifiers, selectedDept, selectedBranch, searchQuery]);
 
   // Summary KPI Metrics for selectedDate
-  const totalActiveHeadcount = employees?.length || 48;
+  const totalActiveHeadcount = employees?.length || 0;
   const nonDraftDARs = useMemo(() => dailyActivityReports.filter((r) => r.date === selectedDate && r.status !== 'draft'), [dailyActivityReports, selectedDate]);
   const submittedCount = submittedDARsForDate.length;
   const pendingCount = Math.max(0, totalActiveHeadcount - nonDraftDARs.length);
@@ -1225,8 +1225,13 @@ export const DARView: React.FC = () => {
               </div>
             )}
 
-            {/* Supervisor Review Action Box — Approve / Reject / Review */}
-            {isHRorAdmin && inspectingDAR.status !== 'approved' && (
+            {/* Check if current user is manager inspecting their own DAR */}
+            {isHRorAdmin && activeRole === 'department_manager' && (inspectingDAR.employeeId === currentEmpId || (currentUser.employeeCode && inspectingDAR.employeeCode === currentUser.employeeCode)) ? (
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>This is your own Daily Activity Report. Managers cannot review or approve their own DAR. Your report must be reviewed by HR or Super Admin.</span>
+              </div>
+            ) : isHRorAdmin && inspectingDAR.status !== 'approved' && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
                 {/* Action selector tabs */}
                 <div className="flex items-center gap-2">
