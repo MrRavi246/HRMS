@@ -3,15 +3,17 @@ import { IdCardService } from '../services/idCard.service.js';
 import { SocketService } from '../services/socket.service.js';
 import { sendSuccess, sendNotFound, sendError, sendForbidden } from '../utils/response.js';
 import { updateCompensationSchema, updateWorkingSiteSchema } from '../validators/compensation.validator.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 export class EmployeeController {
     static async index(req, res) {
         try {
             const companyId = req.user.companyId;
+            const scope = await getAuthorizedEmployeeScope(req.user);
             const { department, status, search, page, limit, paginated, sortBy, sortOrder } = req.query;
             const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
             const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
             const apiBase = `${proto}://${host}/api/v1`;
-            const result = await EmployeeService.getEmployees(companyId, { department, status, search, page, limit, paginated, sortBy, sortOrder }, apiBase);
+            const result = await EmployeeService.getEmployees(companyId, { department, status, search, page, limit, paginated, sortBy, sortOrder }, apiBase, scope);
             return sendSuccess(res, result, 'Company employees retrieved successfully');
         }
         catch (error) {
@@ -25,11 +27,15 @@ export class EmployeeController {
             const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
             const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
             const apiBase = `${proto}://${host}/api/v1`;
+            const scope = await getAuthorizedEmployeeScope(req.user);
             const caller = {
                 role: req.user.role,
                 employeeId: req.user.employee?.id,
             };
             const employee = await EmployeeService.getEmployeeById(companyId, id, caller, apiBase);
+            if (!scope.isEmployeeAuthorized(employee.id, { allowSelf: true })) {
+                return sendForbidden(res, 'Access denied: You are not authorized to view this employee record');
+            }
             return sendSuccess(res, employee, 'Employee details retrieved successfully');
         }
         catch (error) {
@@ -37,6 +43,17 @@ export class EmployeeController {
                 return sendNotFound(res, 'Employee not found');
             }
             return sendError(res, 'Failed to fetch employee details', 500, error.message);
+        }
+    }
+    static async getEligibleManagers(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const excludeId = req.query.excludeId;
+            const managers = await EmployeeService.getEligibleManagers(companyId, excludeId);
+            return sendSuccess(res, managers, 'Eligible reporting managers retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to fetch eligible managers', 500, error.message);
         }
     }
     static async update(req, res) {

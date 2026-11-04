@@ -136,38 +136,29 @@ export const getActiveEmployeeCount = (
 };
 
 /**
- * Checks if an employee is under a given department manager
- * (Restricts strictly to their department only)
+ * Checks if an employee is under a given reporting manager
+ * Strictly enforces that employee.reportingManagerId === manager.id (or matching manager code / name)
  */
 export const isEmployeeUnderManager = (
   emp: BackendEmployee,
-  manager: { name?: string; department?: string; employeeCode?: string }
+  manager: { id?: string; name?: string; department?: string; employeeCode?: string }
 ): boolean => {
   if (!emp) return false;
 
-  const normEmpDept = normalizeDeptName(emp.department);
-  const normMgrDept = normalizeDeptName(manager.department);
-
-  // 1. Department match: If manager has an assigned department, employee must match that department
-  if (normMgrDept) {
-    if (normEmpDept && normEmpDept === normMgrDept) {
-      return true;
-    }
+  // 1. Direct reporting manager ID match (primary source of truth)
+  const empMgrId = (emp as any).reportingManagerId || (emp as any).reporting_manager_id;
+  if (manager.id && empMgrId) {
+    if (empMgrId === manager.id) return true;
+  }
+  if (manager.employeeCode && empMgrId) {
+    if (empMgrId === manager.employeeCode) return true;
   }
 
-  // 2. Known department manager code mappings (from password.md)
-  if (manager.employeeCode && managerDeptOverrides[manager.employeeCode]) {
-    const allowedDepts = managerDeptOverrides[manager.employeeCode];
-    if (normEmpDept && allowedDepts.includes(normEmpDept)) {
-      return true;
-    }
-  }
-
-  // 3. Direct reporting manager name match ONLY if manager has no department specified
-  if (!normMgrDept && !manager.employeeCode) {
-    const empMgr = emp.reporting_manager?.toLowerCase().trim();
-    const mgrName = manager.name?.toLowerCase().trim();
-    if (empMgr && mgrName && (empMgr === mgrName || empMgr.includes(mgrName) || mgrName.includes(empMgr))) {
+  // 2. Direct reporting manager name match
+  const empMgrName = (emp.reporting_manager || (emp as any).reportingManagerName || (emp as any).reportingManager || '').toLowerCase().trim();
+  const mgrName = (manager.name || '').toLowerCase().trim();
+  if (empMgrName && mgrName) {
+    if (empMgrName === mgrName || empMgrName.includes(mgrName) || mgrName.includes(empMgrName)) {
       return true;
     }
   }
@@ -247,11 +238,10 @@ export const getScopedEmployees = (
 
   if (role === 'department_manager') {
     const squad = getEmployeesUnderManager(employees, currentUser, true);
-    const deptName = currentUser.department || 'Department';
     return {
       scopedEmployees: squad,
-      scopeTitle: `${deptName} Squad Roster`,
-      scopeBadge: `${squad.length} Team Members`,
+      scopeTitle: 'My Direct Reporting Team',
+      scopeBadge: `${squad.length} Direct Reports`,
       isScoped: true,
       totalCompanyCount: totalCount,
     };

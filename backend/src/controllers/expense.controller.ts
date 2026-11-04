@@ -1,21 +1,36 @@
 import { Request, Response } from 'express';
+import { prisma } from '../config/prisma.js';
 import { ExpenseService } from '../services/expense.service.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 
 export class ExpenseController {
   static async getClaims(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const isElevated = ['super_admin', 'hr_manager'].includes(req.user!.role);
-      // Non-elevated users can strictly only view their own expense claims
-      const target = isElevated
-        ? (req.query.employeeId as string | undefined)
-        : (req.user!.employee?.id || req.user!.id);
-      const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
+      const scope = await getAuthorizedEmployeeScope(req.user!);
+
+      let employeeIds: string[] | string | undefined = undefined;
+
+      if (req.query.employeeId) {
+        const resolved = (await resolveEmployeeId(companyId, req.query.employeeId as string)) || (req.query.employeeId as string);
+        if (!scope.isEmployeeAuthorized(resolved, { allowSelf: true })) {
+          return sendForbidden(res, 'Access denied: You are not authorized to view this employee expense claims.');
+        }
+        employeeIds = resolved;
+      } else if (scope.isCompanyWide) {
+        employeeIds = undefined;
+      } else if (scope.isManager) {
+        // Manager views claims from direct reporting team + self
+        employeeIds = [...scope.teamEmployeeIds, ...(scope.employeeId ? [scope.employeeId] : [])];
+      } else {
+        employeeIds = scope.employeeId ? [scope.employeeId] : [];
+      }
+
       const { status, category, search, page, limit, paginated } = req.query as any;
 
-      const claims = await ExpenseService.getClaims(companyId, employeeId, {
+      const claims = await ExpenseService.getClaims(companyId, employeeIds, {
         status,
         category,
         search,
@@ -43,7 +58,7 @@ export class ExpenseController {
         return sendError(res, 'No employee record linked to account', 400);
       }
 
-      const claim = await ExpenseService.submitClaim(companyId, employeeId, req.body);
+      const claim = await ExpenseService.submitClaim(companyId, employeeId, req.body, req.user);
       return sendSuccess(res, claim, 'Expense claim voucher submitted successfully', 201);
     } catch (error: any) {
       return sendError(res, 'Failed to submit expense claim', 500, error.message);
@@ -55,6 +70,26 @@ export class ExpenseController {
       const companyId = req.user!.companyId;
       const claimId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const { status } = req.body;
+      const scope = await getAuthorizedEmployeeScope(req.user!);
+
+      const claim = await prisma.expenseClaim.findUnique({
+        where: { id: claimId },
+        select: { id: true, employeeId: true, companyId: true },
+      });
+      if (!claim || claim.companyId !== companyId) {
+        return sendError(res, 'Expense claim not found', 404);
+      }
+
+      if (scope.isManager && !scope.isCompanyWide) {
+        if (claim.employeeId === scope.employeeId) {
+          return sendForbidden(res, 'You cannot approve your own expense claim.');
+        }
+        if (!scope.isEmployeeAuthorized(claim.employeeId, { allowSelf: false })) {
+          return sendForbidden(res, 'Access denied: You can only approve expense claims for your direct reports.');
+        }
+      } else if (!scope.isCompanyWide) {
+        return sendForbidden(res, 'Access denied: You are not authorized to update expense claims.');
+      }
 
       const updated = await ExpenseService.updateClaimStatus(companyId, claimId, status);
       return sendSuccess(res, updated, `Expense claim marked as ${status}`);

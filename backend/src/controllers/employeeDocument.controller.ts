@@ -15,7 +15,7 @@ export class EmployeeDocumentController {
     try {
       const companyId = req.user!.companyId;
       const targetParam = getParam(req.params.id, 'me');
-      const effectiveEmployeeId = EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
+      const effectiveEmployeeId = await EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
 
       const result = await EmployeeDocumentService.listEmployeeDocuments(
         companyId,
@@ -46,7 +46,7 @@ export class EmployeeDocumentController {
     try {
       const companyId = req.user!.companyId;
       const targetParam = getParam(req.params.id, 'me');
-      const effectiveEmployeeId = EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
+      const effectiveEmployeeId = await EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
 
       if (!req.file) {
         return sendError(res, 'No file attached to upload request', 400);
@@ -97,7 +97,7 @@ export class EmployeeDocumentController {
     try {
       const companyId = req.user!.companyId;
       const targetParam = getParam(req.params.id, 'me');
-      const effectiveEmployeeId = EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
+      const effectiveEmployeeId = await EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
       const docId = getParam(req.params.docId);
 
       const { title, documentNumber, issueDate, expiryDate } = req.body;
@@ -139,7 +139,7 @@ export class EmployeeDocumentController {
     try {
       const companyId = req.user!.companyId;
       const targetParam = getParam(req.params.id, 'me');
-      const effectiveEmployeeId = EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
+      const effectiveEmployeeId = await EmployeeDocumentService.resolveEmployeeId(targetParam, req.user!);
       const docId = getParam(req.params.docId);
 
       const result = await EmployeeDocumentService.softDeleteDocument(

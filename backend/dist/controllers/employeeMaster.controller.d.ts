@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 export declare class EmployeeMasterController {
     /**
      * GET /api/v1/employee-masters/pending-tracker
-     * Pending tracker for HR & Admins
+     * Pending tracker for HR & Admins / Managers (scoped to direct team)
      */
     static getPendingTracker(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     /**

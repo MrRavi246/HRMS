@@ -7,19 +7,25 @@ import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import { AuditService } from '../services/audit.service.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 export class AttendanceController {
     static async index(req, res) {
         try {
             const companyId = req.user.companyId;
+            const scope = await getAuthorizedEmployeeScope(req.user);
             let targetEmp = req.query.employeeId;
             // Handle 'me' / 'self' or default to personal employee records for employee role
             if (targetEmp === 'me' || targetEmp === 'self') {
-                targetEmp = req.user.employee?.id || req.user.id;
+                targetEmp = scope.employeeId || req.user.id;
             }
-            else if (!targetEmp && (req.user.role === 'employee' || req.headers['x-active-role'] === 'employee')) {
-                targetEmp = req.user.employee?.id || req.user.id;
+            else if (!targetEmp && (scope.isEmployee || req.headers['x-active-role'] === 'employee')) {
+                targetEmp = scope.employeeId || req.user.id;
             }
             const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
+            // Enforce authorization for specific employeeId
+            if (employeeId && !scope.isEmployeeAuthorized(employeeId, { allowSelf: true })) {
+                return sendForbidden(res, 'Access denied: You are not authorized to view this employee attendance records');
+            }
             const startDate = req.query.startDate;
             const endDate = req.query.endDate;
             const month = req.query.month;
@@ -47,7 +53,7 @@ export class AttendanceController {
                 paginated,
                 source,
                 regularizationStatus,
-            });
+            }, scope);
             return sendSuccess(res, records, 'Attendance records retrieved successfully');
         }
         catch (error) {
@@ -57,11 +63,15 @@ export class AttendanceController {
     static async getMonthlySummary(req, res) {
         try {
             const companyId = req.user.companyId;
+            const scope = await getAuthorizedEmployeeScope(req.user);
             let targetEmp = req.query.employeeId;
-            if (targetEmp === 'me' || targetEmp === 'self' || (!targetEmp && (req.user.role === 'employee' || req.headers['x-active-role'] === 'employee'))) {
-                targetEmp = req.user.employee?.id || req.user.id;
+            if (targetEmp === 'me' || targetEmp === 'self' || (!targetEmp && (scope.isEmployee || req.headers['x-active-role'] === 'employee'))) {
+                targetEmp = scope.employeeId || req.user.id;
             }
             const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
+            if (employeeId && !scope.isEmployeeAuthorized(employeeId, { allowSelf: true })) {
+                return sendForbidden(res, 'Access denied: You are not authorized to view this employee monthly summary');
+            }
             const month = req.query.month;
             const year = req.query.year ? Number(req.query.year) : undefined;
             const department = req.query.department;
@@ -72,7 +82,7 @@ export class AttendanceController {
                 department,
                 employeeId,
                 search,
-            });
+            }, scope);
             return sendSuccess(res, summary, 'Monthly attendance and leave summary retrieved successfully');
         }
         catch (error) {
@@ -251,6 +261,25 @@ export class AttendanceController {
             const actorUserId = req.user.id;
             const recordId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
             const { status } = req.body;
+            const scope = await getAuthorizedEmployeeScope(req.user);
+            const record = await prisma.attendance.findUnique({
+                where: { id: recordId },
+                select: { id: true, employeeId: true, companyId: true },
+            });
+            if (!record || record.companyId !== companyId) {
+                return sendError(res, 'Attendance record not found', 404);
+            }
+            if (scope.isManager && !scope.isCompanyWide) {
+                if (record.employeeId === scope.employeeId) {
+                    return sendForbidden(res, 'You cannot approve your own attendance regularization request.');
+                }
+                if (!scope.isEmployeeAuthorized(record.employeeId, { allowSelf: false })) {
+                    return sendForbidden(res, 'Access denied: You can only approve regularizations for your direct reports.');
+                }
+            }
+            else if (!scope.isCompanyWide) {
+                return sendForbidden(res, 'Access denied: You are not authorized to update regularization status.');
+            }
             const updated = await AttendanceService.updateRegularizationStatus(companyId, recordId, status, actorUserId);
             try {
                 SocketService.emitToCompany(companyId, 'attendance_regularization_updated', updated);
@@ -269,6 +298,7 @@ export class AttendanceController {
             const companyId = req.user.companyId;
             const actorUserId = req.user.id;
             const { attendanceId, employeeId, date, status, punchIn, punchOut, workingHours, remarks, location } = req.body;
+            const scope = await getAuthorizedEmployeeScope(req.user);
             if (!remarks || typeof remarks !== 'string' || !remarks.trim()) {
                 return sendError(res, 'Remarks field is mandatory for attendance modification', 400);
             }
@@ -281,9 +311,32 @@ export class AttendanceController {
             if (!employeeId && !attendanceId) {
                 return sendError(res, 'Employee ID or Attendance ID is required', 400);
             }
+            let targetEmpId = employeeId;
+            if (!targetEmpId && attendanceId) {
+                const att = await prisma.attendance.findUnique({
+                    where: { id: attendanceId },
+                    select: { employeeId: true },
+                });
+                if (att)
+                    targetEmpId = att.employeeId;
+            }
+            if (targetEmpId) {
+                targetEmpId = (await resolveEmployeeId(companyId, targetEmpId)) || targetEmpId;
+            }
+            if (scope.isManager && !scope.isCompanyWide) {
+                if (targetEmpId === scope.employeeId) {
+                    return sendForbidden(res, 'You cannot modify your own attendance record.');
+                }
+                if (!targetEmpId || !scope.isEmployeeAuthorized(targetEmpId, { allowSelf: false })) {
+                    return sendForbidden(res, 'Access denied: You can only modify attendance for your direct reporting team members.');
+                }
+            }
+            else if (!scope.isCompanyWide) {
+                return sendForbidden(res, 'Access denied: Only managers and HR can modify attendance records.');
+            }
             const updated = await AttendanceService.modifyAttendance(companyId, actorUserId, {
                 attendanceId,
-                employeeId,
+                employeeId: targetEmpId || employeeId,
                 date,
                 status,
                 punchIn,
@@ -358,7 +411,8 @@ export class AttendanceController {
     static async getStats(req, res) {
         try {
             const companyId = req.user.companyId;
-            const stats = await AttendanceService.getStats(companyId);
+            const scope = await getAuthorizedEmployeeScope(req.user);
+            const stats = await AttendanceService.getStats(companyId, undefined, scope);
             return sendSuccess(res, stats, 'Attendance statistics retrieved');
         }
         catch (error) {

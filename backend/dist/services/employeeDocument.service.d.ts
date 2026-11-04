@@ -67,7 +67,7 @@ export declare class EmployeeDocumentService {
     /**
      * Resolve effective employee ID from param ('me' or specific ID)
      */
-    static resolveEmployeeId(paramId: string, user: AuthenticatedUser): string;
+    static resolveEmployeeId(paramId: string, user: AuthenticatedUser): Promise<string>;
     /**
      * List all documents for an employee with type details, mandatory checklist, and expiry flags
      */

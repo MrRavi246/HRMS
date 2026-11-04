@@ -366,11 +366,14 @@ export class EmployeeMasterService {
      * Pending Tracker for HR & Super Admin: List all employees with comprehensive master completion audit
      */
     static async getPendingTracker(companyId, filters) {
+        const where = filters.scope && !filters.scope.isCompanyWide
+            ? filters.scope.employeeWhere({ companyId })
+            : { companyId };
+        if (filters.department && filters.department !== 'all') {
+            where.department = filters.department;
+        }
         const employees = await prisma.employee.findMany({
-            where: {
-                companyId,
-                ...(filters.department && filters.department !== 'all' ? { department: filters.department } : {})
-            },
+            where,
             include: {
                 user: { select: { id: true, name: true, email: true, phone: true, avatar: true, role: true } },
                 master: true

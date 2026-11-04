@@ -593,28 +593,29 @@ export class DashboardService {
   // ---------------------------------------------------------------------------
   // Department-manager overview — scoped to the manager's department / reports
   // ---------------------------------------------------------------------------
+  // Manager Overview (scoped strictly to direct reporting team: reportingManagerId = managerEmployeeId)
+  // ---------------------------------------------------------------------------
   static async getManagerOverview(companyId: string, managerEmployeeId?: string, department?: string) {
     const today = AttendanceService.getISTDate();
 
-    // Team = direct reports + same-department active employees
-    const team = await prisma.employee.findMany({
-      where: {
-        companyId,
-        status: 'active',
-        OR: [
-          managerEmployeeId ? { reportingManagerId: managerEmployeeId } : undefined,
-          department ? { department } : undefined,
-        ].filter(Boolean) as any[],
-      },
-      include: {
-        user: { select: { name: true, avatar: true } },
-        attendances: { where: { date: today }, take: 1 },
-        salaryStructure: true,
-        lifecycleEvents: true,
-        shiftRel: true,
-        branchRel: true,
-      },
-    });
+    // Team = strictly direct reports (reportingManagerId == managerEmployeeId)
+    const team = managerEmployeeId
+      ? await prisma.employee.findMany({
+          where: {
+            companyId,
+            status: { not: 'terminated' },
+            reportingManagerId: managerEmployeeId,
+          },
+          include: {
+            user: { select: { name: true, avatar: true } },
+            attendances: { where: { date: today }, take: 1 },
+            salaryStructure: true,
+            lifecycleEvents: true,
+            shiftRel: true,
+            branchRel: true,
+          },
+        })
+      : [];
 
     const teamIds = team.map((t) => t.id);
 
