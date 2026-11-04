@@ -37,9 +37,9 @@ export declare class AttendanceService {
      */
     static getISTTimeString(date?: Date): string;
     /**
-     * Parse a 12-hour formatted string like "09:30 AM" into total minutes from midnight
+     * Parse a 12-hour or 24-hour formatted string (e.g. "09:30 AM", "09:00", "18:04") into total minutes from midnight
      */
-    static parseTimeToMinutes(timeStr: string): number;
+    static parseTimeToMinutes(timeStr?: string | null): number;
     /**
      * Accurately calculate elapsed duration and overtime between punch in and punch out
      */
