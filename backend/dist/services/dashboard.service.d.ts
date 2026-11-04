@@ -194,6 +194,29 @@ export declare class DashboardService {
         };
         dar: {
             pendingReview: number;
+            submittedToday: number;
+            expectedToday: number;
+            notSubmitted: number;
+            late: number;
+            rejected: number;
+            reviewed: number;
+            complianceRate: number;
+            latestSubmissions: {
+                id: string;
+                employeeId: string;
+                employeeName: string;
+                employeeCode: string;
+                department: string;
+                avatar: string | null;
+                time: string | null;
+                status: string;
+                totalHoursWorked: number;
+            }[];
+            trend: {
+                date: string;
+                submitted: number;
+                complianceRate: number;
+            }[];
         };
         attendanceOps: {
             pendingRegularizations: number;
@@ -430,6 +453,29 @@ export declare class DashboardService {
         };
         dar: {
             pendingReview: number;
+            submittedToday: number;
+            expectedToday: number;
+            notSubmitted: number;
+            late: number;
+            rejected: number;
+            reviewed: number;
+            complianceRate: number;
+            latestSubmissions: {
+                id: string;
+                employeeId: string;
+                employeeName: string;
+                employeeCode: string;
+                department: string;
+                avatar: string | null;
+                time: string | null;
+                status: string;
+                totalHoursWorked: number;
+            }[];
+            trend: {
+                date: string;
+                submitted: number;
+                complianceRate: number;
+            }[];
         };
         attendanceOps: {
             pendingRegularizations: number;
@@ -493,6 +539,23 @@ export declare class DashboardService {
             pendingDar: number;
             pendingExpenses: number;
             pendingExpensesAmount: number;
+        };
+        dar: {
+            pendingReview: number;
+            submittedToday: number;
+            expectedToday: number;
+            notSubmitted: number;
+            latestSubmissions: {
+                id: string;
+                employeeId: string;
+                employeeName: string;
+                employeeCode: string;
+                department: string;
+                avatar: string | null;
+                time: string | null;
+                status: string;
+                totalHoursWorked: number;
+            }[];
         };
         tasks: {
             pending: number;
@@ -612,6 +675,18 @@ export declare class DashboardService {
         };
         assets: {
             assigned: number;
+        };
+        dar: {
+            submittedToday: boolean;
+            status: string;
+            todayReport: {
+                status: string;
+                id: string;
+                rejectionReason: string | null;
+                submittedAt: Date;
+                totalHoursWorked: number;
+                revisionCount: number;
+            } | null;
         };
     }>;
 }

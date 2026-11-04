@@ -19,13 +19,25 @@ export interface SubmitDARInput {
   isDraft?: boolean;
 }
 
+export interface GetDARsFilter {
+  date?: string;
+  startDate?: string;
+  endDate?: string;
+  department?: string;
+  employeeId?: string;
+  status?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+  allowedEmployeeIds?: string[] | null;
+}
+
 export class DARService {
   /**
    * Helper to determine if a date's 24-hour submission window (until 11:59:59 PM) is active
    */
   static isSubmissionWindowOpen(targetDateStr: string): { isOpen: boolean; isToday: boolean; closesAt: string } {
     const now = new Date();
-    // Compare YYYY-MM-DD strings
     const todayStr = now.toISOString().split('T')[0];
     const isToday = targetDateStr === todayStr;
 
@@ -42,8 +54,56 @@ export class DARService {
   }
 
   /**
+   * Resolve reporting manager's User ID for an employee (to route real-time socket events)
+   */
+  private static async resolveManagerUserId(companyId: string, employeeId: string): Promise<string | null> {
+    try {
+      const emp = await prisma.employee.findUnique({
+        where: { id: employeeId },
+        select: {
+          id: true,
+          department: true,
+          reportingManagerId: true,
+          reportingManagerName: true,
+        },
+      });
+      if (!emp) return null;
+
+      if (emp.reportingManagerId) {
+        const mEmp = await prisma.employee.findUnique({
+          where: { id: emp.reportingManagerId },
+          select: { userId: true },
+        });
+        if (mEmp?.userId) return mEmp.userId;
+      }
+      if (emp.reportingManagerName) {
+        const mUser = await prisma.user.findFirst({
+          where: { companyId, name: emp.reportingManagerName, status: 'active' },
+          select: { id: true },
+        });
+        if (mUser) return mUser.id;
+      }
+      if (emp.department) {
+        const mEmp = await prisma.employee.findFirst({
+          where: {
+            companyId,
+            department: emp.department,
+            status: 'active',
+            user: { role: { name: 'department_manager' }, status: 'active' },
+          },
+          select: { userId: true },
+        });
+        if (mEmp) return mEmp.userId;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Submit, update, or revise an employee's Daily Activity Report (DAR)
-   * Handles: new submission, update of existing, revision of rejected, and draft saves
+   * Identity is strictly derived from the authenticated caller's employee profile.
    */
   static async submitDAR(companyId: string, employeeId: string, input: SubmitDARInput) {
     const targetDate = new Date(input.date);
@@ -51,7 +111,6 @@ export class DARService {
 
     const windowInfo = this.isSubmissionWindowOpen(targetDateStr);
 
-    // Drafts don't get late-marked
     let status: string;
     if (input.isDraft) {
       status = 'draft';
@@ -104,14 +163,19 @@ export class DARService {
       });
 
       if (!input.isDraft) {
-        SocketService.emitDARSubmitted(companyId, {
-          id: dar.id,
-          employeeId,
-          employeeName: dar.employee.user.name,
-          date: targetDateStr,
-          isRevision,
-          revisionCount: newRevisionCount,
-        });
+        const managerUserId = await this.resolveManagerUserId(companyId, employeeId);
+        SocketService.emitDARSubmitted(
+          companyId,
+          {
+            id: dar.id,
+            employeeId,
+            employeeName: dar.employee.user.name,
+            date: targetDateStr,
+            isRevision,
+            revisionCount: newRevisionCount,
+          },
+          managerUserId
+        );
       }
 
       return dar;
@@ -142,39 +206,79 @@ export class DARService {
     });
 
     if (!input.isDraft) {
-      SocketService.emitDARSubmitted(companyId, {
-        id: dar.id,
-        employeeId,
-        employeeName: dar.employee.user.name,
-        date: targetDateStr,
-        isRevision: false,
-        revisionCount: 0,
-      });
+      const managerUserId = await this.resolveManagerUserId(companyId, employeeId);
+      SocketService.emitDARSubmitted(
+        companyId,
+        {
+          id: dar.id,
+          employeeId,
+          employeeName: dar.employee.user.name,
+          date: targetDateStr,
+          isRevision: false,
+          revisionCount: 0,
+        },
+        managerUserId
+      );
     }
 
     return dar;
   }
 
   /**
-   * Get submitted DARs with filters
+   * Get single DAR by ID with company scoping
    */
-  static async getDARs(
-    companyId: string,
-    filters?: {
-      date?: string;
-      department?: string;
-      employeeId?: string;
-      status?: string;
-    }
-  ) {
+  static async getDARById(companyId: string, id: string) {
+    return prisma.dailyActivityReport.findFirst({
+      where: { id, companyId },
+      include: {
+        employee: {
+          include: {
+            user: {
+              select: { name: true, email: true, avatar: true, phone: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  /**
+   * Get submitted DARs with role scoping, filters, search, and pagination
+   */
+  static async getDARs(companyId: string, filters?: GetDARsFilter) {
     const where: any = { companyId };
 
+    // Apply allowed employee IDs scope if specified (null = company wide)
+    if (filters?.allowedEmployeeIds !== undefined && filters?.allowedEmployeeIds !== null) {
+      if (filters.allowedEmployeeIds.length === 0) {
+        return [];
+      }
+      where.employeeId = { in: filters.allowedEmployeeIds };
+    }
+
     if (filters?.employeeId) {
+      // If caller had allowedEmployeeIds and target isn't in it, return empty
+      if (
+        filters.allowedEmployeeIds !== undefined &&
+        filters.allowedEmployeeIds !== null &&
+        !filters.allowedEmployeeIds.includes(filters.employeeId)
+      ) {
+        return [];
+      }
       where.employeeId = filters.employeeId;
     }
 
     if (filters?.date) {
       where.date = new Date(filters.date);
+    } else if (filters?.startDate && filters?.endDate) {
+      where.date = {
+        gte: new Date(filters.startDate),
+        lte: new Date(filters.endDate),
+      };
+    } else if (filters?.startDate) {
+      where.date = { gte: new Date(filters.startDate) };
+    } else if (filters?.endDate) {
+      where.date = { lte: new Date(filters.endDate) };
     }
 
     if (filters?.status && filters.status !== 'all') {
@@ -184,6 +288,25 @@ export class DARService {
     if (filters?.department && filters.department !== 'all') {
       where.employee = { department: filters.department };
     }
+
+    if (filters?.search && filters.search.trim()) {
+      const q = filters.search.trim();
+      where.AND = [
+        ...(where.AND || []),
+        {
+          OR: [
+            { summary: { contains: q } },
+            { challenges: { contains: q } },
+            { nextDayPlan: { contains: q } },
+            { employee: { user: { name: { contains: q } } } },
+            { employee: { employeeCode: { contains: q } } },
+          ],
+        },
+      ];
+    }
+
+    const take = filters?.limit ? Math.min(200, Number(filters.limit)) : 200;
+    const skip = filters?.page && filters?.limit ? (Number(filters.page) - 1) * Number(filters.limit) : undefined;
 
     return prisma.dailyActivityReport.findMany({
       where,
@@ -197,17 +320,19 @@ export class DARService {
         },
       },
       orderBy: [{ date: 'desc' }, { submittedAt: 'desc' }],
+      take,
+      skip,
     });
   }
 
   /**
-   * Get all active employees who have NOT yet submitted their DAR for the given date
-   * Excludes employees on approved leave and accounts for company holidays
+   * Get all active employees who have NOT yet submitted their DAR for the given date.
+   * Scoped to allowedEmployeeIds for managers.
    */
   static async getPendingDARs(
     companyId: string,
     dateStr: string,
-    filters?: { department?: string }
+    filters?: { department?: string; allowedEmployeeIds?: string[] | null }
   ) {
     const targetDate = new Date(dateStr);
 
@@ -226,37 +351,52 @@ export class DARService {
         holidayName: holiday.name,
         holidayType: holiday.type,
         employees: [],
+        onLeaveCount: 0,
       };
     }
 
-    // Get employee IDs on approved leave for this date
+    // Leave query filter
+    const leaveWhere: any = {
+      companyId,
+      status: 'approved',
+      startDate: { lte: targetDate },
+      endDate: { gte: targetDate },
+    };
+    if (filters?.allowedEmployeeIds !== undefined && filters?.allowedEmployeeIds !== null) {
+      leaveWhere.employeeId = { in: filters.allowedEmployeeIds };
+    }
+
     const approvedLeaves = await prisma.leaveRequest.findMany({
-      where: {
-        companyId,
-        status: 'approved',
-        startDate: { lte: targetDate },
-        endDate: { gte: targetDate },
-      },
+      where: leaveWhere,
       select: { employeeId: true },
     });
     const onLeaveEmpIds = new Set(approvedLeaves.map((l) => l.employeeId));
 
     // Get all submitted DAR employee IDs for this date
+    const reportWhere: any = {
+      companyId,
+      date: targetDate,
+      status: { not: 'draft' },
+    };
+    if (filters?.allowedEmployeeIds !== undefined && filters?.allowedEmployeeIds !== null) {
+      reportWhere.employeeId = { in: filters.allowedEmployeeIds };
+    }
+
     const submittedReports = await prisma.dailyActivityReport.findMany({
-      where: {
-        companyId,
-        date: targetDate,
-        status: { not: 'draft' },
-      },
+      where: reportWhere,
       select: { employeeId: true },
     });
     const submittedEmpIds = new Set(submittedReports.map((r) => r.employeeId));
 
-    // Fetch all active employees
+    // Fetch active employees
     const empWhere: any = {
       companyId,
       status: 'active',
     };
+
+    if (filters?.allowedEmployeeIds !== undefined && filters?.allowedEmployeeIds !== null) {
+      empWhere.id = { in: filters.allowedEmployeeIds };
+    }
 
     if (filters?.department && filters.department !== 'all') {
       empWhere.department = filters.department;
@@ -304,31 +444,75 @@ export class DARService {
   }
 
   /**
-   * Get KPI metrics & submission summary for a specific date
+   * Get KPI metrics & submission summary for a specific date, scoped by role
    */
-  static async getDARSummary(companyId: string, dateStr: string) {
+  static async getDARSummary(
+    companyId: string,
+    dateStr: string,
+    options?: {
+      isSelfOnly?: boolean;
+      selfEmployeeId?: string | null;
+      allowedEmployeeIds?: string[] | null;
+    }
+  ) {
     const targetDate = new Date(dateStr);
+    const windowInfo = this.isSubmissionWindowOpen(dateStr);
+
+    // Self-only view for regular employees
+    if (options?.isSelfOnly && options.selfEmployeeId) {
+      const myReport = await prisma.dailyActivityReport.findFirst({
+        where: { companyId, employeeId: options.selfEmployeeId, date: targetDate },
+      });
+
+      const isSubmitted = !!myReport && myReport.status !== 'draft';
+      return {
+        date: dateStr,
+        totalExpected: 1,
+        totalWorkforce: 1,
+        submittedCount: isSubmitted ? 1 : 0,
+        pendingCount: isSubmitted ? 0 : 1,
+        reviewedCount: myReport?.status === 'reviewed' ? 1 : 0,
+        approvedCount: myReport?.status === 'approved' ? 1 : 0,
+        rejectedCount: myReport?.status === 'rejected' ? 1 : 0,
+        onLeaveCount: 0,
+        complianceRate: isSubmitted ? 100 : 0,
+        averageHours: myReport?.totalHoursWorked || 0,
+        isWindowOpen: windowInfo.isOpen,
+        isToday: windowInfo.isToday,
+        cutoffTime: '11:59:59 PM',
+        isHoliday: false,
+        holidayName: null,
+        myReport: myReport || null,
+      };
+    }
+
+    // Scoped query for Team or Company-wide
+    const empWhere: any = { companyId, status: 'active' };
+    const darWhere: any = { companyId, date: targetDate };
+    const leaveWhere: any = {
+      companyId,
+      status: 'approved',
+      startDate: { lte: targetDate },
+      endDate: { gte: targetDate },
+    };
+
+    if (options?.allowedEmployeeIds !== undefined && options?.allowedEmployeeIds !== null) {
+      empWhere.id = { in: options.allowedEmployeeIds };
+      darWhere.employeeId = { in: options.allowedEmployeeIds };
+      leaveWhere.employeeId = { in: options.allowedEmployeeIds };
+    }
 
     const [totalActiveEmployees, submittedReports, approvedLeaves, holiday] = await Promise.all([
-      prisma.employee.count({
-        where: { companyId, status: 'active' },
-      }),
+      prisma.employee.count({ where: empWhere }),
       prisma.dailyActivityReport.findMany({
-        where: { companyId, date: targetDate },
+        where: darWhere,
         select: {
           id: true,
           totalHoursWorked: true,
           status: true,
         },
       }),
-      prisma.leaveRequest.count({
-        where: {
-          companyId,
-          status: 'approved',
-          startDate: { lte: targetDate },
-          endDate: { gte: targetDate },
-        },
-      }),
+      prisma.leaveRequest.count({ where: leaveWhere }),
       prisma.holiday.findFirst({
         where: { companyId, date: targetDate, status: 'active' },
         select: { name: true, type: true },
@@ -351,7 +535,6 @@ export class DARService {
     const reviewedCount = nonDraftReports.filter((r) => r.status === 'reviewed').length;
     const approvedCount = nonDraftReports.filter((r) => r.status === 'approved').length;
     const rejectedCount = nonDraftReports.filter((r) => r.status === 'rejected').length;
-    const windowInfo = this.isSubmissionWindowOpen(dateStr);
 
     return {
       date: dateStr,
@@ -374,35 +557,79 @@ export class DARService {
   }
 
   /**
-   * Review & acknowledge a DAR (HR / Super Admin)
+   * Review & acknowledge a DAR (HR / Super Admin / Department Manager for team members)
+   * Self-review is strictly forbidden.
    */
   static async reviewDAR(
     companyId: string,
     id: string,
     reviewerId: string,
     reviewerName: string,
+    reviewerRole: string,
     status: string = 'reviewed',
-    remarks?: string
+    remarks?: string,
+    allowedEmployeeIds?: string[] | null,
+    selfEmployeeId?: string | null
   ) {
     const dar = await prisma.dailyActivityReport.findFirst({
       where: { id, companyId },
-      include: { employee: { select: { userId: true } } },
+      include: {
+        employee: {
+          select: {
+            id: true,
+            userId: true,
+            user: { select: { name: true } },
+          },
+        },
+      },
     });
 
     if (!dar) {
       throw new Error('DAR_NOT_FOUND');
     }
 
-    await prisma.dailyActivityReport.update({
+    // Role-specific enforcement: Department managers cannot review their own DAR or non-team DARs
+    if (reviewerRole === 'department_manager') {
+      if (selfEmployeeId && dar.employeeId === selfEmployeeId) {
+        throw new Error('SELF_REVIEW_NOT_PERMITTED');
+      }
+      if (allowedEmployeeIds && !allowedEmployeeIds.includes(dar.employeeId)) {
+        throw new Error('ACCESS_DENIED_OUTSIDE_TEAM');
+      }
+    }
+
+    const updated = await prisma.dailyActivityReport.update({
       where: { id },
       data: {
         status,
         reviewedById: reviewerId,
         reviewedByName: reviewerName,
         reviewedAt: new Date(),
-        reviewRemarks: remarks || `Acknowledged and ${status} by HR management.`,
+        reviewRemarks: remarks || `Acknowledged and ${status} by management.`,
       },
     });
+
+    // Record Audit Log entry
+    try {
+      await prisma.auditLog.create({
+        data: {
+          companyId,
+          userId: reviewerId,
+          event: `dar_${status}`,
+          category: 'reports',
+          action: status === 'approved' ? 'approve' : 'update',
+          targetType: 'daily_activity_report',
+          targetId: dar.id,
+          targetName: dar.employee.user.name,
+          summary: `Daily Activity Report for ${dar.employee.user.name} on ${dar.date.toISOString().split('T')[0]} was ${status} by ${reviewerName}.`,
+          actorRole: reviewerRole,
+          result: 'success',
+          source: 'api',
+        },
+      });
+    } catch (auditErr) {
+      console.warn('[DARService.reviewDAR] Audit log failed:', auditErr);
+    }
 
     SocketService.emitDARReviewed(companyId, dar.employee.userId, {
       id: dar.id,
@@ -411,29 +638,43 @@ export class DARService {
       remarks,
     });
 
-    return { success: true };
+    return updated;
   }
 
   /**
    * Reject a DAR and send it back to the employee for revision
+   * Self-rejection is strictly forbidden.
    */
   static async rejectDAR(
     companyId: string,
     id: string,
     reviewerId: string,
     reviewerName: string,
-    rejectionReason: string
+    reviewerRole: string,
+    rejectionReason: string,
+    allowedEmployeeIds?: string[] | null,
+    selfEmployeeId?: string | null
   ) {
     const dar = await prisma.dailyActivityReport.findFirst({
       where: { id, companyId },
-      include: { employee: { select: { userId: true, user: { select: { name: true } } } } },
+      include: { employee: { select: { id: true, userId: true, user: { select: { name: true } } } } },
     });
 
     if (!dar) {
       throw new Error('DAR_NOT_FOUND');
     }
 
-    await prisma.dailyActivityReport.update({
+    // Role-specific enforcement: Department managers cannot reject their own DAR or non-team DARs
+    if (reviewerRole === 'department_manager') {
+      if (selfEmployeeId && dar.employeeId === selfEmployeeId) {
+        throw new Error('SELF_REJECT_NOT_PERMITTED');
+      }
+      if (allowedEmployeeIds && !allowedEmployeeIds.includes(dar.employeeId)) {
+        throw new Error('ACCESS_DENIED_OUTSIDE_TEAM');
+      }
+    }
+
+    const updated = await prisma.dailyActivityReport.update({
       where: { id },
       data: {
         status: 'rejected',
@@ -444,6 +685,28 @@ export class DARService {
       },
     });
 
+    // Record Audit Log entry
+    try {
+      await prisma.auditLog.create({
+        data: {
+          companyId,
+          userId: reviewerId,
+          event: 'dar_rejected',
+          category: 'reports',
+          action: 'reject',
+          targetType: 'daily_activity_report',
+          targetId: dar.id,
+          targetName: dar.employee.user.name,
+          summary: `Daily Activity Report for ${dar.employee.user.name} on ${dar.date.toISOString().split('T')[0]} was rejected by ${reviewerName}. Reason: ${rejectionReason}`,
+          actorRole: reviewerRole,
+          result: 'success',
+          source: 'api',
+        },
+      });
+    } catch (auditErr) {
+      console.warn('[DARService.rejectDAR] Audit log failed:', auditErr);
+    }
+
     SocketService.emitDARRejected(companyId, dar.employee.userId, {
       id: dar.id,
       status: 'rejected',
@@ -453,13 +716,30 @@ export class DARService {
       date: dar.date,
     });
 
-    return { success: true };
+    return updated;
   }
 
   /**
    * Send notification/reminder for pending DAR via Socket
    */
-  static async sendReminder(companyId: string, employeeId: string, dateStr: string, senderName: string) {
+  static async sendReminder(
+    companyId: string,
+    employeeId: string,
+    dateStr: string,
+    senderName: string,
+    callerRole: string,
+    allowedEmployeeIds?: string[] | null,
+    selfEmployeeId?: string | null
+  ) {
+    if (callerRole === 'department_manager') {
+      if (selfEmployeeId && employeeId === selfEmployeeId) {
+        throw new Error('CANNOT_REMIND_SELF');
+      }
+      if (allowedEmployeeIds && !allowedEmployeeIds.includes(employeeId)) {
+        throw new Error('ACCESS_DENIED_OUTSIDE_TEAM');
+      }
+    }
+
     const emp = await prisma.employee.findFirst({
       where: { id: employeeId, companyId },
       include: { user: true },
@@ -486,7 +766,6 @@ export class DARService {
       read: false,
     });
 
-    console.log(`[DAR Reminder] Sent to ${emp.user.name} (${emp.employeeCode}) for ${dateStr} by ${senderName}`);
     return {
       success: true,
       message: `DAR submission reminder sent to ${emp.user.name}`,
@@ -502,17 +781,27 @@ export class DARService {
     companyId: string,
     startDate: string,
     endDate: string,
-    groupBy: 'day' | 'department' = 'day'
+    groupBy: 'day' | 'department' = 'day',
+    allowedEmployeeIds?: string[] | null
   ) {
     const start = new Date(startDate);
     const end = new Date(endDate);
 
+    const reportWhere: any = {
+      companyId,
+      date: { gte: start, lte: end },
+      status: { not: 'draft' },
+    };
+
+    const empWhere: any = { companyId, status: 'active' };
+
+    if (allowedEmployeeIds !== undefined && allowedEmployeeIds !== null) {
+      reportWhere.employeeId = { in: allowedEmployeeIds };
+      empWhere.id = { in: allowedEmployeeIds };
+    }
+
     const reports = await prisma.dailyActivityReport.findMany({
-      where: {
-        companyId,
-        date: { gte: start, lte: end },
-        status: { not: 'draft' },
-      },
+      where: reportWhere,
       include: {
         employee: {
           select: { department: true },
@@ -522,7 +811,7 @@ export class DARService {
     });
 
     const totalActive = await prisma.employee.count({
-      where: { companyId, status: 'active' },
+      where: empWhere,
     });
 
     if (groupBy === 'department') {

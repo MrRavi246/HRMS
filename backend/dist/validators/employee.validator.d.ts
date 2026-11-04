@@ -29,7 +29,7 @@ export declare const createEmployeeSchema: z.ZodObject<{
     email: string;
     name: string;
     designation: string;
-    roleName: "employee" | "super_admin" | "department_manager" | "hr_manager";
+    roleName: "super_admin" | "hr_manager" | "employee" | "department_manager";
     shift?: string | undefined;
     branch?: string | undefined;
     phone?: string | undefined;
@@ -40,7 +40,7 @@ export declare const createEmployeeSchema: z.ZodObject<{
     email: string;
     name: string;
     designation: string;
-    roleName: "employee" | "super_admin" | "department_manager" | "hr_manager";
+    roleName: "super_admin" | "hr_manager" | "employee" | "department_manager";
     shift?: string | undefined;
     branch?: string | undefined;
     phone?: string | undefined;
