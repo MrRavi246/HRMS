@@ -9,6 +9,7 @@ import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, } from '../utils/attendanceResolver.js';
+import { canUseMobilePunch } from '../utils/punchPermission.js';
 export class AttendanceService {
     /**
      * Safely parse regularizationReason which may contain JSON metadata for multi-punch / breaks
@@ -1445,7 +1446,27 @@ export class AttendanceService {
             }),
             prisma.employee.findUnique({
                 where: { id: employeeId },
-                select: { shift: true, shiftId: true, branch: true, workingSite: true, shiftRel: true },
+                select: {
+                    id: true,
+                    shift: true,
+                    shiftId: true,
+                    branch: true,
+                    workingSite: true,
+                    shiftRel: true,
+                    status: true,
+                    allowMobilePunch: true,
+                    lifecycleEvents: true,
+                    user: {
+                        select: {
+                            id: true,
+                            role: {
+                                select: {
+                                    name: true,
+                                },
+                            },
+                        },
+                    },
+                },
             }),
         ]);
         const meta = this.parseMetadata(record?.regularizationReason);
@@ -1522,6 +1543,8 @@ export class AttendanceService {
             punchState: punchStateResult.state,
             missedPunchOut: record?.missedPunchOut ?? false,
             missedPunchOutAt: record?.missedPunchOutAt ?? null,
+            allowMobilePunch: Boolean(employee?.allowMobilePunch),
+            canMobilePunch: canUseMobilePunch(employee?.user ? { id: employee.user.id, role: employee.user.role?.name } : null, employee),
         };
     }
     /**

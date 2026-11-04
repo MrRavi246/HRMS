@@ -73,6 +73,7 @@ export declare class AuthService {
                 outTime: string;
             };
             allowMobilePunch: boolean;
+            canMobilePunch: boolean;
             company: {
                 id: string;
                 name: string;
@@ -142,6 +143,7 @@ export declare class AuthService {
             outTime: string;
         };
         allowMobilePunch: boolean;
+        canMobilePunch: boolean;
         company: {
             id: string;
             name: string;
@@ -214,6 +216,7 @@ export declare class AuthService {
             outTime: string;
         };
         allowMobilePunch: boolean;
+        canMobilePunch: boolean;
         company: {
             id: string;
             name: string;

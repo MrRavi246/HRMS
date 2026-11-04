@@ -96,7 +96,7 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
-        source: "mobile" | "web" | "biometric";
+        source: "web" | "biometric" | "mobile";
         sourceLabel: string;
         sourceDetails: {
             deviceId: string | null;
@@ -146,7 +146,7 @@ export declare class AttendanceService {
             geofenceValid: boolean;
             regularizationStatus: string;
             regularizationReason: string | null;
-            source: "mobile" | "web" | "biometric";
+            source: "web" | "biometric" | "mobile";
             sourceLabel: string;
             sourceDetails: {
                 deviceId: string | null;
@@ -196,7 +196,7 @@ export declare class AttendanceService {
             geofenceValid: boolean;
             regularizationStatus: string;
             regularizationReason: string | null;
-            source: "mobile" | "web" | "biometric";
+            source: "web" | "biometric" | "mobile";
             sourceLabel: string;
             sourceDetails: {
                 deviceId: string | null;
@@ -524,6 +524,8 @@ export declare class AttendanceService {
         punchState: import("../utils/pendingPunchOut.js").PunchStateValue;
         missedPunchOut: any;
         missedPunchOutAt: any;
+        allowMobilePunch: boolean;
+        canMobilePunch: boolean;
     }>;
     /**
      * Personal attendance statistics & live salary accrual for self-service employee portal

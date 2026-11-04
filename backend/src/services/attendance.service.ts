@@ -8,13 +8,13 @@ import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToIS
 import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
-import {
-  resolveDayStatus,
+import { resolveDayStatus,
   computeAttendanceSnapshot,
   isHolidayForEmployee,
   isDirectorOrCeo,
   isAlwaysPresentEmployee,
 } from '../utils/attendanceResolver.js';
+import { canUseMobilePunch } from '../utils/punchPermission.js';
 
 export interface AttendancePunchSession {
   in: string;
@@ -1640,7 +1640,27 @@ export class AttendanceService {
       }),
       prisma.employee.findUnique({
         where: { id: employeeId },
-        select: { shift: true, shiftId: true, branch: true, workingSite: true, shiftRel: true },
+        select: {
+          id: true,
+          shift: true,
+          shiftId: true,
+          branch: true,
+          workingSite: true,
+          shiftRel: true,
+          status: true,
+          allowMobilePunch: true,
+          lifecycleEvents: true,
+          user: {
+            select: {
+              id: true,
+              role: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
       }),
     ]);
 
@@ -1729,6 +1749,11 @@ export class AttendanceService {
       punchState: punchStateResult.state,
       missedPunchOut: (record as any)?.missedPunchOut ?? false,
       missedPunchOutAt: (record as any)?.missedPunchOutAt ?? null,
+      allowMobilePunch: Boolean(employee?.allowMobilePunch),
+      canMobilePunch: canUseMobilePunch(
+        employee?.user ? { id: employee.user.id, role: employee.user.role?.name } : null,
+        employee
+      ),
     };
   }
 

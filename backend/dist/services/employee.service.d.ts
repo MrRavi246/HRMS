@@ -1030,4 +1030,8 @@ export declare class EmployeeService {
         notified7d: number;
         notifiedDue: number;
     }>;
+    static bulkUpdateMobilePunch(companyId: string, employeeIds: string[], allowMobilePunch: boolean, updaterId?: string): Promise<{
+        count: number;
+        updatedIds: string[];
+    }>;
 }

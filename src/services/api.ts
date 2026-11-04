@@ -358,6 +358,14 @@ export const employeeService = {
     return response.data;
   },
 
+  async bulkUpdateMobilePunch(payload: {
+    employeeIds: string[];
+    allowMobilePunch: boolean;
+  }): Promise<ApiResponse<{ count: number; updatedIds: string[] }>> {
+    const response = await api.post<ApiResponse<any>>('/employees/bulk-mobile-punch', payload);
+    return response.data;
+  },
+
   async getProbationEmployees(): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/employees/probation');
     return response.data;
