@@ -2472,7 +2472,18 @@ export interface CompanyDashboardOverview {
   assets: { total: number; inUse: number; available: number; underRepair: number };
   expenses: { pending: number; pendingAmount: number; pendingAmountFormatted: string };
   tasks: { total: number; todo: number; inProgress: number; underReview: number; completed: number };
-  dar: { pendingReview: number };
+  dar: {
+    pendingReview: number;
+    submittedToday?: number;
+    expectedToday?: number;
+    notSubmitted?: number;
+    late?: number;
+    rejected?: number;
+    reviewed?: number;
+    complianceRate?: number;
+    latestSubmissions?: Array<any>;
+    trend?: Array<any>;
+  };
   attendanceOps: { pendingRegularizations: number };
   events: { upcoming: Array<{ id: string; title: string; type: string; date: string; venue: string | null }> };
   audit: { recent: Array<{ id: string; event: string; at: string; by: string }> };

@@ -293,6 +293,11 @@ export class AttendanceController {
                 location,
             });
             AttendanceService.broadcastStatsUpdate(companyId);
+            try {
+                SocketService.emitToCompany(companyId, 'attendance:updated', updated);
+                SocketService.emitToCompany(companyId, 'attendance:modified', updated);
+            }
+            catch (_) { }
             return sendSuccess(res, updated, 'Attendance record modified and audit trail updated successfully');
         }
         catch (error) {

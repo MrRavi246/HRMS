@@ -276,6 +276,74 @@ export const AttendanceView: React.FC = () => {
   const [isModifyModalOpen, setIsModifyModalOpen] = useState<boolean>(false);
   const [isBulkAttendanceModalOpen, setIsBulkAttendanceModalOpen] = useState<boolean>(false);
 
+  const parseTimeToMinutesLocal = (timeStr?: string | null): number | null => {
+    if (!timeStr || typeof timeStr !== 'string') return null;
+    const clean = timeStr.trim();
+    if (!clean || clean === '--:--') return null;
+    const match12 = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
+    if (match12) {
+      let hours = parseInt(match12[1], 10);
+      const minutes = parseInt(match12[2], 10);
+      const meridiem = match12[3].toUpperCase();
+      if (hours < 0 || hours > 12 || minutes < 0 || minutes > 59) return null;
+      if (meridiem === 'PM' && hours !== 12) hours += 12;
+      if (meridiem === 'AM' && hours === 12) hours = 0;
+      return hours * 60 + minutes;
+    }
+    const match24 = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if (match24) {
+      const hours = parseInt(match24[1], 10);
+      const minutes = parseInt(match24[2], 10);
+      if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+      return hours * 60 + minutes;
+    }
+    return null;
+  };
+
+  const getDisplayWorkingHours = (item: any): string => {
+    if (item.workingHours && item.workingHours !== "0h 00m" && item.workingHours !== "0 hrs") {
+      return item.workingHours;
+    }
+    if (item.punchIn && item.punchOut && item.punchIn !== "--:--" && item.punchOut !== "--:--") {
+      const inM = parseTimeToMinutesLocal(item.punchIn);
+      const outM = parseTimeToMinutesLocal(item.punchOut);
+      if (inM !== null && outM !== null) {
+        let diff = outM - inM;
+        if (diff < 0) diff += 24 * 60;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        return `${h}h ${String(m).padStart(2, "0")}m`;
+      }
+    }
+    return item.workingHours || "0 hrs";
+  };
+
+  const getDossierTotalHours = (dossier: any): string => {
+    if (dossier?.stats?.workingHours && dossier.stats.workingHours !== '0h 00m' && dossier.stats.workingHours !== '0 hrs') {
+      return dossier.stats.workingHours;
+    }
+    let totalMins = 0;
+    if (dossier?.dailyStatus) {
+      Object.values(dossier.dailyStatus).forEach((item: any) => {
+        if (item.punchIn && item.punchOut && item.punchIn !== '--:--' && item.punchOut !== '--:--') {
+          const inM = parseTimeToMinutesLocal(item.punchIn);
+          const outM = parseTimeToMinutesLocal(item.punchOut);
+          if (inM !== null && outM !== null) {
+            let diff = outM - inM;
+            if (diff < 0) diff += 24 * 60;
+            totalMins += diff;
+          }
+        }
+      });
+    }
+    if (totalMins > 0) {
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${h}h ${String(m).padStart(2, '0')}m`;
+    }
+    return dossier?.stats?.workingHours || '0 hrs';
+  };
+
   // Real-time socket listener
   const { isConnected: isSocketConnected } = useLiveSocket((punchData) => {
     if (punchData && punchData.id) {
@@ -391,6 +459,20 @@ export const AttendanceView: React.FC = () => {
   useEffect(() => {
     fetchAttendanceData();
   }, [filterMonth, filterYear, filterDept]);
+
+  // Keep selectedEmployeeDossier synchronized with latest monthlyData
+  useEffect(() => {
+    if (selectedEmployeeDossier && monthlyData?.employees) {
+      const updatedEmp = monthlyData.employees.find(
+        (e: any) =>
+          e.id === selectedEmployeeDossier.id ||
+          e.employeeCode === selectedEmployeeDossier.employeeCode
+      );
+      if (updatedEmp) {
+        setSelectedEmployeeDossier(updatedEmp);
+      }
+    }
+  }, [monthlyData]);
 
   // Fetch mobile punch logs when month, date, or scope changes or tab is active (No mock fallbacks)
   useEffect(() => {
@@ -1025,7 +1107,20 @@ export const AttendanceView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setModifyAttendanceRecord(null);
+                  const mIdx = typeof filterMonth === 'number'
+                    ? filterMonth
+                    : MONTH_NAMES.findIndex((m) => m.toLowerCase().startsWith(String(filterMonth).toLowerCase().slice(0, 3))) + 1;
+                  const safeM = mIdx > 0 ? mIdx : new Date().getMonth() + 1;
+                  setModifyAttendanceRecord(
+                    selectedEmployeeDossier
+                      ? {
+                          employeeId: selectedEmployeeDossier.id,
+                          employeeCode: selectedEmployeeDossier.employeeCode,
+                          employeeName: selectedEmployeeDossier.name,
+                          date: `${filterYear}-${String(safeM).padStart(2, '0')}-01`,
+                        }
+                      : null
+                  );
                   setIsModifyModalOpen(true);
                 }}
                 title="Modify Attendance"
@@ -3125,7 +3220,7 @@ export const AttendanceView: React.FC = () => {
                   Hours Logged
                 </span>
                 <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">
-                  {selectedEmployeeDossier.stats.workingHours}
+                  {getDossierTotalHours(selectedEmployeeDossier)}
                 </span>
               </div>
             </div>
@@ -3279,7 +3374,7 @@ export const AttendanceView: React.FC = () => {
                           {!isLv && !isSun && item.punchIn !== "--:--" && (
                             <span>
                               {item.punchIn} - {item.punchOut} (
-                              {item.workingHours})
+                              {getDisplayWorkingHours(item)})
                               {item.lunchOut && (
                                 <span className="ml-2 text-amber-600 dark:text-amber-400 font-sans text-[10px]">
                                   • Lunch: {item.lunchOut} -{" "}
@@ -3596,6 +3691,8 @@ export const AttendanceView: React.FC = () => {
         onClose={() => setIsModifyModalOpen(false)}
         record={modifyAttendanceRecord}
         onSuccess={fetchAttendanceData}
+        defaultMonth={filterMonth}
+        defaultYear={filterYear}
       />
 
       {/* Bulk Attendance Management Modal (Excel / CSV) */}

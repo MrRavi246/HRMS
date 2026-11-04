@@ -101,21 +101,35 @@ export class AttendanceService {
   }
 
   /**
-   * Parse a 12-hour formatted string like "09:30 AM" into total minutes from midnight
+   * Parse a 12-hour or 24-hour formatted string (e.g. "09:30 AM", "09:00", "18:04") into total minutes from midnight
    */
-  static parseTimeToMinutes(timeStr: string): number {
+  static parseTimeToMinutes(timeStr?: string | null): number {
+    if (!timeStr || typeof timeStr !== 'string') return 0;
     const cleaned = timeStr.trim();
-    const match = cleaned.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-    if (!match) return 0;
+    if (!cleaned || cleaned === '--:--') return 0;
 
-    let hours = parseInt(match[1], 10);
-    const minutes = parseInt(match[2], 10);
-    const meridiem = match[3].toUpperCase();
+    // 1. Try 12-hour AM/PM: e.g. "09:30 AM", "9:30 am", "06:30 PM", "6:30 PM", "12:00 PM", "12:00 AM"
+    const match12 = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
+    if (match12) {
+      let hours = parseInt(match12[1], 10);
+      const minutes = parseInt(match12[2], 10);
+      const meridiem = match12[3].toUpperCase();
+      if (hours < 0 || hours > 12 || minutes < 0 || minutes > 59) return 0;
+      if (meridiem === 'PM' && hours !== 12) hours += 12;
+      if (meridiem === 'AM' && hours === 12) hours = 0;
+      return hours * 60 + minutes;
+    }
 
-    if (meridiem === 'PM' && hours !== 12) hours += 12;
-    if (meridiem === 'AM' && hours === 12) hours = 0;
+    // 2. Try 24-hour: e.g. "09:00", "18:04", "9:00", "18:04:00"
+    const match24 = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if (match24) {
+      const hours = parseInt(match24[1], 10);
+      const minutes = parseInt(match24[2], 10);
+      if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return 0;
+      return hours * 60 + minutes;
+    }
 
-    return hours * 60 + minutes;
+    return 0;
   }
 
   /**
@@ -890,6 +904,7 @@ export class AttendanceService {
           : null;
 
         dailyStatus[cDay.day] = {
+          id: att?.id || null,
           day: cDay.day,
           date: cDay.date,
           dayOfWeek: cDay.dayOfWeek,
@@ -1438,8 +1453,14 @@ export class AttendanceService {
       throw new Error('Employee not found in the organization');
     }
 
-    const targetDate = new Date(payload.date);
-    const normalizedTarget = isNaN(targetDate.getTime()) ? this.getISTDate() : this.getISTDate(targetDate);
+    let normalizedTarget: Date;
+    if (typeof payload.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(payload.date)) {
+      const [y, m, d] = payload.date.slice(0, 10).split('-').map(Number);
+      normalizedTarget = new Date(Date.UTC(y, m - 1, d));
+    } else {
+      const targetDate = new Date(payload.date);
+      normalizedTarget = isNaN(targetDate.getTime()) ? this.getISTDate() : this.getISTDate(targetDate);
+    }
 
     if (!isEmployedOn(employee, normalizedTarget)) {
       throw new Error('Cannot create or edit attendance for an employee after their exit date');
@@ -1462,7 +1483,7 @@ export class AttendanceService {
 
     // Compute working duration
     let durationStr = payload.workingHours;
-    if (!durationStr && payload.punchIn && payload.punchOut) {
+    if (payload.punchIn && payload.punchOut && payload.punchIn !== '--:--' && payload.punchOut !== '--:--') {
       const calc = this.calculateWorkingDuration(payload.punchIn, payload.punchOut);
       durationStr = calc.durationStr;
     } else if (!durationStr) {
@@ -1475,26 +1496,13 @@ export class AttendanceService {
       }
     }
 
-    // When a punchOut is being set, recompute working hours and clear missed punch-out flag
-    const isSettingPunchOut = payload.punchOut && payload.punchOut.trim() !== '' && payload.punchOut !== '--:--';
-    let recomputedDuration = durationStr;
-    let recomputedStatus = payload.status;
-    let clearMissedFlag = false;
+    // When punchOut is provided, clear missed punch-out flag
+    const isSettingPunchOut = Boolean(payload.punchOut && payload.punchOut.trim() !== '' && payload.punchOut !== '--:--');
+    const clearMissedFlag = isSettingPunchOut && Boolean(payload.punchIn && payload.punchIn !== '--:--');
 
-    if (isSettingPunchOut && payload.punchIn) {
-      const { durationStr: recalcDur, totalMinutes } = this.calculateWorkingDuration(
-        payload.punchIn,
-        payload.punchOut!
-      );
-      recomputedDuration = recalcDur;
-      // Re-evaluate status if not explicitly overriding with a special status
-      if (payload.status !== 'on_leave' && payload.status !== 'weekly_off') {
-        if (totalMinutes < 120) recomputedStatus = 'absent';
-        else if (totalMinutes < 270) recomputedStatus = 'half_day';
-        else recomputedStatus = existing?.status === 'late' ? 'late' : 'present';
-      }
-      clearMissedFlag = true;
-    }
+    // Administrative modification explicitly sets status (respecting admin dropdown selection)
+    const recomputedStatus = payload.status || 'present';
+    const recomputedDuration = durationStr || '0 hrs';
 
     const updated = await prisma.attendance.upsert({
       where: {

@@ -43,12 +43,52 @@ interface ModifyAttendanceModalProps {
   onClose: () => void;
   record?: ModifyAttendanceRecord | null;
   onSuccess?: () => void;
+  defaultMonth?: string | number;
+  defaultYear?: number;
 }
 
 const CALENDAR_MONTH_NAMES = [
   'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
   'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
 ];
+
+const parseMonthNumber = (m?: string | number): number | null => {
+  if (m === undefined || m === null || m === '') return null;
+  if (typeof m === 'number') return m >= 1 && m <= 12 ? m - 1 : null;
+  const str = String(m).toLowerCase().trim();
+  const num = parseInt(str, 10);
+  if (!isNaN(num) && num >= 1 && num <= 12) return num - 1;
+  const idx = CALENDAR_MONTH_NAMES.findIndex((name) =>
+    name.toLowerCase().startsWith(str.slice(0, 3))
+  );
+  return idx >= 0 ? idx : null;
+};
+
+const calculateDurationLocal = (inStr?: string | null, outStr?: string | null): string => {
+  if (!inStr || !outStr || inStr === '--:--' || outStr === '--:--') return '0 hrs';
+  const parseMin = (s: string) => {
+    const clean = s.trim();
+    const m12 = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
+    if (m12) {
+      let h = parseInt(m12[1], 10);
+      const m = parseInt(m12[2], 10);
+      if (m12[3].toUpperCase() === 'PM' && h !== 12) h += 12;
+      if (m12[3].toUpperCase() === 'AM' && h === 12) h = 0;
+      return h * 60 + m;
+    }
+    const m24 = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if (m24) return parseInt(m24[1], 10) * 60 + parseInt(m24[2], 10);
+    return null;
+  };
+  const inM = parseMin(inStr);
+  const outM = parseMin(outStr);
+  if (inM === null || outM === null) return '0 hrs';
+  let diff = outM - inM;
+  if (diff < 0) diff += 24 * 60;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+};
 
 // 7-day columns matching Image 1: S M T W T F S (Sunday to Saturday)
 const WEEKDAY_HEADERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -58,6 +98,8 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   onClose,
   record,
   onSuccess,
+  defaultMonth,
+  defaultYear,
 }) => {
   const { employees = [], attendanceRecords = [], showToast } = useHRMS();
 
@@ -67,6 +109,27 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
     []
   );
+
+  const resolveTargetMonth = (): number => {
+    if (record?.date) {
+      const clean = record.date.split('T')[0];
+      const dObj = new Date(clean + 'T00:00:00');
+      if (!isNaN(dObj.getTime())) return dObj.getMonth();
+    }
+    const parsed = parseMonthNumber(defaultMonth);
+    if (parsed !== null) return parsed;
+    return new Date().getMonth();
+  };
+
+  const resolveTargetYear = (): number => {
+    if (record?.date) {
+      const clean = record.date.split('T')[0];
+      const dObj = new Date(clean + 'T00:00:00');
+      if (!isNaN(dObj.getTime())) return dObj.getFullYear();
+    }
+    if (defaultYear && defaultYear > 2000) return defaultYear;
+    return new Date().getFullYear();
+  };
 
   const [selectedEmpId, setSelectedEmpId] = useState<string>('');
   const [activeAttendanceId, setActiveAttendanceId] = useState<string | undefined>(undefined);
@@ -84,20 +147,8 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
 
   // Month & Year State (Layout matching Image 1)
-  const [calMonth, setCalMonth] = useState<number>(() => {
-    if (record?.date) {
-      const clean = record.date.split('T')[0];
-      return new Date((clean > todayDateStr ? todayDateStr : clean) + 'T00:00:00').getMonth();
-    }
-    return new Date().getMonth();
-  });
-  const [calYear, setCalYear] = useState<number>(() => {
-    if (record?.date) {
-      const clean = record.date.split('T')[0];
-      return new Date((clean > todayDateStr ? todayDateStr : clean) + 'T00:00:00').getFullYear();
-    }
-    return new Date().getFullYear();
-  });
+  const [calMonth, setCalMonth] = useState<number>(resolveTargetMonth);
+  const [calYear, setCalYear] = useState<number>(resolveTargetYear);
 
   // Check if calendar is currently on the latest allowable month
   const isAtLatestCalMonth = useMemo(() => {
@@ -153,6 +204,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       setEmployeeSearchQuery('');
       setIsEmployeeDropdownOpen(false);
 
+      const targetM = resolveTargetMonth();
+      const targetY = resolveTargetYear();
+      setCalMonth(targetM);
+      setCalYear(targetY);
+
       if (record) {
         const empId = record.employeeId || '';
         setSelectedEmpId(empId);
@@ -161,11 +217,9 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           const cleanDate = record.date.split('T')[0];
           const safeDate = cleanDate > todayDateStr ? todayDateStr : cleanDate;
           setDate(safeDate);
-          const dObj = new Date(safeDate + 'T00:00:00');
-          if (!isNaN(dObj.getTime())) {
-            setCalMonth(dObj.getMonth());
-            setCalYear(dObj.getFullYear());
-          }
+        } else {
+          const isCur = targetY === realNow.getFullYear() && targetM === realNow.getMonth();
+          setDate(isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`);
         }
         setStatus(record.status === 'absent' && record.punchIn ? 'present' : (record.status || 'present'));
         setPunchIn(
@@ -182,7 +236,10 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
             ? ''
             : '06:30 PM'
         );
-        setWorkingHours(record.workingHours || (record.status === 'absent' && !record.punchIn ? '0 hrs' : '9.0 hrs'));
+        const resolvedWh = record.workingHours && record.workingHours !== '0h 00m' && record.workingHours !== '0 hrs'
+          ? record.workingHours
+          : calculateDurationLocal(record.punchIn, record.punchOut);
+        setWorkingHours(resolvedWh !== '0 hrs' ? resolvedWh : (record.status === 'absent' && !record.punchIn ? '0 hrs' : '9.0 hrs'));
         setRemarks(record.remarks && !record.remarks.trim().startsWith('{') ? record.remarks : '');
         setLocation(record.location || 'Manual Override (HR/Admin)');
       } else {
@@ -191,11 +248,8 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           setSelectedEmpId(employees[0].id);
         }
         setActiveAttendanceId(undefined);
-        const now = new Date();
-        const nowIST = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-        setDate(nowIST);
-        setCalMonth(now.getMonth());
-        setCalYear(now.getFullYear());
+        const isCur = targetY === realNow.getFullYear() && targetM === realNow.getMonth();
+        setDate(isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`);
         setStatus('present');
         setPunchIn('09:30 AM');
         setPunchOut('06:30 PM');
@@ -204,7 +258,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
         setLocation('Manual Override (HR/Admin)');
       }
     }
-  }, [isOpen, record, employees]);
+  }, [isOpen, record, defaultMonth, defaultYear, employees]);
 
   // Fetch employee's monthly attendance summary & logs to populate calendar marks
   useEffect(() => {
@@ -547,26 +601,27 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
     const existingLog = dayStatusMap[day];
     if (existingLog) {
-      if (existingLog.id) {
-        setActiveAttendanceId(existingLog.id);
-      }
+      setActiveAttendanceId(existingLog.id || existingLog.attendanceId || undefined);
       setStatus(existingLog.status || 'present');
-      setPunchIn(
-        existingLog.punchIn && existingLog.punchIn !== '--:--'
-          ? existingLog.punchIn
-          : existingLog.status === 'absent'
-          ? ''
-          : '09:30 AM'
-      );
-      setPunchOut(
-        existingLog.punchOut && existingLog.punchOut !== '--:--'
-          ? existingLog.punchOut
-          : existingLog.status === 'absent'
-          ? ''
-          : '06:30 PM'
-      );
+      const inVal = existingLog.punchIn && existingLog.punchIn !== '--:--'
+        ? existingLog.punchIn
+        : existingLog.status === 'absent'
+        ? ''
+        : '09:30 AM';
+      const outVal = existingLog.punchOut && existingLog.punchOut !== '--:--'
+        ? existingLog.punchOut
+        : existingLog.status === 'absent' && !existingLog.punchIn
+        ? ''
+        : '06:30 PM';
+      setPunchIn(inVal);
+      setPunchOut(outVal);
+
+      const calculated = calculateDurationLocal(inVal, outVal);
+      const wh = existingLog.workingHours && existingLog.workingHours !== '0h 00m' && existingLog.workingHours !== '0 hrs'
+        ? existingLog.workingHours
+        : calculated;
       setWorkingHours(
-        existingLog.workingHours || (existingLog.status === 'absent' ? '0 hrs' : '9.0 hrs')
+        wh !== '0 hrs' ? wh : (existingLog.status === 'absent' ? '0 hrs' : '9.0 hrs')
       );
       if (existingLog.regularizationReason && !existingLog.regularizationReason.trim().startsWith('{')) {
         setRemarks(existingLog.regularizationReason);
@@ -594,22 +649,54 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   };
 
   const handlePrevMonth = () => {
+    let nextM = calMonth - 1;
+    let nextY = calYear;
     if (calMonth === 0) {
-      setCalMonth(11);
-      setCalYear((prev) => prev - 1);
-    } else {
-      setCalMonth((prev) => prev - 1);
+      nextM = 11;
+      nextY = calYear - 1;
     }
+    setCalMonth(nextM);
+    setCalYear(nextY);
+
+    const maxDays = new Date(nextY, nextM + 1, 0).getDate();
+    const currDay = selectedDayNum || 1;
+    const safeDay = Math.min(currDay, maxDays);
+    const newDate = `${nextY}-${String(nextM + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+    setDate(newDate > todayDateStr ? todayDateStr : newDate);
   };
 
   const handleNextMonth = () => {
     if (isAtLatestCalMonth) return;
+    let nextM = calMonth + 1;
+    let nextY = calYear;
     if (calMonth === 11) {
       if (calYear + 1 > realNow.getFullYear()) return;
-      setCalMonth(0);
-      setCalYear((prev) => prev + 1);
-    } else {
-      setCalMonth((prev) => prev + 1);
+      nextM = 0;
+      nextY = calYear + 1;
+    }
+    setCalMonth(nextM);
+    setCalYear(nextY);
+
+    const maxDays = new Date(nextY, nextM + 1, 0).getDate();
+    const currDay = selectedDayNum || 1;
+    const safeDay = Math.min(currDay, maxDays);
+    const newDate = `${nextY}-${String(nextM + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+    setDate(newDate > todayDateStr ? todayDateStr : newDate);
+  };
+
+  const handlePunchInChange = (newVal: string) => {
+    setPunchIn(newVal);
+    if (newVal && punchOut) {
+      const calc = calculateDurationLocal(newVal, punchOut);
+      if (calc !== '0 hrs') setWorkingHours(calc);
+    }
+  };
+
+  const handlePunchOutChange = (newVal: string) => {
+    setPunchOut(newVal);
+    if (punchIn && newVal) {
+      const calc = calculateDurationLocal(punchIn, newVal);
+      if (calc !== '0 hrs') setWorkingHours(calc);
     }
   };
 
@@ -1184,7 +1271,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   <input
                     type="text"
                     value={punchIn}
-                    onChange={(e) => setPunchIn(e.target.value)}
+                    onChange={(e) => handlePunchInChange(e.target.value)}
                     placeholder="09:30 AM"
                     className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-800 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
@@ -1197,7 +1284,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   <input
                     type="text"
                     value={punchOut}
-                    onChange={(e) => setPunchOut(e.target.value)}
+                    onChange={(e) => handlePunchOutChange(e.target.value)}
                     placeholder="06:30 PM"
                     className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-800 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
