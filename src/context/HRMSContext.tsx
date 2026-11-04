@@ -2014,6 +2014,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         ) {
           return {
             ...prev,
+            grossSalary: updatedStructure.grossSalary ?? prev.grossSalary,
             salaryStructure: {
               ...(prev.salaryStructure || {}),
               ...updatedStructure,
@@ -2037,6 +2038,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           ) {
             return {
               ...emp,
+              grossSalary: updatedStructure.grossSalary ?? emp.grossSalary,
               salaryStructure: {
                 ...(emp.salaryStructure || {}),
                 ...updatedStructure,

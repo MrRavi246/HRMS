@@ -28,6 +28,7 @@ import {
   Tag,
   HelpCircle,
   Download,
+  Calendar,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { loanService, employeeService, exportService } from '../../services/api';
@@ -36,6 +37,7 @@ import { Button } from '../common/Button';
 import { ModalLoader, ButtonLoader } from '../common/Loader';
 import { getDiffPayload, isFormDirty } from '../../utils/partialUpdate';
 import { queryClient } from '../../queryClient';
+import { generateAvailablePeriods } from '../../utils/istDate';
 
 export const EditCompensationModal: React.FC = () => {
   const {
@@ -123,6 +125,17 @@ export const EditCompensationModal: React.FC = () => {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isLoadingRecord, setIsLoadingRecord] = useState<boolean>(false);
   const [originalSnapshot, setOriginalSnapshot] = useState<any>(null);
+
+  const availablePeriods = useMemo(() => generateAvailablePeriods('2026-01'), []);
+  const [effectiveCycle, setEffectiveCycle] = useState<string>(
+    emp?.targetCycle || emp?.selectedCycle || availablePeriods[0]?.label || 'November 2026'
+  );
+
+  useEffect(() => {
+    if (emp?.targetCycle || emp?.selectedCycle) {
+      setEffectiveCycle(emp.targetCycle || emp.selectedCycle);
+    }
+  }, [emp?.targetCycle, emp?.selectedCycle]);
 
   // Automatically fetch fresh compensation data from database when modal opens
   useEffect(() => {
@@ -519,6 +532,7 @@ export const EditCompensationModal: React.FC = () => {
         otherDeductions: effectiveOther,
         otherDeductionsRemarks: otherDeductionsRemarks || undefined,
         loanMonthlyEmi: activeLoan ? loanMonthlyEmi : undefined,
+        effectiveMonth: effectiveCycle,
       };
 
       const diffPayload = originalSnapshot
@@ -718,6 +732,43 @@ export const EditCompensationModal: React.FC = () => {
             subtext="Loading verified salary structure and statutory provisions"
           />
         )}
+
+        {/* EFFECTIVE CYCLE & FORWARD PROPAGATION BANNER */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-blue-50/80 to-purple-50/80 dark:from-blue-950/20 dark:to-purple-950/20 border border-blue-200/80 dark:border-blue-900/40 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+              <Calendar className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                  Effective From Cycle:
+                </span>
+                <span className="px-2 py-0.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">
+                  {effectiveCycle}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                Saved for <span className="font-semibold text-blue-700 dark:text-blue-300">{effectiveCycle}</span> and automatically forwarded into subsequent months.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Change Cycle:</span>
+            <select
+              value={effectiveCycle}
+              onChange={(e) => setEffectiveCycle(e.target.value)}
+              className="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-800 dark:text-white outline-none cursor-pointer"
+            >
+              {availablePeriods.map((p) => (
+                <option key={p.key} value={p.label}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
         {/* TOP SUMMARY KPI ROW (Persistent live calculation feedback) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs">

@@ -226,6 +226,25 @@ export class PayrollService {
       throw new Error(`The payroll cycle for ${monthName} ${year} is currently in progress. Please confirm to generate before month end.`);
     }
 
+    // Guard: Prevent running payroll if payslips have already been generated for this cycle
+    const existingPayslipsCount = await prisma.payslip.count({
+      where: {
+        companyId,
+        year,
+        OR: [
+          { month: formattedMonth },
+          { month: monthName },
+          { periodKey },
+        ],
+      },
+    });
+
+    if (existingPayslipsCount > 0) {
+      throw new Error(
+        `Cannot run payroll for ${monthName} ${year}: Payslips have already been generated for this cycle (${existingPayslipsCount} payslips exist). Re-running payroll is blocked while payslips exist. Please reset or clear payslips first if you need to regenerate.`
+      );
+    }
+
     const startOfMonth = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0));
     const endOfMonth = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
     const totalDaysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();

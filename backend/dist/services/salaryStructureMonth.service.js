@@ -494,6 +494,77 @@ export class SalaryStructureMonthService {
                     createdById: data.createdById,
                 },
             });
+            if (scope === 'from_this_month') {
+                // Forward-update subsequent months in salary_structure_months
+                await tx.salaryStructureMonth.updateMany({
+                    where: {
+                        employeeId,
+                        periodKey: { gt: normalizedPeriod },
+                        source: { in: ['revision', 'base'] },
+                    },
+                    data: {
+                        monthlyCtc: calculated.monthlyCtc,
+                        yearlyCtc: calculated.yearlyCtc,
+                        basicDa: calculated.basicDa,
+                        hra: calculated.hra,
+                        grossSalary: calculated.grossSalary,
+                        pfEmployee: calculated.pfEmployee,
+                        pfEmployer: calculated.pfEmployer,
+                        pt: calculated.pt,
+                        bonusAnnual: calculated.bonusAnnual,
+                        bonusMonthly: calculated.bonusMonthly,
+                        employerEsic: calculated.employerEsic,
+                        employeeEsic: calculated.employeeEsic,
+                        employerContribution: calculated.employerContribution,
+                        totalDeductions: calculated.totalDeductions,
+                        netSalary: calculated.netSalary,
+                    },
+                });
+            }
+            // Synchronize un-disbursed payslips (status !== 'paid') for this employee
+            const unPaidSlips = await tx.payslip.findMany({
+                where: {
+                    companyId,
+                    employeeId,
+                    status: { not: 'paid' },
+                    year: { gte: year },
+                },
+            });
+            for (const slip of unPaidSlips) {
+                const slipNorm = SalaryStructureMonthService.normalizePeriod(slip.periodKey || slip.month, slip.year);
+                if (scope === 'this_month') {
+                    if (slipNorm.periodKey !== normalizedPeriod)
+                        continue;
+                }
+                else {
+                    if (slipNorm.year < year || (slipNorm.year === year && slipNorm.monthIdx < monthIdx))
+                        continue;
+                }
+                const workingDays = slip.workingDays || 30;
+                const unpaidDays = slip.unpaidDays || 0;
+                const perDayWage = calculated.grossSalary / workingDays;
+                const lopDeduction = Math.round(unpaidDays * perDayWage);
+                const fixedDeds = calculated.pfEmployee + calculated.pfEmployer + (slip.esic || 0) + calculated.pt + calculated.bonusMonthly + (slip.tds || 0) + (slip.loanEmi || 0);
+                const totalDeds = fixedDeds + lopDeduction;
+                const netSal = Math.max(0, calculated.grossSalary - totalDeds);
+                await tx.payslip.update({
+                    where: { id: slip.id },
+                    data: {
+                        grossSalary: calculated.grossSalary,
+                        basicSalary: calculated.basicDa,
+                        hra: calculated.hra,
+                        totalEarnings: calculated.grossSalary,
+                        pf: calculated.pfEmployee,
+                        employerPf: calculated.pfEmployer,
+                        pt: calculated.pt,
+                        diwaliBonusDeduction: calculated.bonusMonthly,
+                        lopDeduction,
+                        totalDeductions: totalDeds,
+                        netSalary: netSal,
+                        monthlyCtc: calculated.grossSalary,
+                    },
+                });
+            }
             return {
                 monthRow,
                 resolvedSource,

@@ -8,6 +8,7 @@ import { getExitDate } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
 import { NotificationService } from './notification.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
+import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 
 export function isManualPhoto(avatar: string | null | undefined): boolean {
   if (!avatar) return false;
@@ -78,23 +79,7 @@ export class EmployeeService {
               },
             },
           },
-          salaryStructure: {
-            select: {
-              id: true,
-              grossSalary: true,
-              basicSalary: true,
-              ctc: true,
-              pfApplicable: true,
-              pfValue: true,
-              ptApplicable: true,
-              ptAmount: true,
-              esicApplicable: true,
-              tdsMonthly: true,
-              bankName: true,
-              accountNumber: true,
-              ifscCode: true,
-            },
-          },
+          salaryStructure: true,
           shiftRel: {
             select: {
               id: true,
@@ -906,6 +891,7 @@ export class EmployeeService {
       bankName?: string | null;
       accountNumber?: string | null;
       ifscCode?: string | null;
+      effectiveMonth?: string;
     },
     updaterId?: string
   ) {
@@ -1047,35 +1033,182 @@ export class EmployeeService {
       }
     }
 
-    // Synchronize current ongoing cycle payslip if one exists and is not yet marked 'paid'
-    try {
-      const now = new Date();
-      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      const currentMonthName = monthNames[now.getMonth()];
-      const currentYear = now.getFullYear();
+    // Parse effective month/cycle for forward propagation (e.g. "October 2026" or "2026-10")
+    const effectiveInput = data.effectiveMonth || new Date().toISOString().slice(0, 7);
+    const normalized = SalaryStructureMonthService.normalizePeriod(effectiveInput);
+    const { periodKey, monthName, year, monthIdx } = normalized;
+    const monthStart = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0, 0));
+    const prevEffectiveTo = new Date(Date.UTC(year, monthIdx, 0, 23, 59, 59, 999));
 
-      const activeSlip = await prisma.payslip.findFirst({
+    const employeePfCut = (structure.pfApplicable !== false)
+      ? (structure.pfType === 'amount' ? Math.round(structure.pfValue || 0) : (basic >= 25000 ? 3000 : Math.round(basic * ((structure.pfValue || 12) / 100))))
+      : 0;
+    const employeePtCut = structure.ptApplicable ? (structure.ptAmount || 200) : 0;
+    const slipEsicCut = structure.esicApplicable ? Math.round(gross * 0.0075) : 0;
+    const totalDedsNoLop = employeePfCut + employerPfMonthly + slipEsicCut + employeePtCut + diwaliMonthly + (data.tdsMonthly || 0) + (data.otherDeductions || 0);
+    const netSalNoLop = Math.max(0, gross - totalDedsNoLop);
+
+    // 1. Forward propagation via SalaryRevision:
+    // Close any previous active revisions that started prior to this monthStart
+    try {
+      await prisma.salaryRevision.updateMany({
         where: {
-          companyId,
           employeeId: emp.id,
-          year: currentYear,
-          month: { contains: currentMonthName },
+          status: 'active',
+          OR: [
+            { effectiveFrom: null },
+            { effectiveFrom: { lte: prevEffectiveTo } },
+          ],
+        },
+        data: {
+          effectiveTo: prevEffectiveTo,
+          status: 'closed',
         },
       });
 
-      if (activeSlip && activeSlip.status !== 'paid') {
+      // Close/supersede any revisions starting on or after this monthStart
+      await prisma.salaryRevision.updateMany({
+        where: {
+          employeeId: emp.id,
+          status: 'active',
+          effectiveFrom: { gte: monthStart },
+        },
+        data: {
+          status: 'closed',
+        },
+      });
+
+      // Create new active SalaryRevision effective from monthStart forward (effectiveTo: null)
+      await prisma.salaryRevision.create({
+        data: {
+          companyId,
+          employeeId: emp.id,
+          ctc: gross,
+          basicSalary: basic,
+          hra,
+          otherAllowance: special,
+          pfEmployee: employeePfCut,
+          pfEmployer: employerPfMonthly,
+          pt: employeePtCut,
+          bonus: diwaliMonthly,
+          effectiveFrom: monthStart,
+          effectiveTo: null,
+          status: 'active',
+          remarks: `Salary revised to ₹${gross.toLocaleString('en-IN')} effective from ${monthName} ${year} (forward-propagated to subsequent cycles)`,
+        },
+      });
+    } catch (revErr) {
+      console.warn('Could not record salary revision history for forward propagation:', revErr);
+    }
+
+    // 2. Upsert SalaryStructureMonth for this period and forward-update subsequent month records
+    try {
+      await prisma.salaryStructureMonth.upsert({
+        where: {
+          employeeId_periodKey: {
+            employeeId: emp.id,
+            periodKey,
+          },
+        },
+        create: {
+          companyId,
+          employeeId: emp.id,
+          periodKey,
+          monthlyCtc: gross,
+          yearlyCtc: gross * 12,
+          grossSalary: gross,
+          basicDa: basic,
+          hra,
+          pfEmployee: employeePfCut,
+          pfEmployer: employerPfMonthly,
+          pt: employeePtCut,
+          bonusMonthly: diwaliMonthly,
+          bonusAnnual: diwaliMonthly * 12,
+          employerEsic: slipEsicCut,
+          employeeEsic: slipEsicCut,
+          totalDeductions: totalDedsNoLop,
+          netSalary: netSalNoLop,
+          source: 'revision',
+          reason: `Salary revised effective ${monthName} ${year}`,
+          createdById: updaterId || null,
+        },
+        update: {
+          monthlyCtc: gross,
+          yearlyCtc: gross * 12,
+          grossSalary: gross,
+          basicDa: basic,
+          hra,
+          pfEmployee: employeePfCut,
+          pfEmployer: employerPfMonthly,
+          pt: employeePtCut,
+          bonusMonthly: diwaliMonthly,
+          bonusAnnual: diwaliMonthly * 12,
+          employerEsic: slipEsicCut,
+          employeeEsic: slipEsicCut,
+          totalDeductions: totalDedsNoLop,
+          netSalary: netSalNoLop,
+          source: 'revision',
+          reason: `Salary revised effective ${monthName} ${year}`,
+          createdById: updaterId || null,
+        },
+      });
+
+      // Forward-update future months in salary_structure_months if already present
+      await prisma.salaryStructureMonth.updateMany({
+        where: {
+          employeeId: emp.id,
+          periodKey: { gt: periodKey },
+          source: { in: ['revision', 'base'] },
+        },
+        data: {
+          monthlyCtc: gross,
+          yearlyCtc: gross * 12,
+          grossSalary: gross,
+          basicDa: basic,
+          hra,
+          pfEmployee: employeePfCut,
+          pfEmployer: employerPfMonthly,
+          pt: employeePtCut,
+          bonusMonthly: diwaliMonthly,
+          bonusAnnual: diwaliMonthly * 12,
+          employerEsic: slipEsicCut,
+          employeeEsic: slipEsicCut,
+          totalDeductions: totalDedsNoLop,
+          netSalary: netSalNoLop,
+        },
+      });
+    } catch (monthStructErr) {
+      console.warn('Could not upsert salaryStructureMonth:', monthStructErr);
+    }
+
+    // 3. Synchronize existing un-disbursed payslips (status !== 'paid') for this employee from target month forward
+    try {
+      const unPaidSlips = await prisma.payslip.findMany({
+        where: {
+          companyId,
+          employeeId: emp.id,
+          status: { not: 'paid' },
+          year: { gte: year },
+        },
+      });
+
+      for (const activeSlip of unPaidSlips) {
+        // If slip is before the effective month in the same year, skip it
+        const slipNorm = SalaryStructureMonthService.normalizePeriod(activeSlip.periodKey || activeSlip.month, activeSlip.year);
+        if (slipNorm.year < year || (slipNorm.year === year && slipNorm.monthIdx < monthIdx)) {
+          continue;
+        }
+
         const workingDays = activeSlip.workingDays || 30;
         const unpaidDays = activeSlip.unpaidDays || 0;
         const perDayWage = gross / workingDays;
         const lopDeduction = Math.round(unpaidDays * perDayWage);
-        const slipPf = (structure.pfApplicable !== false)
-          ? (structure.pfType === 'amount' ? Math.round(structure.pfValue || 0) : (basic >= 25000 ? 3000 : Math.round(basic * ((structure.pfValue || 12) / 100))))
-          : 0;
-        const slipEsic = structure.esicApplicable ? Math.round(gross * 0.0075) : 0;
-        const slipPt = structure.ptApplicable ? (structure.ptAmount || 200) : 0;
-        const slipDiwali = structure.diwaliBonusMonthlyDeduction || 0;
-        const slipTds = structure.tdsMonthly || 0;
-        const slipOther = structure.otherDeductions || 0;
+        const slipPf = employeePfCut;
+        const slipEsic = slipEsicCut;
+        const slipPt = employeePtCut;
+        const slipDiwali = diwaliMonthly;
+        const slipTds = data.tdsMonthly || activeSlip.tds || 0;
+        const slipOther = data.otherDeductions !== undefined ? data.otherDeductions : (structure.otherDeductions || 0);
         const slipLoan = activeSlip.loanEmi || 0;
         const fixedDeds = slipPf + employerPfMonthly + slipEsic + slipPt + slipDiwali + slipTds + slipOther + slipLoan;
         const totalDeds = fixedDeds + lopDeduction;
@@ -1104,7 +1237,7 @@ export class EmployeeService {
         });
       }
     } catch (slipSyncErr) {
-      console.warn('Could not sync current cycle payslip with new compensation:', slipSyncErr);
+      console.warn('Could not sync existing cycle payslips with new compensation:', slipSyncErr);
     }
 
     // Record lifecycle event
