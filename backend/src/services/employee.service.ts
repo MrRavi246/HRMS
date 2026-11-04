@@ -9,6 +9,7 @@ import { SocketService } from './socket.service.js';
 import { NotificationService } from './notification.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
+import { AuthorizedScope } from '../utils/teamScope.js';
 
 export function isManualPhoto(avatar: string | null | undefined): boolean {
   if (!avatar) return false;
@@ -32,8 +33,16 @@ export interface EmployeeFilterOptions {
 }
 
 export class EmployeeService {
-  static async getEmployees(companyId: string, filters: EmployeeFilterOptions = {}, apiBase?: string) {
-    const where: any = { companyId };
+  static async getEmployees(
+    companyId: string,
+    filters: EmployeeFilterOptions = {},
+    apiBase?: string,
+    scope?: AuthorizedScope
+  ) {
+    let where: any = { companyId };
+    if (scope && !scope.isCompanyWide) {
+      where = scope.employeeWhere({ companyId });
+    }
 
     if (filters.department && filters.department !== 'all') {
       where.department = filters.department;
@@ -45,13 +54,22 @@ export class EmployeeService {
 
     if (filters.search && filters.search.trim()) {
       const s = filters.search.trim();
-      where.OR = [
+      const searchConditions = [
         { employeeCode: { contains: s } },
         { department: { contains: s } },
         { designation: { contains: s } },
         { user: { name: { contains: s } } },
         { user: { email: { contains: s } } },
       ];
+      if (where.OR) {
+        // If scope already added an OR (e.g. includeSelf), combine with AND
+        where.AND = [
+          ...(where.AND || []),
+          { OR: searchConditions },
+        ];
+      } else {
+        where.OR = searchConditions;
+      }
     }
 
     const isPaginated = filters.paginated === true || filters.paginated === 'true' || filters.page !== undefined || (filters.limit !== undefined && filters.limit !== 'all');
@@ -517,6 +535,23 @@ export class EmployeeService {
       });
       if (mgrEmp) {
         newManagerId = mgrEmp.id;
+      }
+    }
+
+    // Prevent self-reporting and cycles
+    if (newManagerId && (newManagerId === emp.id || newManagerId === emp.employeeCode)) {
+      throw new Error('An employee cannot be assigned as their own reporting manager.');
+    }
+    if (resolvedManagerName && emp.user?.name && resolvedManagerName.trim().toLowerCase() === emp.user.name.trim().toLowerCase()) {
+      throw new Error('An employee cannot be assigned as their own reporting manager.');
+    }
+    if (newManagerId) {
+      const targetManager = await prisma.employee.findFirst({
+        where: { companyId, id: newManagerId },
+        select: { id: true, reportingManagerId: true },
+      });
+      if (targetManager && targetManager.reportingManagerId === emp.id) {
+        throw new Error('Circular reporting hierarchy is not allowed (target manager currently reports to this employee).');
       }
     }
 
@@ -1921,6 +1956,57 @@ export class EmployeeService {
     }
 
     return { count: validIds.length, updatedIds: validIds };
+  }
+
+  static async getEligibleManagers(companyId: string, excludeId?: string) {
+    const managers = await prisma.employee.findMany({
+      where: {
+        companyId,
+        status: { not: 'terminated' },
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+        OR: [
+          {
+            user: {
+              role: {
+                name: { in: ['super_admin', 'hr_manager', 'department_manager'] },
+              },
+            },
+          },
+          { designation: { contains: 'Manager' } },
+          { designation: { contains: 'Director' } },
+          { designation: { contains: 'Head' } },
+          { designation: { contains: 'Lead' } },
+        ],
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatar: true,
+            role: {
+              select: {
+                name: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { user: { name: 'asc' } },
+    });
+
+    return managers.map((m) => ({
+      id: m.id,
+      employeeCode: m.employeeCode,
+      name: m.user.name,
+      email: m.user.email,
+      department: m.department,
+      designation: m.designation,
+      role: m.user.role.name,
+      roleDisplayName: m.user.role.displayName,
+    }));
   }
 }
 

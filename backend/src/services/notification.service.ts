@@ -225,22 +225,7 @@ export class NotificationService {
         if (mgrUser?.id) approverUserIds.add(mgrUser.id);
       }
 
-      // 2. Department manager(s)
-      if (applicantEmp.department) {
-        const deptManagers = await prisma.employee.findMany({
-          where: {
-            companyId,
-            department: applicantEmp.department,
-            user: { role: { name: 'department_manager' } },
-          },
-          select: { userId: true },
-        });
-        deptManagers.forEach((dm) => {
-          if (dm.userId) approverUserIds.add(dm.userId);
-        });
-      }
-
-      // 3. HR Managers & Super Admins (fallbacks or global approvers)
+      // 2. HR Managers & Super Admins (stage 2 & global approvers)
       const hrAdmins = await prisma.user.findMany({
         where: {
           companyId,

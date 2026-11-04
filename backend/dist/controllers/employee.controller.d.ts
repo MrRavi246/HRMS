@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 export declare class EmployeeController {
     static index(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static show(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getEligibleManagers(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static update(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static delete(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static resetPassword(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

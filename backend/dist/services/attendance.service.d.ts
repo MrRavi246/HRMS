@@ -1,3 +1,4 @@
+import { AuthorizedScope } from '../utils/teamScope.js';
 export interface AttendancePunchSession {
     in: string;
     out?: string | null;
@@ -81,7 +82,7 @@ export declare class AttendanceService {
         search?: string;
         source?: string;
         regularizationStatus?: string;
-    }): Promise<{
+    }, scope?: AuthorizedScope): Promise<{
         id: string;
         date: string;
         punchIn: string;
@@ -246,7 +247,7 @@ export declare class AttendanceService {
         department?: string;
         employeeId?: string;
         search?: string;
-    }): Promise<{
+    }, scope?: AuthorizedScope): Promise<{
         month: string;
         monthIndex: number;
         year: number;
@@ -607,7 +608,7 @@ export declare class AttendanceService {
     /**
      * Real-time executive attendance statistics & working payroll computed from real punches and shifts.
      */
-    static getStats(companyId: string, nowClock?: Date | string): Promise<import("../utils/attendanceResolver.js").AttendanceSnapshot>;
+    static getStats(companyId: string, nowClock?: Date | string, scope?: AuthorizedScope): Promise<import("../utils/attendanceResolver.js").AttendanceSnapshot>;
     /**
      * Broadcast real-time attendance stats update across websocket connections
      */

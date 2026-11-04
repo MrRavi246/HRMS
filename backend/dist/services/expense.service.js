@@ -3,7 +3,10 @@ import { AuditService } from './audit.service.js';
 export class ExpenseService {
     static async getClaims(companyId, employeeId, filters) {
         const where = { companyId };
-        if (employeeId) {
+        if (Array.isArray(employeeId)) {
+            where.employeeId = { in: employeeId };
+        }
+        else if (employeeId) {
             where.employeeId = employeeId;
         }
         if (filters?.status && filters.status !== 'all') {

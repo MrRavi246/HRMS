@@ -299,6 +299,13 @@ export const employeeService = {
     return response.data;
   },
 
+  async getEligibleManagers(excludeId?: string): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/employees/eligible-managers', {
+      params: excludeId ? { excludeId } : undefined,
+    });
+    return response.data;
+  },
+
   async getEmployee(id: string): Promise<ApiResponse<BackendEmployee>> {
     return this.getEmployeeById(id);
   },

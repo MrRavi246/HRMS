@@ -1,5 +1,5 @@
 export declare class ExpenseService {
-    static getClaims(companyId: string, employeeId?: string, filters?: {
+    static getClaims(companyId: string, employeeId?: string | string[], filters?: {
         status?: string;
         category?: string;
         search?: string;

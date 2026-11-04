@@ -3,6 +3,7 @@ import { SocketService } from '../services/socket.service.js';
 import { NotificationService } from '../services/notification.service.js';
 import { LeaveService } from '../services/leave.service.js';
 import { BulkLeaveUploadService } from '../services/bulkLeaveUpload.service.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 export class LeaveController {
@@ -21,51 +22,27 @@ export class LeaveController {
     static async getRequests(req, res) {
         try {
             const companyId = req.user.companyId;
-            const callerRole = req.user.role;
-            const callerEmpId = req.user.employee?.id;
-            const callerName = req.user.name;
+            const scope = await getAuthorizedEmployeeScope(req.user);
+            const callerEmpId = scope.employeeId;
             let employeeIds = undefined;
             if (req.query.employeeId) {
                 const resolved = (await resolveEmployeeId(companyId, req.query.employeeId)) || req.query.employeeId;
+                if (!scope.isEmployeeAuthorized(resolved, { allowSelf: true })) {
+                    return sendForbidden(res, 'Access denied: You are not authorized to view this employee leave requests.');
+                }
                 employeeIds = [resolved];
             }
-            else if (callerRole === 'super_admin' || callerRole === 'hr_manager') {
+            else if (scope.isCompanyWide) {
                 // Super Admin and HR can view all company leave requests
                 employeeIds = undefined;
             }
-            else if (callerRole === 'department_manager') {
-                // Department Managers see department colleagues + any direct reportees + themselves
-                const deptEmps = await prisma.employee.findMany({
-                    where: {
-                        companyId,
-                        OR: [
-                            { department: req.user.employee?.department || '' },
-                            ...(callerEmpId ? [{ reportingManagerId: callerEmpId }] : []),
-                            { reportingManagerName: callerName },
-                            ...(callerEmpId ? [{ id: callerEmpId }] : []),
-                        ],
-                    },
-                    select: { id: true },
-                });
-                employeeIds = deptEmps.map((e) => e.id);
+            else if (scope.isManager) {
+                // Department Managers see direct reportees + themselves
+                employeeIds = [...scope.teamEmployeeIds, ...(callerEmpId ? [callerEmpId] : [])];
             }
             else {
-                // Regular employees: return own leaves + leaves of employees reporting directly to this user
-                const reportees = await prisma.employee.findMany({
-                    where: {
-                        companyId,
-                        OR: [
-                            ...(callerEmpId ? [{ reportingManagerId: callerEmpId }] : []),
-                            { reportingManagerName: callerName },
-                        ],
-                    },
-                    select: { id: true },
-                });
-                const ids = new Set();
-                if (callerEmpId)
-                    ids.add(callerEmpId);
-                reportees.forEach((r) => ids.add(r.id));
-                employeeIds = Array.from(ids);
+                // Regular employees: return own leaves
+                employeeIds = callerEmpId ? [callerEmpId] : [];
             }
             const { status, search, startDate, endDate, page, limit, paginated } = req.query;
             const requests = await LeaveService.getRequests(companyId, employeeIds, {
@@ -169,7 +146,11 @@ export class LeaveController {
                 NotificationService.notifyLeaveStatusChange(companyId, updated, 'cancelled', callerName || 'Applicant').catch(() => { });
                 return sendSuccess(res, updated, 'Leave request cancelled successfully');
             }
-            // Check if caller is the employee's assigned reporting manager
+            // A manager cannot approve their own leave request
+            if (callerEmpId && existing.employeeId === callerEmpId) {
+                return sendForbidden(res, 'You cannot approve your own leave request.');
+            }
+            // Check if caller is the employee's assigned direct reporting manager
             const isDirectReportingManager = Boolean((callerEmpId && existing.employee.reportingManagerId === callerEmpId) ||
                 (callerName &&
                     existing.employee.reportingManagerName &&
@@ -178,16 +159,14 @@ export class LeaveController {
                         callerName.toLowerCase().includes(existing.employee.reportingManagerName.toLowerCase().trim()))));
             const isSuperAdmin = approverRole === 'super_admin';
             const isHR = approverRole === 'hr_manager';
-            const isDeptManager = approverRole === 'department_manager' &&
-                existing.employee.department?.toLowerCase() === req.user.employee?.department?.toLowerCase();
-            // Enforce the 2-stage workflow: Reporting Manager first -> then HR
+            // Enforce the 2-stage workflow: Direct Reporting Manager first -> then HR
             if (existing.status === 'pending_manager' || existing.status === 'pending') {
-                // Stage 1: Must be reviewed by Reporting Manager (or Dept Manager / Super Admin override)
-                if (!isDirectReportingManager && !isDeptManager && !isSuperAdmin) {
+                // Stage 1: Must be reviewed by Direct Reporting Manager (or Super Admin override)
+                if (!isDirectReportingManager && !isSuperAdmin) {
                     if (isHR) {
                         return sendError(res, `This leave request must first be approved by the employee's Reporting Manager (${existing.employee.reportingManagerName || 'Reporting Manager'}) before HR can grant final authorization.`, 400);
                     }
-                    return sendForbidden(res, 'Access denied: You are not authorized to approve this leave request.');
+                    return sendForbidden(res, 'Access denied: You are not authorized to approve this leave request. Only the direct reporting manager or super admin can approve stage 1.');
                 }
                 if (action === 'reject' || status === 'rejected') {
                     const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);

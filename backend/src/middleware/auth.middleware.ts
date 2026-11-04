@@ -22,6 +22,7 @@ export interface AuthenticatedUser {
     designation: string;
     branch: string;
     branchId?: string | null;
+    reportingManagerId?: string | null;
     reportingManagerName?: string | null;
     shift: string;
   } | null;
@@ -97,6 +98,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
             designation: user.employee.designation,
             branch: user.employee.branch,
             branchId: user.employee.branchId,
+            reportingManagerId: user.employee.reportingManagerId,
             reportingManagerName: user.employee.reportingManagerName,
             shift: user.employee.shift,
           }

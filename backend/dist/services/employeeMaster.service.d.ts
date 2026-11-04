@@ -1,3 +1,4 @@
+import { AuthorizedScope } from '../utils/teamScope.js';
 export declare class EmployeeMasterService {
     /**
      * Helper to recalculate completion percentage & pending checklist
@@ -420,6 +421,7 @@ export declare class EmployeeMasterService {
         status?: string;
         search?: string;
         missingSection?: string;
+        scope?: AuthorizedScope;
     }): Promise<{
         metrics: {
             totalEmployees: number;

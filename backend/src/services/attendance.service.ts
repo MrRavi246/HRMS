@@ -15,6 +15,7 @@ import { resolveDayStatus,
   isAlwaysPresentEmployee,
 } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
+import { AuthorizedScope } from '../utils/teamScope.js';
 
 export interface AttendancePunchSession {
   in: string;
@@ -244,15 +245,18 @@ export class AttendanceService {
       search?: string;
       source?: string;
       regularizationStatus?: string;
-    }
+    },
+    scope?: AuthorizedScope
   ) {
     const targetYear = filters?.year || new Date().getFullYear();
     const monthIdx = this.parseMonthIndex(filters?.month);
 
-    const where: any = { companyId };
+    let where: any = { companyId };
     if (employeeId) {
       const resolved = await resolveEmployeeId(companyId, employeeId);
       where.employeeId = resolved || employeeId;
+    } else if (scope && !scope.isCompanyWide) {
+      where = scope.scopedWhere(where, { field: 'employeeId' });
     }
 
     if (monthIdx !== null) {
@@ -569,7 +573,8 @@ export class AttendanceService {
    */
   static async getMonthlySummary(
     companyId: string,
-    filters?: { month?: string | number; year?: number; department?: string; employeeId?: string; search?: string }
+    filters?: { month?: string | number; year?: number; department?: string; employeeId?: string; search?: string },
+    scope?: AuthorizedScope
   ) {
     const targetYear = filters?.year || new Date().getFullYear();
     let monthIdx = this.parseMonthIndex(filters?.month);
@@ -619,18 +624,32 @@ export class AttendanceService {
         { status: { in: ['resigned', 'terminated'] } },
       ],
     };
-    if (filters?.department && filters.department !== 'all') {
-      empWhere.department = filters.department;
-    }
+
     if (filters?.employeeId) {
       const resolved = await resolveEmployeeId(companyId, filters.employeeId);
       empWhere.id = resolved || filters.employeeId;
+    } else if (scope && !scope.isCompanyWide) {
+      if (scope.isManager) {
+        empWhere.reportingManagerId = scope.employeeId || 'unmatched-manager-never';
+      } else if (scope.isEmployee) {
+        empWhere.id = scope.employeeId || 'unmatched-employee-never';
+      }
     }
+
+    if (filters?.department && filters.department !== 'all') {
+      empWhere.department = filters.department;
+    }
+
     if (filters?.search && filters.search.trim()) {
       const q = filters.search.trim();
-      empWhere.OR = [
-        { employeeCode: { contains: q } },
-        { user: { name: { contains: q } } },
+      empWhere.AND = [
+        ...(empWhere.AND || []),
+        {
+          OR: [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ],
+        },
       ];
     }
 
@@ -2086,16 +2105,42 @@ export class AttendanceService {
   /**
    * Real-time executive attendance statistics & working payroll computed from real punches and shifts.
    */
-  static async getStats(companyId: string, nowClock?: Date | string) {
+  static async getStats(companyId: string, nowClock?: Date | string, scope?: AuthorizedScope) {
     const clock = nowClock ? (nowClock instanceof Date ? nowClock : new Date(nowClock)) : new Date();
     const today = this.getISTDate(clock);
 
+    const empWhere: any = {
+      companyId,
+      OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+    };
+
+    let attWhere: any = { companyId, date: today };
+    let leaveWhere: any = {
+      companyId,
+      status: 'approved',
+      startDate: { lte: today },
+      endDate: { gte: today },
+    };
+    let regWhere: any = { companyId, regularizationStatus: 'pending' };
+
+    if (scope && !scope.isCompanyWide) {
+      if (scope.isManager) {
+        empWhere.reportingManagerId = scope.employeeId || 'unmatched-manager-never';
+        const teamIds = scope.teamEmployeeIds;
+        attWhere.employeeId = { in: teamIds };
+        leaveWhere.employeeId = { in: teamIds };
+        regWhere.employeeId = { in: teamIds };
+      } else if (scope.isEmployee) {
+        empWhere.id = scope.employeeId || 'unmatched-employee-never';
+        attWhere.employeeId = scope.employeeId || 'unmatched-employee-never';
+        leaveWhere.employeeId = scope.employeeId || 'unmatched-employee-never';
+        regWhere.employeeId = scope.employeeId || 'unmatched-employee-never';
+      }
+    }
+
     const [employees, rowsForDate, approvedLeaves, holidays, pendingRegularizations] = await Promise.all([
       prisma.employee.findMany({
-        where: {
-          companyId,
-          OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
-        },
+        where: empWhere,
         include: {
           salaryStructure: true,
           lifecycleEvents: true,
@@ -2104,15 +2149,10 @@ export class AttendanceService {
         },
       }),
       prisma.attendance.findMany({
-        where: { companyId, date: today },
+        where: attWhere,
       }),
       prisma.leaveRequest.findMany({
-        where: {
-          companyId,
-          status: 'approved',
-          startDate: { lte: today },
-          endDate: { gte: today },
-        },
+        where: leaveWhere,
         select: { id: true, employeeId: true, type: true, reason: true, status: true },
       }),
       prisma.holiday.findMany({
@@ -2123,7 +2163,7 @@ export class AttendanceService {
         },
       }),
       prisma.attendance.count({
-        where: { companyId, regularizationStatus: 'pending' },
+        where: regWhere,
       }),
     ]);
 

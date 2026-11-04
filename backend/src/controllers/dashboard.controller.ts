@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { prisma } from '../config/prisma.js';
 import { DashboardService } from '../services/dashboard.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 
@@ -62,8 +63,15 @@ export class DashboardController {
   static async getManagerOverview(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const managerEmployeeId = req.user!.employee?.id;
-      const department = (req.query.department as string) || req.user!.employee?.department;
+      let managerEmployeeId = req.user!.employee?.id;
+      if (!managerEmployeeId && req.user!.id) {
+        const emp = await prisma.employee.findUnique({
+          where: { userId: req.user!.id },
+          select: { id: true, department: true },
+        });
+        if (emp) managerEmployeeId = emp.id;
+      }
+      const department = req.user!.employee?.department;
       const data = await DashboardService.getManagerOverview(companyId, managerEmployeeId, department);
       return sendSuccess(res, data, 'Manager dashboard retrieved successfully');
     } catch (error: any) {

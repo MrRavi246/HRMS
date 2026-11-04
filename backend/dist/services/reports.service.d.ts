@@ -1,3 +1,4 @@
+import { AuthorizedScope } from '../utils/teamScope.js';
 export interface ReportDefinition {
     key: string;
     title: string;
@@ -58,7 +59,7 @@ export declare class ReportsService {
     /**
      * Returns list of all report definitions with category counts and dynamic department/branch filters
      */
-    static getCatalog(companyId?: string): Promise<{
+    static getCatalog(companyId?: string, userRole?: string): Promise<{
         totalReports: number;
         categories: {
             id: string;
@@ -72,7 +73,7 @@ export declare class ReportsService {
     /**
      * Generates dynamic real data for any of the 42 reports
      */
-    static generateReport(companyId: string, reportKey: string, filters?: ReportFilterParams, userRole?: string, userDept?: string): Promise<{
+    static generateReport(companyId: string, reportKey: string, filters?: ReportFilterParams, userRole?: string, userDept?: string, scope?: AuthorizedScope): Promise<{
         definition: ReportDefinition;
         filters: ReportFilterParams;
         summary: Record<string, any>;
@@ -82,7 +83,7 @@ export declare class ReportsService {
     /**
      * Generates downloadable spreadsheet buffer (.xlsx or .csv) for any report
      */
-    static exportReport(companyId: string, reportKey: string, filters?: ReportFilterParams, userRole?: string, userDept?: string, format?: 'xlsx' | 'csv'): Promise<{
+    static exportReport(companyId: string, reportKey: string, filters?: ReportFilterParams, userRole?: string, userDept?: string, format?: 'xlsx' | 'csv', scope?: AuthorizedScope): Promise<{
         buffer: Buffer;
         filename: string;
         mimeType: string;

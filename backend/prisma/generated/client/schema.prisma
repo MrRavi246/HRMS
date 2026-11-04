@@ -148,45 +148,47 @@ model Department {
 }
 
 model Employee {
-  id                   String    @id @default(uuid())
+  id                   String     @id @default(uuid())
   companyId            String
-  userId               String    @unique
-  employeeCode         String    @unique @db.VarChar(50)
+  userId               String     @unique
+  employeeCode         String     @unique @db.VarChar(50)
   departmentId         String?
-  department           String    @db.VarChar(100)
+  department           String     @db.VarChar(100)
   designationId        String?
-  designation          String    @db.VarChar(100)
+  designation          String     @db.VarChar(100)
   branchId             String?
-  branch               String    @default("Bengaluru Tech Park (HQ)") @db.VarChar(100)
-  workingSite          String    @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
+  branch               String     @default("Bengaluru Tech Park (HQ)") @db.VarChar(100)
+  workingSite          String     @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
   workingSiteId        String?
-  weeklyOff            String    @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
+  weeklyOff            String     @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
   reportingManagerId   String?
-  reportingManagerName String?   @db.VarChar(100)
-  joiningDate          DateTime  @default(now())
-  phone                String?   @db.VarChar(30)
-  shift                String    @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
+  reportingManagerName String?    @db.VarChar(100)
+  reportingManager     Employee?  @relation("DirectReports", fields: [reportingManagerId], references: [id], onDelete: SetNull)
+  directReports        Employee[] @relation("DirectReports")
+  joiningDate          DateTime   @default(now())
+  phone                String?    @db.VarChar(30)
+  shift                String     @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
   shiftId              String?
-  status               String    @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
-  allowMobilePunch     Boolean   @default(false)
-  panNumber            String?   @db.VarChar(30)
-  aadharNumber         String?   @db.VarChar(30)
-  uanNumber            String?   @db.VarChar(30)
-  esicNumber           String?   @db.VarChar(30)
-  drivingLicense       String?   @db.VarChar(30)
-  passportNumber       String?   @db.VarChar(30)
-  voterId              String?   @db.VarChar(30)
-  kycStatus            String    @default("pending") @db.VarChar(30) // pending, verified, rejected
+  status               String     @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  allowMobilePunch     Boolean    @default(false)
+  panNumber            String?    @db.VarChar(30)
+  aadharNumber         String?    @db.VarChar(30)
+  uanNumber            String?    @db.VarChar(30)
+  esicNumber           String?    @db.VarChar(30)
+  drivingLicense       String?    @db.VarChar(30)
+  passportNumber       String?    @db.VarChar(30)
+  voterId              String?    @db.VarChar(30)
+  kycStatus            String     @default("pending") @db.VarChar(30) // pending, verified, rejected
   kycVerifiedAt        DateTime?
-  kycVerifiedBy        String?   @db.VarChar(100)
-  probationMonths      Int       @default(0)
-  probationStartDate   DateTime? @db.Date
-  probationEndDate     DateTime? @db.Date
-  confirmationStatus   String    @default("confirmed") @db.VarChar(20) // probation, confirmed
-  confirmedAt          DateTime? @db.Date
+  kycVerifiedBy        String?    @db.VarChar(100)
+  probationMonths      Int        @default(0)
+  probationStartDate   DateTime?  @db.Date
+  probationEndDate     DateTime?  @db.Date
+  confirmationStatus   String     @default("confirmed") @db.VarChar(20) // probation, confirmed
+  confirmedAt          DateTime?  @db.Date
   sourceCandidateId    String?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
 
   company                Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user                   User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -235,6 +237,8 @@ model Employee {
   @@index([companyId, branchId])
   @@index([companyId, employeeCode])
   @@index([companyId, joiningDate])
+  @@index([reportingManagerId])
+  @@index([companyId, reportingManagerId])
   @@map("employees")
 }
 

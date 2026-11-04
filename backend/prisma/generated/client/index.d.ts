@@ -6834,6 +6834,7 @@ export namespace Prisma {
    */
 
   export type EmployeeCountOutputType = {
+    directReports: number
     attendances: number
     leaveRequests: number
     leaveBalances: number
@@ -6865,6 +6866,7 @@ export namespace Prisma {
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    directReports?: boolean | EmployeeCountOutputTypeCountDirectReportsArgs
     attendances?: boolean | EmployeeCountOutputTypeCountAttendancesArgs
     leaveRequests?: boolean | EmployeeCountOutputTypeCountLeaveRequestsArgs
     leaveBalances?: boolean | EmployeeCountOutputTypeCountLeaveBalancesArgs
@@ -6904,6 +6906,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the EmployeeCountOutputType
      */
     select?: EmployeeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountDirectReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeWhereInput
   }
 
   /**
@@ -13652,6 +13661,8 @@ export namespace Prisma {
     sourceCandidateId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    reportingManager?: boolean | Employee$reportingManagerArgs<ExtArgs>
+    directReports?: boolean | Employee$directReportsArgs<ExtArgs>
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     departmentRel?: boolean | Employee$departmentRelArgs<ExtArgs>
@@ -13737,6 +13748,8 @@ export namespace Prisma {
   }
 
   export type EmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    reportingManager?: boolean | Employee$reportingManagerArgs<ExtArgs>
+    directReports?: boolean | Employee$directReportsArgs<ExtArgs>
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     departmentRel?: boolean | Employee$departmentRelArgs<ExtArgs>
@@ -13781,6 +13794,8 @@ export namespace Prisma {
   export type $EmployeePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Employee"
     objects: {
+      reportingManager: Prisma.$EmployeePayload<ExtArgs> | null
+      directReports: Prisma.$EmployeePayload<ExtArgs>[]
       company: Prisma.$CompanyPayload<ExtArgs>
       user: Prisma.$UserPayload<ExtArgs>
       departmentRel: Prisma.$DepartmentPayload<ExtArgs> | null
@@ -14200,6 +14215,8 @@ export namespace Prisma {
    */
   export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    reportingManager<T extends Employee$reportingManagerArgs<ExtArgs> = {}>(args?: Subset<T, Employee$reportingManagerArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    directReports<T extends Employee$directReportsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$directReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany"> | Null>
     company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     departmentRel<T extends Employee$departmentRelArgs<ExtArgs> = {}>(args?: Subset<T, Employee$departmentRelArgs<ExtArgs>>): Prisma__DepartmentClient<$Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
@@ -14602,6 +14619,41 @@ export namespace Prisma {
      * Filter which Employees to delete
      */
     where?: EmployeeWhereInput
+  }
+
+  /**
+   * Employee.reportingManager
+   */
+  export type Employee$reportingManagerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
+  }
+
+  /**
+   * Employee.directReports
+   */
+  export type Employee$directReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    cursor?: EmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
   }
 
   /**
@@ -81536,6 +81588,8 @@ export namespace Prisma {
     sourceCandidateId?: StringNullableFilter<"Employee"> | string | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
+    reportingManager?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
+    directReports?: EmployeeListRelationFilter
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
     user?: XOR<UserRelationFilter, UserWhereInput>
     departmentRel?: XOR<DepartmentNullableRelationFilter, DepartmentWhereInput> | null
@@ -81616,6 +81670,8 @@ export namespace Prisma {
     sourceCandidateId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    reportingManager?: EmployeeOrderByWithRelationInput
+    directReports?: EmployeeOrderByRelationAggregateInput
     company?: CompanyOrderByWithRelationInput
     user?: UserOrderByWithRelationInput
     departmentRel?: DepartmentOrderByWithRelationInput
@@ -81699,6 +81755,8 @@ export namespace Prisma {
     sourceCandidateId?: StringNullableFilter<"Employee"> | string | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
+    reportingManager?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
+    directReports?: EmployeeListRelationFilter
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
     user?: XOR<UserRelationFilter, UserWhereInput>
     departmentRel?: XOR<DepartmentNullableRelationFilter, DepartmentWhereInput> | null
@@ -89572,7 +89630,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -89597,6 +89654,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -89677,6 +89736,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -89718,7 +89778,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -89743,6 +89802,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -89823,6 +89884,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -89906,7 +89968,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106537,6 +106598,19 @@ export namespace Prisma {
     deleteMany?: DesignationScalarWhereInput | DesignationScalarWhereInput[]
   }
 
+  export type EmployeeCreateNestedOneWithoutDirectReportsInput = {
+    create?: XOR<EmployeeCreateWithoutDirectReportsInput, EmployeeUncheckedCreateWithoutDirectReportsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutDirectReportsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedManyWithoutReportingManagerInput = {
+    create?: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput> | EmployeeCreateWithoutReportingManagerInput[] | EmployeeUncheckedCreateWithoutReportingManagerInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutReportingManagerInput | EmployeeCreateOrConnectWithoutReportingManagerInput[]
+    createMany?: EmployeeCreateManyReportingManagerInputEnvelope
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
   export type CompanyCreateNestedOneWithoutEmployeesInput = {
     create?: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutEmployeesInput
@@ -106793,6 +106867,13 @@ export namespace Prisma {
     connect?: GeneratedLetterWhereUniqueInput | GeneratedLetterWhereUniqueInput[]
   }
 
+  export type EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput = {
+    create?: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput> | EmployeeCreateWithoutReportingManagerInput[] | EmployeeUncheckedCreateWithoutReportingManagerInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutReportingManagerInput | EmployeeCreateOrConnectWithoutReportingManagerInput[]
+    createMany?: EmployeeCreateManyReportingManagerInputEnvelope
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
   export type AttendanceUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -107005,6 +107086,30 @@ export namespace Prisma {
     connectOrCreate?: GeneratedLetterCreateOrConnectWithoutEmployeeInput | GeneratedLetterCreateOrConnectWithoutEmployeeInput[]
     createMany?: GeneratedLetterCreateManyEmployeeInputEnvelope
     connect?: GeneratedLetterWhereUniqueInput | GeneratedLetterWhereUniqueInput[]
+  }
+
+  export type EmployeeUpdateOneWithoutDirectReportsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutDirectReportsInput, EmployeeUncheckedCreateWithoutDirectReportsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutDirectReportsInput
+    upsert?: EmployeeUpsertWithoutDirectReportsInput
+    disconnect?: EmployeeWhereInput | boolean
+    delete?: EmployeeWhereInput | boolean
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutDirectReportsInput, EmployeeUpdateWithoutDirectReportsInput>, EmployeeUncheckedUpdateWithoutDirectReportsInput>
+  }
+
+  export type EmployeeUpdateManyWithoutReportingManagerNestedInput = {
+    create?: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput> | EmployeeCreateWithoutReportingManagerInput[] | EmployeeUncheckedCreateWithoutReportingManagerInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutReportingManagerInput | EmployeeCreateOrConnectWithoutReportingManagerInput[]
+    upsert?: EmployeeUpsertWithWhereUniqueWithoutReportingManagerInput | EmployeeUpsertWithWhereUniqueWithoutReportingManagerInput[]
+    createMany?: EmployeeCreateManyReportingManagerInputEnvelope
+    set?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    disconnect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    delete?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    update?: EmployeeUpdateWithWhereUniqueWithoutReportingManagerInput | EmployeeUpdateWithWhereUniqueWithoutReportingManagerInput[]
+    updateMany?: EmployeeUpdateManyWithWhereWithoutReportingManagerInput | EmployeeUpdateManyWithWhereWithoutReportingManagerInput[]
+    deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
   }
 
   export type CompanyUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -107493,6 +107598,20 @@ export namespace Prisma {
     update?: GeneratedLetterUpdateWithWhereUniqueWithoutEmployeeInput | GeneratedLetterUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: GeneratedLetterUpdateManyWithWhereWithoutEmployeeInput | GeneratedLetterUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: GeneratedLetterScalarWhereInput | GeneratedLetterScalarWhereInput[]
+  }
+
+  export type EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput = {
+    create?: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput> | EmployeeCreateWithoutReportingManagerInput[] | EmployeeUncheckedCreateWithoutReportingManagerInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutReportingManagerInput | EmployeeCreateOrConnectWithoutReportingManagerInput[]
+    upsert?: EmployeeUpsertWithWhereUniqueWithoutReportingManagerInput | EmployeeUpsertWithWhereUniqueWithoutReportingManagerInput[]
+    createMany?: EmployeeCreateManyReportingManagerInputEnvelope
+    set?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    disconnect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    delete?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    update?: EmployeeUpdateWithWhereUniqueWithoutReportingManagerInput | EmployeeUpdateWithWhereUniqueWithoutReportingManagerInput[]
+    updateMany?: EmployeeUpdateManyWithWhereWithoutReportingManagerInput | EmployeeUpdateManyWithWhereWithoutReportingManagerInput[]
+    deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
   }
 
   export type AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput = {
@@ -111198,7 +111317,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -111223,6 +111341,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
@@ -111301,6 +111421,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -116097,7 +116218,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -116122,6 +116242,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
@@ -116200,6 +116322,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -116762,7 +116885,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -116787,6 +116909,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
@@ -116865,6 +116989,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -117201,7 +117326,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -117226,6 +117350,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
@@ -117304,6 +117430,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -117556,6 +117683,313 @@ export namespace Prisma {
   export type DesignationUpdateManyWithWhereWithoutDepartmentInput = {
     where: DesignationScalarWhereInput
     data: XOR<DesignationUpdateManyMutationInput, DesignationUncheckedUpdateManyWithoutDepartmentInput>
+  }
+
+  export type EmployeeCreateWithoutDirectReportsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    weeklyOff?: string
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutDirectReportsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    weeklyOff?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutDirectReportsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutDirectReportsInput, EmployeeUncheckedCreateWithoutDirectReportsInput>
+  }
+
+  export type EmployeeCreateWithoutReportingManagerInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    weeklyOff?: string
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutReportingManagerInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    weeklyOff?: string
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutReportingManagerInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput>
+  }
+
+  export type EmployeeCreateManyReportingManagerInputEnvelope = {
+    data: EmployeeCreateManyReportingManagerInput | EmployeeCreateManyReportingManagerInput[]
+    skipDuplicates?: boolean
   }
 
   export type CompanyCreateWithoutEmployeesInput = {
@@ -119502,6 +119936,179 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmployeeUpsertWithoutDirectReportsInput = {
+    update: XOR<EmployeeUpdateWithoutDirectReportsInput, EmployeeUncheckedUpdateWithoutDirectReportsInput>
+    create: XOR<EmployeeCreateWithoutDirectReportsInput, EmployeeUncheckedCreateWithoutDirectReportsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutDirectReportsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutDirectReportsInput, EmployeeUncheckedUpdateWithoutDirectReportsInput>
+  }
+
+  export type EmployeeUpdateWithoutDirectReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutDirectReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUpsertWithWhereUniqueWithoutReportingManagerInput = {
+    where: EmployeeWhereUniqueInput
+    update: XOR<EmployeeUpdateWithoutReportingManagerInput, EmployeeUncheckedUpdateWithoutReportingManagerInput>
+    create: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput>
+  }
+
+  export type EmployeeUpdateWithWhereUniqueWithoutReportingManagerInput = {
+    where: EmployeeWhereUniqueInput
+    data: XOR<EmployeeUpdateWithoutReportingManagerInput, EmployeeUncheckedUpdateWithoutReportingManagerInput>
+  }
+
+  export type EmployeeUpdateManyWithWhereWithoutReportingManagerInput = {
+    where: EmployeeScalarWhereInput
+    data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyWithoutReportingManagerInput>
+  }
+
   export type CompanyUpsertWithoutEmployeesInput = {
     update: XOR<CompanyUpdateWithoutEmployeesInput, CompanyUncheckedUpdateWithoutEmployeesInput>
     create: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
@@ -120859,7 +121466,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -120884,6 +121490,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -120963,6 +121571,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
@@ -121162,7 +121771,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121187,6 +121795,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -121266,6 +121876,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -121443,7 +122054,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -121468,6 +122078,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -121547,6 +122159,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -121746,7 +122359,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -121771,6 +122383,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -121850,6 +122464,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -122027,7 +122642,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -122052,6 +122666,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -122131,6 +122747,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
@@ -122384,7 +123001,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -122409,6 +123025,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -122488,6 +123106,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -122681,7 +123300,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -122706,6 +123324,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -122785,6 +123405,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
@@ -122984,7 +123605,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123009,6 +123629,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -123088,6 +123710,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -123265,7 +123888,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -123290,6 +123912,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -123369,6 +123993,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -123568,7 +124193,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123593,6 +124217,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -123672,6 +124298,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -124199,7 +124826,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -124224,6 +124850,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -124303,6 +124931,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -124582,7 +125211,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -124607,6 +125235,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -124686,6 +125316,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -124955,7 +125586,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -124980,6 +125610,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -125059,6 +125691,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -125284,7 +125917,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125309,6 +125941,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -125388,6 +126022,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -125593,7 +126228,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -125618,6 +126252,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -125697,6 +126333,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -125896,7 +126533,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125921,6 +126557,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -126000,6 +126638,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -126177,7 +126816,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -126202,6 +126840,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -126281,6 +126921,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -126480,7 +127121,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -126505,6 +127145,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -126584,6 +127226,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -126761,7 +127404,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -126786,6 +127428,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -126865,6 +127509,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -127064,7 +127709,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -127089,6 +127733,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -127168,6 +127814,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -127959,7 +128606,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -127984,6 +128630,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -128063,6 +128711,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128307,7 +128956,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128332,6 +128980,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -128411,6 +129061,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -128639,7 +129290,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -128664,6 +129314,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -128743,6 +129395,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -128968,7 +129621,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128993,6 +129645,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -129072,6 +129726,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -132244,7 +132899,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -132269,6 +132923,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -132348,6 +133004,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -132596,7 +133253,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -132621,6 +133277,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -132700,6 +133358,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -132920,7 +133579,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -132945,6 +133603,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -133024,6 +133684,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -133272,7 +133933,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133297,6 +133957,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -133376,6 +134038,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -133598,7 +134261,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -133623,6 +134285,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -133702,6 +134366,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -133952,7 +134617,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -133977,6 +134641,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -134056,6 +134722,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -134513,7 +135180,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -134538,6 +135204,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -134617,6 +135285,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -134816,7 +135485,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -134841,6 +135509,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -134920,6 +135590,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -135097,7 +135768,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -135122,6 +135792,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -135201,6 +135873,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -135400,7 +136073,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -135425,6 +136097,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -135504,6 +136178,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -135681,7 +136356,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -135706,6 +136380,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -135785,6 +136461,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -136077,7 +136754,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136102,6 +136778,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -136181,6 +136859,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -136757,7 +137436,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -136782,6 +137460,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -136861,6 +137541,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -136966,7 +137647,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136991,6 +137671,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -137070,6 +137752,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -137169,7 +137852,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -137194,6 +137876,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -137273,6 +137957,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -137394,7 +138079,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137419,6 +138103,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -137498,6 +138184,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -139087,7 +139774,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -139112,6 +139798,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -139190,6 +139878,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -139593,7 +140282,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -139618,6 +140306,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -139696,6 +140386,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -140078,7 +140769,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -140103,6 +140793,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -140181,6 +140873,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -140569,7 +141262,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -140594,6 +141286,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -140673,6 +141367,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -140872,7 +141567,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140897,6 +141591,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -140976,6 +141672,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -141511,7 +142208,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -141536,6 +142232,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -141615,6 +142313,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -141957,7 +142656,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141982,6 +142680,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -142061,6 +142761,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -142399,7 +143100,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -142424,6 +143124,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -142503,6 +143205,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -142702,7 +143405,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142727,6 +143429,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -142806,6 +143510,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -143095,7 +143800,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -143120,6 +143824,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -143198,6 +143904,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -143408,7 +144115,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -143433,6 +144139,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -143512,6 +144220,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -143568,7 +144277,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143593,6 +144301,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -143672,6 +144382,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -144225,7 +144936,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -144250,6 +144960,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -144329,6 +145041,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -144528,7 +145241,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -144553,6 +145265,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -144632,6 +145346,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -145089,7 +145804,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -145114,6 +145828,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -145193,6 +145909,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -145392,7 +146109,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145417,6 +146133,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -145496,6 +146214,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -147479,7 +148198,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -147504,6 +148222,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -147583,6 +148303,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -147837,7 +148558,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -147862,6 +148582,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -147941,6 +148663,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -148179,7 +148902,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -148204,6 +148926,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -148283,6 +149007,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -148482,7 +149207,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -148507,6 +149231,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -148586,6 +149312,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -148763,7 +149490,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -148788,6 +149514,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -148867,6 +149595,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -149066,7 +149795,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -149091,6 +149819,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -149170,6 +149900,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -149347,7 +150078,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -149372,6 +150102,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -149451,6 +150183,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -149650,7 +150383,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -149675,6 +150407,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -149754,6 +150488,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -149931,7 +150666,6 @@ export namespace Prisma {
     branch?: string
     workingSite?: string
     weeklyOff?: string
-    reportingManagerId?: string | null
     reportingManagerName?: string | null
     joiningDate?: Date | string
     phone?: string | null
@@ -149956,6 +150690,8 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
     company: CompanyCreateNestedOneWithoutEmployeesInput
     user: UserCreateNestedOneWithoutEmployeeInput
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -150035,6 +150771,7 @@ export namespace Prisma {
     sourceCandidateId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -150234,7 +150971,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -150259,6 +150995,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -150338,6 +151076,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -151513,7 +152252,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -151538,6 +152276,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
@@ -151616,6 +152356,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -155093,7 +155834,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -155118,6 +155858,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
@@ -155196,6 +155938,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -155306,6 +156049,47 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeCreateManyReportingManagerInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    weeklyOff?: string
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type AttendanceCreateManyEmployeeInput = {
@@ -155792,6 +156576,193 @@ export namespace Prisma {
     generatedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type EmployeeUpdateWithoutReportingManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutReportingManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateManyWithoutReportingManagerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AttendanceUpdateWithoutEmployeeInput = {
@@ -158414,7 +159385,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -158439,6 +159409,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -158517,6 +159489,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -158685,7 +159658,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -158710,6 +159682,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -158788,6 +159762,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -158911,7 +159886,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -158936,6 +159910,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -159014,6 +159990,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -159241,7 +160218,6 @@ export namespace Prisma {
     branch?: StringFieldUpdateOperationsInput | string
     workingSite?: StringFieldUpdateOperationsInput | string
     weeklyOff?: StringFieldUpdateOperationsInput | string
-    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
     reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
@@ -159266,6 +160242,8 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -159344,6 +160322,7 @@ export namespace Prisma {
     sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput

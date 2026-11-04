@@ -1,3 +1,4 @@
+import { AuthorizedScope } from '../utils/teamScope.js';
 export declare function isManualPhoto(avatar: string | null | undefined): boolean;
 export interface EmployeeFilterOptions {
     department?: string;
@@ -10,7 +11,7 @@ export interface EmployeeFilterOptions {
     sortOrder?: 'asc' | 'desc';
 }
 export declare class EmployeeService {
-    static getEmployees(companyId: string, filters?: EmployeeFilterOptions, apiBase?: string): Promise<{
+    static getEmployees(companyId: string, filters?: EmployeeFilterOptions, apiBase?: string, scope?: AuthorizedScope): Promise<{
         id: string;
         employee_code: string;
         name: string;
@@ -1095,4 +1096,14 @@ export declare class EmployeeService {
         count: number;
         updatedIds: string[];
     }>;
+    static getEligibleManagers(companyId: string, excludeId?: string): Promise<{
+        id: string;
+        employeeCode: string;
+        name: string;
+        email: string;
+        department: string;
+        designation: string;
+        role: string;
+        roleDisplayName: string;
+    }[]>;
 }

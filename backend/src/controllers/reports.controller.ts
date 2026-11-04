@@ -1,16 +1,18 @@
 import { Request, Response } from 'express';
 import { ReportsService, ReportFilterParams } from '../services/reports.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 
 export class ReportsController {
   /**
    * GET /reports/catalog
-   * Returns list of all available reports grouped into the 6 categories
+   * Returns list of all available reports grouped into categories (payroll hidden for department managers)
    */
   static async getCatalog(req: Request, res: Response) {
     try {
       const companyId = req.user?.companyId;
-      const catalog = await ReportsService.getCatalog(companyId);
+      const userRole = req.user?.role || 'super_admin';
+      const catalog = await ReportsService.getCatalog(companyId, userRole);
       return sendSuccess(res, catalog, 'Report catalog retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch report catalog', 500, error.message);
@@ -19,12 +21,13 @@ export class ReportsController {
 
   /**
    * GET /reports/data/:reportKey
-   * Generates real-time report data with filters and KPI summaries
+   * Generates real-time report data with filters and KPI summaries (scoped to direct team for managers)
    */
   static async getReportData(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
       const reportKey = Array.isArray(req.params.reportKey) ? req.params.reportKey[0] : req.params.reportKey;
+      const scope = await getAuthorizedEmployeeScope(req.user!);
 
       const filters: ReportFilterParams = {
         startDate: req.query.startDate as string,
@@ -44,7 +47,8 @@ export class ReportsController {
         reportKey,
         filters,
         req.user!.role,
-        req.user!.employee?.department
+        req.user!.employee?.department,
+        scope
       );
 
       return sendSuccess(res, result, `Report "${reportKey}" generated successfully`);
@@ -55,13 +59,14 @@ export class ReportsController {
 
   /**
    * GET /reports/export/:reportKey
-   * Downloads report spreadsheet in Excel (.xlsx) or CSV format
+   * Downloads report spreadsheet in Excel (.xlsx) or CSV format (scoped to direct team for managers)
    */
   static async exportReport(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
       const reportKey = Array.isArray(req.params.reportKey) ? req.params.reportKey[0] : req.params.reportKey;
       const format = ((req.query.format as string) || 'xlsx').toLowerCase() as 'xlsx' | 'csv';
+      const scope = await getAuthorizedEmployeeScope(req.user!);
 
       const filters: ReportFilterParams = {
         startDate: req.query.startDate as string,
@@ -82,7 +87,8 @@ export class ReportsController {
         filters,
         req.user!.role,
         req.user!.employee?.department,
-        format
+        format,
+        scope
       );
 
       res.setHeader('Content-Type', mimeType);

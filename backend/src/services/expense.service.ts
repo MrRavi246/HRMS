@@ -4,7 +4,7 @@ import { AuditService } from './audit.service.js';
 export class ExpenseService {
   static async getClaims(
     companyId: string,
-    employeeId?: string,
+    employeeId?: string | string[],
     filters?: {
       status?: string;
       category?: string;
@@ -15,7 +15,9 @@ export class ExpenseService {
     }
   ) {
     const where: any = { companyId };
-    if (employeeId) {
+    if (Array.isArray(employeeId)) {
+      where.employeeId = { in: employeeId };
+    } else if (employeeId) {
       where.employeeId = employeeId;
     }
     if (filters?.status && filters.status !== 'all') {

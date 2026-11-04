@@ -10,6 +10,7 @@ import {
   verifyFileSignature,
   sanitizeFileName,
 } from '../middleware/employeeDocumentUpload.middleware.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 
 export interface UploadDocBody {
   documentTypeId: string;
@@ -88,7 +89,7 @@ export class EmployeeDocumentService {
   /**
    * Resolve effective employee ID from param ('me' or specific ID)
    */
-  static resolveEmployeeId(paramId: string, user: AuthenticatedUser): string {
+  static async resolveEmployeeId(paramId: string, user: AuthenticatedUser): Promise<string> {
     if (paramId === 'me' || !paramId) {
       if (!user.employee?.id) {
         throw new Error('EMPLOYEE_PROFILE_REQUIRED: User is not linked to an employee profile.');
@@ -96,15 +97,23 @@ export class EmployeeDocumentService {
       return user.employee.id;
     }
 
-    // Regular employee can only access their own records
-    if (!this.isElevated(user)) {
-      if (user.employee?.id !== paramId && user.employee?.employeeCode !== paramId) {
-        throw new Error('FORBIDDEN: You are not authorized to access another employee documents.');
-      }
-      return user.employee.id;
+    if (this.isElevated(user)) {
+      return paramId;
     }
 
-    return paramId;
+    if (user.role === 'department_manager') {
+      const scope = await getAuthorizedEmployeeScope(user);
+      if (scope.isEmployeeAuthorized(paramId, { allowSelf: true })) {
+        return paramId;
+      }
+      throw new Error('FORBIDDEN: You are not authorized to access documents for employees outside your reporting team.');
+    }
+
+    // Regular employee can only access their own records
+    if (user.employee?.id !== paramId && user.employee?.employeeCode !== paramId) {
+      throw new Error('FORBIDDEN: You are not authorized to access another employee documents.');
+    }
+    return user.employee?.id || paramId;
   }
 
   /**

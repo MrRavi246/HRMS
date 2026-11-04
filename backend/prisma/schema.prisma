@@ -161,8 +161,10 @@ model Employee {
   workingSite         String         @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
   workingSiteId       String?
   weeklyOff           String         @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
-  reportingManagerId  String?
-  reportingManagerName String?       @db.VarChar(100)
+  reportingManagerId   String?
+  reportingManagerName String?        @db.VarChar(100)
+  reportingManager     Employee?      @relation("DirectReports", fields: [reportingManagerId], references: [id], onDelete: SetNull)
+  directReports        Employee[]     @relation("DirectReports")
   joiningDate         DateTime       @default(now())
   phone               String?        @db.VarChar(30)
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
@@ -235,6 +237,8 @@ model Employee {
   @@index([companyId, branchId])
   @@index([companyId, employeeCode])
   @@index([companyId, joiningDate])
+  @@index([reportingManagerId])
+  @@index([companyId, reportingManagerId])
   @@map("employees")
 }
 

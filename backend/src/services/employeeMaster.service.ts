@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { updateMarriageDateSchema } from '../validators/employee.validator.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
+import { AuthorizedScope } from '../utils/teamScope.js';
 
 export class EmployeeMasterService {
   /**
@@ -403,13 +404,19 @@ export class EmployeeMasterService {
       status?: string; // all, complete, incomplete, in_review, verified, pending
       search?: string;
       missingSection?: string; // address, emergency, education, statutory, docs
+      scope?: AuthorizedScope;
     }
   ) {
+    const where: any = filters.scope && !filters.scope.isCompanyWide
+      ? filters.scope.employeeWhere({ companyId })
+      : { companyId };
+
+    if (filters.department && filters.department !== 'all') {
+      where.department = filters.department;
+    }
+
     const employees = await prisma.employee.findMany({
-      where: {
-        companyId,
-        ...(filters.department && filters.department !== 'all' ? { department: filters.department } : {})
-      },
+      where,
       include: {
         user: { select: { id: true, name: true, email: true, phone: true, avatar: true, role: true } },
         master: true

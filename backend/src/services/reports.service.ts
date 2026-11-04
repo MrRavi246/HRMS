@@ -4,6 +4,7 @@ import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
 import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
+import { AuthorizedScope } from '../utils/teamScope.js';
 
 export interface ReportDefinition {
   key: string;
@@ -867,9 +868,6 @@ export function resolveDepartmentFilter(
   userDept?: string,
   filterDept?: string
 ): string | undefined {
-  if (userRole === 'department_manager' && userDept) {
-    return userDept;
-  }
   return filterDept && filterDept !== 'all' ? filterDept : undefined;
 }
 
@@ -877,17 +875,22 @@ export class ReportsService {
   /**
    * Returns list of all report definitions with category counts and dynamic department/branch filters
    */
-  static async getCatalog(companyId?: string) {
+  static async getCatalog(companyId?: string, userRole: string = 'super_admin') {
+    let reports = REPORT_CATALOG;
+    if (userRole === 'department_manager') {
+      reports = reports.filter((r) => r.category !== 'payroll');
+    }
+
     const categories = [
       { id: 'employee', label: 'Employee Reports', count: 0 },
       { id: 'attendance', label: 'Attendance Reports', count: 0 },
       { id: 'leave', label: 'Leave Reports', count: 0 },
-      { id: 'payroll', label: 'Payroll Reports', count: 0 },
+      ...(userRole === 'department_manager' ? [] : [{ id: 'payroll', label: 'Payroll Reports', count: 0 }]),
       { id: 'expense', label: 'Expense Reports', count: 0 },
       { id: 'asset', label: 'Asset Reports', count: 0 },
     ];
 
-    for (const report of REPORT_CATALOG) {
+    for (const report of reports) {
       const cat = categories.find((c) => c.id === report.category);
       if (cat) cat.count++;
     }
@@ -917,9 +920,9 @@ export class ReportsService {
     }
 
     return {
-      totalReports: REPORT_CATALOG.length,
+      totalReports: reports.length,
       categories,
-      reports: REPORT_CATALOG,
+      reports,
       departments,
       branches,
     };
@@ -933,11 +936,17 @@ export class ReportsService {
     reportKey: string,
     filters: ReportFilterParams = {},
     userRole: string = 'super_admin',
-    userDept?: string
+    userDept?: string,
+    scope?: AuthorizedScope
   ) {
     const definition = REPORT_CATALOG.find((r) => r.key === reportKey);
     if (!definition) {
       throw new Error(`Report "${reportKey}" not found in catalog.`);
+    }
+
+    // Restrict sensitive payroll reports for department managers
+    if (userRole === 'department_manager' && definition.category === 'payroll') {
+      throw new Error('Access denied: Payroll reports are restricted to HR and Super Admin.');
     }
 
     let rows: any[] = [];
@@ -3230,6 +3239,20 @@ export class ReportsService {
         rows = [];
     }
 
+    // Enforce team-level scoping for non-company-wide roles (e.g. department_manager)
+    if (scope && !scope.isCompanyWide) {
+      rows = rows.filter((r) => {
+        const empId = r.employeeId || r.id;
+        if (!empId) return true;
+        return scope.isEmployeeAuthorized(empId, { allowSelf: true });
+      });
+      summary = {
+        ...summary,
+        totalCount: rows.length,
+        totalRows: rows.length,
+      };
+    }
+
     return {
       definition,
       filters,
@@ -3248,9 +3271,10 @@ export class ReportsService {
     filters: ReportFilterParams = {},
     userRole: string = 'super_admin',
     userDept?: string,
-    format: 'xlsx' | 'csv' = 'xlsx'
+    format: 'xlsx' | 'csv' = 'xlsx',
+    scope?: AuthorizedScope
   ): Promise<{ buffer: Buffer; filename: string; mimeType: string }> {
-    const reportData = await this.generateReport(companyId, reportKey, filters, userRole, userDept);
+    const reportData = await this.generateReport(companyId, reportKey, filters, userRole, userDept, scope);
     const def = reportData.definition;
 
     // Build tabular array with headers (including Sr. No.)

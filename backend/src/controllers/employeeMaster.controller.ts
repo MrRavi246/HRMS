@@ -1,22 +1,25 @@
 import { Request, Response } from 'express';
 import { EmployeeMasterService } from '../services/employeeMaster.service.js';
 import { sendSuccess, sendNotFound, sendError, sendForbidden } from '../utils/response.js';
+import { getAuthorizedEmployeeScope } from '../utils/teamScope.js';
 
 export class EmployeeMasterController {
   /**
    * GET /api/v1/employee-masters/pending-tracker
-   * Pending tracker for HR & Admins
+   * Pending tracker for HR & Admins / Managers (scoped to direct team)
    */
   static async getPendingTracker(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
+      const scope = await getAuthorizedEmployeeScope(req.user!);
       const { department, status, search, missingSection } = req.query as any;
 
       const tracker = await EmployeeMasterService.getPendingTracker(companyId, {
         department,
         status,
         search,
-        missingSection
+        missingSection,
+        scope,
       });
 
       return sendSuccess(res, tracker, 'Employee master pending tracker retrieved successfully');
@@ -34,6 +37,7 @@ export class EmployeeMasterController {
       const companyId = req.user!.companyId;
       const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const targetId = rawId === 'me' ? (req.user!.employee?.id || req.user!.id) : rawId;
+      const scope = await getAuthorizedEmployeeScope(req.user!);
 
       const caller = {
         role: req.user!.role,
@@ -41,6 +45,11 @@ export class EmployeeMasterController {
       };
 
       const result = await EmployeeMasterService.getMaster(companyId, targetId, caller);
+
+      if (!scope.isEmployeeAuthorized(result.employee.id, { allowSelf: true })) {
+        return sendForbidden(res, 'Access denied: You are not authorized to view this employee dossier');
+      }
+
       return sendSuccess(res, result, 'Employee master details retrieved successfully');
     } catch (error: any) {
       if (error.message === 'EMPLOYEE_NOT_FOUND') {
