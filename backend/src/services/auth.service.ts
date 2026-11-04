@@ -5,6 +5,7 @@ import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
 import { AuditService } from './audit.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
+import { canUseMobilePunch } from '../utils/punchPermission.js';
 
 export class AuthService {
   static async login(credentials: { email: string; password: string; remember_me?: boolean }, meta: { ipAddress?: string; userAgent?: string }) {
@@ -25,6 +26,7 @@ export class AuthService {
           include: {
             shiftRel: true,
             salaryStructure: true,
+            lifecycleEvents: true,
             faceEnrollment: {
               select: { id: true, facePhotoUrl: true },
             },
@@ -227,6 +229,7 @@ export class AuthService {
         outTime: resolvedShift.outTime || '06:30 PM',
       },
       allowMobilePunch: Boolean(user.employee?.allowMobilePunch),
+      canMobilePunch: canUseMobilePunch(user, user.employee),
       company: {
         id: user.company.id,
         name: user.company.name,
@@ -251,6 +254,7 @@ export class AuthService {
           include: {
             shiftRel: true,
             salaryStructure: true,
+            lifecycleEvents: true,
             faceEnrollment: {
               select: { id: true, facePhotoUrl: true },
             },
@@ -344,6 +348,7 @@ export class AuthService {
         outTime: resolvedShift.outTime || '06:30 PM',
       },
       allowMobilePunch: Boolean(user.employee?.allowMobilePunch),
+      canMobilePunch: canUseMobilePunch(user, user.employee),
       company: {
         id: user.company.id,
         name: user.company.name,

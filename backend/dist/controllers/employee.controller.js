@@ -55,6 +55,9 @@ export class EmployeeController {
             // If regular employee editing own profile, restrict mutable fields to non-privileged contact details
             let updatePayload = req.body;
             if (!isElevated) {
+                if (req.body.allowMobilePunch !== undefined) {
+                    return sendForbidden(res, 'Only HR or Super Admin can modify mobile punch permissions');
+                }
                 const allowedKeys = ['phone', 'avatar', 'name'];
                 updatePayload = {};
                 for (const key of allowedKeys) {
@@ -265,6 +268,28 @@ export class EmployeeController {
                 return sendForbidden(res, 'Access denied: Inactive or terminated employee cards cannot be accessed via self-service');
             }
             return sendError(res, 'Failed to fetch ID card data', 500, error.message);
+        }
+    }
+    static async bulkUpdateMobilePunch(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const isElevated = req.user.role === 'super_admin' || req.user.role === 'hr_manager';
+            if (!isElevated) {
+                return sendForbidden(res, 'Only HR or Super Admin can bulk modify mobile punch permissions');
+            }
+            const { employeeIds, allowMobilePunch } = req.body;
+            if (!Array.isArray(employeeIds) || employeeIds.length === 0) {
+                return sendError(res, 'employeeIds must be a non-empty array of employee IDs', 400);
+            }
+            if (typeof allowMobilePunch !== 'boolean') {
+                return sendError(res, 'allowMobilePunch boolean is required', 400);
+            }
+            const updaterId = req.user.employee?.id || req.user.id;
+            const result = await EmployeeService.bulkUpdateMobilePunch(companyId, employeeIds, allowMobilePunch, updaterId);
+            return sendSuccess(res, result, `Mobile punch ${allowMobilePunch ? 'enabled' : 'disabled'} for ${result.count} employees`);
+        }
+        catch (error) {
+            return sendError(res, 'Failed to bulk update mobile punch permissions', 500, error.message);
         }
     }
 }

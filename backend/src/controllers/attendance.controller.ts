@@ -6,6 +6,8 @@ import { AttendanceService } from '../services/attendance.service.js';
 import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
+import { AuditService } from '../services/audit.service.js';
+import { canUseMobilePunch } from '../utils/punchPermission.js';
 
 export class AttendanceController {
   static async index(req: Request, res: Response) {
@@ -86,7 +88,19 @@ export class AttendanceController {
     try {
       const companyId = req.user!.companyId;
       const targetEmpId = (req.body.employeeId as string)?.trim();
+      let callerEmployeeId = req.user!.employee?.id || null;
+
+      if (!callerEmployeeId && req.user?.id) {
+        const callerEmp = await prisma.employee.findFirst({
+          where: { companyId, userId: req.user.id },
+          select: { id: true },
+        });
+        if (callerEmp) callerEmployeeId = callerEmp.id;
+      }
+
       let employeeId: string | null = null;
+      let isProxyPunch = false;
+      let proxyTargetEmp: any = null;
 
       if (targetEmpId) {
         const emp = await prisma.employee.findFirst({
@@ -101,28 +115,30 @@ export class AttendanceController {
               { user: { name: targetEmpId } },
             ],
           },
-          select: { id: true },
+          select: { id: true, employeeCode: true },
         });
-        if (emp) employeeId = emp.id;
+        if (emp) {
+          if (callerEmployeeId && emp.id !== callerEmployeeId) {
+            const callerRole = req.user?.role;
+            if (callerRole !== 'super_admin' && callerRole !== 'hr_manager') {
+              return sendForbidden(res, 'You are not authorized to punch on behalf of another employee.');
+            }
+            isProxyPunch = true;
+            proxyTargetEmp = emp;
+          }
+          employeeId = emp.id;
+        }
       }
 
       if (!employeeId) {
-        employeeId = req.user!.employee?.id || null;
-      }
-
-      if (!employeeId && req.user?.id) {
-        const emp = await prisma.employee.findFirst({
-          where: { companyId, userId: req.user.id },
-          select: { id: true },
-        });
-        if (emp) employeeId = emp.id;
+        employeeId = callerEmployeeId;
       }
 
       if (!employeeId) {
         return sendError(res, 'No associated employee record found for user', 400);
       }
 
-      // Verify mobile punch permission if the request originated from the mobile app (TopCrane)
+      // Verify mobile punch permission if the request originated from the mobile app (TopCrane) or self-punch
       const isKiosk =
         req.body.source === 'kiosk' ||
         req.headers['x-app-source'] === 'face-kiosk' ||
@@ -137,24 +153,26 @@ export class AttendanceController {
           String(req.headers['user-agent'] || '').toLowerCase().includes('expo') ||
           String(req.headers['x-app-source'] || '').toLowerCase() === 'topcrane');
 
-      if (isMobile) {
+      if (!isKiosk && !isProxyPunch) {
         const empCheck = await prisma.employee.findUnique({
           where: { id: employeeId },
           select: {
+            id: true,
+            status: true,
             allowMobilePunch: true,
-            user: { select: { name: true, role: { select: { name: true } } } },
+            lifecycleEvents: true,
+            user: { select: { id: true, role: { select: { name: true } } } },
           },
         });
-        const isElevated =
-          empCheck?.user?.role?.name === 'super_admin' ||
-          empCheck?.user?.role?.name === 'hr_manager' ||
-          empCheck?.user?.role?.name === 'department_manager';
 
-        if (!isElevated && !empCheck?.allowMobilePunch) {
-          return sendForbidden(
-            res,
-            'Mobile punch is not authorized for your account by HR. Please use the office biometric device or contact HR to enable mobile check-in.'
-          );
+        if (!empCheck || !canUseMobilePunch(empCheck.user ? { id: empCheck.user.id, role: empCheck.user.role?.name } : null, empCheck)) {
+          return res.status(403).json({
+            success: false,
+            code: 'MOBILE_PUNCH_NOT_ALLOWED',
+            message: 'Mobile punch is not enabled for your account. Contact HR.',
+            error: 'Mobile punch is not enabled for your account. Contact HR.',
+            data: null,
+          });
         }
       }
 
@@ -184,6 +202,22 @@ export class AttendanceController {
       const record = await AttendanceService.punch(companyId, employeeId, type, location);
       SocketService.emitPunch(companyId, record);
       AttendanceService.broadcastStatsUpdate(companyId);
+
+      if (isProxyPunch) {
+        AuditService.record({
+          companyId,
+          actor: { id: req.user!.id, role: req.user?.role },
+          event: 'PROXY_PUNCH',
+          category: 'attendance',
+          action: 'create',
+          targetType: 'attendance',
+          targetId: employeeId,
+          summary: `${req.user?.role} proxy punch (${type}) for employee ${proxyTargetEmp?.employeeCode || employeeId}`,
+          metadata: { targetEmpId, employeeId, punchType: type, location },
+          result: 'success',
+          source: 'ui',
+        }).catch((err: any) => console.warn('[AttendanceController] Failed to record proxy punch audit:', err.message));
+      }
 
       // Dispatch punch notification to employee (and to HR/Admin if company setting enabled)
       try {
@@ -326,7 +360,14 @@ export class AttendanceController {
       }
 
       if (!employeeId) {
-        return sendSuccess(res, { isCheckedIn: false, punchIn: null, punchOut: null, status: 'not_punched' });
+        return sendSuccess(res, {
+          isCheckedIn: false,
+          punchIn: null,
+          punchOut: null,
+          status: 'not_punched',
+          allowMobilePunch: false,
+          canMobilePunch: false,
+        });
       }
 
       const status = await AttendanceService.getTodayStatus(companyId, employeeId);

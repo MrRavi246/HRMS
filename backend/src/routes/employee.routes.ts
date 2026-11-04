@@ -16,6 +16,7 @@ router.use(authenticate);
 
 router.get('/', EmployeeController.index);
 router.get('/probation', authorize(['super_admin', 'hr_manager', 'department_manager']), EmployeeController.getProbation);
+router.post('/bulk-mobile-punch', authorize(['super_admin', 'hr_manager']), EmployeeController.bulkUpdateMobilePunch);
 router.get('/:id', EmployeeController.show);
 router.put('/:id', EmployeeController.update);
 router.patch('/:id', EmployeeController.update);

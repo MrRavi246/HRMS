@@ -2458,7 +2458,7 @@ export class FaceRecognitionService {
           phone: phone || '+91 98765 43210',
           shift: 'General Shift (09:30 AM - 06:30 PM)',
           status: 'active',
-          allowMobilePunch: true,
+          allowMobilePunch: false,
         },
       });
 

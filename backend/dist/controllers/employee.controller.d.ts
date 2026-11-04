@@ -13,4 +13,5 @@ export declare class EmployeeController {
     static confirm(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static extendProbation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getIdCard(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static bulkUpdateMobilePunch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

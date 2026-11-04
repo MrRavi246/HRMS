@@ -697,6 +697,7 @@ export class EmployeeService {
         status: emp.status,
         shift: emp.shift,
         shiftId: emp.shiftId || null,
+        allowMobilePunch: Boolean(emp.allowMobilePunch),
       },
       newState: {
         name: updated.user?.name,
@@ -706,6 +707,7 @@ export class EmployeeService {
         branch: updated.branch,
         status: updated.status,
         shift: updated.shift,
+        allowMobilePunch: Boolean(updated.allowMobilePunch),
       },
       result: 'success',
       source: 'ui',
@@ -1722,6 +1724,70 @@ export class EmployeeService {
     }
 
     return { notified7d, notifiedDue };
+  }
+
+  static async bulkUpdateMobilePunch(
+    companyId: string,
+    employeeIds: string[],
+    allowMobilePunch: boolean,
+    updaterId?: string
+  ) {
+    if (!employeeIds || employeeIds.length === 0) {
+      return { count: 0, updatedIds: [] };
+    }
+
+    const employees = await prisma.employee.findMany({
+      where: {
+        companyId,
+        id: { in: employeeIds },
+      },
+      select: {
+        id: true,
+        employeeCode: true,
+        allowMobilePunch: true,
+        user: { select: { name: true } },
+      },
+    });
+
+    const validIds = employees.map((e) => e.id);
+    if (validIds.length === 0) {
+      return { count: 0, updatedIds: [] };
+    }
+
+    await prisma.employee.updateMany({
+      where: {
+        companyId,
+        id: { in: validIds },
+      },
+      data: {
+        allowMobilePunch,
+      },
+    });
+
+    await AuditService.record({
+      companyId,
+      actor: updaterId ? { id: updaterId } : undefined,
+      event: 'EMPLOYEE_BULK_MOBILE_PUNCH_UPDATED',
+      category: 'employee',
+      action: 'bulk_update',
+      targetType: 'employee',
+      targetId: validIds.join(','),
+      targetName: `${validIds.length} employees`,
+      summary: `Bulk updated mobile punch permission to ${allowMobilePunch ? 'ENABLED' : 'DISABLED'} for ${validIds.length} employees`,
+      newState: { allowMobilePunch, count: validIds.length, employeeIds: validIds },
+      result: 'success',
+      source: 'ui',
+    }).catch(() => {});
+
+    for (const emp of employees) {
+      SocketService.emitEmployeeUpdated(companyId, {
+        id: emp.id,
+        allowMobilePunch,
+        canMobilePunch: allowMobilePunch,
+      });
+    }
+
+    return { count: validIds.length, updatedIds: validIds };
   }
 }
 

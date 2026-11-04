@@ -68,8 +68,8 @@ export declare const idCardResponseSchema: z.ZodObject<{
     fullName: string;
     dateOfBirth: string;
     bloodGroup: string;
-    salutation: "Mr." | "Ms." | null;
     mobile: string;
+    salutation: "Mr." | "Ms." | null;
     photoUrl: string;
     dateOfJoining: string;
     emergencyContact: {
@@ -97,8 +97,8 @@ export declare const idCardResponseSchema: z.ZodObject<{
     fullName: string;
     dateOfBirth: string;
     bloodGroup: string;
-    salutation: "Mr." | "Ms." | null;
     mobile: string;
+    salutation: "Mr." | "Ms." | null;
     photoUrl: string;
     dateOfJoining: string;
     emergencyContact: {

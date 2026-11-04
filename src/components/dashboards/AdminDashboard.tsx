@@ -51,6 +51,7 @@ import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 import { LetterWizardModal } from '../modals/LetterWizardModal';
+import { MobilePunchAccessModal } from '../modals/MobilePunchAccessModal';
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile, getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
@@ -160,6 +161,7 @@ export const AdminDashboard: React.FC = () => {
   const [selectedUserForRole, setSelectedUserForRole] = useState<any | null>(null);
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
   const [resetPasswordEmp, setResetPasswordEmp] = useState<BackendEmployee | null>(null);
+  const [isMobilePunchModalOpen, setIsMobilePunchModalOpen] = useState(false);
 
   // Letter Wizard Modal State
   const [letterModal, setLetterModal] = useState<{
@@ -533,14 +535,24 @@ export const AdminDashboard: React.FC = () => {
                 <span>Hierarchy Tree ↗</span>
               </button>
               {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
-                <button
-                  onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-                  className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#111214] text-[#A3E635] hover:bg-slate-800 flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
-                  title="Add employee via UI form or bulk Excel upload"
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Add Employee</span>
-                </button>
+                <>
+                  <button
+                    onClick={() => setIsMobilePunchModalOpen(true)}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-300 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                    title="Manage mobile punch access across all employees and roles"
+                  >
+                    <Smartphone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>Mobile Punch Access</span>
+                  </button>
+                  <button
+                    onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#111214] text-[#A3E635] hover:bg-slate-800 flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                    title="Add employee via UI form or bulk Excel upload"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Add Employee</span>
+                  </button>
+                </>
               )}
             </>
           )}
@@ -677,14 +689,24 @@ export const AdminDashboard: React.FC = () => {
                 </Button>
 
                 {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
-                  <button
-                    onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-                    className="py-2.5 px-3.5 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
-                    title="Add employee via UI form or bulk Excel upload"
-                  >
-                    <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
-                    <span>Add Employee</span>
-                  </button>
+                  <>
+                    <button
+                      onClick={() => setIsMobilePunchModalOpen(true)}
+                      className="py-2.5 px-3.5 rounded-2xl border border-emerald-300 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all active:scale-[0.98] shrink-0 cursor-pointer"
+                      title="Manage mobile punch access across all employees and roles"
+                    >
+                      <Smartphone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>Mobile Punch Access</span>
+                    </button>
+                    <button
+                      onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+                      className="py-2.5 px-3.5 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
+                      title="Add employee via UI form or bulk Excel upload"
+                    >
+                      <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+                      <span>Add Employee</span>
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -914,6 +936,7 @@ export const AdminDashboard: React.FC = () => {
                                     ? `TopCrane mobile check-in authorized for ${emp.name}`
                                     : `TopCrane mobile check-in revoked for ${emp.name}`
                                 );
+                                fetchEmployees();
                               } catch (err: any) {
                                 showToast(err.message || 'Failed to update mobile permission');
                                 fetchEmployees();
@@ -1147,6 +1170,7 @@ export const AdminDashboard: React.FC = () => {
                                         ? `TopCrane mobile check-in authorized for ${emp.name}`
                                         : `TopCrane mobile check-in revoked for ${emp.name}`
                                     );
+                                    fetchEmployees();
                                   } catch (err: any) {
                                     showToast(err.message || 'Failed to update mobile permission');
                                     fetchEmployees();
@@ -1624,6 +1648,14 @@ export const AdminDashboard: React.FC = () => {
           }}
         />
       )}
+
+      {/* Mobile Punch Access Control Modal */}
+      <MobilePunchAccessModal
+        isOpen={isMobilePunchModalOpen}
+        onClose={() => setIsMobilePunchModalOpen(false)}
+        employees={employees}
+        onUpdated={fetchEmployees}
+      />
     </div>
   );
 };
