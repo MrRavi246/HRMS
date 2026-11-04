@@ -29,6 +29,7 @@ export const updateCompensationSchema = z.object({
     bankName: z.string().optional().nullable(),
     accountNumber: z.string().optional().nullable(),
     ifscCode: z.string().optional().nullable(),
+    effectiveMonth: z.string().optional(),
 });
 export const updateWorkingSiteSchema = z.object({
     workingSite: z.string().min(1, 'Working site is required'),

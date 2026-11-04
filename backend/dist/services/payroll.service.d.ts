@@ -50,9 +50,10 @@ export declare class PayrollService {
         companyId: string;
         updatedAt: Date;
         employeeId: string;
+        esicApplicable: boolean;
+        hra: number;
         grossSalary: number;
         basicSalary: number;
-        hra: number;
         conveyance: number;
         specialAllowance: number;
         pfApplicable: boolean;
@@ -61,7 +62,6 @@ export declare class PayrollService {
         employerPfApplicable: boolean;
         employerPfType: string;
         employerPfValue: number;
-        esicApplicable: boolean;
         ptApplicable: boolean;
         ptAmount: number;
         tdsMonthly: number;
@@ -90,9 +90,10 @@ export declare class PayrollService {
         companyId: string;
         updatedAt: Date;
         employeeId: string;
+        esicApplicable: boolean;
+        hra: number;
         grossSalary: number;
         basicSalary: number;
-        hra: number;
         conveyance: number;
         specialAllowance: number;
         pfApplicable: boolean;
@@ -101,7 +102,6 @@ export declare class PayrollService {
         employerPfApplicable: boolean;
         employerPfType: string;
         employerPfValue: number;
-        esicApplicable: boolean;
         ptApplicable: boolean;
         ptAmount: number;
         tdsMonthly: number;
@@ -415,9 +415,10 @@ export declare class PayrollService {
                 companyId: string;
                 updatedAt: Date;
                 employeeId: string;
+                esicApplicable: boolean;
+                hra: number;
                 grossSalary: number;
                 basicSalary: number;
-                hra: number;
                 conveyance: number;
                 specialAllowance: number;
                 pfApplicable: boolean;
@@ -426,7 +427,6 @@ export declare class PayrollService {
                 employerPfApplicable: boolean;
                 employerPfType: string;
                 employerPfValue: number;
-                esicApplicable: boolean;
                 ptApplicable: boolean;
                 ptAmount: number;
                 tdsMonthly: number;
@@ -500,9 +500,14 @@ export declare class PayrollService {
         updatedAt: Date;
         month: string;
         employeeId: string;
-        grossSalary: number;
-        basicSalary: number;
         hra: number;
+        grossSalary: number;
+        pt: number;
+        totalDeductions: number;
+        netSalary: number;
+        basicSalary: number;
+        tds: number;
+        remarks: string | null;
         conveyance: number;
         specialAllowance: number;
         overtimePay: number;
@@ -511,17 +516,12 @@ export declare class PayrollService {
         pf: number;
         employerPf: number;
         esic: number;
-        pt: number;
-        tds: number;
         loanEmi: number;
         diwaliBonusDeduction: number;
         lopDeduction: number;
         gratuity: number;
-        totalDeductions: number;
-        netSalary: number;
         workingDays: number;
         unpaidDays: number;
-        remarks: string | null;
         paidOn: string | null;
     }>;
     /**

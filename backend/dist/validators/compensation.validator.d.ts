@@ -29,11 +29,14 @@ export declare const updateCompensationSchema: z.ZodObject<{
     bankName: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     accountNumber: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     ifscCode: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    effectiveMonth: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     ctc?: number | undefined;
+    monthlyCtc?: number | undefined;
+    esicApplicable?: boolean | undefined;
+    hra?: number | undefined;
     grossSalary?: number | undefined;
     basicSalary?: number | undefined;
-    hra?: number | undefined;
     conveyance?: number | undefined;
     specialAllowance?: number | undefined;
     pfApplicable?: boolean | undefined;
@@ -42,7 +45,6 @@ export declare const updateCompensationSchema: z.ZodObject<{
     employerPfApplicable?: boolean | undefined;
     employerPfType?: "amount" | "percentage" | undefined;
     employerPfValue?: number | undefined;
-    esicApplicable?: boolean | undefined;
     ptApplicable?: boolean | undefined;
     ptAmount?: number | undefined;
     tdsMonthly?: number | undefined;
@@ -57,13 +59,15 @@ export declare const updateCompensationSchema: z.ZodObject<{
     bankName?: string | null | undefined;
     accountNumber?: string | null | undefined;
     ifscCode?: string | null | undefined;
-    monthlyCtc?: number | undefined;
+    effectiveMonth?: string | undefined;
     loanMonthlyEmi?: number | undefined;
 }, {
     ctc?: number | undefined;
+    monthlyCtc?: number | undefined;
+    esicApplicable?: boolean | undefined;
+    hra?: number | undefined;
     grossSalary?: number | undefined;
     basicSalary?: number | undefined;
-    hra?: number | undefined;
     conveyance?: number | undefined;
     specialAllowance?: number | undefined;
     pfApplicable?: boolean | undefined;
@@ -72,7 +76,6 @@ export declare const updateCompensationSchema: z.ZodObject<{
     employerPfApplicable?: boolean | undefined;
     employerPfType?: "amount" | "percentage" | undefined;
     employerPfValue?: number | undefined;
-    esicApplicable?: boolean | undefined;
     ptApplicable?: boolean | undefined;
     ptAmount?: number | undefined;
     tdsMonthly?: number | undefined;
@@ -87,7 +90,7 @@ export declare const updateCompensationSchema: z.ZodObject<{
     bankName?: string | null | undefined;
     accountNumber?: string | null | undefined;
     ifscCode?: string | null | undefined;
-    monthlyCtc?: number | undefined;
+    effectiveMonth?: string | undefined;
     loanMonthlyEmi?: number | undefined;
 }>;
 export declare const updateWorkingSiteSchema: z.ZodObject<{

@@ -9,6 +9,7 @@ import {
   TrendingUp,
   Percent,
   CheckCircle,
+  CheckCircle2,
   Search,
   FileText,
   Eye,
@@ -273,7 +274,26 @@ export const PayrollView: React.FC = () => {
       });
   }, [selectedCycle]);
 
+  const { hasGeneratedPayslips, generatedPayslipsCount } = useMemo(() => {
+    const { cycleMonth, cycleYear } = getCycleParts();
+    const slips = payslipsList.filter((p) => {
+      const pMonth = p.month || '';
+      const matchesMonth = pMonth.toLowerCase().includes(cycleMonth.toLowerCase());
+      const matchesYear = !p.year || Number(p.year) === cycleYear;
+      return matchesMonth && matchesYear;
+    });
+    return {
+      hasGeneratedPayslips: slips.length > 0,
+      generatedPayslipsCount: slips.length,
+    };
+  }, [payslipsList, selectedCycle]);
+
   const handleGeneratePayroll = async () => {
+    if (hasGeneratedPayslips) {
+      showToast(`⚠️ Cannot run payroll for ${selectedCycle}: Payslips have already been generated for this cycle (${generatedPayslipsCount} payslips exist). Re-running payroll is disabled while payslips exist.`);
+      return;
+    }
+
     if (periodInfo.isFutureMonth) {
       showToast('⚠️ Cannot generate payroll for a future month.');
       return;
@@ -532,12 +552,13 @@ export const PayrollView: React.FC = () => {
       const stats = attRecord?.stats || attRecord || {};
       const isAlwaysPresent = isAlwaysPresentEmp(emp);
 
-      // Check if employee compensation has been revised for the current active cycle
-      const hasCompensationRevised = isCurrentCycle && ext.grossSalary > 0 && (
+      // Check if employee compensation has been revised
+      const hasCompensationRevised = ext.grossSalary > 0 && (
         !existingSlip ||
-        existingSlip.status !== 'paid' ||
-        Math.abs(ext.grossSalary - Number(existingSlip.grossSalary || 0)) > 1 ||
-        Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1
+        (existingSlip.status !== 'paid' && (
+          Math.abs(ext.grossSalary - Number(existingSlip.grossSalary || 0)) > 1 ||
+          Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1
+        ))
       );
 
       if (existingSlip && !hasCompensationRevised) {
@@ -1020,18 +1041,28 @@ export const PayrollView: React.FC = () => {
               Issue Loan
             </Button>
 
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleGeneratePayroll}
-              isLoading={isGenerating}
-              loadingText="Generating Payslips..."
-              icon={<FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
-              className="text-xs rounded-xl font-semibold border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 shadow-xs"
-              title={`Generate and publish official payslips for ${selectedCycle} so employees can view them in the mobile app and portal`}
-            >
-              Generate Payslips
-            </Button>
+            {hasGeneratedPayslips ? (
+              <div
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold select-none cursor-not-allowed"
+                title={`Payslips have already been generated for ${selectedCycle} (${generatedPayslipsCount} payslips exist). Re-running payroll is disabled.`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>Payslips Generated ({generatedPayslipsCount})</span>
+              </div>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleGeneratePayroll}
+                isLoading={isGenerating}
+                loadingText="Generating Payslips..."
+                icon={<FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                className="text-xs rounded-xl font-semibold border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 shadow-xs"
+                title={`Generate and publish official payslips for ${selectedCycle} so employees can view them in the mobile app and portal`}
+              >
+                Generate Payslips
+              </Button>
+            )}
 
             <Button
               size="sm"
@@ -1736,7 +1767,11 @@ export const PayrollView: React.FC = () => {
                                         onClick={() =>
                                           setModalState((prev) => ({
                                             ...prev,
-                                            editCompensation: p.backendEmployee || p,
+                                            editCompensation: {
+                                              ...(p.backendEmployee || p),
+                                              targetCycle: selectedCycle,
+                                              targetPeriodKey: selectedPeriodKey,
+                                            },
                                           }))
                                         }
                                         icon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
@@ -2122,7 +2157,11 @@ export const PayrollView: React.FC = () => {
                           onClick={() =>
                             setModalState((prev) => ({
                               ...prev,
-                              editCompensation: p.backendEmployee || p,
+                              editCompensation: {
+                                ...(p.backendEmployee || p),
+                                targetCycle: selectedCycle,
+                                targetPeriodKey: selectedPeriodKey,
+                              },
                             }))
                           }
                           icon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
