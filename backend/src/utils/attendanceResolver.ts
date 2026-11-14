@@ -236,6 +236,17 @@ export const ALWAYS_PRESENT_EMPLOYEE_CODES = new Set([
   'DIR-112',
 ]);
 
+/** Array form of always-present codes for use in Prisma `notIn` clauses. */
+export const ALWAYS_PRESENT_CODES_ARRAY = [
+  '1001',
+  '1101',
+  '10022',
+  '112',
+  '111',
+  'DIR-111',
+  'DIR-112',
+];
+
 const ALWAYS_PRESENT_EMPLOYEE_IDS = new Set([
   'emp-cmk-1001',
   'emp-cmk-1101',
@@ -674,6 +685,11 @@ export function computeAttendanceSnapshot(input: ComputeSnapshotInput): Attendan
   const defaultIsSunday = dObj.getUTCDay() === 0;
 
   for (const emp of employees) {
+    // 0. Exclude terminated, resigned, and always-present personnel from dashboard attendance counts
+    if (emp.status === 'terminated' || emp.status === 'resigned' || isAlwaysPresentEmployee(emp)) {
+      continue;
+    }
+
     // 1. Exclude separated/exited employees not employed today
     if (!isEmployedOn(emp, dateStr)) {
       continue;

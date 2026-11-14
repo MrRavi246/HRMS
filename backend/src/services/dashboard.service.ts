@@ -5,6 +5,7 @@ import {
   computeAttendanceSnapshot,
   resolveDayStatus,
   isHolidayForEmployee,
+  ALWAYS_PRESENT_CODES_ARRAY,
 } from '../utils/attendanceResolver.js';
 
 /**
@@ -48,7 +49,14 @@ export class DashboardService {
     start.setDate(start.getDate() - (days - 1));
 
     const where: any = { companyId, date: { gte: start, lte: today } };
-    if (employeeIds && employeeIds.length > 0) where.employeeId = { in: employeeIds };
+    if (employeeIds && employeeIds.length > 0) {
+      where.employeeId = { in: employeeIds };
+    } else {
+      where.employee = {
+        status: { notIn: ['terminated', 'resigned'] },
+        employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+      };
+    }
 
     const records = await prisma.attendance.findMany({
       where,
@@ -166,7 +174,13 @@ export class DashboardService {
 
     // Fallback: no payslips yet — project from salary structures (monthly gross)
     const structures = await prisma.salaryStructure.findMany({
-      where: { companyId, employee: { status: 'active' } },
+      where: {
+        companyId,
+        employee: {
+          status: 'active',
+          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+        },
+      },
       select: { grossSalary: true, basicSalary: true, ctc: true, pfApplicable: true, pfValue: true },
     });
     const totalGross = structures.reduce((s, x) => s + (x.grossSalary || (x.ctc || 0) / 12), 0);
@@ -232,7 +246,11 @@ export class DashboardService {
       }),
       prisma.employee.groupBy({
         by: ['department'],
-        where: { companyId, status: 'active' },
+        where: {
+          companyId,
+          status: 'active',
+          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+        },
         _count: { _all: true },
       }),
     ]);
@@ -311,7 +329,14 @@ export class DashboardService {
       prisma.task.groupBy({ by: ['status'], where: { companyId, isDeleted: false }, _count: { _all: true } }),
       prisma.dailyActivityReport.count({ where: { companyId, status: { in: ['submitted', 'pending', 'late'] } } }),
       prisma.attendance.count({ where: { companyId, regularizationStatus: 'pending' } }),
-      prisma.employee.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+      prisma.employee.groupBy({
+        by: ['status'],
+        where: {
+          companyId,
+          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+        },
+        _count: { _all: true },
+      }),
       prisma.dailyActivityReport.findMany({
         where: { companyId, date: today },
         select: { id: true, status: true, totalHoursWorked: true, revisionCount: true },
@@ -488,7 +513,10 @@ export class DashboardService {
           _count: {
             select: {
               employees: {
-                where: { status: 'active' },
+                where: {
+                  status: 'active',
+                  employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                },
               },
             },
           },
@@ -512,7 +540,12 @@ export class DashboardService {
 
     const [newJoinersThisMonth, upcomingEvents, recentAudit] = await Promise.all([
       prisma.employee.findMany({
-        where: { companyId, status: 'active', joiningDate: { gte: monthStart } },
+        where: {
+          companyId,
+          status: 'active',
+          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+          joiningDate: { gte: monthStart },
+        },
         orderBy: { joiningDate: 'desc' },
         select: { id: true, employeeCode: true, department: true, designation: true, branch: true, joiningDate: true, user: { select: { name: true, avatar: true } } },
       }),
@@ -603,7 +636,8 @@ export class DashboardService {
       ? await prisma.employee.findMany({
           where: {
             companyId,
-            status: { not: 'terminated' },
+            status: { notIn: ['terminated', 'resigned'] },
+            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
             reportingManagerId: managerEmployeeId,
           },
           include: {

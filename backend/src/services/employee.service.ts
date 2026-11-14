@@ -10,6 +10,7 @@ import { NotificationService } from './notification.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
+import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 
 export function isManualPhoto(avatar: string | null | undefined): boolean {
   if (!avatar) return false;
@@ -49,8 +50,15 @@ export class EmployeeService {
     }
 
     if (filters.status && filters.status !== 'all') {
-      where.status = filters.status;
+      if (filters.status !== 'terminated' && filters.status !== 'resigned') {
+        where.status = filters.status;
+      } else {
+        where.status = { notIn: ['terminated', 'resigned'] };
+      }
+    } else {
+      where.status = { notIn: ['terminated', 'resigned'] };
     }
+    where.employeeCode = { notIn: ALWAYS_PRESENT_CODES_ARRAY };
 
     if (filters.search && filters.search.trim()) {
       const s = filters.search.trim();
@@ -1547,7 +1555,8 @@ export class EmployeeService {
     const where: any = {
       companyId,
       confirmationStatus: 'probation',
-      status: { not: 'terminated' },
+      status: { notIn: ['terminated', 'resigned'] },
+      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     if (caller.role === 'department_manager' && caller.employeeId) {
@@ -1817,7 +1826,8 @@ export class EmployeeService {
     const employees = await prisma.employee.findMany({
       where: {
         confirmationStatus: 'probation',
-        status: { not: 'terminated' },
+        status: { notIn: ['terminated', 'resigned'] },
+        employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         probationEndDate: { not: null },
       },
       include: {
@@ -1962,7 +1972,7 @@ export class EmployeeService {
     const managers = await prisma.employee.findMany({
       where: {
         companyId,
-        status: { not: 'terminated' },
+        status: { notIn: ['terminated', 'resigned'] },
         ...(excludeId ? { id: { not: excludeId } } : {}),
         OR: [
           {

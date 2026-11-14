@@ -53,8 +53,13 @@ export const isEmployeeActive = (
   if (!emp) return false;
   const status = (emp.status || '').toLowerCase().trim();
 
-  // 1. Terminated, inactive, or suspended employees are never active
-  if (status === 'terminated' || status === 'inactive' || status === 'suspended') {
+  // 1. Terminated, resigned, inactive, or suspended employees are never active
+  if (
+    status === 'terminated' ||
+    status === 'resigned' ||
+    status === 'inactive' ||
+    status === 'suspended'
+  ) {
     return false;
   }
 
@@ -114,14 +119,51 @@ export const isEmployeeActive = (
 };
 
 /**
- * Returns only active employees from an employee list
+ * Executive and apex personnel designated as always-present / exempt.
+ * Must be excluded from all employee reports and dashboard views.
+ */
+export const ALWAYS_PRESENT_CODES = new Set([
+  '1001',
+  '1101',
+  '10022',
+  '112',
+  '111',
+  'DIR-111',
+  'DIR-112',
+]);
+
+export const ALWAYS_PRESENT_IDS = new Set([
+  'emp-cmk-1001',
+  'emp-cmk-1101',
+  'emp-cmk-10022',
+  'emp-cmk-112',
+  'emp-cmk-111',
+  'emp-admin-master',
+]);
+
+export const isAlwaysPresentEmployee = (emp?: any): boolean => {
+  if (!emp) return false;
+  const rawId = String(emp.id || '').trim().toLowerCase();
+  if (rawId && ALWAYS_PRESENT_IDS.has(rawId)) return true;
+  const code = String(emp.employeeCode || emp.employee_code || emp.code || '').trim().toUpperCase();
+  if (code) {
+    if (ALWAYS_PRESENT_CODES.has(code)) return true;
+    const stripped = code.replace(/^(?:EMP|DIR)[-_]?/i, '').trim();
+    if (ALWAYS_PRESENT_CODES.has(stripped)) return true;
+  }
+  return false;
+};
+
+/**
+ * Returns only active, reportable employees from an employee list
+ * Strictly excludes terminated, resigned, and always-present personnel.
  */
 export const getActiveEmployees = <T extends BackendEmployee | any>(
   employees: T[],
   asOfDate?: string | Date
 ): T[] => {
   if (!Array.isArray(employees)) return [];
-  return employees.filter((emp) => isEmployeeActive(emp, asOfDate));
+  return employees.filter((emp) => isEmployeeActive(emp, asOfDate) && !isAlwaysPresentEmployee(emp));
 };
 
 /**
@@ -176,7 +218,7 @@ export const getEmployeesUnderManager = (
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
   const list = employees.filter((emp) => isEmployeeUnderManager(emp, manager));
-  return activeOnly ? list.filter((emp) => isEmployeeActive(emp)) : list;
+  return activeOnly ? list.filter((emp) => isEmployeeActive(emp) && !isAlwaysPresentEmployee(emp)) : list;
 };
 
 /**
@@ -190,7 +232,7 @@ export const getColleaguesForEmployee = (
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
   const normEmpDept = normalizeDeptName(employee.department);
-  if (!normEmpDept) return activeOnly ? employees.filter((emp) => isEmployeeActive(emp)) : employees;
+  if (!normEmpDept) return activeOnly ? employees.filter((emp) => isEmployeeActive(emp) && !isAlwaysPresentEmployee(emp)) : employees;
 
   const list = employees.filter((emp) => {
     if (!includeSelf && (emp.employee_code === employee.employeeCode || emp.name === employee.name)) {
@@ -198,7 +240,7 @@ export const getColleaguesForEmployee = (
     }
     return normalizeDeptName(emp.department) === normEmpDept;
   });
-  return activeOnly ? list.filter((emp) => isEmployeeActive(emp)) : list;
+  return activeOnly ? list.filter((emp) => isEmployeeActive(emp) && !isAlwaysPresentEmployee(emp)) : list;
 };
 
 /**
@@ -228,7 +270,7 @@ export const getScopedEmployees = (
 
   if (role === 'super_admin' || role === 'hr_manager') {
     return {
-      scopedEmployees: employees,
+      scopedEmployees: activeList,
       scopeTitle: 'All Employees Directory',
       scopeBadge: `${totalCount} Active Personnel`,
       isScoped: false,

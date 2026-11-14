@@ -8,7 +8,7 @@ import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToIS
 import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
-import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, } from '../utils/attendanceResolver.js';
+import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, ALWAYS_PRESENT_CODES_ARRAY, } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 export class AttendanceService {
     /**
@@ -508,13 +508,11 @@ export class AttendanceService {
                 isWeeklyOff: dayOfWeekNum === 0, // Sunday
             });
         }
-        // Employees filter - include active and exited employees employed in this month
+        // Employees filter - exclude terminated/resigned and always-present personnel
         const empWhere = {
             companyId,
-            OR: [
-                { status: 'active' },
-                { status: { in: ['resigned', 'terminated'] } },
-            ],
+            status: { notIn: ['terminated', 'resigned'] },
+            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         };
         if (filters?.employeeId) {
             const resolved = await resolveEmployeeId(companyId, filters.employeeId);
@@ -1887,7 +1885,8 @@ export class AttendanceService {
         const today = this.getISTDate(clock);
         const empWhere = {
             companyId,
-            OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+            status: { notIn: ['terminated', 'resigned'] },
+            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         };
         let attWhere = { companyId, date: today };
         let leaveWhere = {
@@ -1980,7 +1979,8 @@ export class AttendanceService {
             const employees = await prisma.employee.findMany({
                 where: {
                     companyId: cid,
-                    OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+                    status: { notIn: ['terminated', 'resigned'] },
+                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 },
                 include: { lifecycleEvents: true, branchRel: true },
             });

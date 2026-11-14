@@ -13,6 +13,7 @@ import { resolveDayStatus,
   isHolidayForEmployee,
   isDirectorOrCeo,
   isAlwaysPresentEmployee,
+  ALWAYS_PRESENT_CODES_ARRAY,
 } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
@@ -616,13 +617,11 @@ export class AttendanceService {
       });
     }
 
-    // Employees filter - include active and exited employees employed in this month
+    // Employees filter - exclude terminated/resigned and always-present personnel
     const empWhere: any = {
       companyId,
-      OR: [
-        { status: 'active' },
-        { status: { in: ['resigned', 'terminated'] } },
-      ],
+      status: { notIn: ['terminated', 'resigned'] },
+      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     if (filters?.employeeId) {
@@ -2111,7 +2110,8 @@ export class AttendanceService {
 
     const empWhere: any = {
       companyId,
-      OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+      status: { notIn: ['terminated', 'resigned'] },
+      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     let attWhere: any = { companyId, date: today };
@@ -2212,7 +2212,8 @@ export class AttendanceService {
       const employees = await prisma.employee.findMany({
         where: {
           companyId: cid,
-          OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+          status: { notIn: ['terminated', 'resigned'] },
+          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         },
         include: { lifecycleEvents: true, branchRel: true },
       });

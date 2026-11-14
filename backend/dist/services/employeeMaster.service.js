@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { updateMarriageDateSchema } from '../validators/employee.validator.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
+import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 export class EmployeeMasterService {
     /**
      * Helper to recalculate completion percentage & pending checklist
@@ -369,6 +370,8 @@ export class EmployeeMasterService {
         const where = filters.scope && !filters.scope.isCompanyWide
             ? filters.scope.employeeWhere({ companyId })
             : { companyId };
+        where.status = { notIn: ['terminated', 'resigned'] };
+        where.employeeCode = { notIn: ALWAYS_PRESENT_CODES_ARRAY };
         if (filters.department && filters.department !== 'all') {
             where.department = filters.department;
         }

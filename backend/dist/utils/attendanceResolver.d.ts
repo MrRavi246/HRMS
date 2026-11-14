@@ -64,6 +64,8 @@ export declare function getEmployeeDailyWage(emp: {
  * Replaced the old broad module that checked designations, departments, or roles.
  */
 export declare const ALWAYS_PRESENT_EMPLOYEE_CODES: Set<string>;
+/** Array form of always-present codes for use in Prisma `notIn` clauses. */
+export declare const ALWAYS_PRESENT_CODES_ARRAY: string[];
 /**
  * Checks if employee is in the Always Present list (codes 1001, 1101, 10022, 112, 111).
  * These employees are counted as Present by default everyday of the month (30/30).
