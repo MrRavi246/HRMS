@@ -60,7 +60,7 @@ export class DashboardService {
 
     const records = await prisma.attendance.findMany({
       where,
-      select: { date: true, status: true },
+      select: { date: true, status: true, punchIn: true },
     });
 
     const buckets = new Map<string, { present: number; late: number; absent: number; onLeave: number; total: number }>();
@@ -76,10 +76,16 @@ export class DashboardService {
       const b = buckets.get(key);
       if (!b) continue;
       b.total++;
-      if (rec.status === 'present') b.present++;
-      else if (rec.status === 'late') b.late++;
-      else if (rec.status === 'on_leave') b.onLeave++;
-      else if (rec.status === 'weekly_off' || rec.status === 'holiday') {
+      let status = rec.status;
+      const hasPunch = Boolean(rec.punchIn && rec.punchIn.trim() !== '' && rec.punchIn !== '—' && rec.punchIn !== '--:--');
+      if (hasPunch && (status === 'absent' || status === 'not_punched' || !status)) {
+        status = 'present';
+      }
+      if (status === 'present') b.present++;
+      else if (status === 'late') b.late++;
+      else if (status === 'half_day') b.present += 0.5;
+      else if (status === 'on_leave') b.onLeave++;
+      else if (status === 'weekly_off' || status === 'holiday') {
         /* scheduled off — do not count as attendance denominator noise */
       } else b.absent++;
     }

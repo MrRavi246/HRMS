@@ -14,6 +14,7 @@ import { resolveDayStatus,
   isDirectorOrCeo,
   isAlwaysPresentEmployee,
   ALWAYS_PRESENT_CODES_ARRAY,
+  LATE_GRACE_MINUTES,
 } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
@@ -405,6 +406,15 @@ export class AttendanceService {
       const isAlwaysPresent = isAlwaysPresentEmployee(r.employee);
       if (isAlwaysPresent && (!effectiveStatus || effectiveStatus === 'absent' || effectiveStatus === 'not_punched')) {
         effectiveStatus = 'present';
+      }
+
+      // CRITICAL: Any employee with a valid punch-in can NEVER be absent!
+      const hasPunch = Boolean(r.punchIn && r.punchIn.trim() !== '' && r.punchIn !== '—' && r.punchIn !== '--:--');
+      if (hasPunch && (effectiveStatus === 'absent' || effectiveStatus === 'not_punched' || effectiveStatus === 'unpunched' || !effectiveStatus)) {
+        const pInMin = this.parseTimeToMinutes(r.punchIn);
+        const shiftObj = resolveEmployeeShift(null, r.employee?.shift);
+        const graceCutoff = shiftObj.inMinutes + LATE_GRACE_MINUTES;
+        effectiveStatus = (pInMin !== null && pInMin > graceCutoff) ? 'late' : 'present';
       }
 
       const isODFromRecord =
@@ -1132,8 +1142,8 @@ export class AttendanceService {
     const punchLocation = location || 'Mobile App (GPS Verified)';
 
     if (type === 'in') {
-      if (!record) {
-        // Initial morning punch in
+      if (!record || !record.punchIn) {
+        // Initial morning punch in (or first punch if unpunched/absent row was pre-created)
         const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shiftRel || emp?.shift);
         let punchStatus = initialStatus;
         if (punchStatus === 'late') {
@@ -1155,19 +1165,33 @@ export class AttendanceService {
           breaks: [],
         };
 
-        record = await prisma.attendance.create({
-          data: {
-            companyId,
-            employeeId,
-            date: today,
-            punchIn: nowTimeStr,
-            punchOut: null,
-            status: punchStatus,
-            location: punchLocation,
-            geofenceValid: true,
-            regularizationReason: this.serializeMetadata(meta),
-          },
-        });
+        if (!record) {
+          record = await prisma.attendance.create({
+            data: {
+              companyId,
+              employeeId,
+              date: today,
+              punchIn: nowTimeStr,
+              punchOut: null,
+              status: punchStatus,
+              location: punchLocation,
+              geofenceValid: true,
+              regularizationReason: this.serializeMetadata(meta),
+            },
+          });
+        } else {
+          record = await prisma.attendance.update({
+            where: { id: record.id },
+            data: {
+              punchIn: nowTimeStr,
+              punchOut: null,
+              status: punchStatus,
+              location: punchLocation,
+              geofenceValid: true,
+              regularizationReason: this.serializeMetadata(meta),
+            },
+          });
+        }
       } else if (record.punchOut) {
         // Upgrade 3: Resume shift from Break / Lunch
         const meta = this.parseMetadata(record.regularizationReason);
@@ -1230,12 +1254,10 @@ export class AttendanceService {
         const durationStr = `${hours}h ${mins.toString().padStart(2, '0')}m`;
 
         // Upgrade 4: Half-Day & Minimum Working Hours Rules
-        // < 120m (2h) -> absent, 120m-269m (2h - 4.5h) -> half_day, >= 270m (4.5h) -> present / late
+        // If employee punched in and out, they are at worst half_day, NEVER absent!
         let evaluatedStatus = record.status;
         if (record.status !== 'on_leave' && record.status !== 'weekly_off') {
-          if (totalProductiveMinutes < 120) {
-            evaluatedStatus = 'absent';
-          } else if (totalProductiveMinutes >= 120 && totalProductiveMinutes < 270) {
+          if (totalProductiveMinutes < 270) {
             evaluatedStatus = 'half_day';
           } else {
             evaluatedStatus = record.status === 'late' ? 'late' : 'present';
@@ -1373,9 +1395,7 @@ export class AttendanceService {
         );
         let resolvedStatus = existing.status;
         if (resolvedStatus !== 'on_leave' && resolvedStatus !== 'weekly_off') {
-          if (totalMinutes < 120) {
-            resolvedStatus = 'absent';
-          } else if (totalMinutes < 270) {
+          if (totalMinutes < 270) {
             resolvedStatus = 'half_day';
           } else {
             resolvedStatus = existing.status === 'late' ? 'late' : 'present';

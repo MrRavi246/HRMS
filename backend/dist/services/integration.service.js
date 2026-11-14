@@ -296,8 +296,8 @@ export class IntegrationService {
                     const punchMin = AttendanceService.parseTimeToMinutes(timeFormatted);
                     const inMin = attRecord.punchIn ? AttendanceService.parseTimeToMinutes(attRecord.punchIn) : null;
                     const outMin = attRecord.punchOut ? AttendanceService.parseTimeToMinutes(attRecord.punchOut) : null;
-                    if (isClockIn && inMin !== null && punchMin < inMin) {
-                        // Earlier punch in detected: update punchIn
+                    if (isClockIn && (inMin === null || punchMin < inMin)) {
+                        // Earlier punch in or first punch in on existing row
                         let status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
                         if (status === 'late') {
                             const approvedPerm = await prisma.attendancePermission.findFirst({
@@ -326,10 +326,7 @@ export class IntegrationService {
                             const { durationStr, totalMinutes } = AttendanceService.calculateWorkingDuration(currentIn, timeFormatted);
                             let evaluatedStatus = attRecord.status;
                             if (attRecord.status !== 'on_leave' && attRecord.status !== 'weekly_off') {
-                                if (totalMinutes < 120) {
-                                    evaluatedStatus = 'absent';
-                                }
-                                else if (totalMinutes >= 120 && totalMinutes < 270) {
+                                if (totalMinutes < 270) {
                                     evaluatedStatus = 'half_day';
                                 }
                                 else {
