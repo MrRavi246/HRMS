@@ -35,6 +35,7 @@ import {
   useProbationEmployeesQuery,
 } from '../../hooks/useHRMSQueries';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { getActiveEmployees } from '../../utils/employeeScoping';
 import { useISTDate } from '../../utils/istDate';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { HRWorkforceAnalytics } from './HRWorkforceAnalytics';
@@ -92,8 +93,9 @@ export const HRDashboard: React.FC = () => {
   const [approvalTab, setApprovalTab] = useState<'leaves' | 'regularizations' | 'expenses' | 'permissions'>('leaves');
   const [selectedExpenseForProof, setSelectedExpenseForProof] = useState<any | null>(null);
 
-  // Consolidate Data
-  const employeesList = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
+  // Consolidate Data (strictly active, reportable workforce - excludes terminated, resigned, and always-present)
+  const rawEmployeesList = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
+  const employeesList = useMemo(() => getActiveEmployees<BackendEmployee>(rawEmployeesList as any), [rawEmployeesList]);
   const leavesList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
   const expensesList = dbExpenses.length > 0 ? dbExpenses : contextExpenses;
   const tasksList = dbTasks.length > 0 ? dbTasks : contextTasks;

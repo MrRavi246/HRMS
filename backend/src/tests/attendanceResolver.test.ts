@@ -569,7 +569,7 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
     assert.strictEqual(resolved.workingHours, '9.0 hrs', `Test 14f: Code ${code} default workingHours must be 9.0 hrs`);
   }
 
-  // Snapshot with only these 5 employees must report 5 present, 0 absent, 0 notPunched
+  // Snapshot with only these 5 employees: strictly excluded from dashboard attendance snapshots
   const targetEmps = ['1001', '1101', '10022', '112', '111'].map((code) =>
     createMockEmployee(`emp-${code}`, { employeeCode: code, shift: 'General Shift (09:30 AM - 06:30 PM)' })
   );
@@ -580,11 +580,12 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
     nowIst: midDayClock,
   });
 
-  assert.strictEqual(snapshot.expected, 5, 'Test 14g: snapshot expected must be 5');
-  assert.strictEqual(snapshot.present, 5, 'Test 14h: snapshot present must be 5');
-  assert.strictEqual(snapshot.notPunched.pastShiftStart, 0, 'Test 14i: snapshot pastShiftStart must be 0');
-  assert.strictEqual(snapshot.notPunched.yetToStart, 0, 'Test 14j: snapshot yetToStart must be 0');
-  console.log('✔ Test 14 passed: Strict employee codes 1001, 1101, 10022, 112, 111 always resolve to present');
+  assert.strictEqual(snapshot.expected, 0, 'Test 14g: snapshot expected must be 0 (always-present employees excluded from dashboard snapshot)');
+  assert.strictEqual(snapshot.present, 0, 'Test 14h: snapshot present must be 0 (always-present employees excluded from dashboard snapshot)');
+  assert.strictEqual(snapshot.absentCount, 0, 'Test 14i: snapshot absent must be 0');
+  assert.strictEqual(snapshot.notPunched.pastShiftStart, 0, 'Test 14j: snapshot pastShiftStart must be 0');
+  assert.strictEqual(snapshot.notPunched.yetToStart, 0, 'Test 14k: snapshot yetToStart must be 0');
+  console.log('✔ Test 14 passed: Strict employee codes 1001, 1101, 10022, 112, 111 always resolve to present and are excluded from dashboard snapshots');
 }
 
 // =========================================================================

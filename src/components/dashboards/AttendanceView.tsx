@@ -2,7 +2,7 @@ import { useLiveSocket } from "../../services/socket";
 import React, { useState, useEffect, useMemo } from "react";
 import { useHRMS } from "../../context/HRMSContext";
 import { attendanceService, exportService } from "../../services/api";
-import { getActiveEmployeeCount, isEmployeeActive } from "../../utils/employeeScoping";
+import { getActiveEmployeeCount, isEmployeeActive, isAlwaysPresentEmployee } from "../../utils/employeeScoping";
 import { SectionLoader, InlineLoader } from "../common/Loader";
 import {
   Clock,
@@ -564,6 +564,9 @@ export const AttendanceView: React.FC = () => {
   const filteredEmployeesInMatrix = useMemo(() => {
     if (!monthlyData?.employees) return [];
     return monthlyData.employees.filter((emp: any) => {
+      if (emp.status === 'terminated' || emp.status === 'resigned' || isAlwaysPresentEmployee(emp)) {
+        return false;
+      }
       const q = searchTerm.toLowerCase().trim();
       const matchesSearch =
         !q ||

@@ -53,7 +53,7 @@ import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 import { LetterWizardModal } from '../modals/LetterWizardModal';
 import { MobilePunchAccessModal } from '../modals/MobilePunchAccessModal';
 
-import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile, getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
+import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile, getActiveEmployees, isEmployeeActive, isAlwaysPresentEmployee } from '../../utils/employeeScoping';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
 
 function formatJoinDate(dateStr?: string): string {
@@ -318,13 +318,16 @@ export const AdminDashboard: React.FC = () => {
   const colleagueEmployees = getColleaguesForEmployee(employees, currentUser, true);
 
   const baseEmployees = useMemo(() => {
+    let pool: any[];
     if (activeRole === 'department_manager' && viewScope === 'my_team') {
-      return teamEmployees;
+      pool = teamEmployees;
+    } else if (activeRole === 'employee' && viewScope === 'my_colleagues') {
+      pool = colleagueEmployees;
+    } else {
+      pool = employees;
     }
-    if (activeRole === 'employee' && viewScope === 'my_colleagues') {
-      return colleagueEmployees;
-    }
-    return employees;
+    // Always exclude terminated, resigned, and always-present personnel
+    return pool.filter((e: any) => e.status !== 'terminated' && e.status !== 'resigned' && !isAlwaysPresentEmployee(e));
   }, [activeRole, viewScope, employees, teamEmployees, colleagueEmployees]);
 
   const debouncedSearch = useDebounce(searchQuery, 350);
@@ -335,25 +338,27 @@ export const AdminDashboard: React.FC = () => {
     setCurrentPage(1);
   }, [debouncedSearch, selectedDept, selectedStatus, viewScope]);
 
-  const filteredEmployees = baseEmployees.filter((emp) => {
-    const matchesDept = selectedDept === 'all' || emp.department === selectedDept;
-    const matchesStatus =
-      selectedStatus === 'all'
-        ? true
-        : selectedStatus === 'probation'
-        ? isEmployeeProbation(emp)
-        : emp.status === selectedStatus;
-    const s = debouncedSearch.toLowerCase().trim();
-    const matchesSearch =
-      !s ||
-      emp.name.toLowerCase().includes(s) ||
-      emp.employee_code.toLowerCase().includes(s) ||
-      emp.designation.toLowerCase().includes(s) ||
-      emp.department.toLowerCase().includes(s) ||
-      emp.email.toLowerCase().includes(s) ||
-      emp.branch.toLowerCase().includes(s);
-    return matchesDept && matchesStatus && matchesSearch;
-  });
+  const filteredEmployees = useMemo(() => {
+    return baseEmployees.filter((emp: any) => {
+      const matchesDept = selectedDept === 'all' || emp.department === selectedDept;
+      const matchesStatus =
+        selectedStatus === 'all'
+          ? true
+          : selectedStatus === 'probation'
+          ? isEmployeeProbation(emp)
+          : emp.status === selectedStatus;
+      const s = debouncedSearch.toLowerCase().trim();
+      const matchesSearch =
+        !s ||
+        emp.name.toLowerCase().includes(s) ||
+        emp.employee_code.toLowerCase().includes(s) ||
+        emp.designation.toLowerCase().includes(s) ||
+        emp.department.toLowerCase().includes(s) ||
+        emp.email.toLowerCase().includes(s) ||
+        emp.branch.toLowerCase().includes(s);
+      return matchesDept && matchesStatus && matchesSearch;
+    });
+  }, [baseEmployees, selectedStatus, selectedDept, debouncedSearch, isEmployeeProbation]);
 
   const paginatedEmployees = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -645,8 +650,6 @@ export const AdminDashboard: React.FC = () => {
                 >
                   <option value="all">All Statuses</option>
                   <option value="active">Active Only</option>
-                  <option value="resigned">Resigned (Exited)</option>
-                  <option value="terminated">Terminated (Exited)</option>
                   <option value="probation">Probation</option>
                 </select>
 
@@ -751,28 +754,6 @@ export const AdminDashboard: React.FC = () => {
                 >
                   <Clock className="w-3 h-3 text-amber-500" />
                   Probation ({baseEmployees.filter((e) => isEmployeeActive(e) && isEmployeeProbation(e)).length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStatus('resigned')}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    selectedStatus === 'resigned'
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100 border border-amber-200 dark:border-amber-800/40'
-                  }`}
-                >
-                  Resigned ({baseEmployees.filter((e) => e.status === 'resigned').length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStatus('terminated')}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    selectedStatus === 'terminated'
-                      ? 'bg-rose-600 text-white shadow-xs'
-                      : 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 hover:bg-rose-100 border border-rose-200 dark:border-rose-800/40'
-                  }`}
-                >
-                  Terminated ({baseEmployees.filter((e) => e.status === 'terminated').length})
                 </button>
               </div>
 

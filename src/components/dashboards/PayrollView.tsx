@@ -531,15 +531,8 @@ export const PayrollView: React.FC = () => {
     const hasCyclePunches = (cycleAttendanceSummary?.companyMetrics?.totalPresentDays || 0) > 0;
 
     const eligibleBaseEmployees = baseEmployees.filter((emp: any) => {
-      if (emp.status === 'resigned' || emp.status === 'terminated') {
-        const exitDateStr = emp.exitDate || emp.updatedAt?.split('T')[0];
-        if (exitDateStr) {
-          const [eYear, eMonth] = exitDateStr.split('-').map(Number);
-          const exitMonthIdx = eMonth - 1;
-          if (cycleYear > eYear || (cycleYear === eYear && cycleMonthIdx > exitMonthIdx)) {
-            return false;
-          }
-        }
+      if (emp.status === 'resigned' || emp.status === 'terminated' || isAlwaysPresentEmp(emp)) {
+        return false;
       }
       return true;
     });

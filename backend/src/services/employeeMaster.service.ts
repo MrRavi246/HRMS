@@ -3,6 +3,7 @@ import { updateMarriageDateSchema } from '../validators/employee.validator.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
+import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 
 export class EmployeeMasterService {
   /**
@@ -410,6 +411,9 @@ export class EmployeeMasterService {
     const where: any = filters.scope && !filters.scope.isCompanyWide
       ? filters.scope.employeeWhere({ companyId })
       : { companyId };
+
+    where.status = { notIn: ['terminated', 'resigned'] };
+    where.employeeCode = { notIn: ALWAYS_PRESENT_CODES_ARRAY };
 
     if (filters.department && filters.department !== 'all') {
       where.department = filters.department;
