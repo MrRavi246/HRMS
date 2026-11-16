@@ -141,6 +141,14 @@ interface HRMSContextType {
   approveLeaveRequest: (id: string) => void;
   managerApproveLeave: (id: string, notes?: string) => void;
   hrApproveLeave: (id: string, notes?: string) => void;
+  substituteApproveLeave: (id: string, remarks?: string) => Promise<void>;
+  substituteDeclineLeave: (id: string, remarks?: string) => Promise<void>;
+  reassignLeaveSubstitute: (
+    id: string,
+    substituteEmployeeId: string,
+    handoverNotes?: string,
+    remarks?: string,
+  ) => Promise<void>;
   rejectLeaveRequest: (id: string, reason?: string) => void;
   cancelLeaveRequest: (id: string) => void;
   regularizeAttendance: (recordId: string, reason: string) => void;
@@ -1263,6 +1271,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     socket.on("employee:updated", handleEmployeeUpdated);
 
+    const handleLeaveSync = () => {
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+    };
+    socket.on("leave:status_changed", handleLeaveSync);
+
     // Sync on window focus and visibility change (sockets handle real-time updates)
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -1281,6 +1297,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       socket.off("task:subtask_toggled", handleTaskSync);
       socket.off("task:deleted", handleTaskDeleted);
       socket.off("employee:updated", handleEmployeeUpdated);
+      socket.off("leave:status_changed", handleLeaveSync);
     };
   }, [isAuthenticated]);
 
@@ -2613,6 +2630,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const assignedMgr = currentUser.reportingManager || "Executive Management";
     const assignedMgrId = currentUser.reportingManagerId;
+    const hasSubstitute = Boolean(req.substituteEmployeeId);
+    const initialStatus = hasSubstitute ? ("pending_substitute" as const) : ("pending_manager" as const);
+    const initialStage = hasSubstitute ? "substitute" : "manager";
 
     const newReq: LeaveRequest = {
       ...req,
@@ -2625,8 +2645,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       reporting_manager: assignedMgr,
       reportingManagerId: assignedMgrId,
       appliedOn: "Today",
-      status: "pending_manager",
-      stage: "manager",
+      status: initialStatus,
+      stage: initialStage,
+      substituteApprovalStatus: hasSubstitute ? "pending" : "not_required",
       managerApprovalStatus: "pending",
       hrApprovalStatus: "pending",
     };
@@ -2641,9 +2662,15 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           remaining: Math.max(0, bal.remaining - req.days),
         })),
       );
-      showToast(
-        `Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
-      );
+      if (hasSubstitute) {
+        showToast(
+          `Leave application for ${req.days} day(s) submitted! Forwarded to covering colleague for confirmation first.`,
+        );
+      } else {
+        showToast(
+          `Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
+        );
+      }
     } else {
       showToast(
         `Outdoor Duty request for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial review.`,
@@ -2658,8 +2685,105 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         days: req.days,
         session: req.session || "full",
         reason: req.reason,
+        substituteEmployeeId: req.substituteEmployeeId || undefined,
+        handoverNotes: req.handoverNotes || undefined,
       })
-      .catch(() => {});
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+        queryClient.invalidateQueries({ queryKey: ["leave-balances"] });
+        queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      })
+      .catch((err) => {
+        showToast(err?.response?.data?.message || err?.message || "Failed to submit leave to backend");
+      });
+  };
+
+  const substituteApproveLeave = async (id: string, remarks?: string) => {
+    try {
+      await leaveService.updateStatus(id, "pending_manager", undefined, "substitute_approve", remarks);
+      setLeaveRequests((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                status: "pending_manager",
+                stage: "manager",
+                substituteApprovalStatus: "approved",
+                substituteRemarks: remarks,
+              }
+            : r,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+      showToast("Coverage accepted! The request has moved to reporting manager review.");
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || "Failed to accept coverage");
+      throw err;
+    }
+  };
+
+  const substituteDeclineLeave = async (id: string, remarks?: string) => {
+    try {
+      await leaveService.updateStatus(id, "substitute_declined", remarks, "substitute_decline", remarks);
+      setLeaveRequests((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                status: "substitute_declined",
+                stage: "substitute",
+                substituteApprovalStatus: "rejected",
+                substituteRemarks: remarks,
+              }
+            : r,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+      showToast("Coverage request declined. The applicant will be notified to nominate another substitute.");
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || "Failed to decline coverage");
+      throw err;
+    }
+  };
+
+  const reassignLeaveSubstitute = async (
+    id: string,
+    substituteEmployeeId: string,
+    handoverNotes?: string,
+    remarks?: string,
+  ) => {
+    try {
+      await leaveService.reassignSubstitute(id, {
+        substituteEmployeeId,
+        handoverNotes,
+        remarks,
+      });
+      setLeaveRequests((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                substituteEmployeeId,
+                status: "pending_substitute",
+                stage: "substitute",
+                substituteApprovalStatus: "pending",
+                handoverNotes: handoverNotes || r.handoverNotes,
+              }
+            : r,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+      showToast("Substitute updated! Request sent for new covering confirmation.");
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || "Failed to reassign substitute");
+      throw err;
+    }
   };
 
   const managerApproveLeave = (id: string, notes?: string) => {
@@ -3909,6 +4033,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     approveLeaveRequest,
     managerApproveLeave,
     hrApproveLeave,
+    substituteApproveLeave,
+    substituteDeclineLeave,
+    reassignLeaveSubstitute,
     rejectLeaveRequest,
     cancelLeaveRequest,
     openRejectLeaveModal,

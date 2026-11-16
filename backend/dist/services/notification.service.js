@@ -221,7 +221,113 @@ export class NotificationService {
         }
     }
     /**
-     * Leave approved, forwarded to HR, or rejected: notify the employee
+     * Notify substitute colleague that an employee has requested coverage.
+     * NOTE: Never includes leave reason text.
+     */
+    static async notifySubstituteRequested(companyId, leave, applicantName, substituteUserId) {
+        try {
+            if (!substituteUserId)
+                return;
+            const startDateStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+            const endDateStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+            const title = LEAVE_TEMPLATES.substituteRequestedTitle;
+            const body = interpolate(LEAVE_TEMPLATES.substituteRequestedBody, {
+                applicantName,
+                startDate: startDateStr,
+                endDate: endDateStr,
+                days: leave.days || 1,
+            });
+            await this.createForUsers(companyId, [substituteUserId], {
+                type: 'leave_substitute_requested',
+                title,
+                body,
+                entityType: 'leave',
+                entityId: leave.id,
+                actorName: applicantName,
+                channelId: CHANNELS.leave,
+                data: {
+                    leaveId: leave.id,
+                    employeeId: leave.employeeId,
+                    days: leave.days,
+                    type: leave.type,
+                    role: 'substitute',
+                },
+            });
+        }
+        catch (err) {
+            console.warn('[NotificationService] notifySubstituteRequested error:', err.message);
+        }
+    }
+    /**
+     * Reminder to pending substitute after 24h.
+     */
+    static async notifySubstituteReminder(companyId, leave, applicantName, substituteUserId) {
+        try {
+            if (!substituteUserId)
+                return;
+            const startDateStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+            const endDateStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+            const title = LEAVE_TEMPLATES.substituteReminderTitle;
+            const body = interpolate(LEAVE_TEMPLATES.substituteReminderBody, {
+                applicantName,
+                startDate: startDateStr,
+                endDate: endDateStr,
+            });
+            await this.createForUsers(companyId, [substituteUserId], {
+                type: 'leave_substitute_reminder',
+                title,
+                body,
+                entityType: 'leave',
+                entityId: leave.id,
+                actorName: applicantName,
+                channelId: CHANNELS.leave,
+                data: {
+                    leaveId: leave.id,
+                    employeeId: leave.employeeId,
+                    role: 'substitute',
+                },
+            });
+        }
+        catch (err) {
+            console.warn('[NotificationService] notifySubstituteReminder error:', err.message);
+        }
+    }
+    /**
+     * Notify old substitute that coverage was reassigned.
+     */
+    static async notifySubstituteReassigned(companyId, leave, applicantName, oldSubstituteUserId) {
+        try {
+            if (!oldSubstituteUserId)
+                return;
+            const startDateStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+            const endDateStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+            const title = LEAVE_TEMPLATES.substituteReassignedTitle;
+            const body = interpolate(LEAVE_TEMPLATES.substituteReassignedBody, {
+                applicantName,
+                startDate: startDateStr,
+                endDate: endDateStr,
+            });
+            await this.createForUsers(companyId, [oldSubstituteUserId], {
+                type: 'leave_substitute_reassigned',
+                title,
+                body,
+                entityType: 'leave',
+                entityId: leave.id,
+                actorName: applicantName,
+                channelId: CHANNELS.leave,
+                data: {
+                    leaveId: leave.id,
+                    employeeId: leave.employeeId,
+                    role: 'substitute',
+                },
+            });
+        }
+        catch (err) {
+            console.warn('[NotificationService] notifySubstituteReassigned error:', err.message);
+        }
+    }
+    /**
+     * Leave approved, forwarded to HR, rejected, declined, or cancelled: notify relevant parties
      */
     static async notifyLeaveStatusChange(companyId, leave, newStatus, approverName = 'Management', rejectionReason) {
         try {
@@ -231,13 +337,32 @@ export class NotificationService {
             });
             if (!applicantEmp?.userId)
                 return;
-            const firstName = firstNameOf(applicantEmp.user?.name);
+            const applicantName = applicantEmp.user?.name || 'An employee';
+            const firstName = firstNameOf(applicantName);
             const leaveTypeFormatted = (leave.type || 'Leave').toUpperCase();
             const startDateStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
             const endDateStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
             let title = LEAVE_TEMPLATES.approvedTitle;
             let body = '';
-            if (newStatus === 'rejected') {
+            if (newStatus === 'substitute_declined') {
+                title = LEAVE_TEMPLATES.substituteDeclinedTitle;
+                body = interpolate(LEAVE_TEMPLATES.substituteDeclinedBody, {
+                    applicantName: firstName,
+                    substituteName: approverName,
+                    startDate: startDateStr,
+                    endDate: endDateStr,
+                });
+            }
+            else if (newStatus === 'pending_manager' && leave.substituteEmployeeId) {
+                title = LEAVE_TEMPLATES.substituteApprovedTitle;
+                body = interpolate(LEAVE_TEMPLATES.substituteApprovedBody, {
+                    applicantName: firstName,
+                    substituteName: approverName,
+                    startDate: startDateStr,
+                    endDate: endDateStr,
+                });
+            }
+            else if (newStatus === 'rejected') {
                 title = LEAVE_TEMPLATES.rejectedTitle;
                 body = interpolate(LEAVE_TEMPLATES.rejectedBody, {
                     firstName,
@@ -299,6 +424,7 @@ export class NotificationService {
                     endDate: endDateStr,
                 });
             }
+            // Notify the applicant
             await this.createForUsers(companyId, [applicantEmp.userId], {
                 type: `leave_${newStatus}`,
                 title,
@@ -313,6 +439,51 @@ export class NotificationService {
                     rejectionReason,
                 },
             });
+            // Also notify substitute if one was involved (never send reason)
+            if (leave.substituteEmployeeId) {
+                const substituteEmp = await prisma.employee.findUnique({
+                    where: { id: leave.substituteEmployeeId },
+                    include: { user: true },
+                });
+                if (substituteEmp?.userId && substituteEmp.userId !== applicantEmp.userId) {
+                    if (newStatus === 'approved') {
+                        const subTitle = LEAVE_TEMPLATES.coverageConfirmedTitle;
+                        const subBody = interpolate(LEAVE_TEMPLATES.coverageConfirmedBody, {
+                            applicantName,
+                            startDate: startDateStr,
+                            endDate: endDateStr,
+                        });
+                        this.createForUsers(companyId, [substituteEmp.userId], {
+                            type: 'leave_coverage_confirmed',
+                            title: subTitle,
+                            body: subBody,
+                            entityType: 'leave',
+                            entityId: leave.id,
+                            actorName: approverName,
+                            channelId: CHANNELS.leave,
+                            data: { leaveId: leave.id, status: 'approved', role: 'substitute' },
+                        }).catch(() => { });
+                    }
+                    else if (newStatus === 'rejected' || newStatus === 'cancelled') {
+                        const subTitle = LEAVE_TEMPLATES.coverageCancelledTitle;
+                        const subBody = interpolate(LEAVE_TEMPLATES.coverageCancelledBody, {
+                            applicantName,
+                            startDate: startDateStr,
+                            endDate: endDateStr,
+                        });
+                        this.createForUsers(companyId, [substituteEmp.userId], {
+                            type: 'leave_coverage_cancelled',
+                            title: subTitle,
+                            body: subBody,
+                            entityType: 'leave',
+                            entityId: leave.id,
+                            actorName: approverName,
+                            channelId: CHANNELS.leave,
+                            data: { leaveId: leave.id, status: newStatus, role: 'substitute' },
+                        }).catch(() => { });
+                    }
+                }
+            }
         }
         catch (err) {
             console.warn('[NotificationService] notifyLeaveStatusChange error:', err.message);

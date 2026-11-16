@@ -11,7 +11,7 @@ declare class SocketManager {
      */
     emitPunch(companyId: string, punchData: any): void;
     /**
-     * Broadcast leave status update to employee and company
+     * Broadcast leave status update to employee, substitute, and company
      */
     emitLeaveStatusChange(companyId: string, userId: string, leaveData: any): void;
     /**

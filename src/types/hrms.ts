@@ -207,6 +207,7 @@ export interface LeaveBalance {
 export interface LeaveRequest {
   id: string;
   employeeId: string;
+  rawEmployeeId?: string;
   employeeName: string;
   avatar: string;
   phone?: string | null;
@@ -221,12 +222,34 @@ export interface LeaveRequest {
   days: number;
   session?: 'full' | 'first_half' | 'second_half';
   reason: string;
-  status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending' | 'cancelled';
-  stage?: 'manager' | 'hr' | 'completed';
-  managerApprovalStatus?: 'pending' | 'approved' | 'rejected';
+  status:
+    | 'pending_substitute'
+    | 'substitute_declined'
+    | 'pending_manager'
+    | 'pending_hr'
+    | 'approved'
+    | 'rejected'
+    | 'pending'
+    | 'cancelled'
+    | (string & {});
+  stage?: 'substitute' | 'manager' | 'hr' | 'completed' | (string & {});
+  substituteEmployeeId?: string | null;
+  substituteName?: string | null;
+  substituteCode?: string | null;
+  substituteDepartment?: string | null;
+  substituteAvatar?: string | null;
+  substituteApprovalStatus?: string;
+  substituteRequestedAt?: string | null;
+  substituteRespondedAt?: string | null;
+  substituteRemarks?: string | null;
+  handoverNotes?: string | null;
+  currentStage?: string;
+  rejectedStage?: string | null;
+  pendingWith?: string;
+  managerApprovalStatus?: 'pending' | 'approved' | 'rejected' | string;
   managerApprovedAt?: string | null;
   managerApprovedBy?: string;
-  hrApprovalStatus?: 'pending' | 'approved' | 'rejected';
+  hrApprovalStatus?: 'pending' | 'approved' | 'rejected' | string;
   hrApprovedAt?: string | null;
   hrApprovedBy?: string;
   rejectionReason?: string;

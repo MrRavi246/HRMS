@@ -151,7 +151,7 @@ export function validateLeaveRequest(input) {
     const activeExistingLeaves = existingLeaves.filter((l) => {
         if (excludeRequestId && l.id === excludeRequestId)
             return false;
-        return ['pending_manager', 'pending_hr', 'approved'].includes(l.status);
+        return ['pending_substitute', 'pending_manager', 'pending_hr', 'approved'].includes(l.status);
     });
     // Map of existing leave days: dateStr -> LeaveRequestRecord
     const existingLeaveDayMap = new Map();
@@ -177,6 +177,25 @@ export function validateLeaveRequest(input) {
                 errorCode: 'OVERLAPPING_LEAVE',
                 errorMessage: `You already have an active leave request (${st}) from ${oStart} to ${oEnd} overlapping ${wDate}.`,
             };
+        }
+    }
+    // 5b. Substitute commitment conflict check: employee cannot apply for leave if they already agreed to cover a colleague
+    if (input.acceptedCoverages && input.acceptedCoverages.length > 0) {
+        for (const cov of input.acceptedCoverages) {
+            const cStart = toISODateStr(cov.startDate);
+            const cEnd = toISODateStr(cov.endDate);
+            for (const wDate of workingDates) {
+                if (wDate >= cStart && wDate <= cEnd) {
+                    return {
+                        ...defaultResult,
+                        valid: false,
+                        workingDates,
+                        offDates,
+                        errorCode: 'SUBSTITUTE_COMMITMENT_CONFLICT',
+                        errorMessage: `You have already agreed to cover as a substitute for ${cov.applicantName || 'a colleague'} from ${cStart} to ${cEnd}. You cannot apply for leave during your coverage commitment.`,
+                    };
+                }
+            }
         }
     }
     // 6. Sandwich Leave Detection (Applies only to regular paid leaves, not Outdoor Duty or LWP)

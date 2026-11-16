@@ -19,6 +19,7 @@ import { NotificationService } from './services/notification.service.js';
 import { InterviewService } from './services/interview.service.js';
 import { EmployeeService } from './services/employee.service.js';
 import { LeaveAccrualService } from './services/leaveAccrual.service.js';
+import { LeaveService } from './services/leave.service.js';
 import { prisma } from './config/prisma.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -340,6 +341,13 @@ const runReminders = async () => {
     if (probationReminders.notified7d > 0 || probationReminders.notifiedDue > 0) {
       logger.info(
         `[Probation Reminder] Dispatched ${probationReminders.notified7d} 7-day reminders and ${probationReminders.notifiedDue} due-today reminders.`
+      );
+    }
+
+    const leaveHk = await LeaveService.runLeaveHousekeeping();
+    if (leaveHk.remindedCount > 0 || leaveHk.autoCancelledCount > 0 || leaveHk.flaggedCount > 0) {
+      logger.info(
+        `[Leave Housekeeping] Dispatched ${leaveHk.remindedCount} substitute reminders, auto-cancelled ${leaveHk.autoCancelledCount} expired requests, flagged ${leaveHk.flaggedCount} overdue requests.`
       );
     }
   } catch (err: any) {

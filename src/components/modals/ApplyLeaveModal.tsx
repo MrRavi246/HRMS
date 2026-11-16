@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Calendar, ShieldCheck, Briefcase, Clock, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { ButtonLoader, InlineLoader } from '../common/Loader';
 import { useHRMS } from '../../context/HRMSContext';
-import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
+import { useLeaveBalancesQuery, useSubstituteCandidatesQuery } from '../../hooks/useHRMSQueries';
 import { getISTDateString } from '../../utils/istDate';
 import { MasterModal } from '../common/MasterModal';
 import { leaveService } from '../../services/api';
+import { Users, UserCheck } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -28,9 +29,11 @@ const applyLeaveSchema = z.object({
 type ApplyLeaveFormValues = z.infer<typeof applyLeaveSchema>;
 
 export const ApplyLeaveModal: React.FC = () => {
-  const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances, showToast } = useHRMS();
+  const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances, showToast, employees } = useHRMS();
   const { data: dbBalances } = useLeaveBalancesQuery();
   const [durationMode, setDurationMode] = useState<'full' | 'first_half' | 'second_half'>('full');
+  const [substituteEmployeeId, setSubstituteEmployeeId] = useState<string>('');
+  const [handoverNotes, setHandoverNotes] = useState<string>('');
 
   const balances = dbBalances || leaveBalances;
   const isEmployeeOnProbation = Boolean(
@@ -81,6 +84,43 @@ export const ApplyLeaveModal: React.FC = () => {
         leaveType.toLowerCase().includes('lop'))
   );
 
+  const { data: rawCandidates = [], isLoading: isLoadingCandidates } = useSubstituteCandidatesQuery(
+    {
+      startDate,
+      endDate,
+      session: durationMode,
+    },
+    Boolean(startDate && endDate && !isOutdoorDuty)
+  );
+
+  const candidatesList = useMemo(() => {
+    if (rawCandidates && rawCandidates.length > 0) return rawCandidates;
+    const myId = currentUser?.id;
+    const myDept = currentUser?.department?.trim().toLowerCase();
+    return (employees || [])
+      .filter((e) => e.id !== myId && e.status === 'active')
+      .map((e) => ({
+        id: e.id,
+        name: e.name || e.employee_code,
+        employeeCode: e.employee_code,
+        department: e.department || '',
+        designation: e.designation || '',
+        avatar: e.avatar || null,
+        isSameDepartment: Boolean(myDept && e.department?.trim().toLowerCase() === myDept),
+        available: true,
+        reason: undefined,
+      }))
+      .sort((a, b) => {
+        if (a.isSameDepartment && !b.isSameDepartment) return -1;
+        if (!a.isSameDepartment && b.isSameDepartment) return 1;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+  }, [rawCandidates, employees, currentUser]);
+
+  const selectedCandidate = useMemo(() => {
+    return candidatesList.find((c) => c.id === substituteEmployeeId);
+  }, [candidatesList, substituteEmployeeId]);
+
   // Live Server Validation State
   const [isValidating, setIsValidating] = useState(false);
   const [validationResult, setValidationResult] = useState<any | null>(null);
@@ -105,6 +145,7 @@ export const ApplyLeaveModal: React.FC = () => {
           endDate,
           session: durationMode,
           reason,
+          substituteEmployeeId: substituteEmployeeId || undefined,
         });
         if (res.success && res.data) {
           setValidationResult(res.data);
@@ -123,7 +164,7 @@ export const ApplyLeaveModal: React.FC = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [leaveType, startDate, endDate, durationMode, reason, setValue]);
+  }, [leaveType, startDate, endDate, durationMode, reason, substituteEmployeeId, setValue]);
 
   const handleDurationChange = (mode: 'full' | 'first_half' | 'second_half') => {
     setDurationMode(mode);
@@ -136,6 +177,8 @@ export const ApplyLeaveModal: React.FC = () => {
 
   const handleClose = () => {
     reset();
+    setSubstituteEmployeeId('');
+    setHandoverNotes('');
     setValidationResult(null);
     setModalState((prev) => ({ ...prev, applyLeave: false }));
   };
@@ -152,11 +195,18 @@ export const ApplyLeaveModal: React.FC = () => {
       return;
     }
 
+    if (validationResult?.substituteRequired && !substituteEmployeeId && !isOD) {
+      showToast('A substitute colleague must be selected to cover duties during this leave.');
+      return;
+    }
+
     try {
       await addLeaveRequest({
         ...data,
         session: durationMode,
         days: validationResult?.computedDays || 1,
+        substituteEmployeeId: substituteEmployeeId || undefined,
+        handoverNotes: handoverNotes || undefined,
       });
       handleClose();
     } catch (err: any) {
@@ -412,16 +462,102 @@ export const ApplyLeaveModal: React.FC = () => {
           {errors.reason && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.reason.message}</p>}
         </div>
 
+        {/* Substitute Colleague Selection (Coverage) */}
+        {!isOutdoorDuty && (
+          <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200">
+                Substitute colleague (Coverage){' '}
+                {validationResult?.substituteRequired ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span className="text-zinc-400 font-normal">(Optional)</span>
+                )}
+              </label>
+              {isLoadingCandidates && <InlineLoader size="xs" text="Checking availability..." />}
+            </div>
+
+            <Select
+              value={substituteEmployeeId || 'none'}
+              onValueChange={(val) => setSubstituteEmployeeId(val === 'none' ? '' : val)}
+            >
+              <SelectTrigger className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 focus:ring-1 focus:ring-zinc-900">
+                <SelectValue placeholder="Nominate a colleague to cover work" />
+              </SelectTrigger>
+              <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 max-h-64">
+                <SelectItem value="none">
+                  <span className="text-zinc-400">No substitute nominated (Direct to manager)</span>
+                </SelectItem>
+                {candidatesList.map((cand) => (
+                  <SelectItem
+                    key={cand.id}
+                    value={cand.id}
+                    disabled={!cand.available}
+                    className={!cand.available ? 'opacity-50 cursor-not-allowed' : ''}
+                  >
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">{cand.name}</span>
+                        <span className="text-[11px] text-zinc-400">({cand.employeeCode || cand.department})</span>
+                        {cand.isSameDepartment && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-200 dark:border-indigo-800">
+                            Same Dept
+                          </span>
+                        )}
+                      </div>
+                      {!cand.available && cand.reason && (
+                        <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium ml-2">
+                          {cand.reason}
+                        </span>
+                      )}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Handover Notes (shown if substitute selected) */}
+            {substituteEmployeeId && (
+              <div className="pt-1.5 animate-in fade-in duration-150">
+                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  Handover instructions / notes for {selectedCandidate?.name || 'substitute'}
+                </label>
+                <textarea
+                  rows={2}
+                  value={handoverNotes}
+                  onChange={(e) => setHandoverNotes(e.target.value)}
+                  placeholder="Key responsibilities, ongoing client deliverables, emergency escalation contacts..."
+                  className="w-full p-2.5 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors resize-none"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Approval Pipeline context notice */}
         <div className="p-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-800/40 flex items-start gap-2.5 text-zinc-600 dark:text-zinc-300">
           <ShieldCheck className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
-          <p className="text-[11px] leading-relaxed">
-            Requests route to your reporting manager (
-            <strong className="font-semibold text-zinc-900 dark:text-white">
-              {currentUser.reportingManager || 'Executive Management'}
-            </strong>
-            ) for initial verification, followed by HR approval.
-          </p>
+          <div className="text-[11px] leading-relaxed">
+            {selectedCandidate ? (
+              <span>
+                <strong>Approval Route:</strong> Stage 1 goes to covering colleague{' '}
+                <strong className="text-zinc-900 dark:text-white">{selectedCandidate.name}</strong> for coverage
+                acceptance → Stage 2 to reporting manager (
+                <strong className="text-zinc-900 dark:text-white">
+                  {currentUser.reportingManager || 'Executive Management'}
+                </strong>
+                ) → Stage 3 to HR for authorization.
+              </span>
+            ) : (
+              <span>
+                <strong>Approval Route:</strong> Requests route to your reporting manager (
+                <strong className="text-zinc-900 dark:text-white">
+                  {currentUser.reportingManager || 'Executive Management'}
+                </strong>
+                ) for initial verification, followed by HR approval.
+              </span>
+            )}
+          </div>
         </div>
       </form>
     </MasterModal>

@@ -282,6 +282,7 @@ exports.Prisma.LeaveRequestScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
   employeeId: 'employeeId',
+  substituteEmployeeId: 'substituteEmployeeId',
   type: 'type',
   startDate: 'startDate',
   endDate: 'endDate',
@@ -289,6 +290,13 @@ exports.Prisma.LeaveRequestScalarFieldEnum = {
   session: 'session',
   reason: 'reason',
   status: 'status',
+  substituteApprovalStatus: 'substituteApprovalStatus',
+  substituteRequestedAt: 'substituteRequestedAt',
+  substituteRespondedAt: 'substituteRespondedAt',
+  substituteRemarks: 'substituteRemarks',
+  handoverNotes: 'handoverNotes',
+  currentStage: 'currentStage',
+  rejectedStage: 'rejectedStage',
   appliedOn: 'appliedOn',
   managerApprovalStatus: 'managerApprovalStatus',
   managerApprovedAt: 'managerApprovedAt',
@@ -300,6 +308,22 @@ exports.Prisma.LeaveRequestScalarFieldEnum = {
   rejectionReason: 'rejectionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeaveApprovalStepScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  leaveRequestId: 'leaveRequestId',
+  stage: 'stage',
+  action: 'action',
+  actorUserId: 'actorUserId',
+  actorEmployeeId: 'actorEmployeeId',
+  actorName: 'actorName',
+  actorRole: 'actorRole',
+  remarks: 'remarks',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.LeaveAccrualLogScalarFieldEnum = {
@@ -1420,6 +1444,7 @@ exports.Prisma.ModelName = {
   AttendancePermission: 'AttendancePermission',
   LeaveBalance: 'LeaveBalance',
   LeaveRequest: 'LeaveRequest',
+  LeaveApprovalStep: 'LeaveApprovalStep',
   LeaveAccrualLog: 'LeaveAccrualLog',
   BulkLeaveUpload: 'BulkLeaveUpload',
   LeaveAdjustment: 'LeaveAdjustment',

@@ -476,9 +476,9 @@ export declare class InterviewService {
         updatedAt: Date;
         rejectionReason: string | null;
         candidateId: string;
+        stage: string;
         jobOpeningId: string;
         matchScore: number | null;
-        stage: string;
         shortlistedAt: Date | null;
         shortlistedById: string | null;
         callStatus: string;

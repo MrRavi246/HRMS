@@ -182,6 +182,7 @@ export interface BackendEmployee {
   workingSite?: string;
   workingSiteId?: string;
   salaryStructure?: any;
+  grossSalary?: number;
   panNumber?: string;
   aadharNumber?: string;
   uanNumber?: string;
@@ -796,12 +797,48 @@ export const leaveService = {
     return response.data;
   },
 
+  async getCandidates(params: {
+    startDate: string;
+    endDate: string;
+    session?: string;
+    employeeId?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/leaves/substitute-candidates', { params });
+    return response.data;
+  },
+
+  async getPendingApprovals(): Promise<
+    ApiResponse<{
+      cover_requests: any[];
+      manager: any[];
+      hr: any[];
+      counts: { cover_requests: number; manager: number; hr: number; total: number };
+    }>
+  > {
+    const response = await api.get<ApiResponse<any>>('/leaves/approvals/pending');
+    return response.data;
+  },
+
+  async getTimeline(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/leaves/requests/${id}/timeline`);
+    return response.data;
+  },
+
+  async reassignSubstitute(
+    id: string,
+    payload: { substituteEmployeeId: string; handoverNotes?: string; remarks?: string }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/leaves/requests/${id}/substitute`, payload);
+    return response.data;
+  },
+
   async getRequests(params?: {
     employeeId?: string;
     status?: string;
     search?: string;
     startDate?: string;
     endDate?: string;
+    role?: 'applicant' | 'substitute' | 'approver';
     page?: number;
     limit?: number;
     paginated?: boolean;
@@ -810,12 +847,28 @@ export const leaveService = {
     return response.data;
   },
 
-  async apply(payload: { type: string; startDate: string; endDate: string; days?: number; session?: string; reason: string }): Promise<ApiResponse<any>> {
+  async apply(payload: {
+    type: string;
+    startDate: string;
+    endDate: string;
+    days?: number;
+    session?: string;
+    reason: string;
+    substituteEmployeeId?: string | null;
+    handoverNotes?: string | null;
+  }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/leaves/apply', payload);
     return response.data;
   },
 
-  async validate(payload: { type: string; startDate: string; endDate: string; session?: string; reason?: string }): Promise<ApiResponse<any>> {
+  async validate(payload: {
+    type: string;
+    startDate: string;
+    endDate: string;
+    session?: string;
+    reason?: string;
+    substituteEmployeeId?: string;
+  }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/leaves/validate', payload);
     return response.data;
   },
@@ -859,11 +912,19 @@ export const leaveService = {
 
   async updateStatus(
     id: string,
-    status: 'approved' | 'rejected' | 'pending_hr' | 'pending_manager' | 'pending' | 'cancelled',
+    status?: string,
     rejectionReason?: string,
-    action?: 'manager_approve' | 'hr_approve' | 'reject' | 'approved' | 'cancel'
+    action?: string,
+    remarks?: string,
+    substituteEmployeeId?: string
   ): Promise<ApiResponse<any>> {
-    const response = await api.patch<ApiResponse<any>>(`/leaves/requests/${id}/status`, { status, rejectionReason, action });
+    const response = await api.patch<ApiResponse<any>>(`/leaves/requests/${id}/status`, {
+      status,
+      rejectionReason,
+      action,
+      remarks,
+      substituteEmployeeId,
+    });
     return response.data;
   },
 };

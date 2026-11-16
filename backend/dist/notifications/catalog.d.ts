@@ -27,6 +27,20 @@ export declare const LEAVE_TEMPLATES: {
     rejectedBody: string;
     cancelledTitle: string;
     cancelledBody: string;
+    substituteRequestedTitle: string;
+    substituteRequestedBody: string;
+    substituteDeclinedTitle: string;
+    substituteDeclinedBody: string;
+    substituteApprovedTitle: string;
+    substituteApprovedBody: string;
+    substituteReassignedTitle: string;
+    substituteReassignedBody: string;
+    coverageConfirmedTitle: string;
+    coverageConfirmedBody: string;
+    coverageCancelledTitle: string;
+    coverageCancelledBody: string;
+    substituteReminderTitle: string;
+    substituteReminderBody: string;
 };
 export declare const PUNCH_TEMPLATES: {
     inTitle: string;

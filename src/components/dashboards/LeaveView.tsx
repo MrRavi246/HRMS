@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { useLeaveRequestsQuery } from '../../hooks/useHRMSQueries';
+import {
+  useLeaveRequestsQuery,
+  useLeaveBalancesQuery,
+  usePendingApprovalsQuery,
+} from '../../hooks/useHRMSQueries';
 import {
   Plus,
   Search,
@@ -10,15 +14,24 @@ import {
   Wallet,
   FileSpreadsheet,
   SlidersHorizontal,
+  History,
+  RotateCcw,
+  CheckCircle2,
+  XCircle,
+  UserCheck,
+  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
-import { holidayService, adminService } from '../../services/api';
-import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
+import { holidayService, adminService, leaveService } from '../../services/api';
 import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
 import { useISTDate } from '../../utils/istDate';
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
 import { BulkLeaveUploadModal } from '../modals/BulkLeaveUploadModal';
 import { SingleLeaveAdjustmentModal } from '../modals/SingleLeaveAdjustmentModal';
+import { LeaveTimelineModal } from '../modals/LeaveTimelineModal';
+import { SubstituteDecisionModal } from '../modals/SubstituteDecisionModal';
+import { ReassignSubstituteModal } from '../modals/ReassignSubstituteModal';
 import { PaginationControl } from '../common/PaginationControl';
 import { useDebounce } from '../../hooks/useDebounce';
 
@@ -114,6 +127,9 @@ export const LeaveView: React.FC = () => {
     leaveBalances: contextBalances = [],
     managerApproveLeave,
     hrApproveLeave,
+    substituteApproveLeave,
+    substituteDeclineLeave,
+    reassignLeaveSubstitute,
     rejectLeaveRequest,
     cancelLeaveRequest,
     openRejectLeaveModal,
@@ -215,9 +231,27 @@ export const LeaveView: React.FC = () => {
   };
 
   // State controls for tab filters and search
-  const [scopeTab, setScopeTab] = useState<'everyone' | 'team' | 'my'>(() =>
+  const [scopeTab, setScopeTab] = useState<'everyone' | 'team' | 'my' | 'cover_requests' | 'approvals'>(() =>
     activeRole === 'employee' ? 'my' : 'everyone'
   );
+
+  const { data: pendingApprovalsData } = usePendingApprovalsQuery();
+  const coverCount = pendingApprovalsData?.counts?.cover_requests || 0;
+  const managerApprovalsCount = pendingApprovalsData?.counts?.manager || 0;
+  const hrApprovalsCount = pendingApprovalsData?.counts?.hr || 0;
+  const pendingApprovalsCount = isElevated ? (managerApprovalsCount + hrApprovalsCount) : managerApprovalsCount;
+
+  // Timeline & Substitute Modals
+  const [timelineModalOpen, setTimelineModalOpen] = useState(false);
+  const [selectedTimelineRequest, setSelectedTimelineRequest] = useState<LeaveRequest | null>(null);
+
+  const [subDecisionOpen, setSubDecisionOpen] = useState(false);
+  const [subDecisionMode, setSubDecisionMode] = useState<'approve' | 'decline'>('approve');
+  const [selectedSubRequest, setSelectedSubRequest] = useState<LeaveRequest | null>(null);
+
+  const [reassignModalOpen, setReassignModalOpen] = useState(false);
+  const [selectedReassignRequest, setSelectedReassignRequest] = useState<LeaveRequest | null>(null);
+  const [isReassignOverride, setIsReassignOverride] = useState(false);
 
   useEffect(() => {
     if (activeRole === 'employee') {
@@ -303,22 +337,56 @@ export const LeaveView: React.FC = () => {
 
   // Filter requests based on scope tab, search query, and status filter
   const filteredRequests = useMemo(() => {
+    const myId = currentUser.id?.replace('usr-', '');
+    const myCode = currentUser.employeeCode?.toLowerCase().trim();
+    const myName = currentUser.name?.toLowerCase().trim();
+
     return allLeaveRequests.filter((req) => {
       const isSelf = req.employeeId === currentUser.employeeCode || req.employeeName === currentUser.name;
       const isReport = isDirectReport(req);
+
+      const isCovering = Boolean(
+        (req.substituteEmployeeId && (req.substituteEmployeeId === myId || req.substituteEmployeeId === currentUser.employeeCode)) ||
+        (req.substituteName && req.substituteName.toLowerCase().trim() === myName) ||
+        (req.substituteCode && req.substituteCode.toLowerCase().trim() === myCode)
+      );
 
       // Scope Tab
       if (scopeTab === 'team') {
         if (!isReport && !isSelf) return false;
       } else if (scopeTab === 'my') {
         if (!isSelf) return false;
+      } else if (scopeTab === 'cover_requests') {
+        if (!isCovering) return false;
+      } else if (scopeTab === 'approvals') {
+        if (isElevated) {
+          if (req.status !== 'pending_hr' && req.status !== 'pending_manager' && req.status !== 'pending') return false;
+        } else if (isDeptManager || isReportingManager) {
+          if (req.status !== 'pending_manager' && req.status !== 'pending') return false;
+          const isSameDept = Boolean(
+            req.department &&
+            currentUser.department &&
+            req.department.toLowerCase().trim() === currentUser.department.toLowerCase().trim()
+          );
+          if (!isReport && !isSameDept) return false;
+        } else {
+          return false;
+        }
       }
 
       // Status Filter
       if (statusFilter === 'approved' && req.status !== 'approved') return false;
-      if (statusFilter === 'declined' && req.status !== 'rejected' && (req.status as string) !== 'declined' && req.status !== 'cancelled') return false;
+      if (
+        statusFilter === 'declined' &&
+        req.status !== 'rejected' &&
+        req.status !== 'substitute_declined' &&
+        (req.status as string) !== 'declined' &&
+        req.status !== 'cancelled'
+      )
+        return false;
       if (
         statusFilter === 'pending' &&
+        req.status !== 'pending_substitute' &&
         req.status !== 'pending_manager' &&
         req.status !== 'pending_hr' &&
         req.status !== 'pending'
@@ -333,12 +401,13 @@ export const LeaveView: React.FC = () => {
         const matchDept = req.department?.toLowerCase().includes(q);
         const matchType = req.type?.toLowerCase().includes(q);
         const matchReason = req.reason?.toLowerCase().includes(q);
-        if (!matchName && !matchId && !matchDept && !matchType && !matchReason) return false;
+        const matchSub = req.substituteName?.toLowerCase().includes(q);
+        if (!matchName && !matchId && !matchDept && !matchType && !matchReason && !matchSub) return false;
       }
 
       return true;
     });
-  }, [allLeaveRequests, scopeTab, statusFilter, debouncedSearch, currentUser]);
+  }, [allLeaveRequests, scopeTab, statusFilter, debouncedSearch, currentUser, isElevated, isDeptManager, isReportingManager]);
 
   const paginatedRequests = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -761,8 +830,8 @@ export const LeaveView: React.FC = () => {
 
         {/* Filter Controls Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-          {/* Left: Scope Tabs (Everyone | My team | My requests) */}
-          <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-lg text-xs font-medium border border-slate-200/60 dark:border-zinc-700/60 w-fit">
+          {/* Left: Scope Tabs (Everyone | My team | My requests | Cover requests | Approvals) */}
+          <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-lg text-xs font-medium border border-slate-200/60 dark:border-zinc-700/60 w-fit flex-wrap gap-1">
             {activeRole !== 'employee' && (
               <button
                 onClick={() => setScopeTab('everyone')}
@@ -797,6 +866,38 @@ export const LeaveView: React.FC = () => {
             >
               My requests
             </button>
+            <button
+              onClick={() => setScopeTab('cover_requests')}
+              className={`px-3 py-1 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                scopeTab === 'cover_requests'
+                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <span>Cover requests</span>
+              {coverCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white leading-none">
+                  {coverCount}
+                </span>
+              )}
+            </button>
+            {(isElevated || isDeptManager || isReportingManager) && (
+              <button
+                onClick={() => setScopeTab('approvals')}
+                className={`px-3 py-1 rounded-md transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  scopeTab === 'approvals'
+                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>Approvals</span>
+                {pendingApprovalsCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-600 text-white leading-none">
+                    {pendingApprovalsCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
 
           {/* Right: Search + Status Counts Pills */}
@@ -869,7 +970,9 @@ export const LeaveView: React.FC = () => {
                   <th className="py-3 pl-4 font-normal">Employee</th>
                   <th className="py-3 px-3 font-normal">Leave type</th>
                   <th className="py-3 px-3 font-normal">Dates</th>
-                  <th className="py-3 px-3 font-normal">Reason</th>
+                  <th className="py-3 px-3 font-normal">
+                    {scopeTab === 'cover_requests' ? 'Handover notes' : 'Reason & Coverage'}
+                  </th>
                   <th className="py-3 px-3 font-normal">Applied</th>
                   <th className="py-3 px-3 font-normal">Status</th>
                   <th className="py-3 pr-4 text-right font-normal">Action</th>
@@ -961,9 +1064,43 @@ export const LeaveView: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* 4. Reason */}
-                      <td className="py-3.5 px-3 text-slate-600 dark:text-zinc-300 max-w-[200px] truncate">
-                        {req.reason}
+                      {/* 4. Reason or Handover Notes (Privacy: strictly HIDE reason for cover requests) */}
+                      <td className="py-3.5 px-3 text-slate-600 dark:text-zinc-300 max-w-[220px]">
+                        {scopeTab === 'cover_requests' ? (
+                          <div>
+                            <p className="text-xs text-slate-800 dark:text-zinc-200 font-medium truncate">
+                              {req.handoverNotes || <span className="italic text-slate-400">No handover notes provided</span>}
+                            </p>
+                            <span className="text-[10px] text-slate-400 italic">Confidential coverage task</span>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="truncate font-medium text-slate-800 dark:text-zinc-200">{req.reason}</p>
+                            {req.substituteName && (
+                              <div className="flex items-center gap-1.5 mt-0.5 text-[10px]">
+                                <span className="text-slate-400 font-medium">Cover:</span>
+                                <span className="font-semibold text-slate-700 dark:text-zinc-300 truncate max-w-[90px]">
+                                  {req.substituteName}
+                                </span>
+                                <span
+                                  className={`px-1 rounded text-[9px] font-semibold ${
+                                    req.substituteApprovalStatus === 'approved'
+                                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                                      : req.substituteApprovalStatus === 'rejected'
+                                      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
+                                      : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
+                                  }`}
+                                >
+                                  {req.substituteApprovalStatus === 'approved'
+                                    ? '✓ Cover'
+                                    : req.substituteApprovalStatus === 'rejected'
+                                    ? '✗ Declined'
+                                    : '⏳ Pending'}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </td>
 
                       {/* 5. Applied */}
@@ -999,6 +1136,18 @@ export const LeaveView: React.FC = () => {
                               Cancelled by employee
                             </p>
                           </div>
+                        ) : req.status === 'substitute_declined' ? (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                              <span className="font-semibold text-rose-700 dark:text-rose-400 text-xs">
+                                Substitute Declined
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5 truncate max-w-[160px]">
+                              {req.substituteRemarks ? `"${req.substituteRemarks}"` : 'Colleague declined coverage'}
+                            </p>
+                          </div>
                         ) : isDeclined ? (
                           <div>
                             <div className="flex items-center gap-1.5">
@@ -1011,16 +1160,40 @@ export const LeaveView: React.FC = () => {
                               Remark: {req.rejectionReason || 'leave request declined'}
                             </p>
                           </div>
-                        ) : (
+                        ) : req.status === 'pending_substitute' ? (
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                               <span className="font-semibold text-amber-700 dark:text-amber-400 text-xs">
-                                {req.status === 'pending_hr' ? 'Pending HR' : 'Pending Manager'}
+                                Pending Substitute
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5 truncate max-w-[160px]">
+                              Awaiting {req.substituteName || 'colleague'} coverage
+                            </p>
+                          </div>
+                        ) : req.status === 'pending_hr' ? (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                              <span className="font-semibold text-purple-700 dark:text-purple-400 text-xs">
+                                Pending HR
                               </span>
                             </div>
                             <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
-                              {req.status === 'pending_hr' ? 'Awaiting HR authorization' : 'Awaiting reporting manager'}
+                              Awaiting HR authorization
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                              <span className="font-semibold text-blue-700 dark:text-blue-400 text-xs">
+                                Pending Manager
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
+                              Awaiting reporting manager
                             </p>
                             {agingDays >= 2 && (
                               <p className={`text-[10px] font-medium mt-0.5 flex items-center gap-1 ${
@@ -1038,68 +1211,140 @@ export const LeaveView: React.FC = () => {
 
                       {/* 7. Action Button */}
                       <td className="py-3.5 pr-4 pl-3 text-right whitespace-nowrap">
-                        {isApproved ? (
-                          canManageLeaves ? (
-                            <button
-                              onClick={() => handleRevoke(req.id)}
-                              className="px-3 py-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-xs font-medium text-slate-700 dark:text-zinc-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
-                            >
-                              Revoke
-                            </button>
-                          ) : (
-                            <span className="text-xs text-slate-400 dark:text-zinc-500">—</span>
-                          )
-                        ) : isPending ? (
-                          <div className="flex items-center justify-end gap-1.5">
-                            {canManageLeaves && (
-                              <>
-                                {isSuperAdmin ? (
-                                  <button
-                                    onClick={() => hrApproveLeave(req.id)}
-                                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                                    title="One-Click Super Admin Direct Approve"
-                                  >
-                                    Approve
-                                  </button>
-                                ) : req.status === 'pending_manager' ? (
-                                  <button
-                                    onClick={() => managerApproveLeave(req.id)}
-                                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                                  >
-                                    Forward to HR
-                                  </button>
-                                ) : (
-                                  <button
-                                    onClick={() => hrApproveLeave(req.id)}
-                                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                                  >
-                                    HR Approve
-                                  </button>
-                                )}
-                                <button
-                                  onClick={() => openRejectLeaveModal(req)}
-                                  className="px-2 py-1 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                                >
-                                  Decline
-                                </button>
-                              </>
-                            )}
-                            {isSelfRequest && (
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Verifiable Audit Timeline Button */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedTimelineRequest(req);
+                              setTimelineModalOpen(true);
+                            }}
+                            className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer shadow-2xs"
+                            title="View Full Approval Timeline & Approver Audit Trail"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Cover Request Actions (Substitute stage) */}
+                          {scopeTab === 'cover_requests' && req.status === 'pending_substitute' && (
+                            <>
                               <button
+                                type="button"
                                 onClick={() => {
-                                  if (window.confirm('Withdraw this leave request? Pending balance will be restored.')) {
-                                    cancelLeaveRequest(req.id);
-                                  }
+                                  setSelectedSubRequest(req);
+                                  setSubDecisionMode('approve');
+                                  setSubDecisionOpen(true);
                                 }}
-                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-zinc-700 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
                               >
-                                Withdraw
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Accept</span>
                               </button>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-slate-400 dark:text-zinc-500">—</span>
-                        )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedSubRequest(req);
+                                  setSubDecisionMode('decline');
+                                  setSubDecisionOpen(true);
+                                }}
+                                className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
+                              >
+                                <XCircle className="w-3 h-3" />
+                                <span>Decline</span>
+                              </button>
+                            </>
+                          )}
+
+                          {/* Applicant Change Substitute Option */}
+                          {isSelfRequest && (req.status === 'pending_substitute' || req.status === 'substitute_declined') && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedReassignRequest(req);
+                                setIsReassignOverride(false);
+                                setReassignModalOpen(true);
+                              }}
+                              className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                            >
+                              Change substitute
+                            </button>
+                          )}
+
+                          {/* HR Administrative Override for substitute stage */}
+                          {isElevated && (req.status === 'pending_substitute' || req.status === 'substitute_declined') && scopeTab !== 'cover_requests' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedReassignRequest(req);
+                                setIsReassignOverride(true);
+                                setReassignModalOpen(true);
+                              }}
+                              className="px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-300 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                              title="HR Administrative Override"
+                            >
+                              Override
+                            </button>
+                          )}
+
+                          {isApproved ? (
+                            canManageLeaves ? (
+                              <button
+                                onClick={() => handleRevoke(req.id)}
+                                className="px-3 py-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-xs font-medium text-slate-700 dark:text-zinc-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                              >
+                                Revoke
+                              </button>
+                            ) : null
+                          ) : isPending ? (
+                            <>
+                              {canManageLeaves && (req.status === 'pending_manager' || req.status === 'pending_hr' || req.status === 'pending') && (
+                                <>
+                                  {isSuperAdmin ? (
+                                    <button
+                                      onClick={() => hrApproveLeave(req.id)}
+                                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                      title="One-Click Super Admin Direct Approve"
+                                    >
+                                      Approve
+                                    </button>
+                                  ) : req.status === 'pending_manager' ? (
+                                    <button
+                                      onClick={() => managerApproveLeave(req.id)}
+                                      className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                    >
+                                      Forward to HR
+                                    </button>
+                                  ) : (
+                                    <button
+                                      onClick={() => hrApproveLeave(req.id)}
+                                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                    >
+                                      HR Approve
+                                    </button>
+                                  )}
+                                  <button
+                                    onClick={() => openRejectLeaveModal(req)}
+                                    className="px-2 py-1 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                  >
+                                    Decline
+                                  </button>
+                                </>
+                              )}
+                              {isSelfRequest && req.status !== 'approved' && req.status !== 'rejected' && req.status !== 'cancelled' && (
+                                <button
+                                  onClick={() => {
+                                    if (window.confirm('Withdraw this leave request? Pending balance will be restored.')) {
+                                      cancelLeaveRequest(req.id);
+                                    }
+                                  }}
+                                  className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-zinc-700 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                >
+                                  Withdraw
+                                </button>
+                              )}
+                            </>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1407,6 +1652,65 @@ export const LeaveView: React.FC = () => {
         isOpen={Boolean(adjustingEmployee)}
         onClose={() => setAdjustingEmployee(null)}
         employee={adjustingEmployee}
+      />
+
+      {/* Leave Approval Timeline Modal */}
+      <LeaveTimelineModal
+        isOpen={timelineModalOpen}
+        onClose={() => {
+          setTimelineModalOpen(false);
+          setSelectedTimelineRequest(null);
+        }}
+        leaveId={selectedTimelineRequest?.id || null}
+        requestSummary={
+          selectedTimelineRequest
+            ? {
+                employeeName: selectedTimelineRequest.employeeName,
+                type: selectedTimelineRequest.type,
+                startDate: selectedTimelineRequest.startDate,
+                endDate: selectedTimelineRequest.endDate,
+                days: selectedTimelineRequest.days,
+                status: selectedTimelineRequest.status,
+              }
+            : undefined
+        }
+      />
+
+      {/* Substitute Coverage Decision Modal */}
+      <SubstituteDecisionModal
+        isOpen={subDecisionOpen}
+        onClose={() => {
+          setSubDecisionOpen(false);
+          setSelectedSubRequest(null);
+        }}
+        leaveRequest={selectedSubRequest}
+        mode={subDecisionMode}
+        onConfirm={async (leaveId, remarks) => {
+          if (subDecisionMode === 'approve') {
+            await substituteApproveLeave(leaveId, remarks);
+          } else {
+            await substituteDeclineLeave(leaveId, remarks);
+          }
+        }}
+      />
+
+      {/* Reassign Substitute Modal */}
+      <ReassignSubstituteModal
+        isOpen={reassignModalOpen}
+        onClose={() => {
+          setReassignModalOpen(false);
+          setSelectedReassignRequest(null);
+          setIsReassignOverride(false);
+        }}
+        leaveRequest={selectedReassignRequest}
+        isOverride={isReassignOverride}
+        onConfirm={async (leaveId, subId, handover, remarks) => {
+          await reassignLeaveSubstitute(leaveId, subId, handover, remarks);
+        }}
+        onBypass={async (leaveId, remarks) => {
+          await leaveService.updateStatus(leaveId, 'pending_manager', remarks, 'bypass_substitute', remarks);
+          showToast('Substitute stage bypassed! Request advanced directly to manager review.');
+        }}
       />
     </div>
   );

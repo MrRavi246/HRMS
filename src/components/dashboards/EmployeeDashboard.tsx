@@ -62,6 +62,7 @@ import { Separator } from '../ui/separator';
 import { Progress } from '../ui/progress';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import { normalizeDeptName } from '../../utils/employeeScoping';
+import { usePendingApprovalsQuery } from '../../hooks/useHRMSQueries';
 import {
   attendanceService,
   leaveService,
@@ -115,6 +116,8 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   } = useHRMS();
 
   // Local interactive states
+  const { data: pendingApprovalsData } = usePendingApprovalsQuery();
+  const pendingCoverCount = pendingApprovalsData?.counts?.cover_requests || 0;
   const [todoTab, setTodoTab] = useState<'personal' | 'sprint'>('personal');
   const [newTodoInput, setNewTodoInput] = useState('');
   const [statsLoading, setStatsLoading] = useState(false);
@@ -701,6 +704,18 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   <span className="font-bold text-rose-700 dark:text-rose-400">
                     {directReportsPendingLeaves.length} team leave request{directReportsPendingLeaves.length > 1 ? 's' : ''} awaiting your review
                   </span>
+                </>
+              )}
+
+              {pendingCoverCount > 0 && (
+                <>
+                  <span>·</span>
+                  <button
+                    onClick={() => setActiveTab('leaves')}
+                    className="font-bold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                  >
+                    {pendingCoverCount} colleague coverage request{pendingCoverCount > 1 ? 's' : ''} awaiting response
+                  </button>
                 </>
               )}
             </div>
