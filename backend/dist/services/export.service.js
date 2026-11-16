@@ -163,7 +163,7 @@ export class ExportService {
         const employees = await prisma.employee.findMany({
             where: {
                 companyId,
-                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+                OR: [{ status: { in: ['active', 'probation', 'on_leave'] } }, { status: { in: ['resigned', 'terminated'] } }],
             },
             include: {
                 user: true,
@@ -302,7 +302,7 @@ export class ExportService {
         const employees = await prisma.employee.findMany({
             where: {
                 companyId,
-                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+                OR: [{ status: { in: ['active', 'probation', 'on_leave'] } }, { status: { in: ['resigned', 'terminated'] } }],
             },
             include: {
                 user: true,

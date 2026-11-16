@@ -54,7 +54,6 @@ export class DashboardService {
     } else {
       where.employee = {
         status: { notIn: ['terminated', 'resigned'] },
-        employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
       };
     }
 
@@ -183,8 +182,7 @@ export class DashboardService {
       where: {
         companyId,
         employee: {
-          status: 'active',
-          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+          status: { in: ['active', 'probation', 'on_leave'] },
         },
       },
       select: { grossSalary: true, basicSalary: true, ctc: true, pfApplicable: true, pfValue: true },
@@ -254,8 +252,7 @@ export class DashboardService {
         by: ['department'],
         where: {
           companyId,
-          status: 'active',
-          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+          status: { notIn: ['terminated', 'resigned'] },
         },
         _count: { _all: true },
       }),
@@ -339,7 +336,6 @@ export class DashboardService {
         by: ['status'],
         where: {
           companyId,
-          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         },
         _count: { _all: true },
       }),
@@ -520,8 +516,7 @@ export class DashboardService {
             select: {
               employees: {
                 where: {
-                  status: 'active',
-                  employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                  status: { notIn: ['terminated', 'resigned'] },
                 },
               },
             },
@@ -548,8 +543,7 @@ export class DashboardService {
       prisma.employee.findMany({
         where: {
           companyId,
-          status: 'active',
-          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+          status: { notIn: ['terminated', 'resigned'] },
           joiningDate: { gte: monthStart },
         },
         orderBy: { joiningDate: 'desc' },
@@ -643,7 +637,6 @@ export class DashboardService {
           where: {
             companyId,
             status: { notIn: ['terminated', 'resigned'] },
-            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
             reportingManagerId: managerEmployeeId,
           },
           include: {

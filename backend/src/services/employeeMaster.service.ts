@@ -413,7 +413,6 @@ export class EmployeeMasterService {
       : { companyId };
 
     where.status = { notIn: ['terminated', 'resigned'] };
-    where.employeeCode = { notIn: ALWAYS_PRESENT_CODES_ARRAY };
 
     if (filters.department && filters.department !== 'all') {
       where.department = filters.department;

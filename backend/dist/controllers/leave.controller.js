@@ -33,8 +33,8 @@ export class LeaveController {
                 // Super Admin and HR can view all company leave requests
                 employeeIds = undefined;
             }
-            else if (scope.isManager) {
-                // Department Managers see direct reportees + themselves
+            else if (scope.isManager || scope.teamEmployeeIds.length > 0) {
+                // Department Managers and reporting managers see direct reportees + themselves
                 employeeIds = [...scope.teamEmployeeIds, ...(callerEmpId ? [callerEmpId] : [])];
             }
             else {

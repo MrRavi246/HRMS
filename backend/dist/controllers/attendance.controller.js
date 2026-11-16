@@ -138,7 +138,7 @@ export class AttendanceController {
             if (!employeeId) {
                 return sendError(res, 'No associated employee record found for user', 400);
             }
-            // Verify mobile punch permission if the request originated from the mobile app (TopCrane) or self-punch
+            // Verify punch permission (allowMobilePunch) if self-punch
             const isKiosk = req.body.source === 'kiosk' ||
                 req.headers['x-app-source'] === 'face-kiosk' ||
                 Boolean(req.headers['x-kiosk-device-id']);
@@ -164,8 +164,8 @@ export class AttendanceController {
                     return res.status(403).json({
                         success: false,
                         code: 'MOBILE_PUNCH_NOT_ALLOWED',
-                        message: 'Mobile punch is not enabled for your account. Contact HR.',
-                        error: 'Mobile punch is not enabled for your account. Contact HR.',
+                        message: 'Punch is not enabled for your account. Mobile app permission is required. Contact HR.',
+                        error: 'Punch is not enabled for your account. Mobile app permission is required. Contact HR.',
                         data: null,
                     });
                 }
@@ -193,6 +193,9 @@ export class AttendanceController {
             }
             else if (isKiosk && !location) {
                 location = 'Office Kiosk Terminal';
+            }
+            else if (!location) {
+                location = 'Web Dashboard';
             }
             const record = await AttendanceService.punch(companyId, employeeId, type, location);
             SocketService.emitPunch(companyId, record);

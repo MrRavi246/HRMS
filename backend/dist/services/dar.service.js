@@ -177,7 +177,7 @@ export class DARService {
      * Get single DAR by ID with company scoping
      */
     static async getDARById(companyId, id) {
-        return prisma.dailyActivityReport.findFirst({
+        const d = await prisma.dailyActivityReport.findFirst({
             where: { id, companyId },
             include: {
                 employee: {
@@ -189,6 +189,19 @@ export class DARService {
                 },
             },
         });
+        if (!d)
+            return null;
+        return {
+            ...d,
+            date: d.date ? (d.date instanceof Date ? d.date.toISOString().split('T')[0] : String(d.date).split('T')[0]) : '',
+            employeeName: d.employee?.user?.name || '',
+            employeeCode: d.employee?.employeeCode || '',
+            department: d.employee?.department || '',
+            designation: d.employee?.designation || '',
+            branch: d.employee?.branch || '',
+            avatar: d.employee?.user?.avatar || null,
+            phone: d.employee?.phone || d.employee?.user?.phone || null,
+        };
     }
     /**
      * Get submitted DARs with role scoping, filters, search, and pagination
@@ -249,7 +262,7 @@ export class DARService {
         }
         const take = filters?.limit ? Math.min(200, Number(filters.limit)) : 200;
         const skip = filters?.page && filters?.limit ? (Number(filters.page) - 1) * Number(filters.limit) : undefined;
-        return prisma.dailyActivityReport.findMany({
+        const rawList = await prisma.dailyActivityReport.findMany({
             where,
             include: {
                 employee: {
@@ -264,6 +277,17 @@ export class DARService {
             take,
             skip,
         });
+        return rawList.map((d) => ({
+            ...d,
+            date: d.date ? (d.date instanceof Date ? d.date.toISOString().split('T')[0] : String(d.date).split('T')[0]) : '',
+            employeeName: d.employee?.user?.name || '',
+            employeeCode: d.employee?.employeeCode || '',
+            department: d.employee?.department || '',
+            designation: d.employee?.designation || '',
+            branch: d.employee?.branch || '',
+            avatar: d.employee?.user?.avatar || null,
+            phone: d.employee?.phone || d.employee?.user?.phone || null,
+        }));
     }
     /**
      * Get all active employees who have NOT yet submitted their DAR for the given date.

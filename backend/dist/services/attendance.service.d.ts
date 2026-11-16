@@ -289,6 +289,7 @@ export declare class AttendanceService {
                 leave: number;
                 absent: number;
                 weeklyOff: number;
+                holiday: number;
                 biometricPunches: number;
                 mobilePunches: number;
                 webPunches: number;

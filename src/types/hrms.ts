@@ -17,6 +17,7 @@ export interface User {
   joiningDate: string;
   phone?: string | null;
   allowMobilePunch?: boolean;
+  canMobilePunch?: boolean;
   shift: string;
   shiftId?: string;
   address?: string;
@@ -284,6 +285,7 @@ export interface PayslipItem {
   hra: number;
   conveyance: number;
   specialAllowance: number;
+  advanceBonus?: number;
   overtimePay?: number;
   totalEarnings?: number;
   pf: number;
@@ -344,6 +346,11 @@ export interface SalaryStructureItem {
   employerPfType?: 'percentage' | 'amount';
   employerPfValue?: number;
   esicApplicable?: boolean;
+  esicType?: 'percentage' | 'amount';
+  esicValue?: number;
+  advanceBonusApplicable?: boolean;
+  advanceBonusAmount?: number;
+  advanceBonus?: number;
   ptApplicable?: boolean;
   ptAmount?: number;
   gratuityApplicable?: boolean;

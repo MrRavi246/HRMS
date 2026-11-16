@@ -87,7 +87,7 @@ export function getExitDate(
   if (!employee) return null;
 
   const status = (employee.status || '').toLowerCase();
-  if (status === 'active') {
+  if (status === 'active' || status === 'probation' || status === 'on_leave') {
     return null;
   }
 
@@ -147,7 +147,8 @@ export function getExitDate(
  * Returns full exit calculation metadata according to business rules
  */
 export function resolveEmployeeExitInfo(employee: EmployeeWithLifecycle | null | undefined): EmployeeExitInfo {
-  if (!employee || (employee.status || '').toLowerCase() === 'active') {
+  const status = (employee?.status || '').toLowerCase();
+  if (!employee || status === 'active' || status === 'probation' || status === 'on_leave') {
     return {
       employeeId: employee?.id || '',
       employeeCode: employee?.employeeCode,
@@ -161,7 +162,6 @@ export function resolveEmployeeExitInfo(employee: EmployeeWithLifecycle | null |
     };
   }
 
-  const status = (employee.status || '').toLowerCase();
   const events = employee.lifecycleEvents || [];
   const exitEvent = events.find((e) =>
     ['resignation', 'termination', 'exit_clearance'].includes((e.eventType || '').toLowerCase())
@@ -403,7 +403,7 @@ export function isEmployedInMonth(
 export function employedInRangeWhere(rangeStart: Date, rangeEnd: Date) {
   return {
     OR: [
-      { status: 'active' },
+      { status: { in: ['active', 'probation'] } },
       {
         status: { in: ['resigned', 'terminated', 'on_leave'] },
         updatedAt: { gte: rangeStart },

@@ -24241,6 +24241,7 @@ export namespace Prisma {
     hra: number | null
     conveyance: number | null
     specialAllowance: number | null
+    advanceBonus: number | null
     overtimePay: number | null
     diwaliBonusPayout: number | null
     totalEarnings: number | null
@@ -24269,6 +24270,7 @@ export namespace Prisma {
     hra: number | null
     conveyance: number | null
     specialAllowance: number | null
+    advanceBonus: number | null
     overtimePay: number | null
     diwaliBonusPayout: number | null
     totalEarnings: number | null
@@ -24301,6 +24303,7 @@ export namespace Prisma {
     hra: number | null
     conveyance: number | null
     specialAllowance: number | null
+    advanceBonus: number | null
     overtimePay: number | null
     diwaliBonusPayout: number | null
     totalEarnings: number | null
@@ -24339,6 +24342,7 @@ export namespace Prisma {
     hra: number | null
     conveyance: number | null
     specialAllowance: number | null
+    advanceBonus: number | null
     overtimePay: number | null
     diwaliBonusPayout: number | null
     totalEarnings: number | null
@@ -24377,6 +24381,7 @@ export namespace Prisma {
     hra: number
     conveyance: number
     specialAllowance: number
+    advanceBonus: number
     overtimePay: number
     diwaliBonusPayout: number
     totalEarnings: number
@@ -24413,6 +24418,7 @@ export namespace Prisma {
     hra?: true
     conveyance?: true
     specialAllowance?: true
+    advanceBonus?: true
     overtimePay?: true
     diwaliBonusPayout?: true
     totalEarnings?: true
@@ -24441,6 +24447,7 @@ export namespace Prisma {
     hra?: true
     conveyance?: true
     specialAllowance?: true
+    advanceBonus?: true
     overtimePay?: true
     diwaliBonusPayout?: true
     totalEarnings?: true
@@ -24473,6 +24480,7 @@ export namespace Prisma {
     hra?: true
     conveyance?: true
     specialAllowance?: true
+    advanceBonus?: true
     overtimePay?: true
     diwaliBonusPayout?: true
     totalEarnings?: true
@@ -24511,6 +24519,7 @@ export namespace Prisma {
     hra?: true
     conveyance?: true
     specialAllowance?: true
+    advanceBonus?: true
     overtimePay?: true
     diwaliBonusPayout?: true
     totalEarnings?: true
@@ -24549,6 +24558,7 @@ export namespace Prisma {
     hra?: true
     conveyance?: true
     specialAllowance?: true
+    advanceBonus?: true
     overtimePay?: true
     diwaliBonusPayout?: true
     totalEarnings?: true
@@ -24674,6 +24684,7 @@ export namespace Prisma {
     hra: number
     conveyance: number
     specialAllowance: number
+    advanceBonus: number
     overtimePay: number
     diwaliBonusPayout: number
     totalEarnings: number
@@ -24731,6 +24742,7 @@ export namespace Prisma {
     hra?: boolean
     conveyance?: boolean
     specialAllowance?: boolean
+    advanceBonus?: boolean
     overtimePay?: boolean
     diwaliBonusPayout?: boolean
     totalEarnings?: boolean
@@ -24774,6 +24786,7 @@ export namespace Prisma {
     hra?: boolean
     conveyance?: boolean
     specialAllowance?: boolean
+    advanceBonus?: boolean
     overtimePay?: boolean
     diwaliBonusPayout?: boolean
     totalEarnings?: boolean
@@ -24826,6 +24839,7 @@ export namespace Prisma {
       hra: number
       conveyance: number
       specialAllowance: number
+      advanceBonus: number
       overtimePay: number
       diwaliBonusPayout: number
       totalEarnings: number
@@ -25233,6 +25247,7 @@ export namespace Prisma {
     readonly hra: FieldRef<"Payslip", 'Float'>
     readonly conveyance: FieldRef<"Payslip", 'Float'>
     readonly specialAllowance: FieldRef<"Payslip", 'Float'>
+    readonly advanceBonus: FieldRef<"Payslip", 'Float'>
     readonly overtimePay: FieldRef<"Payslip", 'Float'>
     readonly diwaliBonusPayout: FieldRef<"Payslip", 'Float'>
     readonly totalEarnings: FieldRef<"Payslip", 'Float'>
@@ -25612,6 +25627,8 @@ export namespace Prisma {
     specialAllowance: number | null
     pfValue: number | null
     employerPfValue: number | null
+    esicValue: number | null
+    advanceBonusAmount: number | null
     ptAmount: number | null
     tdsMonthly: number | null
     otherDeductions: number | null
@@ -25629,6 +25646,8 @@ export namespace Prisma {
     specialAllowance: number | null
     pfValue: number | null
     employerPfValue: number | null
+    esicValue: number | null
+    advanceBonusAmount: number | null
     ptAmount: number | null
     tdsMonthly: number | null
     otherDeductions: number | null
@@ -25654,6 +25673,10 @@ export namespace Prisma {
     employerPfType: string | null
     employerPfValue: number | null
     esicApplicable: boolean | null
+    esicType: string | null
+    esicValue: number | null
+    advanceBonusApplicable: boolean | null
+    advanceBonusAmount: number | null
     ptApplicable: boolean | null
     ptAmount: number | null
     tdsMonthly: number | null
@@ -25690,6 +25713,10 @@ export namespace Prisma {
     employerPfType: string | null
     employerPfValue: number | null
     esicApplicable: boolean | null
+    esicType: string | null
+    esicValue: number | null
+    advanceBonusApplicable: boolean | null
+    advanceBonusAmount: number | null
     ptApplicable: boolean | null
     ptAmount: number | null
     tdsMonthly: number | null
@@ -25726,6 +25753,10 @@ export namespace Prisma {
     employerPfType: number
     employerPfValue: number
     esicApplicable: number
+    esicType: number
+    esicValue: number
+    advanceBonusApplicable: number
+    advanceBonusAmount: number
     ptApplicable: number
     ptAmount: number
     tdsMonthly: number
@@ -25756,6 +25787,8 @@ export namespace Prisma {
     specialAllowance?: true
     pfValue?: true
     employerPfValue?: true
+    esicValue?: true
+    advanceBonusAmount?: true
     ptAmount?: true
     tdsMonthly?: true
     otherDeductions?: true
@@ -25773,6 +25806,8 @@ export namespace Prisma {
     specialAllowance?: true
     pfValue?: true
     employerPfValue?: true
+    esicValue?: true
+    advanceBonusAmount?: true
     ptAmount?: true
     tdsMonthly?: true
     otherDeductions?: true
@@ -25798,6 +25833,10 @@ export namespace Prisma {
     employerPfType?: true
     employerPfValue?: true
     esicApplicable?: true
+    esicType?: true
+    esicValue?: true
+    advanceBonusApplicable?: true
+    advanceBonusAmount?: true
     ptApplicable?: true
     ptAmount?: true
     tdsMonthly?: true
@@ -25834,6 +25873,10 @@ export namespace Prisma {
     employerPfType?: true
     employerPfValue?: true
     esicApplicable?: true
+    esicType?: true
+    esicValue?: true
+    advanceBonusApplicable?: true
+    advanceBonusAmount?: true
     ptApplicable?: true
     ptAmount?: true
     tdsMonthly?: true
@@ -25870,6 +25913,10 @@ export namespace Prisma {
     employerPfType?: true
     employerPfValue?: true
     esicApplicable?: true
+    esicType?: true
+    esicValue?: true
+    advanceBonusApplicable?: true
+    advanceBonusAmount?: true
     ptApplicable?: true
     ptAmount?: true
     tdsMonthly?: true
@@ -25993,6 +26040,10 @@ export namespace Prisma {
     employerPfType: string
     employerPfValue: number
     esicApplicable: boolean
+    esicType: string
+    esicValue: number
+    advanceBonusApplicable: boolean
+    advanceBonusAmount: number
     ptApplicable: boolean
     ptAmount: number
     tdsMonthly: number
@@ -26048,6 +26099,10 @@ export namespace Prisma {
     employerPfType?: boolean
     employerPfValue?: boolean
     esicApplicable?: boolean
+    esicType?: boolean
+    esicValue?: boolean
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: boolean
     ptApplicable?: boolean
     ptAmount?: boolean
     tdsMonthly?: boolean
@@ -26087,6 +26142,10 @@ export namespace Prisma {
     employerPfType?: boolean
     employerPfValue?: boolean
     esicApplicable?: boolean
+    esicType?: boolean
+    esicValue?: boolean
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: boolean
     ptApplicable?: boolean
     ptAmount?: boolean
     tdsMonthly?: boolean
@@ -26134,6 +26193,10 @@ export namespace Prisma {
       employerPfType: string
       employerPfValue: number
       esicApplicable: boolean
+      esicType: string
+      esicValue: number
+      advanceBonusApplicable: boolean
+      advanceBonusAmount: number
       ptApplicable: boolean
       ptAmount: number
       tdsMonthly: number
@@ -26538,6 +26601,10 @@ export namespace Prisma {
     readonly employerPfType: FieldRef<"SalaryStructure", 'String'>
     readonly employerPfValue: FieldRef<"SalaryStructure", 'Float'>
     readonly esicApplicable: FieldRef<"SalaryStructure", 'Boolean'>
+    readonly esicType: FieldRef<"SalaryStructure", 'String'>
+    readonly esicValue: FieldRef<"SalaryStructure", 'Float'>
+    readonly advanceBonusApplicable: FieldRef<"SalaryStructure", 'Boolean'>
+    readonly advanceBonusAmount: FieldRef<"SalaryStructure", 'Float'>
     readonly ptApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly ptAmount: FieldRef<"SalaryStructure", 'Float'>
     readonly tdsMonthly: FieldRef<"SalaryStructure", 'Float'>
@@ -27988,6 +28055,7 @@ export namespace Prisma {
     yearlyCtc: number | null
     basicDa: number | null
     hra: number | null
+    advanceBonus: number | null
     grossSalary: number | null
     pfEmployee: number | null
     pfEmployer: number | null
@@ -28006,6 +28074,7 @@ export namespace Prisma {
     yearlyCtc: number | null
     basicDa: number | null
     hra: number | null
+    advanceBonus: number | null
     grossSalary: number | null
     pfEmployee: number | null
     pfEmployer: number | null
@@ -28028,6 +28097,7 @@ export namespace Prisma {
     yearlyCtc: number | null
     basicDa: number | null
     hra: number | null
+    advanceBonus: number | null
     grossSalary: number | null
     pfEmployee: number | null
     pfEmployer: number | null
@@ -28055,6 +28125,7 @@ export namespace Prisma {
     yearlyCtc: number | null
     basicDa: number | null
     hra: number | null
+    advanceBonus: number | null
     grossSalary: number | null
     pfEmployee: number | null
     pfEmployer: number | null
@@ -28082,6 +28153,7 @@ export namespace Prisma {
     yearlyCtc: number
     basicDa: number
     hra: number
+    advanceBonus: number
     grossSalary: number
     pfEmployee: number
     pfEmployer: number
@@ -28107,6 +28179,7 @@ export namespace Prisma {
     yearlyCtc?: true
     basicDa?: true
     hra?: true
+    advanceBonus?: true
     grossSalary?: true
     pfEmployee?: true
     pfEmployer?: true
@@ -28125,6 +28198,7 @@ export namespace Prisma {
     yearlyCtc?: true
     basicDa?: true
     hra?: true
+    advanceBonus?: true
     grossSalary?: true
     pfEmployee?: true
     pfEmployer?: true
@@ -28147,6 +28221,7 @@ export namespace Prisma {
     yearlyCtc?: true
     basicDa?: true
     hra?: true
+    advanceBonus?: true
     grossSalary?: true
     pfEmployee?: true
     pfEmployer?: true
@@ -28174,6 +28249,7 @@ export namespace Prisma {
     yearlyCtc?: true
     basicDa?: true
     hra?: true
+    advanceBonus?: true
     grossSalary?: true
     pfEmployee?: true
     pfEmployer?: true
@@ -28201,6 +28277,7 @@ export namespace Prisma {
     yearlyCtc?: true
     basicDa?: true
     hra?: true
+    advanceBonus?: true
     grossSalary?: true
     pfEmployee?: true
     pfEmployer?: true
@@ -28315,6 +28392,7 @@ export namespace Prisma {
     yearlyCtc: number
     basicDa: number
     hra: number
+    advanceBonus: number
     grossSalary: number
     pfEmployee: number
     pfEmployer: number
@@ -28361,6 +28439,7 @@ export namespace Prisma {
     yearlyCtc?: boolean
     basicDa?: boolean
     hra?: boolean
+    advanceBonus?: boolean
     grossSalary?: boolean
     pfEmployee?: boolean
     pfEmployer?: boolean
@@ -28391,6 +28470,7 @@ export namespace Prisma {
     yearlyCtc?: boolean
     basicDa?: boolean
     hra?: boolean
+    advanceBonus?: boolean
     grossSalary?: boolean
     pfEmployee?: boolean
     pfEmployer?: boolean
@@ -28429,6 +28509,7 @@ export namespace Prisma {
       yearlyCtc: number
       basicDa: number
       hra: number
+      advanceBonus: number
       grossSalary: number
       pfEmployee: number
       pfEmployer: number
@@ -28824,6 +28905,7 @@ export namespace Prisma {
     readonly yearlyCtc: FieldRef<"SalaryStructureMonth", 'Float'>
     readonly basicDa: FieldRef<"SalaryStructureMonth", 'Float'>
     readonly hra: FieldRef<"SalaryStructureMonth", 'Float'>
+    readonly advanceBonus: FieldRef<"SalaryStructureMonth", 'Float'>
     readonly grossSalary: FieldRef<"SalaryStructureMonth", 'Float'>
     readonly pfEmployee: FieldRef<"SalaryStructureMonth", 'Float'>
     readonly pfEmployer: FieldRef<"SalaryStructureMonth", 'Float'>
@@ -81204,6 +81286,7 @@ export namespace Prisma {
     hra: 'hra',
     conveyance: 'conveyance',
     specialAllowance: 'specialAllowance',
+    advanceBonus: 'advanceBonus',
     overtimePay: 'overtimePay',
     diwaliBonusPayout: 'diwaliBonusPayout',
     totalEarnings: 'totalEarnings',
@@ -81251,6 +81334,10 @@ export namespace Prisma {
     employerPfType: 'employerPfType',
     employerPfValue: 'employerPfValue',
     esicApplicable: 'esicApplicable',
+    esicType: 'esicType',
+    esicValue: 'esicValue',
+    advanceBonusApplicable: 'advanceBonusApplicable',
+    advanceBonusAmount: 'advanceBonusAmount',
     ptApplicable: 'ptApplicable',
     ptAmount: 'ptAmount',
     tdsMonthly: 'tdsMonthly',
@@ -81307,6 +81394,7 @@ export namespace Prisma {
     yearlyCtc: 'yearlyCtc',
     basicDa: 'basicDa',
     hra: 'hra',
+    advanceBonus: 'advanceBonus',
     grossSalary: 'grossSalary',
     pfEmployee: 'pfEmployee',
     pfEmployer: 'pfEmployer',
@@ -84409,6 +84497,7 @@ export namespace Prisma {
     hra?: FloatFilter<"Payslip"> | number
     conveyance?: FloatFilter<"Payslip"> | number
     specialAllowance?: FloatFilter<"Payslip"> | number
+    advanceBonus?: FloatFilter<"Payslip"> | number
     overtimePay?: FloatFilter<"Payslip"> | number
     diwaliBonusPayout?: FloatFilter<"Payslip"> | number
     totalEarnings?: FloatFilter<"Payslip"> | number
@@ -84450,6 +84539,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -84494,6 +84584,7 @@ export namespace Prisma {
     hra?: FloatFilter<"Payslip"> | number
     conveyance?: FloatFilter<"Payslip"> | number
     specialAllowance?: FloatFilter<"Payslip"> | number
+    advanceBonus?: FloatFilter<"Payslip"> | number
     overtimePay?: FloatFilter<"Payslip"> | number
     diwaliBonusPayout?: FloatFilter<"Payslip"> | number
     totalEarnings?: FloatFilter<"Payslip"> | number
@@ -84535,6 +84626,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -84581,6 +84673,7 @@ export namespace Prisma {
     hra?: FloatWithAggregatesFilter<"Payslip"> | number
     conveyance?: FloatWithAggregatesFilter<"Payslip"> | number
     specialAllowance?: FloatWithAggregatesFilter<"Payslip"> | number
+    advanceBonus?: FloatWithAggregatesFilter<"Payslip"> | number
     overtimePay?: FloatWithAggregatesFilter<"Payslip"> | number
     diwaliBonusPayout?: FloatWithAggregatesFilter<"Payslip"> | number
     totalEarnings?: FloatWithAggregatesFilter<"Payslip"> | number
@@ -84628,6 +84721,10 @@ export namespace Prisma {
     employerPfType?: StringFilter<"SalaryStructure"> | string
     employerPfValue?: FloatFilter<"SalaryStructure"> | number
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    esicType?: StringFilter<"SalaryStructure"> | string
+    esicValue?: FloatFilter<"SalaryStructure"> | number
+    advanceBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    advanceBonusAmount?: FloatFilter<"SalaryStructure"> | number
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
@@ -84666,6 +84763,10 @@ export namespace Prisma {
     employerPfType?: SortOrder
     employerPfValue?: SortOrder
     esicApplicable?: SortOrder
+    esicType?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusApplicable?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -84707,6 +84808,10 @@ export namespace Prisma {
     employerPfType?: StringFilter<"SalaryStructure"> | string
     employerPfValue?: FloatFilter<"SalaryStructure"> | number
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    esicType?: StringFilter<"SalaryStructure"> | string
+    esicValue?: FloatFilter<"SalaryStructure"> | number
+    advanceBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    advanceBonusAmount?: FloatFilter<"SalaryStructure"> | number
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
@@ -84745,6 +84850,10 @@ export namespace Prisma {
     employerPfType?: SortOrder
     employerPfValue?: SortOrder
     esicApplicable?: SortOrder
+    esicType?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusApplicable?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -84789,6 +84898,10 @@ export namespace Prisma {
     employerPfType?: StringWithAggregatesFilter<"SalaryStructure"> | string
     employerPfValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     esicApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
+    esicType?: StringWithAggregatesFilter<"SalaryStructure"> | string
+    esicValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
+    advanceBonusApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
+    advanceBonusAmount?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     ptApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatWithAggregatesFilter<"SalaryStructure"> | number
@@ -84950,6 +85063,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
     basicDa?: FloatFilter<"SalaryStructureMonth"> | number
     hra?: FloatFilter<"SalaryStructureMonth"> | number
+    advanceBonus?: FloatFilter<"SalaryStructureMonth"> | number
     grossSalary?: FloatFilter<"SalaryStructureMonth"> | number
     pfEmployee?: FloatFilter<"SalaryStructureMonth"> | number
     pfEmployer?: FloatFilter<"SalaryStructureMonth"> | number
@@ -84979,6 +85093,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -85012,6 +85127,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
     basicDa?: FloatFilter<"SalaryStructureMonth"> | number
     hra?: FloatFilter<"SalaryStructureMonth"> | number
+    advanceBonus?: FloatFilter<"SalaryStructureMonth"> | number
     grossSalary?: FloatFilter<"SalaryStructureMonth"> | number
     pfEmployee?: FloatFilter<"SalaryStructureMonth"> | number
     pfEmployer?: FloatFilter<"SalaryStructureMonth"> | number
@@ -85041,6 +85157,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -85076,6 +85193,7 @@ export namespace Prisma {
     yearlyCtc?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
     basicDa?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
     hra?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
+    advanceBonus?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
     grossSalary?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
     pfEmployee?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
     pfEmployer?: FloatWithAggregatesFilter<"SalaryStructureMonth"> | number
@@ -92929,6 +93047,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -92970,6 +93089,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -93007,6 +93127,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -93048,6 +93169,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -93087,6 +93209,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -93123,6 +93246,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -93161,6 +93285,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -93203,6 +93328,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -93241,6 +93370,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -93275,6 +93408,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -93313,6 +93450,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -93349,6 +93490,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -93383,6 +93528,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -93419,6 +93568,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -93597,6 +93750,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -93626,6 +93780,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -93651,6 +93806,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -93680,6 +93836,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -93707,6 +93864,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -93732,6 +93890,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -93759,6 +93918,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -102029,6 +102189,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -102063,6 +102224,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -102095,6 +102257,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -102133,6 +102296,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -102167,6 +102331,7 @@ export namespace Prisma {
     hra?: SortOrder
     conveyance?: SortOrder
     specialAllowance?: SortOrder
+    advanceBonus?: SortOrder
     overtimePay?: SortOrder
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
@@ -102221,6 +102386,10 @@ export namespace Prisma {
     employerPfType?: SortOrder
     employerPfValue?: SortOrder
     esicApplicable?: SortOrder
+    esicType?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusApplicable?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -102249,6 +102418,8 @@ export namespace Prisma {
     specialAllowance?: SortOrder
     pfValue?: SortOrder
     employerPfValue?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
     otherDeductions?: SortOrder
@@ -102274,6 +102445,10 @@ export namespace Prisma {
     employerPfType?: SortOrder
     employerPfValue?: SortOrder
     esicApplicable?: SortOrder
+    esicType?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusApplicable?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -102310,6 +102485,10 @@ export namespace Prisma {
     employerPfType?: SortOrder
     employerPfValue?: SortOrder
     esicApplicable?: SortOrder
+    esicType?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusApplicable?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -102338,6 +102517,8 @@ export namespace Prisma {
     specialAllowance?: SortOrder
     pfValue?: SortOrder
     employerPfValue?: SortOrder
+    esicValue?: SortOrder
+    advanceBonusAmount?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
     otherDeductions?: SortOrder
@@ -102450,6 +102631,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -102473,6 +102655,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -102495,6 +102678,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -102522,6 +102706,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -102545,6 +102730,7 @@ export namespace Prisma {
     yearlyCtc?: SortOrder
     basicDa?: SortOrder
     hra?: SortOrder
+    advanceBonus?: SortOrder
     grossSalary?: SortOrder
     pfEmployee?: SortOrder
     pfEmployer?: SortOrder
@@ -114084,6 +114270,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -114123,6 +114310,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -114598,6 +114786,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -114634,6 +114826,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -114722,6 +114918,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -114749,6 +114946,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -116677,6 +116875,7 @@ export namespace Prisma {
     hra?: FloatFilter<"Payslip"> | number
     conveyance?: FloatFilter<"Payslip"> | number
     specialAllowance?: FloatFilter<"Payslip"> | number
+    advanceBonus?: FloatFilter<"Payslip"> | number
     overtimePay?: FloatFilter<"Payslip"> | number
     diwaliBonusPayout?: FloatFilter<"Payslip"> | number
     totalEarnings?: FloatFilter<"Payslip"> | number
@@ -117062,6 +117261,10 @@ export namespace Prisma {
     employerPfType?: StringFilter<"SalaryStructure"> | string
     employerPfValue?: FloatFilter<"SalaryStructure"> | number
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    esicType?: StringFilter<"SalaryStructure"> | string
+    esicValue?: FloatFilter<"SalaryStructure"> | number
+    advanceBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    advanceBonusAmount?: FloatFilter<"SalaryStructure"> | number
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
@@ -117150,6 +117353,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFilter<"SalaryStructureMonth"> | number
     basicDa?: FloatFilter<"SalaryStructureMonth"> | number
     hra?: FloatFilter<"SalaryStructureMonth"> | number
+    advanceBonus?: FloatFilter<"SalaryStructureMonth"> | number
     grossSalary?: FloatFilter<"SalaryStructureMonth"> | number
     pfEmployee?: FloatFilter<"SalaryStructureMonth"> | number
     pfEmployer?: FloatFilter<"SalaryStructureMonth"> | number
@@ -121077,6 +121281,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -121116,6 +121321,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -121355,6 +121561,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -121391,6 +121601,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -121474,6 +121688,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -121501,6 +121716,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -123213,6 +123429,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -123249,6 +123469,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -133242,6 +133466,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -133282,6 +133507,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -133381,6 +133607,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -133421,6 +133648,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -154998,6 +155226,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -155203,6 +155432,10 @@ export namespace Prisma {
     employerPfType?: string
     employerPfValue?: number
     esicApplicable?: boolean
+    esicType?: string
+    esicValue?: number
+    advanceBonusApplicable?: boolean
+    advanceBonusAmount?: number
     ptApplicable?: boolean
     ptAmount?: number
     tdsMonthly?: number
@@ -155251,6 +155484,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -156586,6 +156820,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -156625,6 +156860,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -156663,6 +156899,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -157209,6 +157446,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -157245,6 +157486,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -157280,6 +157525,10 @@ export namespace Prisma {
     employerPfType?: StringFieldUpdateOperationsInput | string
     employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    esicType?: StringFieldUpdateOperationsInput | string
+    esicValue?: FloatFieldUpdateOperationsInput | number
+    advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
+    advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
@@ -157369,6 +157618,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -157396,6 +157646,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -157422,6 +157673,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -160032,6 +160284,7 @@ export namespace Prisma {
     hra?: number
     conveyance?: number
     specialAllowance?: number
+    advanceBonus?: number
     overtimePay?: number
     diwaliBonusPayout?: number
     totalEarnings?: number
@@ -160158,6 +160411,7 @@ export namespace Prisma {
     yearlyCtc?: number
     basicDa?: number
     hra?: number
+    advanceBonus?: number
     grossSalary?: number
     pfEmployee?: number
     pfEmployer?: number
@@ -161033,6 +161287,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -161072,6 +161327,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -161110,6 +161366,7 @@ export namespace Prisma {
     hra?: FloatFieldUpdateOperationsInput | number
     conveyance?: FloatFieldUpdateOperationsInput | number
     specialAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     overtimePay?: FloatFieldUpdateOperationsInput | number
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
@@ -161423,6 +161680,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -161450,6 +161708,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number
@@ -161476,6 +161735,7 @@ export namespace Prisma {
     yearlyCtc?: FloatFieldUpdateOperationsInput | number
     basicDa?: FloatFieldUpdateOperationsInput | number
     hra?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
     grossSalary?: FloatFieldUpdateOperationsInput | number
     pfEmployee?: FloatFieldUpdateOperationsInput | number
     pfEmployer?: FloatFieldUpdateOperationsInput | number

@@ -163,7 +163,7 @@ export const getActiveEmployees = <T extends BackendEmployee | any>(
   asOfDate?: string | Date
 ): T[] => {
   if (!Array.isArray(employees)) return [];
-  return employees.filter((emp) => isEmployeeActive(emp, asOfDate) && !isAlwaysPresentEmployee(emp));
+  return employees.filter((emp) => isEmployeeActive(emp, asOfDate));
 };
 
 /**
@@ -218,7 +218,7 @@ export const getEmployeesUnderManager = (
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
   const list = employees.filter((emp) => isEmployeeUnderManager(emp, manager));
-  return activeOnly ? list.filter((emp) => isEmployeeActive(emp) && !isAlwaysPresentEmployee(emp)) : list;
+  return activeOnly ? list.filter((emp) => isEmployeeActive(emp)) : list;
 };
 
 /**
@@ -232,7 +232,7 @@ export const getColleaguesForEmployee = (
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
   const normEmpDept = normalizeDeptName(employee.department);
-  if (!normEmpDept) return activeOnly ? employees.filter((emp) => isEmployeeActive(emp) && !isAlwaysPresentEmployee(emp)) : employees;
+  if (!normEmpDept) return activeOnly ? employees.filter((emp) => isEmployeeActive(emp)) : employees;
 
   const list = employees.filter((emp) => {
     if (!includeSelf && (emp.employee_code === employee.employeeCode || emp.name === employee.name)) {
@@ -240,7 +240,7 @@ export const getColleaguesForEmployee = (
     }
     return normalizeDeptName(emp.department) === normEmpDept;
   });
-  return activeOnly ? list.filter((emp) => isEmployeeActive(emp) && !isAlwaysPresentEmployee(emp)) : list;
+  return activeOnly ? list.filter((emp) => isEmployeeActive(emp)) : list;
 };
 
 /**

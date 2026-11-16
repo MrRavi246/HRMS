@@ -8,7 +8,7 @@ import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToIS
 import { SocketService } from './socket.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
-import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, ALWAYS_PRESENT_CODES_ARRAY, LATE_GRACE_MINUTES, } from '../utils/attendanceResolver.js';
+import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, LATE_GRACE_MINUTES, } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 export class AttendanceService {
     /**
@@ -516,11 +516,10 @@ export class AttendanceService {
                 isWeeklyOff: dayOfWeekNum === 0, // Sunday
             });
         }
-        // Employees filter - exclude terminated/resigned and always-present personnel
+        // Employees filter - exclude terminated/resigned
         const empWhere = {
             companyId,
             status: { notIn: ['terminated', 'resigned'] },
-            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         };
         if (filters?.employeeId) {
             const resolved = await resolveEmployeeId(companyId, filters.employeeId);
@@ -677,6 +676,7 @@ export class AttendanceService {
             let leaveDaysCount = 0;
             let absentCount = 0;
             let weeklyOffCount = 0;
+            let holidayCount = 0;
             let biometricCount = 0;
             let mobileCount = 0;
             let webCount = 0;
@@ -755,7 +755,7 @@ export class AttendanceService {
                     weeklyOffCount++;
                 }
                 else if (status === 'holiday') {
-                    // Scheduled holiday
+                    holidayCount++;
                 }
                 else if (status === 'absent') {
                     absentCount++;
@@ -826,7 +826,8 @@ export class AttendanceService {
                     sourceLabel,
                     deviceId,
                     deviceName,
-                    location: att?.location || (status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
+                    holidayName: matchedHoliday?.name || (status === 'holiday' ? 'Public Holiday' : null),
+                    location: att?.location || (status === 'holiday' ? `Holiday: ${matchedHoliday?.name || 'Public Holiday'}` : status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
                     permission: permByDate.get(cDay.date)
                         ? {
                             id: permByDate.get(cDay.date).id,
@@ -892,6 +893,7 @@ export class AttendanceService {
                     leave: leaveDaysCount,
                     absent: absentCount,
                     weeklyOff: weeklyOffCount,
+                    holiday: holidayCount,
                     biometricPunches: biometricCount,
                     mobilePunches: mobileCount,
                     webPunches: webCount,
@@ -1903,7 +1905,6 @@ export class AttendanceService {
         const empWhere = {
             companyId,
             status: { notIn: ['terminated', 'resigned'] },
-            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         };
         let attWhere = { companyId, date: today };
         let leaveWhere = {
@@ -1997,7 +1998,6 @@ export class AttendanceService {
                 where: {
                     companyId: cid,
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 },
                 include: { lifecycleEvents: true, branchRel: true },
             });

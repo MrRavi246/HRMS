@@ -721,8 +721,8 @@ export const attendanceService = {
     return response.data;
   },
 
-  async punch(type: 'in' | 'out', location?: string, employeeId?: string): Promise<ApiResponse<any>> {
-    const response = await api.post<ApiResponse<any>>('/attendance/punch', { type, location, employeeId });
+  async punch(type: 'in' | 'out', location?: string, employeeId?: string, source: string = 'web'): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/attendance/punch', { type, location, employeeId, source });
     return response.data;
   },
 

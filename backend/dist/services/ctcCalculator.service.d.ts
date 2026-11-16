@@ -4,12 +4,17 @@ export interface CtcCalculationInput {
     bonusAnnual?: number;
     ctcBasicPercent?: number;
     esicApplicable?: boolean;
+    esicType?: 'percentage' | 'amount';
+    esicValue?: number;
+    advanceBonusApplicable?: boolean;
+    advanceBonusAmount?: number;
 }
 export interface CtcStructureResult {
     monthlyCtc: number;
     yearlyCtc: number;
     basicDa: number;
     hra: number;
+    advanceBonus: number;
     grossSalary: number;
     pfEmployee: number;
     pfEmployer: number;
@@ -31,6 +36,7 @@ export interface CtcStructureResult {
         bonusMonthly: number;
         bonusAnnual: number;
         esicTotal: number;
+        advanceBonus: number;
         monthlyCtc: number;
         yearlyCtc: number;
     };

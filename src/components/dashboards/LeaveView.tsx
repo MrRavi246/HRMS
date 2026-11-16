@@ -159,20 +159,38 @@ export const LeaveView: React.FC = () => {
   // Check if current user is assigned as Reporting Manager
   const isReportingManager = useMemo(() => {
     const myName = (currentUser.name || '').toLowerCase().trim();
-    const myCode = currentUser.employeeCode;
-    const myId = currentUser.id?.replace('usr-', '');
+    const myCode = (currentUser.employeeCode || '').toLowerCase().trim();
+    const myId = (currentUser.id || '').toLowerCase().trim();
+    const myEmpId = (currentUser.id?.replace('usr-', 'emp-') || '').toLowerCase().trim();
+    const rawMyId = (currentUser.id?.replace(/^usr-|^emp-/, '') || '').toLowerCase().trim();
+
+    const matchesId = (candidateId?: string | null) => {
+      if (!candidateId) return false;
+      const c = candidateId.toLowerCase().trim();
+      return (
+        c === myId ||
+        c === myEmpId ||
+        c === rawMyId ||
+        (myCode && (c === myCode || c.includes(myCode))) ||
+        (rawMyId && c.includes(rawMyId)) ||
+        (myEmpId && c.includes(myEmpId))
+      );
+    };
+
+    const matchesName = (candidateName?: string | null) => {
+      if (!candidateName || !myName) return false;
+      const c = candidateName.toLowerCase().trim();
+      return c === myName || c.includes(myName) || myName.includes(c);
+    };
+
     return employees.some(
       (e) =>
         e.id !== currentUser.id &&
-        e.employee_code !== myCode &&
-        ((e.reporting_manager &&
-          (e.reporting_manager.toLowerCase().trim() === myName ||
-            e.reporting_manager.toLowerCase().includes(myName))) ||
-          (e.reportingManager &&
-            (e.reportingManager.toLowerCase().trim() === myName ||
-              e.reportingManager.toLowerCase().includes(myName))) ||
-          (e.reportingManagerId &&
-            (e.reportingManagerId === myId || e.reportingManagerId === myCode)))
+        e.employee_code !== currentUser.employeeCode &&
+        (matchesName(e.reporting_manager) ||
+          matchesName(e.reportingManager) ||
+          matchesId(e.reportingManagerId) ||
+          matchesId((e as any).reporting_manager_id))
     );
   }, [employees, currentUser]);
 
@@ -180,26 +198,34 @@ export const LeaveView: React.FC = () => {
 
   const isDirectReport = (req: any) => {
     const myName = (currentUser.name || '').toLowerCase().trim();
-    const myCode = currentUser.employeeCode;
-    const myId = currentUser.id?.replace('usr-', '');
+    const myCode = (currentUser.employeeCode || '').toLowerCase().trim();
+    const myId = (currentUser.id || '').toLowerCase().trim();
+    const myEmpId = (currentUser.id?.replace('usr-', 'emp-') || '').toLowerCase().trim();
+    const rawMyId = (currentUser.id?.replace(/^usr-|^emp-/, '') || '').toLowerCase().trim();
 
-    if (req.reportingManagerId && (req.reportingManagerId === myId || req.reportingManagerId === myCode)) {
+    const matchesId = (candidateId?: string | null) => {
+      if (!candidateId) return false;
+      const c = candidateId.toLowerCase().trim();
+      return (
+        c === myId ||
+        c === myEmpId ||
+        c === rawMyId ||
+        (myCode && (c === myCode || c.includes(myCode))) ||
+        (rawMyId && c.includes(rawMyId)) ||
+        (myEmpId && c.includes(myEmpId))
+      );
+    };
+
+    const matchesName = (candidateName?: string | null) => {
+      if (!candidateName || !myName) return false;
+      const c = candidateName.toLowerCase().trim();
+      return c === myName || c.includes(myName) || myName.includes(c);
+    };
+
+    if (matchesId(req.reportingManagerId) || matchesId(req.reporting_manager_id)) {
       return true;
     }
-    if (
-      req.reportingManager &&
-      (req.reportingManager.toLowerCase().trim() === myName ||
-        req.reportingManager.toLowerCase().includes(myName) ||
-        myName.includes(req.reportingManager.toLowerCase().trim()))
-    ) {
-      return true;
-    }
-    if (
-      req.reporting_manager &&
-      (req.reporting_manager.toLowerCase().trim() === myName ||
-        req.reporting_manager.toLowerCase().includes(myName) ||
-        myName.includes(req.reporting_manager.toLowerCase().trim()))
-    ) {
+    if (matchesName(req.reportingManager) || matchesName(req.reporting_manager)) {
       return true;
     }
 
@@ -207,26 +233,14 @@ export const LeaveView: React.FC = () => {
       (e) => e.employee_code === req.employeeId || e.id === req.employeeId || e.name === req.employeeName
     );
     if (emp) {
-      if (emp.reportingManagerId && (emp.reportingManagerId === myId || emp.reportingManagerId === myCode)) {
+      if (matchesId(emp.reportingManagerId) || matchesId((emp as any).reporting_manager_id)) {
         return true;
       }
-      if (
-        emp.reporting_manager &&
-        (emp.reporting_manager.toLowerCase().trim() === myName ||
-          emp.reporting_manager.toLowerCase().includes(myName) ||
-          myName.includes(emp.reporting_manager.toLowerCase().trim()))
-      ) {
-        return true;
-      }
-      if (
-        emp.reportingManager &&
-        (emp.reportingManager.toLowerCase().trim() === myName ||
-          emp.reportingManager.toLowerCase().includes(myName) ||
-          myName.includes(emp.reportingManager.toLowerCase().trim()))
-      ) {
+      if (matchesName(emp.reporting_manager) || matchesName(emp.reportingManager)) {
         return true;
       }
     }
+
     return false;
   };
 

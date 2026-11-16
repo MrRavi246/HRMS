@@ -564,7 +564,7 @@ export const AttendanceView: React.FC = () => {
   const filteredEmployeesInMatrix = useMemo(() => {
     if (!monthlyData?.employees) return [];
     return monthlyData.employees.filter((emp: any) => {
-      if (emp.status === 'terminated' || emp.status === 'resigned' || isAlwaysPresentEmployee(emp)) {
+      if (emp.status === 'terminated' || emp.status === 'resigned') {
         return false;
       }
       const q = searchTerm.toLowerCase().trim();
@@ -585,6 +585,10 @@ export const AttendanceView: React.FC = () => {
         return emp.stats.absent > 0;
       } else if (filterStatus === "half_day") {
         return emp.stats.halfDay > 0;
+      } else if (filterStatus === "holiday") {
+        return (emp.stats.holiday || 0) > 0;
+      } else if (filterStatus === "present") {
+        return emp.stats.present > 0;
       }
       return true;
     });
@@ -984,6 +988,17 @@ export const AttendanceView: React.FC = () => {
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           HD
+        </span>
+      );
+    } else if (status === "holiday") {
+      const hName = cell.holidayName || cellLocation || "Public Holiday";
+      return (
+        <span
+          title={`Day ${day}: Holiday (${hName})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          H
         </span>
       );
     } else if (status === "weekly_off") {
@@ -1730,6 +1745,7 @@ export const AttendanceView: React.FC = () => {
               <option value="absent">Absent / Unpunched</option>
               <option value="remaining_punch">Remaining Punch (Not Punched)</option>
               <option value="weekly_off">Weekly Off</option>
+              <option value="holiday">Holiday</option>
             </select>
           </div>
         </div>

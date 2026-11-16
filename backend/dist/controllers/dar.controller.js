@@ -90,11 +90,6 @@ export class DARController {
                 else if (queryScope === 'team') {
                     allowedEmployeeIds = scope.teamMemberEmployeeIds;
                 }
-                else if (!date && !department && !status && !startDate && !endDate && !search) {
-                    // Backward compatibility for existing mobile build: useDARList() with no params fetches caller's own reports
-                    targetEmployeeId = scope.selfEmployeeId || undefined;
-                    allowedEmployeeIds = scope.selfEmployeeId ? [scope.selfEmployeeId] : [];
-                }
                 else {
                     allowedEmployeeIds = scope.allowedEmployeeIds;
                 }

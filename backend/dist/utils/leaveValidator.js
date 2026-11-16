@@ -68,6 +68,18 @@ export function validateLeaveRequest(input) {
             errorMessage: 'End date cannot be earlier than start date.',
         };
     }
+    // Past leave application window check:
+    // Employees are allowed to apply for leave for up to 7 days in the past (7-day window period for missed leaves).
+    const todayISTStr = toISODateStr(input.now || new Date());
+    const minAllowedPastDate = addDaysStr(todayISTStr, -7);
+    if (startDate < minAllowedPastDate) {
+        return {
+            ...defaultResult,
+            valid: false,
+            errorCode: 'PAST_LEAVE_WINDOW_EXCEEDED',
+            errorMessage: `Leaves can only be applied up to 7 days in the past (earliest allowed date: ${minAllowedPastDate}). Past leave window has expired.`,
+        };
+    }
     // Calculate calendar days
     const startD = new Date(`${startDate}T00:00:00.000Z`);
     const endD = new Date(`${endDate}T00:00:00.000Z`);

@@ -510,6 +510,7 @@ model Payslip {
   hra                  Float    @default(0)
   conveyance           Float    @default(0)
   specialAllowance     Float    @default(0)
+  advanceBonus         Float    @default(0)
   overtimePay          Float    @default(0)
   diwaliBonusPayout    Float    @default(0)
   totalEarnings        Float    @default(0)
@@ -568,6 +569,10 @@ model SalaryStructure {
   employerPfType              String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   employerPfValue             Float    @default(12.0) // 12% or fixed monthly amount e.g. 1800
   esicApplicable              Boolean  @default(false)
+  esicType                    String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  esicValue                   Float    @default(0.75) // 0.75% of gross or fixed monthly amount
+  advanceBonusApplicable      Boolean  @default(false)
+  advanceBonusAmount          Float    @default(0)
   ptApplicable                Boolean  @default(true)
   ptAmount                    Float    @default(200) // Default ₹200 / month
   tdsMonthly                  Float    @default(0)
@@ -632,6 +637,7 @@ model SalaryStructureMonth {
   yearlyCtc            Float    @default(0) // @deprecated Annual CTC is grossSalary * 12. Maintained for legacy compatibility.
   basicDa              Float    @default(0)
   hra                  Float    @default(0)
+  advanceBonus         Float    @default(0)
   grossSalary          Float    @default(0)
   pfEmployee           Float    @default(0)
   pfEmployer           Float    @default(0)

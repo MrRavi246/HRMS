@@ -1230,7 +1230,7 @@ export class BulkAttendanceUploadService {
      */
     static async generateTemplate(companyId) {
         const sampleEmployees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+            where: { companyId, status: { in: ['active', 'probation', 'on_leave'] } },
             include: {
                 user: { select: { name: true } },
             },

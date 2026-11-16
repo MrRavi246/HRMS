@@ -206,7 +206,7 @@ export class BulkBonusUploadService {
 
     // 2. Query all active employees and existing bonus records for company
     const employees = await prisma.employee.findMany({
-      where: { companyId, status: 'active' },
+      where: { companyId, status: { in: ['active', 'probation', 'on_leave'] } },
       include: {
         user: { select: { id: true, name: true, email: true } },
         salaryStructure: true,
@@ -611,7 +611,7 @@ export class BulkBonusUploadService {
    */
   static async generateTemplate(companyId: string, year: number = 2026): Promise<Buffer> {
     const employees = await prisma.employee.findMany({
-      where: { companyId, status: 'active' },
+      where: { companyId, status: { in: ['active', 'probation', 'on_leave'] } },
       include: {
         user: { select: { name: true } },
         salaryStructure: true,

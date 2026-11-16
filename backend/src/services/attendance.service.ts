@@ -627,11 +627,10 @@ export class AttendanceService {
       });
     }
 
-    // Employees filter - exclude terminated/resigned and always-present personnel
+    // Employees filter - exclude terminated/resigned
     const empWhere: any = {
       companyId,
       status: { notIn: ['terminated', 'resigned'] },
-      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     if (filters?.employeeId) {
@@ -794,6 +793,7 @@ export class AttendanceService {
       let leaveDaysCount = 0;
       let absentCount = 0;
       let weeklyOffCount = 0;
+      let holidayCount = 0;
       let biometricCount = 0;
       let mobileCount = 0;
       let webCount = 0;
@@ -872,7 +872,7 @@ export class AttendanceService {
         } else if (status === 'weekly_off') {
           weeklyOffCount++;
         } else if (status === 'holiday') {
-          // Scheduled holiday
+          holidayCount++;
         } else if (status === 'absent') {
           absentCount++;
         }
@@ -954,7 +954,8 @@ export class AttendanceService {
           sourceLabel,
           deviceId,
           deviceName,
-          location: att?.location || (status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
+          holidayName: matchedHoliday?.name || (status === 'holiday' ? 'Public Holiday' : null),
+          location: att?.location || (status === 'holiday' ? `Holiday: ${matchedHoliday?.name || 'Public Holiday'}` : status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
           permission: permByDate.get(cDay.date)
             ? {
                 id: permByDate.get(cDay.date).id,
@@ -1029,6 +1030,7 @@ export class AttendanceService {
           leave: leaveDaysCount,
           absent: absentCount,
           weeklyOff: weeklyOffCount,
+          holiday: holidayCount,
           biometricPunches: biometricCount,
           mobilePunches: mobileCount,
           webPunches: webCount,
@@ -2131,7 +2133,6 @@ export class AttendanceService {
     const empWhere: any = {
       companyId,
       status: { notIn: ['terminated', 'resigned'] },
-      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     let attWhere: any = { companyId, date: today };
@@ -2233,7 +2234,6 @@ export class AttendanceService {
         where: {
           companyId: cid,
           status: { notIn: ['terminated', 'resigned'] },
-          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         },
         include: { lifecycleEvents: true, branchRel: true },
       });

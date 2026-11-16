@@ -27,7 +27,7 @@ export class BulkLeaveUploadService {
     static async generateTemplate(companyId) {
         const currentYear = new Date().getFullYear();
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+            where: { companyId, status: { in: ['active', 'probation', 'on_leave'] } },
             include: {
                 user: { select: { name: true } },
                 leaveBalances: {

@@ -326,8 +326,8 @@ export const AdminDashboard: React.FC = () => {
     } else {
       pool = employees;
     }
-    // Always exclude terminated, resigned, and always-present personnel
-    return pool.filter((e: any) => e.status !== 'terminated' && e.status !== 'resigned' && !isAlwaysPresentEmployee(e));
+    // Always exclude terminated and resigned personnel
+    return pool.filter((e: any) => e.status !== 'terminated' && e.status !== 'resigned');
   }, [activeRole, viewScope, employees, teamEmployees, colleagueEmployees]);
 
   const debouncedSearch = useDebounce(searchQuery, 350);

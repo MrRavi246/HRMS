@@ -6,6 +6,10 @@ export interface CtcCalculationInput {
   bonusAnnual?: number;
   ctcBasicPercent?: number; // Optional company default, default 60%
   esicApplicable?: boolean; // Force ESIC even if gross > 21,000
+  esicType?: 'percentage' | 'amount'; // 'percentage' or 'amount'
+  esicValue?: number; // Percentage (e.g. 0.75) or fixed monthly amount (e.g. 500)
+  advanceBonusApplicable?: boolean;
+  advanceBonusAmount?: number;
 }
 
 export interface CtcStructureResult {
@@ -13,6 +17,7 @@ export interface CtcStructureResult {
   yearlyCtc: number;
   basicDa: number;
   hra: number;
+  advanceBonus: number;
   grossSalary: number;
   pfEmployee: number;
   pfEmployer: number;
@@ -34,6 +39,7 @@ export interface CtcStructureResult {
     bonusMonthly: number;
     bonusAnnual: number;
     esicTotal: number;
+    advanceBonus: number;
     monthlyCtc: number;
     yearlyCtc: number;
   };
@@ -45,7 +51,17 @@ export interface CtcStructureResult {
  * Single source of truth for backend, APIs, exports, and UI preview
  */
 export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureResult {
-  const { monthlyCtc, basicDa, bonusAnnual = 0, ctcBasicPercent = 60, esicApplicable = false } = input;
+  const {
+    monthlyCtc,
+    basicDa,
+    bonusAnnual = 0,
+    ctcBasicPercent = 60,
+    esicApplicable = false,
+    esicType = 'percentage',
+    esicValue,
+    advanceBonusApplicable = false,
+    advanceBonusAmount = 0,
+  } = input;
 
   if (typeof monthlyCtc !== 'number' || isNaN(monthlyCtc) || monthlyCtc <= 0) {
     throw new Error('Monthly CTC must be a positive number');
@@ -54,6 +70,11 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   const C = Math.round(monthlyCtc);
   const bonusAnn = Math.max(0, Math.round(bonusAnnual || 0));
   const bonusMonthly = Math.round(bonusAnn / 12);
+
+  // Advance Bonus (Optional component forming part of Gross: Basic + HRA + Advance Bonus)
+  const advanceBonus = advanceBonusApplicable && advanceBonusAmount > 0
+    ? Math.max(0, Math.round(advanceBonusAmount))
+    : 0;
 
   // Basic + DA: user specified or default percent (60%)
   const basicPercent = ctcBasicPercent > 0 && ctcBasicPercent <= 100 ? ctcBasicPercent : 60;
@@ -66,8 +87,8 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   // Gross G = C (Monthly CTC = Monthly Gross Salary)
   const G = C;
 
-  if (B > G) {
-    throw new Error('Basic+DA exceeds gross');
+  if (B + advanceBonus > G) {
+    throw new Error('Basic+DA and Advance Bonus together exceed gross salary');
   }
 
   // Statutory rules from PayrollConfigService:
@@ -76,16 +97,27 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   const P = PayrollConfigService.calculatePF(B, true);
   const E = PayrollConfigService.calculateEmployerPF(B, true);
 
-  // ESIC rule (gross <= 21,000)
-  const isEsicEligible = esicApplicable || G <= 21000;
-  const employerEsic = isEsicEligible ? Math.round(G * 0.0325) : 0;
-  const employeeEsic = isEsicEligible ? Math.round(G * 0.0075) : 0;
+  // ESIC rule (amount-wise or percentage-wise)
+  const isEsicEligible = esicApplicable || (esicApplicable === undefined && G <= 21000);
+  let employerEsic = 0;
+  let employeeEsic = 0;
+
+  if (isEsicEligible) {
+    if (esicType === 'amount') {
+      employeeEsic = Math.round(esicValue !== undefined && esicValue !== null ? esicValue : 0);
+      employerEsic = Math.round(employeeEsic * (3.25 / 0.75));
+    } else {
+      const pct = esicValue !== undefined && esicValue !== null ? esicValue : 0.75;
+      employeeEsic = Math.round(G * (pct / 100));
+      employerEsic = Math.round(G * 0.0325);
+    }
+  }
 
   // Employer contribution: E + bonusMonthly + employerEsic
   const employerContribution = E + bonusMonthly + employerEsic;
 
-  // HRA = G - B (balancing figure)
-  const HRA = Math.max(0, G - B);
+  // HRA = G - B - advanceBonus (balancing figure)
+  const HRA = Math.max(0, G - B - advanceBonus);
 
   // Professional Tax: Gross >= 12,000: 200; else 0
   const PT = PayrollConfigService.calculatePT(G, true);
@@ -112,6 +144,7 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
     yearlyCtc,
     basicDa: B,
     hra: HRA,
+    advanceBonus,
     grossSalary: G,
     pfEmployee: P,
     pfEmployer: E,
@@ -133,6 +166,7 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
       bonusMonthly,
       bonusAnnual: bonusAnn,
       esicTotal,
+      advanceBonus,
       monthlyCtc: C,
       yearlyCtc,
     },

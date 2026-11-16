@@ -56,6 +56,7 @@ export const DARView: React.FC = () => {
     activeRole,
     employees,
     dailyActivityReports,
+    refreshDARs,
     submitDAR,
     reviewDAR,
     rejectDAR,
@@ -65,6 +66,18 @@ export const DARView: React.FC = () => {
 
   const isHRorAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager';
   const todayStr = useISTDate();
+
+  // Helper to normalize dates consistently across ISO strings and YYYY-MM-DD
+  const normalizeDate = (d: any): string => {
+    if (!d) return '';
+    if (typeof d === 'string') {
+      return d.includes('T') ? d.split('T')[0] : d;
+    }
+    if (d instanceof Date) {
+      return d.toISOString().split('T')[0];
+    }
+    return String(d).split('T')[0];
+  };
 
   // Selected date for HR inspection (defaults to today)
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
@@ -129,28 +142,56 @@ export const DARView: React.FC = () => {
     return () => clearInterval(interval);
   }, [selectedDate]);
 
+  // Automatically sync DARs for selected date
+  useEffect(() => {
+    if (selectedDate && refreshDARs) {
+      refreshDARs({ date: selectedDate });
+    }
+  }, [selectedDate, refreshDARs]);
+
   // Check if current user has already submitted DAR for formDate
   const currentEmpId = currentUser.id || currentUser.employeeCode || '';
   const existingTodayDAR = useMemo(() => {
-    return dailyActivityReports.find(
-      (r) =>
-        (r.employeeId === currentEmpId ||
-          (currentUser.employeeCode && r.employeeCode === currentUser.employeeCode) ||
-          (currentUser.name && r.employeeName === currentUser.name)) &&
-        r.date === formDate
-    );
-  }, [dailyActivityReports, currentEmpId, currentUser, formDate]);
+    const curEmpId = (currentUser.id || '').toLowerCase();
+    const curCode = (currentUser.employeeCode || '').toLowerCase();
+    const curName = (currentUser.name || '').toLowerCase();
+
+    return dailyActivityReports.find((r: any) => {
+      const rDate = normalizeDate(r.date || r.reportDate);
+      if (rDate !== formDate) return false;
+
+      const rEmpId = (r.employeeId || '').toLowerCase();
+      const rEmpCode = (r.employeeCode || r.employee?.employeeCode || '').toLowerCase();
+      const rEmpName = (r.employeeName || r.employee?.user?.name || '').toLowerCase();
+
+      return (
+        (curEmpId && (rEmpId === curEmpId || rEmpCode === curEmpId)) ||
+        (curCode && rEmpCode === curCode) ||
+        (curName && rEmpName === curName)
+      );
+    });
+  }, [dailyActivityReports, currentUser, formDate]);
 
   // Find rejected DARs for the current employee
   const myRejectedDARs = useMemo(() => {
-    return dailyActivityReports.filter(
-      (r) =>
-        r.status === 'rejected' &&
-        (r.employeeId === currentEmpId ||
-          (currentUser.employeeCode && r.employeeCode === currentUser.employeeCode) ||
-          (currentUser.name && r.employeeName === currentUser.name))
-    );
-  }, [dailyActivityReports, currentEmpId, currentUser]);
+    const curEmpId = (currentUser.id || '').toLowerCase();
+    const curCode = (currentUser.employeeCode || '').toLowerCase();
+    const curName = (currentUser.name || '').toLowerCase();
+
+    return dailyActivityReports.filter((r: any) => {
+      if (r.status !== 'rejected') return false;
+
+      const rEmpId = (r.employeeId || '').toLowerCase();
+      const rEmpCode = (r.employeeCode || r.employee?.employeeCode || '').toLowerCase();
+      const rEmpName = (r.employeeName || r.employee?.user?.name || '').toLowerCase();
+
+      return (
+        (curEmpId && (rEmpId === curEmpId || rEmpCode === curEmpId)) ||
+        (curCode && rEmpCode === curCode) ||
+        (curName && rEmpName === curName)
+      );
+    });
+  }, [dailyActivityReports, currentUser]);
 
   // Populate form if existing DAR is found
   useEffect(() => {
@@ -245,19 +286,27 @@ export const DARView: React.FC = () => {
 
   // Filtered Submitted DARs for selected date
   const submittedDARsForDate = useMemo(() => {
-    return dailyActivityReports.filter((r) => {
-      const matchDate = r.date === selectedDate;
+    return dailyActivityReports.filter((r: any) => {
+      const rDate = normalizeDate(r.date || r.reportDate);
+      const matchDate = rDate === selectedDate;
+      if (!matchDate) return false;
       if (r.status === 'draft') return false;
-      const matchDept = selectedDept === 'all' || r.department?.toLowerCase() === selectedDept.toLowerCase();
-      const matchBranch = selectedBranch === 'all' || r.branch?.toLowerCase() === selectedBranch.toLowerCase();
+
+      const empName = r.employeeName || r.employee?.user?.name || '';
+      const empCode = r.employeeCode || r.employee?.employeeCode || '';
+      const empDept = r.department || r.employee?.department || '';
+      const empBranch = r.branch || r.employee?.branch || '';
+
+      const matchDept = selectedDept === 'all' || empDept.toLowerCase() === selectedDept.toLowerCase();
+      const matchBranch = selectedBranch === 'all' || empBranch.toLowerCase() === selectedBranch.toLowerCase();
       const matchStatus = selectedStatus === 'all' || r.status === selectedStatus;
       const matchQuery =
         !searchQuery.trim() ||
-        r.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.employeeCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.summary.toLowerCase().includes(searchQuery.toLowerCase());
+        empName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        empCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (r.summary && r.summary.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      return matchDate && matchDept && matchBranch && matchStatus && matchQuery;
+      return matchDept && matchBranch && matchStatus && matchQuery;
     });
   }, [dailyActivityReports, selectedDate, selectedDept, selectedBranch, selectedStatus, searchQuery]);
 
@@ -265,11 +314,17 @@ export const DARView: React.FC = () => {
   const submittedEmpIdentifiers = useMemo(() => {
     const set = new Set<string>();
     dailyActivityReports
-      .filter((r) => r.date === selectedDate && r.status !== 'draft')
-      .forEach((r) => {
-        if (r.employeeCode) set.add(r.employeeCode.toLowerCase());
-        if (r.employeeId) set.add(r.employeeId.toLowerCase());
-        if (r.employeeName) set.add(r.employeeName.toLowerCase());
+      .filter((r: any) => {
+        const rDate = normalizeDate(r.date || r.reportDate);
+        return rDate === selectedDate && r.status !== 'draft';
+      })
+      .forEach((r: any) => {
+        const empCode = r.employeeCode || r.employee?.employeeCode;
+        const empId = r.employeeId;
+        const empName = r.employeeName || r.employee?.user?.name;
+        if (empCode) set.add(empCode.toLowerCase());
+        if (empId) set.add(empId.toLowerCase());
+        if (empName) set.add(empName.toLowerCase());
       });
     return set;
   }, [dailyActivityReports, selectedDate]);
@@ -302,7 +357,10 @@ export const DARView: React.FC = () => {
 
   // Summary KPI Metrics for selectedDate
   const totalActiveHeadcount = employees?.length || 0;
-  const nonDraftDARs = useMemo(() => dailyActivityReports.filter((r) => r.date === selectedDate && r.status !== 'draft'), [dailyActivityReports, selectedDate]);
+  const nonDraftDARs = useMemo(
+    () => dailyActivityReports.filter((r: any) => normalizeDate(r.date || r.reportDate) === selectedDate && r.status !== 'draft'),
+    [dailyActivityReports, selectedDate]
+  );
   const submittedCount = submittedDARsForDate.length;
   const pendingCount = Math.max(0, totalActiveHeadcount - nonDraftDARs.length);
   const complianceRate = Math.round((nonDraftDARs.length / totalActiveHeadcount) * 100);
@@ -322,13 +380,22 @@ export const DARView: React.FC = () => {
 
   // Employee's own DAR history
   const myDARHistory = useMemo(() => {
-    return dailyActivityReports.filter(
-      (r) =>
-        r.employeeId === currentEmpId ||
-        r.employeeCode === currentUser.employeeCode ||
-        r.employeeName === currentUser.name
-    );
-  }, [dailyActivityReports, currentEmpId, currentUser]);
+    const curEmpId = (currentUser.id || '').toLowerCase();
+    const curCode = (currentUser.employeeCode || '').toLowerCase();
+    const curName = (currentUser.name || '').toLowerCase();
+
+    return dailyActivityReports.filter((r: any) => {
+      const rEmpId = (r.employeeId || '').toLowerCase();
+      const rEmpCode = (r.employeeCode || r.employee?.employeeCode || '').toLowerCase();
+      const rEmpName = (r.employeeName || r.employee?.user?.name || '').toLowerCase();
+
+      return (
+        (curEmpId && (rEmpId === curEmpId || rEmpCode === curEmpId)) ||
+        (curCode && rEmpCode === curCode) ||
+        (curName && rEmpName === curName)
+      );
+    });
+  }, [dailyActivityReports, currentUser]);
 
   // Helper for the employee's today DAR button text
   const getTodayDARButtonText = () => {

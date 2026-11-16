@@ -35,6 +35,12 @@ export const ApplyLeaveModal: React.FC = () => {
   const [substituteEmployeeId, setSubstituteEmployeeId] = useState<string>('');
   const [handoverNotes, setHandoverNotes] = useState<string>('');
 
+  const minAllowedDate = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 7);
+    return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  }, []);
+
   const balances = dbBalances || leaveBalances;
   const isEmployeeOnProbation = Boolean(
     balances?.[0]?.isProbation ||
@@ -345,6 +351,7 @@ export const ApplyLeaveModal: React.FC = () => {
             <div className="relative">
               <input
                 type="date"
+                min={minAllowedDate}
                 {...register('startDate')}
                 className="w-full h-10 px-3 pr-4 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors"
               />
@@ -359,6 +366,7 @@ export const ApplyLeaveModal: React.FC = () => {
             <div className="relative">
               <input
                 type="date"
+                min={minAllowedDate}
                 {...register('endDate')}
                 disabled={durationMode !== 'full'}
                 className="w-full h-10 px-3 pr-4 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors disabled:opacity-50"
@@ -367,6 +375,12 @@ export const ApplyLeaveModal: React.FC = () => {
             {errors.endDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.endDate.message}</p>}
           </div>
         </div>
+
+        {/* 7-day past window guidance notice */}
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+          <span>7-Day Past Leave Window: Missed leaves can be applied up to 7 days in the past (since {minAllowedDate}).</span>
+        </p>
 
         {/* Duration Segmented Control */}
         <div>

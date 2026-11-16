@@ -68,6 +68,7 @@ export interface ValidateLeaveResult {
   valid: boolean;
   errorCode?:
     | 'PROBATION_NO_LEAVE'
+    | 'PAST_LEAVE_WINDOW_EXCEEDED'
     | 'INVALID_DATE_RANGE'
     | 'NO_WORKING_DAYS_IN_RANGE'
     | 'OVERLAPPING_LEAVE'
@@ -174,6 +175,19 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
       valid: false,
       errorCode: 'INVALID_DATE_RANGE',
       errorMessage: 'End date cannot be earlier than start date.',
+    };
+  }
+
+  // Past leave application window check:
+  // Employees are allowed to apply for leave for up to 7 days in the past (7-day window period for missed leaves).
+  const todayISTStr = toISODateStr(input.now || new Date());
+  const minAllowedPastDate = addDaysStr(todayISTStr, -7);
+  if (startDate < minAllowedPastDate) {
+    return {
+      ...defaultResult,
+      valid: false,
+      errorCode: 'PAST_LEAVE_WINDOW_EXCEEDED',
+      errorMessage: `Leaves can only be applied up to 7 days in the past (earliest allowed date: ${minAllowedPastDate}). Past leave window has expired.`,
     };
   }
 

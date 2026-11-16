@@ -80,6 +80,10 @@ export class PayrollService {
       employerPfType: basicSalary >= 25000 ? 'amount' : 'percentage',
       employerPfValue: basicSalary >= 25000 ? 3250 : 13.0,
       esicApplicable: gross <= 21000,
+      esicType: 'percentage',
+      esicValue: 0.75,
+      advanceBonusApplicable: false,
+      advanceBonusAmount: 0,
       ptApplicable: true,
       ptAmount: 200,
       gratuityApplicable: false,
@@ -144,6 +148,10 @@ export class PayrollService {
       'employerPfType',
       'employerPfValue',
       'esicApplicable',
+      'esicType',
+      'esicValue',
+      'advanceBonusApplicable',
+      'advanceBonusAmount',
       'ptApplicable',
       'ptAmount',
       'tdsMonthly',
@@ -254,7 +262,7 @@ export class PayrollService {
       where: {
         companyId,
         OR: [
-          { status: 'active' },
+          { status: { in: ['active', 'probation', 'on_leave'] } },
           { status: { in: ['resigned', 'terminated'] } },
         ],
       },
@@ -674,6 +682,7 @@ export class PayrollService {
           hra,
           conveyance,
           specialAllowance,
+          advanceBonus: (structure as any).advanceBonus || 0,
           overtimePay,
           diwaliBonusPayout,
           totalEarnings,
@@ -1151,7 +1160,7 @@ export class PayrollService {
       where: {
         companyId,
         OR: [
-          { status: 'active' },
+          { status: { in: ['active', 'probation', 'on_leave'] } },
           { status: { in: ['resigned', 'terminated'] } },
         ],
         // When bonus records exist from file uploads, strictly only query employees with records
