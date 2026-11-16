@@ -122,15 +122,26 @@ export class AttendancePermissionController {
         try {
             const companyId = req.user.companyId;
             const permissionId = req.params.id;
-            const { status, rejectionReason } = req.body;
-            if (!status || (status !== 'approved' && status !== 'rejected')) {
-                return sendError(res, "Status must be either 'approved' or 'rejected'", 400);
+            const { status, action, rejectionReason, remarks } = req.body;
+            if (!status || (status !== 'approved' && status !== 'rejected' && status !== 'pending_hr')) {
+                return sendError(res, "Status must be 'approved', 'pending_hr', or 'rejected'", 400);
             }
-            const updated = await AttendancePermissionService.updatePermissionStatus(companyId, permissionId, status, req.user?.id, rejectionReason);
-            return sendSuccess(res, updated, `Permission request marked as ${status}`);
+            const actor = {
+                userId: req.user.id,
+                name: req.user.name,
+                role: req.user.role,
+                employeeId: req.user.employee?.id || null,
+            };
+            const updated = await AttendancePermissionService.updatePermissionStatus(companyId, permissionId, status, actor, rejectionReason, action, remarks);
+            return sendSuccess(res, updated, `Permission request marked as ${updated.status}`);
         }
         catch (error) {
-            return sendError(res, error.message || 'Failed to update permission status', 400);
+            const isForbidden = error.message?.includes('Access denied') ||
+                error.message?.includes('NO_SELF_APPROVAL') ||
+                error.message?.includes('FORBIDDEN');
+            const isClientError = error.message?.includes('WAITING') ||
+                error.message?.includes('REQUIRED');
+            return sendError(res, error.message || 'Failed to update permission status', isForbidden ? 403 : isClientError ? 400 : 500);
         }
     }
     /**

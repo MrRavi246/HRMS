@@ -708,12 +708,16 @@ export const useUpdatePermissionStatusMutation = () => {
       id,
       status,
       rejectionReason,
+      action,
+      remarks,
     }: {
       id: string;
-      status: 'approved' | 'rejected';
+      status: 'approved' | 'rejected' | 'pending_hr' | string;
       rejectionReason?: string;
+      action?: string;
+      remarks?: string;
     }) => {
-      return await attendancePermissionService.updateStatus(id, status, rejectionReason);
+      return await attendancePermissionService.updateStatus(id, status, rejectionReason, action, remarks);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['attendance-permission-balance'] });

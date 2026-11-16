@@ -8,6 +8,12 @@ export interface ApplyPermissionPayload {
     expectedTime?: string;
     reason: string;
 }
+export interface PermissionActor {
+    userId: string;
+    name: string;
+    role: string;
+    employeeId?: string | null;
+}
 export declare class AttendancePermissionService {
     /**
      * Calculate monthly permission balance for an employee
@@ -38,6 +44,7 @@ export declare class AttendancePermissionService {
     }>;
     /**
      * Apply for Early Going or Late Coming permission
+     * Multi-stage: routes to dept manager (pending_manager) then HR (pending_hr)
      */
     static applyPermission(companyId: string, employeeId: string, payload: ApplyPermissionPayload): Promise<{
         type: string;
@@ -54,7 +61,19 @@ export declare class AttendancePermissionService {
         durationMinutes: number;
         expectedTime: string | null;
         shiftTiming: string | null;
+        currentStage: string | null;
+        approvedByName: string | null;
         approvedAt: Date | null;
+        managerApprovalStatus: string | null;
+        managerApprovedById: string | null;
+        managerApprovedByName: string | null;
+        managerApprovedAt: Date | null;
+        hrApprovalStatus: string | null;
+        hrApprovedById: string | null;
+        hrApprovedByName: string | null;
+        hrApprovedAt: Date | null;
+        rejectedStage: string | null;
+        rejectedByName: string | null;
     }>;
     /**
      * List permission requests across company with filters
@@ -72,6 +91,7 @@ export declare class AttendancePermissionService {
             user: {
                 email: string;
                 name: string;
+                avatar: string | null;
             };
             department: string;
             employeeCode: string;
@@ -92,12 +112,27 @@ export declare class AttendancePermissionService {
         durationMinutes: number;
         expectedTime: string | null;
         shiftTiming: string | null;
+        currentStage: string | null;
+        approvedByName: string | null;
         approvedAt: Date | null;
+        managerApprovalStatus: string | null;
+        managerApprovedById: string | null;
+        managerApprovedByName: string | null;
+        managerApprovedAt: Date | null;
+        hrApprovalStatus: string | null;
+        hrApprovedById: string | null;
+        hrApprovedByName: string | null;
+        hrApprovedAt: Date | null;
+        rejectedStage: string | null;
+        rejectedByName: string | null;
     })[]>;
     /**
-     * Approve or reject a permission request
+     * Multi-stage Reviewer Approval / Rejection:
+     * Stage 1: Department Manager / Line Manager -> status becomes 'pending_hr'
+     * Stage 2: HR Manager / Super Admin -> status becomes 'approved' (syncs with Attendance)
+     * Rejection at any stage -> status becomes 'rejected' with actor name and remarks
      */
-    static updatePermissionStatus(companyId: string, permissionId: string, status: 'approved' | 'rejected', reviewerId?: string, rejectionReason?: string): Promise<{
+    static updatePermissionStatus(companyId: string, permissionId: string, requestedStatus: 'approved' | 'rejected' | 'pending_hr', actor: PermissionActor, rejectionReason?: string, action?: string, remarks?: string): Promise<{
         type: string;
         status: string;
         date: Date;
@@ -112,7 +147,19 @@ export declare class AttendancePermissionService {
         durationMinutes: number;
         expectedTime: string | null;
         shiftTiming: string | null;
+        currentStage: string | null;
+        approvedByName: string | null;
         approvedAt: Date | null;
+        managerApprovalStatus: string | null;
+        managerApprovedById: string | null;
+        managerApprovedByName: string | null;
+        managerApprovedAt: Date | null;
+        hrApprovalStatus: string | null;
+        hrApprovedById: string | null;
+        hrApprovedByName: string | null;
+        hrApprovedAt: Date | null;
+        rejectedStage: string | null;
+        rejectedByName: string | null;
     }>;
     /**
      * Cancel or delete a pending permission request

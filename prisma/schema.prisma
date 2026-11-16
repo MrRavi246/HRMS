@@ -289,24 +289,36 @@ model Attendance {
 }
 
 model AttendancePermission {
-  id              String    @id @default(uuid())
-  companyId       String
-  employeeId      String
-  type            String    @db.VarChar(30) // 'late_coming' | 'early_going'
-  date            DateTime  @db.Date
-  durationMinutes Int       @default(60) // up to 60 minutes (1 hr)
-  expectedTime    String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
-  shiftTiming     String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
-  reason          String    @db.Text
-  status          String    @default("pending") @db.VarChar(30) // 'pending' | 'approved' | 'rejected'
-  approvedById    String?   @db.VarChar(100)
-  approvedAt      DateTime?
-  rejectionReason String?   @db.Text
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                    String    @id @default(uuid())
+  companyId             String
+  employeeId            String
+  type                  String    @db.VarChar(30) // 'late_coming' | 'early_going'
+  date                  DateTime  @db.Date
+  durationMinutes       Int       @default(60) // up to 60 minutes (1 hr)
+  expectedTime          String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
+  shiftTiming           String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
+  reason                String    @db.Text
+  status                String    @default("pending_manager") @db.VarChar(30) // 'pending_manager' | 'pending_hr' | 'approved' | 'rejected'
+  currentStage          String?   @db.VarChar(30)
+  approvedById          String?   @db.VarChar(100)
+  approvedByName        String?   @db.VarChar(100)
+  approvedAt            DateTime?
+  managerApprovalStatus String?   @db.VarChar(30)
+  managerApprovedById   String?   @db.VarChar(100)
+  managerApprovedByName String?   @db.VarChar(100)
+  managerApprovedAt     DateTime?
+  hrApprovalStatus      String?   @db.VarChar(30)
+  hrApprovedById        String?   @db.VarChar(100)
+  hrApprovedByName      String?   @db.VarChar(100)
+  hrApprovedAt          DateTime?
+  rejectedStage         String?   @db.VarChar(30)
+  rejectedByName        String?   @db.VarChar(100)
+  rejectionReason       String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee              Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([companyId])
   @@index([employeeId, date])

@@ -2663,12 +2663,16 @@ export const attendancePermissionService = {
 
   async updateStatus(
     id: string,
-    status: 'approved' | 'rejected',
-    rejectionReason?: string
+    status: 'approved' | 'rejected' | 'pending_hr' | string,
+    rejectionReason?: string,
+    action?: string,
+    remarks?: string
   ): Promise<AttendancePermissionItem> {
     const response = await api.patch<ApiResponse<AttendancePermissionItem>>(`/attendance-permissions/${id}/status`, {
       status,
       rejectionReason,
+      action,
+      remarks,
     });
     return response.data.data;
   },

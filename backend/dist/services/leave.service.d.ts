@@ -261,6 +261,14 @@ export declare class LeaveService {
         employeeId: string;
         rejectionReason: string | null;
         approvedById: string | null;
+        currentStage: string | null;
+        managerApprovalStatus: string | null;
+        managerApprovedById: string | null;
+        managerApprovedAt: Date | null;
+        hrApprovalStatus: string | null;
+        hrApprovedById: string | null;
+        hrApprovedAt: Date | null;
+        rejectedStage: string | null;
         session: string | null;
         substituteEmployeeId: string | null;
         substituteApprovalStatus: string;
@@ -268,15 +276,7 @@ export declare class LeaveService {
         substituteRespondedAt: Date | null;
         substituteRemarks: string | null;
         handoverNotes: string | null;
-        currentStage: string | null;
-        rejectedStage: string | null;
         appliedOn: Date;
-        managerApprovalStatus: string | null;
-        managerApprovedAt: Date | null;
-        managerApprovedById: string | null;
-        hrApprovalStatus: string | null;
-        hrApprovedAt: Date | null;
-        hrApprovedById: string | null;
     }>;
     /**
      * Reassign a new substitute employee for a pending or declined leave request.
@@ -295,6 +295,14 @@ export declare class LeaveService {
         employeeId: string;
         rejectionReason: string | null;
         approvedById: string | null;
+        currentStage: string | null;
+        managerApprovalStatus: string | null;
+        managerApprovedById: string | null;
+        managerApprovedAt: Date | null;
+        hrApprovalStatus: string | null;
+        hrApprovedById: string | null;
+        hrApprovedAt: Date | null;
+        rejectedStage: string | null;
         session: string | null;
         substituteEmployeeId: string | null;
         substituteApprovalStatus: string;
@@ -302,15 +310,7 @@ export declare class LeaveService {
         substituteRespondedAt: Date | null;
         substituteRemarks: string | null;
         handoverNotes: string | null;
-        currentStage: string | null;
-        rejectedStage: string | null;
         appliedOn: Date;
-        managerApprovalStatus: string | null;
-        managerApprovedAt: Date | null;
-        managerApprovedById: string | null;
-        hrApprovalStatus: string | null;
-        hrApprovedAt: Date | null;
-        hrApprovedById: string | null;
     }>;
     /**
      * Multi-stage leave approval, decline, rejection, and cancellation with atomic concurrency guard.
@@ -331,6 +331,14 @@ export declare class LeaveService {
         employeeId: string;
         rejectionReason: string | null;
         approvedById: string | null;
+        currentStage: string | null;
+        managerApprovalStatus: string | null;
+        managerApprovedById: string | null;
+        managerApprovedAt: Date | null;
+        hrApprovalStatus: string | null;
+        hrApprovedById: string | null;
+        hrApprovedAt: Date | null;
+        rejectedStage: string | null;
         session: string | null;
         substituteEmployeeId: string | null;
         substituteApprovalStatus: string;
@@ -338,15 +346,7 @@ export declare class LeaveService {
         substituteRespondedAt: Date | null;
         substituteRemarks: string | null;
         handoverNotes: string | null;
-        currentStage: string | null;
-        rejectedStage: string | null;
         appliedOn: Date;
-        managerApprovalStatus: string | null;
-        managerApprovedAt: Date | null;
-        managerApprovedById: string | null;
-        hrApprovalStatus: string | null;
-        hrApprovedAt: Date | null;
-        hrApprovedById: string | null;
     }>;
     /**
      * Retrieves the ordered audit timeline steps for a leave request.

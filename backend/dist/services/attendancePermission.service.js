@@ -1,4 +1,6 @@
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
+import { getLeaveApproversFor } from '../utils/leaveApprovers.js';
 export const MAX_EARLY_GOING_PER_MONTH = 2; // 2 permissions per month, up to 1 hr each
 export const MAX_LATE_COMING_PER_MONTH = 3; // 3 permissions per month, up to 1 hr each
 export const MAX_PERMISSION_DURATION_MINUTES = 60; // Max 1 hour
@@ -40,13 +42,14 @@ export class AttendancePermissionService {
             console.warn('[AttendancePermissionService] getMyBalance table query fallback:', permErr?.message);
             permissions = [];
         }
+        const isPending = (status) => status === 'pending' || status === 'pending_manager' || status === 'pending_hr';
         const earlyGoingApproved = permissions.filter((p) => p.type === 'early_going' && p.status === 'approved').length;
-        const earlyGoingPending = permissions.filter((p) => p.type === 'early_going' && p.status === 'pending').length;
+        const earlyGoingPending = permissions.filter((p) => p.type === 'early_going' && isPending(p.status)).length;
         const earlyGoingUsed = earlyGoingApproved + earlyGoingPending;
         const earlyGoingRemaining = Math.max(0, MAX_EARLY_GOING_PER_MONTH - earlyGoingUsed);
         const earlyGoingRemainingHours = earlyGoingRemaining * 1.0;
         const lateComingApproved = permissions.filter((p) => p.type === 'late_coming' && p.status === 'approved').length;
-        const lateComingPending = permissions.filter((p) => p.type === 'late_coming' && p.status === 'pending').length;
+        const lateComingPending = permissions.filter((p) => p.type === 'late_coming' && isPending(p.status)).length;
         const lateComingUsed = lateComingApproved + lateComingPending;
         const lateComingRemaining = Math.max(0, MAX_LATE_COMING_PER_MONTH - lateComingUsed);
         const lateComingRemainingHours = lateComingRemaining * 1.0;
@@ -81,6 +84,7 @@ export class AttendancePermissionService {
     }
     /**
      * Apply for Early Going or Late Coming permission
+     * Multi-stage: routes to dept manager (pending_manager) then HR (pending_hr)
      */
     static async applyPermission(companyId, employeeId, payload) {
         const { type, date, durationMinutes = 60, expectedTime, reason } = payload;
@@ -103,6 +107,7 @@ export class AttendancePermissionService {
         const targetMonth = targetDate.getMonth() + 1;
         const monthStart = new Date(targetYear, targetMonth - 1, 1);
         const monthEnd = new Date(targetYear, targetMonth, 0, 23, 59, 59);
+        const activeStatuses = ['pending', 'pending_manager', 'pending_hr', 'approved'];
         // Check existing active permissions for the same date & type
         const existingSameDay = await prisma.attendancePermission.findFirst({
             where: {
@@ -110,7 +115,7 @@ export class AttendancePermissionService {
                 employeeId,
                 date: targetDate,
                 type,
-                status: { in: ['pending', 'approved'] },
+                status: { in: activeStatuses },
             },
         });
         if (existingSameDay) {
@@ -123,7 +128,7 @@ export class AttendancePermissionService {
                 employeeId,
                 type,
                 date: { gte: monthStart, lte: monthEnd },
-                status: { in: ['pending', 'approved'] },
+                status: { in: activeStatuses },
             },
         });
         const maxAllowed = type === 'early_going' ? MAX_EARLY_GOING_PER_MONTH : MAX_LATE_COMING_PER_MONTH;
@@ -131,14 +136,24 @@ export class AttendancePermissionService {
             const typeLabel = type === 'early_going' ? 'Early Going' : 'Late Coming';
             throw new Error(`Monthly limit reached: You have already used all ${maxAllowed} ${typeLabel} permissions (1 hr each) for this month.`);
         }
-        // Get employee shift
+        // Get employee record and user details
         const employee = await prisma.employee.findUnique({
             where: { id: employeeId },
-            include: { shiftRel: true },
+            include: {
+                shiftRel: true,
+                user: { select: { id: true, name: true, role: true } },
+            },
         });
-        const shiftTiming = employee?.shiftRel
+        if (!employee) {
+            throw new Error('Employee record not found');
+        }
+        const shiftTiming = employee.shiftRel
             ? `${employee.shiftRel.inTime} - ${employee.shiftRel.outTime}`
-            : employee?.shift || '09:30 AM - 06:30 PM';
+            : employee.shift || '09:30 AM - 06:30 PM';
+        // Derive approver routing rules (skip manager stage if applicant is Dept Manager)
+        const approvers = await getLeaveApproversFor(companyId, employeeId);
+        const initialStatus = approvers.skipManagerStage ? 'pending_hr' : 'pending_manager';
+        const initialStage = approvers.skipManagerStage ? 'hr' : 'manager';
         const permission = await prisma.attendancePermission.create({
             data: {
                 companyId,
@@ -149,9 +164,35 @@ export class AttendancePermissionService {
                 expectedTime: expectedTime || (type === 'late_coming' ? '10:30 AM' : '05:30 PM'),
                 shiftTiming,
                 reason: reason.trim(),
-                status: 'pending',
+                status: initialStatus,
+                currentStage: initialStage,
             },
         });
+        // Write to AuditLog
+        const typeLabel = type === 'late_coming' ? 'Late Coming' : 'Early Going';
+        const applicantName = employee.user?.name || employee.employeeCode;
+        await AuditService.record({
+            companyId,
+            userId: employee.user?.id || null,
+            actor: employee.user ? { id: employee.user.id, name: employee.user.name, role: employee.user.role?.name } : null,
+            actorRole: employee.user?.role?.name || 'employee',
+            category: 'attendance',
+            action: 'apply',
+            event: 'permission_applied',
+            targetType: 'AttendancePermission',
+            targetId: permission.id,
+            targetName: `${applicantName} - 1-hr ${typeLabel}`,
+            summary: `${applicantName} (${employee.employeeCode}) applied for 1-hr ${typeLabel} Permission on ${date}. Stage: ${initialStage}. Reason: ${reason.trim()}`,
+            metadata: {
+                employeeId: employee.id,
+                employeeCode: employee.employeeCode,
+                applicantName,
+                type,
+                date,
+                durationMinutes: duration,
+                currentStage: initialStage,
+            },
+        }).catch(() => { });
         return permission;
     }
     /**
@@ -163,7 +204,12 @@ export class AttendancePermissionService {
             where.employeeId = filters.employeeId;
         }
         if (filters.status && filters.status !== 'all') {
-            where.status = filters.status;
+            if (filters.status === 'pending') {
+                where.status = { in: ['pending', 'pending_manager', 'pending_hr'] };
+            }
+            else {
+                where.status = filters.status;
+            }
         }
         if (filters.type && filters.type !== 'all') {
             where.type = filters.type;
@@ -184,7 +230,7 @@ export class AttendancePermissionService {
                             department: true,
                             designation: true,
                             shift: true,
-                            user: { select: { name: true, email: true } },
+                            user: { select: { name: true, email: true, avatar: true } },
                         },
                     },
                 },
@@ -198,26 +244,202 @@ export class AttendancePermissionService {
         }
     }
     /**
-     * Approve or reject a permission request
+     * Multi-stage Reviewer Approval / Rejection:
+     * Stage 1: Department Manager / Line Manager -> status becomes 'pending_hr'
+     * Stage 2: HR Manager / Super Admin -> status becomes 'approved' (syncs with Attendance)
+     * Rejection at any stage -> status becomes 'rejected' with actor name and remarks
      */
-    static async updatePermissionStatus(companyId, permissionId, status, reviewerId, rejectionReason) {
+    static async updatePermissionStatus(companyId, permissionId, requestedStatus, actor, rejectionReason, action, remarks) {
         const permission = await prisma.attendancePermission.findFirst({
             where: { id: permissionId, companyId },
+            include: {
+                employee: {
+                    include: {
+                        user: { select: { id: true, name: true, email: true } },
+                    },
+                },
+            },
         });
         if (!permission) {
             throw new Error('Permission request not found');
         }
-        const updated = await prisma.attendancePermission.update({
-            where: { id: permissionId },
-            data: {
-                status,
-                approvedById: reviewerId || null,
-                approvedAt: status === 'approved' ? new Date() : null,
-                rejectionReason: status === 'rejected' ? rejectionReason || 'Rejected by reviewer' : null,
-            },
-        });
-        // If approved, sync with existing attendance record for that day if present
-        if (status === 'approved') {
+        const currentStatus = permission.status;
+        const employee = permission.employee;
+        const employeeName = employee.user?.name || employee.employeeCode;
+        const typeLabel = permission.type === 'late_coming' ? 'Late Coming' : 'Early Going';
+        const isSuperAdmin = actor.role === 'super_admin';
+        const isHR = actor.role === 'hr_manager';
+        // 1. Strict No Self-Approval:
+        const isApplicant = Boolean(actor.employeeId && actor.employeeId === permission.employeeId) ||
+            Boolean(employee.userId && actor.userId === employee.userId);
+        if (isApplicant && requestedStatus !== 'rejected') {
+            throw new Error('NO_SELF_APPROVAL: You cannot approve your own permission request.');
+        }
+        // Check approver routing rules
+        const approvers = await getLeaveApproversFor(companyId, permission.employeeId);
+        // =========================================================================
+        // STAGE 1: PENDING_MANAGER (or legacy 'pending')
+        // =========================================================================
+        if (currentStatus === 'pending_manager' || currentStatus === 'pending') {
+            const isEligibleManager = approvers.allManagerUserIds.includes(actor.userId) || isSuperAdmin;
+            if (!isEligibleManager) {
+                if (isHR) {
+                    throw new Error('WAITING_FOR_MANAGER: This 1-hr permission request must first be approved by the applicant\'s department manager before HR can act.');
+                }
+                throw new Error('FORBIDDEN_MANAGER_APPROVAL: Access denied: Only the employee\'s department manager, reporting manager, or super admin can approve stage 1.');
+            }
+            // Rejection at manager stage
+            if (requestedStatus === 'rejected' || action === 'reject') {
+                const reason = rejectionReason || remarks;
+                if (!reason || !reason.trim()) {
+                    throw new Error('REJECTION_REASON_REQUIRED: A rejection reason is required when declining a permission request.');
+                }
+                const updated = await prisma.attendancePermission.update({
+                    where: { id: permissionId },
+                    data: {
+                        status: 'rejected',
+                        currentStage: 'rejected',
+                        rejectedStage: 'manager',
+                        rejectedByName: actor.name,
+                        rejectionReason: reason.trim(),
+                        managerApprovalStatus: 'rejected',
+                        managerApprovedById: actor.userId,
+                        managerApprovedByName: actor.name,
+                        managerApprovedAt: new Date(),
+                    },
+                });
+                // Audit Log with Approver Name
+                await AuditService.record({
+                    companyId,
+                    userId: actor.userId,
+                    actor: { id: actor.userId, name: actor.name, role: actor.role },
+                    actorRole: actor.role,
+                    category: 'attendance',
+                    action: 'reject',
+                    event: 'permission_manager_rejected',
+                    targetType: 'AttendancePermission',
+                    targetId: permission.id,
+                    targetName: `${employeeName} - 1-hr ${typeLabel}`,
+                    summary: `1-hr ${typeLabel} Permission for ${employeeName} (${employee.employeeCode}) rejected at stage 'manager' by ${actor.name} (${actor.role}). Reason: ${reason.trim()}`,
+                    reason: reason.trim(),
+                    metadata: {
+                        stage: 'manager',
+                        rejectedBy: actor.name,
+                        rejectedRole: actor.role,
+                        rejectionReason: reason.trim(),
+                        employeeCode: employee.employeeCode,
+                        permissionDate: permission.date,
+                    },
+                }).catch(() => { });
+                return updated;
+            }
+            // Manager Approval -> advances to pending_hr
+            const updated = await prisma.attendancePermission.update({
+                where: { id: permissionId },
+                data: {
+                    status: 'pending_hr',
+                    currentStage: 'hr',
+                    managerApprovalStatus: 'approved',
+                    managerApprovedById: actor.userId,
+                    managerApprovedByName: actor.name,
+                    managerApprovedAt: new Date(),
+                },
+            });
+            // Audit Log with Approver Name
+            await AuditService.record({
+                companyId,
+                userId: actor.userId,
+                actor: { id: actor.userId, name: actor.name, role: actor.role },
+                actorRole: actor.role,
+                category: 'attendance',
+                action: 'approve',
+                event: 'permission_manager_approved',
+                targetType: 'AttendancePermission',
+                targetId: permission.id,
+                targetName: `${employeeName} - 1-hr ${typeLabel}`,
+                summary: `1-hr ${typeLabel} Permission for ${employeeName} (${employee.employeeCode}) stage 'manager' approved by ${actor.name} (${actor.role}). Remarks: ${remarks || 'Approved by Dept Manager'}. Next: pending_hr`,
+                metadata: {
+                    stage: 'manager',
+                    approvedBy: actor.name,
+                    approverRole: actor.role,
+                    remarks: remarks || 'Approved by Dept Manager',
+                    employeeCode: employee.employeeCode,
+                    permissionDate: permission.date,
+                },
+            }).catch(() => { });
+            return updated;
+        }
+        // =========================================================================
+        // STAGE 2: PENDING_HR
+        // =========================================================================
+        if (currentStatus === 'pending_hr') {
+            if (approvers.skipToSuperAdmin && !isSuperAdmin) {
+                throw new Error('REQUIRES_SUPER_ADMIN: Applicant is an HR Manager; final permission approval must be performed by Super Admin.');
+            }
+            if (!isHR && !isSuperAdmin) {
+                throw new Error('FORBIDDEN_HR_APPROVAL: Access denied: Final permission approval requires HR Manager or Super Admin signoff.');
+            }
+            // Rejection at HR stage
+            if (requestedStatus === 'rejected' || action === 'reject') {
+                const reason = rejectionReason || remarks;
+                if (!reason || !reason.trim()) {
+                    throw new Error('REJECTION_REASON_REQUIRED: A rejection reason is required when declining a permission request.');
+                }
+                const updated = await prisma.attendancePermission.update({
+                    where: { id: permissionId },
+                    data: {
+                        status: 'rejected',
+                        currentStage: 'rejected',
+                        rejectedStage: 'hr',
+                        rejectedByName: actor.name,
+                        rejectionReason: reason.trim(),
+                        hrApprovalStatus: 'rejected',
+                        hrApprovedById: actor.userId,
+                        hrApprovedByName: actor.name,
+                        hrApprovedAt: new Date(),
+                    },
+                });
+                // Audit Log with Approver Name
+                await AuditService.record({
+                    companyId,
+                    userId: actor.userId,
+                    actor: { id: actor.userId, name: actor.name, role: actor.role },
+                    actorRole: actor.role,
+                    category: 'attendance',
+                    action: 'reject',
+                    event: 'permission_hr_rejected',
+                    targetType: 'AttendancePermission',
+                    targetId: permission.id,
+                    targetName: `${employeeName} - 1-hr ${typeLabel}`,
+                    summary: `1-hr ${typeLabel} Permission for ${employeeName} (${employee.employeeCode}) rejected at stage 'hr' by ${actor.name} (${actor.role}). Reason: ${reason.trim()}`,
+                    reason: reason.trim(),
+                    metadata: {
+                        stage: 'hr',
+                        rejectedBy: actor.name,
+                        rejectedRole: actor.role,
+                        rejectionReason: reason.trim(),
+                        employeeCode: employee.employeeCode,
+                        permissionDate: permission.date,
+                    },
+                }).catch(() => { });
+                return updated;
+            }
+            // Final HR Approval
+            const updated = await prisma.attendancePermission.update({
+                where: { id: permissionId },
+                data: {
+                    status: 'approved',
+                    currentStage: 'completed',
+                    hrApprovalStatus: 'approved',
+                    hrApprovedById: actor.userId,
+                    hrApprovedByName: actor.name,
+                    hrApprovedAt: new Date(),
+                    approvedById: actor.userId,
+                    approvedByName: actor.name,
+                    approvedAt: new Date(),
+                },
+            });
+            // Sync with attendance record if present
             try {
                 const att = await prisma.attendance.findUnique({
                     where: {
@@ -229,24 +451,47 @@ export class AttendancePermissionService {
                 });
                 if (att) {
                     const reasonLabel = permission.type === 'late_coming'
-                        ? `Approved 1-hr Late Coming Permission (${permission.durationMinutes}m)`
-                        : `Approved 1-hr Early Going Permission (${permission.durationMinutes}m)`;
+                        ? `Approved 1-hr Late Coming Permission (${permission.durationMinutes}m) by ${actor.name}`
+                        : `Approved 1-hr Early Going Permission (${permission.durationMinutes}m) by ${actor.name}`;
                     await prisma.attendance.update({
                         where: { id: att.id },
                         data: {
                             regularizationStatus: 'approved',
                             regularizationReason: reasonLabel,
-                            // If marked late and permission was for late coming, clear late penalty to present
                             ...(permission.type === 'late_coming' && att.status === 'late' ? { status: 'present' } : {}),
                         },
                     });
                 }
             }
             catch (err) {
-                // Attendance might not exist yet if permission was applied for future date
+                // Attendance might not exist yet if permission was applied for a future date
             }
+            // Audit Log with Approver Name
+            await AuditService.record({
+                companyId,
+                userId: actor.userId,
+                actor: { id: actor.userId, name: actor.name, role: actor.role },
+                actorRole: actor.role,
+                category: 'attendance',
+                action: 'approve',
+                event: 'permission_hr_approved',
+                targetType: 'AttendancePermission',
+                targetId: permission.id,
+                targetName: `${employeeName} - 1-hr ${typeLabel}`,
+                summary: `1-hr ${typeLabel} Permission for ${employeeName} (${employee.employeeCode}) finalized and approved by ${actor.name} (${actor.role}). Manager Approved: ${updated.managerApprovedByName || 'N/A'}.`,
+                metadata: {
+                    stage: 'hr',
+                    approvedBy: actor.name,
+                    approverRole: actor.role,
+                    managerApprovedByName: updated.managerApprovedByName,
+                    hrApprovedByName: actor.name,
+                    employeeCode: employee.employeeCode,
+                    permissionDate: permission.date,
+                },
+            }).catch(() => { });
+            return updated;
         }
-        return updated;
+        throw new Error(`Permission request is already finalized with status '${currentStatus}'.`);
     }
     /**
      * Cancel or delete a pending permission request
@@ -255,13 +500,30 @@ export class AttendancePermissionService {
         const where = { id: permissionId, companyId };
         if (employeeId) {
             where.employeeId = employeeId;
-            where.status = 'pending'; // Employees can only delete their own pending requests
+            where.status = { in: ['pending', 'pending_manager', 'pending_hr'] }; // Can only delete non-final
         }
-        const permission = await prisma.attendancePermission.findFirst({ where });
+        const permission = await prisma.attendancePermission.findFirst({
+            where,
+            include: {
+                employee: { select: { employeeCode: true, user: { select: { name: true } } } },
+            },
+        });
         if (!permission) {
             throw new Error('Permission request not found or cannot be cancelled');
         }
         await prisma.attendancePermission.delete({ where: { id: permissionId } });
+        const empName = permission.employee?.user?.name || permission.employee?.employeeCode || 'Employee';
+        const typeLabel = permission.type === 'late_coming' ? 'Late Coming' : 'Early Going';
+        await AuditService.record({
+            companyId,
+            category: 'attendance',
+            action: 'cancel',
+            event: 'permission_cancelled',
+            targetType: 'AttendancePermission',
+            targetId: permissionId,
+            targetName: `${empName} - 1-hr ${typeLabel}`,
+            summary: `1-hr ${typeLabel} Permission on ${permission.date.toISOString().split('T')[0]} cancelled/withdrawn by employee.`,
+        }).catch(() => { });
         return { success: true };
     }
 }

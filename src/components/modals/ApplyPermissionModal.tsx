@@ -326,6 +326,14 @@ export const ApplyPermissionModal: React.FC = () => {
             className="w-full p-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 font-medium placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none resize-none"
           />
         </div>
+
+        {/* Multi-Stage Routing Notice */}
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-700/80 flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-300">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>
+            <strong>Approval Workflow:</strong> Stage 1 Department Manager review &rarr; Stage 2 HR Manager final authorization.
+          </span>
+        </div>
       </form>
     </MasterModal>
   );

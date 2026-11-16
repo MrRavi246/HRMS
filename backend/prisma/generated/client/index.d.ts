@@ -16698,8 +16698,20 @@ export namespace Prisma {
     shiftTiming: string | null
     reason: string | null
     status: string | null
+    currentStage: string | null
     approvedById: string | null
+    approvedByName: string | null
     approvedAt: Date | null
+    managerApprovalStatus: string | null
+    managerApprovedById: string | null
+    managerApprovedByName: string | null
+    managerApprovedAt: Date | null
+    hrApprovalStatus: string | null
+    hrApprovedById: string | null
+    hrApprovedByName: string | null
+    hrApprovedAt: Date | null
+    rejectedStage: string | null
+    rejectedByName: string | null
     rejectionReason: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -16716,8 +16728,20 @@ export namespace Prisma {
     shiftTiming: string | null
     reason: string | null
     status: string | null
+    currentStage: string | null
     approvedById: string | null
+    approvedByName: string | null
     approvedAt: Date | null
+    managerApprovalStatus: string | null
+    managerApprovedById: string | null
+    managerApprovedByName: string | null
+    managerApprovedAt: Date | null
+    hrApprovalStatus: string | null
+    hrApprovedById: string | null
+    hrApprovedByName: string | null
+    hrApprovedAt: Date | null
+    rejectedStage: string | null
+    rejectedByName: string | null
     rejectionReason: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -16734,8 +16758,20 @@ export namespace Prisma {
     shiftTiming: number
     reason: number
     status: number
+    currentStage: number
     approvedById: number
+    approvedByName: number
     approvedAt: number
+    managerApprovalStatus: number
+    managerApprovedById: number
+    managerApprovedByName: number
+    managerApprovedAt: number
+    hrApprovalStatus: number
+    hrApprovedById: number
+    hrApprovedByName: number
+    hrApprovedAt: number
+    rejectedStage: number
+    rejectedByName: number
     rejectionReason: number
     createdAt: number
     updatedAt: number
@@ -16762,8 +16798,20 @@ export namespace Prisma {
     shiftTiming?: true
     reason?: true
     status?: true
+    currentStage?: true
     approvedById?: true
+    approvedByName?: true
     approvedAt?: true
+    managerApprovalStatus?: true
+    managerApprovedById?: true
+    managerApprovedByName?: true
+    managerApprovedAt?: true
+    hrApprovalStatus?: true
+    hrApprovedById?: true
+    hrApprovedByName?: true
+    hrApprovedAt?: true
+    rejectedStage?: true
+    rejectedByName?: true
     rejectionReason?: true
     createdAt?: true
     updatedAt?: true
@@ -16780,8 +16828,20 @@ export namespace Prisma {
     shiftTiming?: true
     reason?: true
     status?: true
+    currentStage?: true
     approvedById?: true
+    approvedByName?: true
     approvedAt?: true
+    managerApprovalStatus?: true
+    managerApprovedById?: true
+    managerApprovedByName?: true
+    managerApprovedAt?: true
+    hrApprovalStatus?: true
+    hrApprovedById?: true
+    hrApprovedByName?: true
+    hrApprovedAt?: true
+    rejectedStage?: true
+    rejectedByName?: true
     rejectionReason?: true
     createdAt?: true
     updatedAt?: true
@@ -16798,8 +16858,20 @@ export namespace Prisma {
     shiftTiming?: true
     reason?: true
     status?: true
+    currentStage?: true
     approvedById?: true
+    approvedByName?: true
     approvedAt?: true
+    managerApprovalStatus?: true
+    managerApprovedById?: true
+    managerApprovedByName?: true
+    managerApprovedAt?: true
+    hrApprovalStatus?: true
+    hrApprovedById?: true
+    hrApprovedByName?: true
+    hrApprovedAt?: true
+    rejectedStage?: true
+    rejectedByName?: true
     rejectionReason?: true
     createdAt?: true
     updatedAt?: true
@@ -16903,8 +16975,20 @@ export namespace Prisma {
     shiftTiming: string | null
     reason: string
     status: string
+    currentStage: string | null
     approvedById: string | null
+    approvedByName: string | null
     approvedAt: Date | null
+    managerApprovalStatus: string | null
+    managerApprovedById: string | null
+    managerApprovedByName: string | null
+    managerApprovedAt: Date | null
+    hrApprovalStatus: string | null
+    hrApprovedById: string | null
+    hrApprovedByName: string | null
+    hrApprovedAt: Date | null
+    rejectedStage: string | null
+    rejectedByName: string | null
     rejectionReason: string | null
     createdAt: Date
     updatedAt: Date
@@ -16940,8 +17024,20 @@ export namespace Prisma {
     shiftTiming?: boolean
     reason?: boolean
     status?: boolean
+    currentStage?: boolean
     approvedById?: boolean
+    approvedByName?: boolean
     approvedAt?: boolean
+    managerApprovalStatus?: boolean
+    managerApprovedById?: boolean
+    managerApprovedByName?: boolean
+    managerApprovedAt?: boolean
+    hrApprovalStatus?: boolean
+    hrApprovedById?: boolean
+    hrApprovedByName?: boolean
+    hrApprovedAt?: boolean
+    rejectedStage?: boolean
+    rejectedByName?: boolean
     rejectionReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -16961,8 +17057,20 @@ export namespace Prisma {
     shiftTiming?: boolean
     reason?: boolean
     status?: boolean
+    currentStage?: boolean
     approvedById?: boolean
+    approvedByName?: boolean
     approvedAt?: boolean
+    managerApprovalStatus?: boolean
+    managerApprovedById?: boolean
+    managerApprovedByName?: boolean
+    managerApprovedAt?: boolean
+    hrApprovalStatus?: boolean
+    hrApprovedById?: boolean
+    hrApprovedByName?: boolean
+    hrApprovedAt?: boolean
+    rejectedStage?: boolean
+    rejectedByName?: boolean
     rejectionReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -16990,8 +17098,20 @@ export namespace Prisma {
       shiftTiming: string | null
       reason: string
       status: string
+      currentStage: string | null
       approvedById: string | null
+      approvedByName: string | null
       approvedAt: Date | null
+      managerApprovalStatus: string | null
+      managerApprovedById: string | null
+      managerApprovedByName: string | null
+      managerApprovedAt: Date | null
+      hrApprovalStatus: string | null
+      hrApprovedById: string | null
+      hrApprovedByName: string | null
+      hrApprovedAt: Date | null
+      rejectedStage: string | null
+      rejectedByName: string | null
       rejectionReason: string | null
       createdAt: Date
       updatedAt: Date
@@ -17376,8 +17496,20 @@ export namespace Prisma {
     readonly shiftTiming: FieldRef<"AttendancePermission", 'String'>
     readonly reason: FieldRef<"AttendancePermission", 'String'>
     readonly status: FieldRef<"AttendancePermission", 'String'>
+    readonly currentStage: FieldRef<"AttendancePermission", 'String'>
     readonly approvedById: FieldRef<"AttendancePermission", 'String'>
+    readonly approvedByName: FieldRef<"AttendancePermission", 'String'>
     readonly approvedAt: FieldRef<"AttendancePermission", 'DateTime'>
+    readonly managerApprovalStatus: FieldRef<"AttendancePermission", 'String'>
+    readonly managerApprovedById: FieldRef<"AttendancePermission", 'String'>
+    readonly managerApprovedByName: FieldRef<"AttendancePermission", 'String'>
+    readonly managerApprovedAt: FieldRef<"AttendancePermission", 'DateTime'>
+    readonly hrApprovalStatus: FieldRef<"AttendancePermission", 'String'>
+    readonly hrApprovedById: FieldRef<"AttendancePermission", 'String'>
+    readonly hrApprovedByName: FieldRef<"AttendancePermission", 'String'>
+    readonly hrApprovedAt: FieldRef<"AttendancePermission", 'DateTime'>
+    readonly rejectedStage: FieldRef<"AttendancePermission", 'String'>
+    readonly rejectedByName: FieldRef<"AttendancePermission", 'String'>
     readonly rejectionReason: FieldRef<"AttendancePermission", 'String'>
     readonly createdAt: FieldRef<"AttendancePermission", 'DateTime'>
     readonly updatedAt: FieldRef<"AttendancePermission", 'DateTime'>
@@ -80905,8 +81037,20 @@ export namespace Prisma {
     shiftTiming: 'shiftTiming',
     reason: 'reason',
     status: 'status',
+    currentStage: 'currentStage',
     approvedById: 'approvedById',
+    approvedByName: 'approvedByName',
     approvedAt: 'approvedAt',
+    managerApprovalStatus: 'managerApprovalStatus',
+    managerApprovedById: 'managerApprovedById',
+    managerApprovedByName: 'managerApprovedByName',
+    managerApprovedAt: 'managerApprovedAt',
+    hrApprovalStatus: 'hrApprovalStatus',
+    hrApprovedById: 'hrApprovedById',
+    hrApprovedByName: 'hrApprovedByName',
+    hrApprovedAt: 'hrApprovedAt',
+    rejectedStage: 'rejectedStage',
+    rejectedByName: 'rejectedByName',
     rejectionReason: 'rejectionReason',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -83380,8 +83524,20 @@ export namespace Prisma {
     shiftTiming?: StringNullableFilter<"AttendancePermission"> | string | null
     reason?: StringFilter<"AttendancePermission"> | string
     status?: StringFilter<"AttendancePermission"> | string
+    currentStage?: StringNullableFilter<"AttendancePermission"> | string | null
     approvedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    approvedByName?: StringNullableFilter<"AttendancePermission"> | string | null
     approvedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    managerApprovalStatus?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedByName?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    hrApprovalStatus?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedByName?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    rejectedStage?: StringNullableFilter<"AttendancePermission"> | string | null
+    rejectedByName?: StringNullableFilter<"AttendancePermission"> | string | null
     rejectionReason?: StringNullableFilter<"AttendancePermission"> | string | null
     createdAt?: DateTimeFilter<"AttendancePermission"> | Date | string
     updatedAt?: DateTimeFilter<"AttendancePermission"> | Date | string
@@ -83400,8 +83556,20 @@ export namespace Prisma {
     shiftTiming?: SortOrderInput | SortOrder
     reason?: SortOrder
     status?: SortOrder
+    currentStage?: SortOrderInput | SortOrder
     approvedById?: SortOrderInput | SortOrder
+    approvedByName?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
+    managerApprovalStatus?: SortOrderInput | SortOrder
+    managerApprovedById?: SortOrderInput | SortOrder
+    managerApprovedByName?: SortOrderInput | SortOrder
+    managerApprovedAt?: SortOrderInput | SortOrder
+    hrApprovalStatus?: SortOrderInput | SortOrder
+    hrApprovedById?: SortOrderInput | SortOrder
+    hrApprovedByName?: SortOrderInput | SortOrder
+    hrApprovedAt?: SortOrderInput | SortOrder
+    rejectedStage?: SortOrderInput | SortOrder
+    rejectedByName?: SortOrderInput | SortOrder
     rejectionReason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -83423,8 +83591,20 @@ export namespace Prisma {
     shiftTiming?: StringNullableFilter<"AttendancePermission"> | string | null
     reason?: StringFilter<"AttendancePermission"> | string
     status?: StringFilter<"AttendancePermission"> | string
+    currentStage?: StringNullableFilter<"AttendancePermission"> | string | null
     approvedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    approvedByName?: StringNullableFilter<"AttendancePermission"> | string | null
     approvedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    managerApprovalStatus?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedByName?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    hrApprovalStatus?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedByName?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    rejectedStage?: StringNullableFilter<"AttendancePermission"> | string | null
+    rejectedByName?: StringNullableFilter<"AttendancePermission"> | string | null
     rejectionReason?: StringNullableFilter<"AttendancePermission"> | string | null
     createdAt?: DateTimeFilter<"AttendancePermission"> | Date | string
     updatedAt?: DateTimeFilter<"AttendancePermission"> | Date | string
@@ -83443,8 +83623,20 @@ export namespace Prisma {
     shiftTiming?: SortOrderInput | SortOrder
     reason?: SortOrder
     status?: SortOrder
+    currentStage?: SortOrderInput | SortOrder
     approvedById?: SortOrderInput | SortOrder
+    approvedByName?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
+    managerApprovalStatus?: SortOrderInput | SortOrder
+    managerApprovedById?: SortOrderInput | SortOrder
+    managerApprovedByName?: SortOrderInput | SortOrder
+    managerApprovedAt?: SortOrderInput | SortOrder
+    hrApprovalStatus?: SortOrderInput | SortOrder
+    hrApprovedById?: SortOrderInput | SortOrder
+    hrApprovedByName?: SortOrderInput | SortOrder
+    hrApprovedAt?: SortOrderInput | SortOrder
+    rejectedStage?: SortOrderInput | SortOrder
+    rejectedByName?: SortOrderInput | SortOrder
     rejectionReason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -83469,8 +83661,20 @@ export namespace Prisma {
     shiftTiming?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
     reason?: StringWithAggregatesFilter<"AttendancePermission"> | string
     status?: StringWithAggregatesFilter<"AttendancePermission"> | string
+    currentStage?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
     approvedById?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    approvedByName?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
     approvedAt?: DateTimeNullableWithAggregatesFilter<"AttendancePermission"> | Date | string | null
+    managerApprovalStatus?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    managerApprovedById?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    managerApprovedByName?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    managerApprovedAt?: DateTimeNullableWithAggregatesFilter<"AttendancePermission"> | Date | string | null
+    hrApprovalStatus?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    hrApprovedById?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    hrApprovedByName?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    hrApprovedAt?: DateTimeNullableWithAggregatesFilter<"AttendancePermission"> | Date | string | null
+    rejectedStage?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
+    rejectedByName?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
     rejectionReason?: StringNullableWithAggregatesFilter<"AttendancePermission"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AttendancePermission"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AttendancePermission"> | Date | string
@@ -91707,8 +91911,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -91727,8 +91943,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -91743,8 +91971,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -91763,8 +92003,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -91781,8 +92033,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -91797,8 +92061,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -91815,8 +92091,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -101149,8 +101437,20 @@ export namespace Prisma {
     shiftTiming?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    currentStage?: SortOrder
     approvedById?: SortOrder
+    approvedByName?: SortOrder
     approvedAt?: SortOrder
+    managerApprovalStatus?: SortOrder
+    managerApprovedById?: SortOrder
+    managerApprovedByName?: SortOrder
+    managerApprovedAt?: SortOrder
+    hrApprovalStatus?: SortOrder
+    hrApprovedById?: SortOrder
+    hrApprovedByName?: SortOrder
+    hrApprovedAt?: SortOrder
+    rejectedStage?: SortOrder
+    rejectedByName?: SortOrder
     rejectionReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -101171,8 +101471,20 @@ export namespace Prisma {
     shiftTiming?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    currentStage?: SortOrder
     approvedById?: SortOrder
+    approvedByName?: SortOrder
     approvedAt?: SortOrder
+    managerApprovalStatus?: SortOrder
+    managerApprovedById?: SortOrder
+    managerApprovedByName?: SortOrder
+    managerApprovedAt?: SortOrder
+    hrApprovalStatus?: SortOrder
+    hrApprovedById?: SortOrder
+    hrApprovedByName?: SortOrder
+    hrApprovedAt?: SortOrder
+    rejectedStage?: SortOrder
+    rejectedByName?: SortOrder
     rejectionReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -101189,8 +101501,20 @@ export namespace Prisma {
     shiftTiming?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    currentStage?: SortOrder
     approvedById?: SortOrder
+    approvedByName?: SortOrder
     approvedAt?: SortOrder
+    managerApprovalStatus?: SortOrder
+    managerApprovedById?: SortOrder
+    managerApprovedByName?: SortOrder
+    managerApprovedAt?: SortOrder
+    hrApprovalStatus?: SortOrder
+    hrApprovedById?: SortOrder
+    hrApprovedByName?: SortOrder
+    hrApprovedAt?: SortOrder
+    rejectedStage?: SortOrder
+    rejectedByName?: SortOrder
     rejectionReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -115498,8 +115822,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -115516,8 +115852,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -117702,8 +118050,20 @@ export namespace Prisma {
     shiftTiming?: StringNullableFilter<"AttendancePermission"> | string | null
     reason?: StringFilter<"AttendancePermission"> | string
     status?: StringFilter<"AttendancePermission"> | string
+    currentStage?: StringNullableFilter<"AttendancePermission"> | string | null
     approvedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    approvedByName?: StringNullableFilter<"AttendancePermission"> | string | null
     approvedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    managerApprovalStatus?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedByName?: StringNullableFilter<"AttendancePermission"> | string | null
+    managerApprovedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    hrApprovalStatus?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedById?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedByName?: StringNullableFilter<"AttendancePermission"> | string | null
+    hrApprovedAt?: DateTimeNullableFilter<"AttendancePermission"> | Date | string | null
+    rejectedStage?: StringNullableFilter<"AttendancePermission"> | string | null
+    rejectedByName?: StringNullableFilter<"AttendancePermission"> | string | null
     rejectionReason?: StringNullableFilter<"AttendancePermission"> | string | null
     createdAt?: DateTimeFilter<"AttendancePermission"> | Date | string
     updatedAt?: DateTimeFilter<"AttendancePermission"> | Date | string
@@ -121872,8 +122232,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -121890,8 +122262,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -155287,8 +155671,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -158251,8 +158647,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -158269,8 +158677,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -158286,8 +158706,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -159924,8 +160356,20 @@ export namespace Prisma {
     shiftTiming?: string | null
     reason: string
     status?: string
+    currentStage?: string | null
     approvedById?: string | null
+    approvedByName?: string | null
     approvedAt?: Date | string | null
+    managerApprovalStatus?: string | null
+    managerApprovedById?: string | null
+    managerApprovedByName?: string | null
+    managerApprovedAt?: Date | string | null
+    hrApprovalStatus?: string | null
+    hrApprovedById?: string | null
+    hrApprovedByName?: string | null
+    hrApprovedAt?: Date | string | null
+    rejectedStage?: string | null
+    rejectedByName?: string | null
     rejectionReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -161569,8 +162013,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -161587,8 +162043,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -161604,8 +162072,20 @@ export namespace Prisma {
     shiftTiming?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    currentStage?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    managerApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hrApprovalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    hrApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectedStage?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
