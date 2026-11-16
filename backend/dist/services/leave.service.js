@@ -1396,11 +1396,23 @@ export class LeaveService {
         }
         else if (callerEmpId) {
             // Find employees for whom this caller is direct manager or dept manager
+            const orConditions = [{ reportingManagerId: callerEmpId }];
+            const cleanEmpId = callerEmpId.replace(/^emp-cmk-|^emp-/, '');
+            orConditions.push({ reportingManagerId: cleanEmpId });
+            orConditions.push({ reportingManagerId: `emp-cmk-${cleanEmpId}` });
+            orConditions.push({ reportingManagerId: `emp-${cleanEmpId}` });
+            if (viewer.employee?.employeeCode) {
+                orConditions.push({ reportingManagerId: viewer.employee.employeeCode });
+            }
+            if (viewer.name) {
+                orConditions.push({ reportingManagerName: viewer.name });
+                orConditions.push({ reportingManagerName: { contains: viewer.name } });
+            }
             const directReports = await prisma.employee.findMany({
                 where: {
                     companyId,
-                    reportingManagerId: callerEmpId,
                     status: 'active',
+                    OR: orConditions,
                 },
                 select: { id: true },
             });

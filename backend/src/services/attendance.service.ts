@@ -613,17 +613,30 @@ export class AttendanceService {
     });
 
     // Calendar days array
-    const calendarDays: Array<{ day: number; date: string; dayOfWeek: string; isWeeklyOff: boolean }> = [];
+    const calendarDays: Array<{
+      day: number;
+      date: string;
+      dayOfWeek: string;
+      isWeeklyOff: boolean;
+      isHoliday?: boolean;
+      holidayName?: string;
+    }> = [];
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     for (let day = 1; day <= totalDaysInMonth; day++) {
       const d = new Date(Date.UTC(targetYear, monthIdx, day));
       const dayOfWeekNum = d.getUTCDay();
       const dateStr = `${targetYear}-${(monthIdx + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      const matchedH = holidaysInMonth.find((h) => {
+        const hStr = h.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        return hStr === dateStr;
+      });
       calendarDays.push({
         day,
         date: dateStr,
         dayOfWeek: dayNames[dayOfWeekNum],
         isWeeklyOff: dayOfWeekNum === 0, // Sunday
+        isHoliday: Boolean(matchedH),
+        holidayName: matchedH?.name,
       });
     }
 

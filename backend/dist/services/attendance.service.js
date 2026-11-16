@@ -509,11 +509,17 @@ export class AttendanceService {
             const d = new Date(Date.UTC(targetYear, monthIdx, day));
             const dayOfWeekNum = d.getUTCDay();
             const dateStr = `${targetYear}-${(monthIdx + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+            const matchedH = holidaysInMonth.find((h) => {
+                const hStr = h.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                return hStr === dateStr;
+            });
             calendarDays.push({
                 day,
                 date: dateStr,
                 dayOfWeek: dayNames[dayOfWeekNum],
                 isWeeklyOff: dayOfWeekNum === 0, // Sunday
+                isHoliday: Boolean(matchedH),
+                holidayName: matchedH?.name,
             });
         }
         // Employees filter - exclude terminated/resigned

@@ -38,6 +38,11 @@ export declare class AuthService {
                 employerPfType: string;
                 employerPfValue: number;
                 esicApplicable: boolean;
+                esicType: any;
+                esicValue: any;
+                advanceBonusApplicable: any;
+                advanceBonusAmount: any;
+                advanceBonus: any;
                 ptApplicable: boolean;
                 ptAmount: number;
                 tdsMonthly: number;
@@ -108,6 +113,11 @@ export declare class AuthService {
             employerPfType: string;
             employerPfValue: number;
             esicApplicable: boolean;
+            esicType: any;
+            esicValue: any;
+            advanceBonusApplicable: any;
+            advanceBonusAmount: any;
+            advanceBonus: any;
             ptApplicable: boolean;
             ptAmount: number;
             tdsMonthly: number;
@@ -181,6 +191,11 @@ export declare class AuthService {
             employerPfType: string;
             employerPfValue: number;
             esicApplicable: boolean;
+            esicType: any;
+            esicValue: any;
+            advanceBonusApplicable: any;
+            advanceBonusAmount: any;
+            advanceBonus: any;
             ptApplicable: boolean;
             ptAmount: number;
             tdsMonthly: number;

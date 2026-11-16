@@ -76,8 +76,21 @@ export async function getLeaveApproversFor(companyId, employeeId) {
     const approverNames = new Set();
     // 2. Direct Reporting Manager Resolution
     if (employee.reportingManagerId) {
-        const mgrEmp = await prisma.employee.findUnique({
-            where: { id: employee.reportingManagerId },
+        const rawId = employee.reportingManagerId.trim();
+        const cleanId = rawId.replace(/^emp-cmk-|^emp-/, '');
+        const mgrEmp = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                status: 'active',
+                OR: [
+                    { id: rawId },
+                    { id: cleanId },
+                    { id: `emp-cmk-${cleanId}` },
+                    { id: `emp-${cleanId}` },
+                    { employeeCode: rawId },
+                    { employeeCode: cleanId },
+                ],
+            },
             include: { user: true },
         });
         if (mgrEmp?.userId && mgrEmp.status === 'active' && mgrEmp.userId !== applicantUserId) {
@@ -86,20 +99,36 @@ export async function getLeaveApproversFor(companyId, employeeId) {
                 approverNames.add(mgrEmp.user.name);
         }
     }
-    else if (employee.reportingManagerName && employee.reportingManagerName.trim()) {
-        const mgrNameTrim = employee.reportingManagerName.trim().toLowerCase();
-        const matchedUsers = await prisma.user.findMany({
+    // Fallback to reportingManagerName if no direct manager resolved yet
+    if (directManagerUserIds.size === 0 && employee.reportingManagerName && employee.reportingManagerName.trim()) {
+        const mgrNameTrim = employee.reportingManagerName.trim();
+        const mgrByName = await prisma.employee.findFirst({
             where: {
                 companyId,
                 status: 'active',
-                name: { contains: mgrNameTrim },
+                user: { name: { contains: mgrNameTrim } },
             },
-            select: { id: true, name: true },
+            include: { user: true },
         });
-        for (const u of matchedUsers) {
-            if (u.id !== applicantUserId) {
-                directManagerUserIds.add(u.id);
-                approverNames.add(u.name);
+        if (mgrByName?.userId && mgrByName.userId !== applicantUserId) {
+            directManagerUserIds.add(mgrByName.userId);
+            if (mgrByName.user?.name)
+                approverNames.add(mgrByName.user.name);
+        }
+        else {
+            const matchedUsers = await prisma.user.findMany({
+                where: {
+                    companyId,
+                    status: 'active',
+                    name: { contains: mgrNameTrim },
+                },
+                select: { id: true, name: true },
+            });
+            for (const u of matchedUsers) {
+                if (u.id !== applicantUserId) {
+                    directManagerUserIds.add(u.id);
+                    approverNames.add(u.name);
+                }
             }
         }
     }

@@ -282,16 +282,26 @@ export class DARService {
     }
 
     if (filters?.date) {
-      where.date = new Date(filters.date);
-    } else if (filters?.startDate && filters?.endDate) {
+      const dateOnly = typeof filters.date === 'string' ? filters.date.split('T')[0] : new Date(filters.date).toISOString().split('T')[0];
+      const startOfDay = new Date(`${dateOnly}T00:00:00.000Z`);
+      const endOfDay = new Date(`${dateOnly}T23:59:59.999Z`);
       where.date = {
-        gte: new Date(filters.startDate),
-        lte: new Date(filters.endDate),
+        gte: startOfDay,
+        lte: endOfDay,
+      };
+    } else if (filters?.startDate && filters?.endDate) {
+      const startStr = typeof filters.startDate === 'string' ? filters.startDate.split('T')[0] : new Date(filters.startDate).toISOString().split('T')[0];
+      const endStr = typeof filters.endDate === 'string' ? filters.endDate.split('T')[0] : new Date(filters.endDate).toISOString().split('T')[0];
+      where.date = {
+        gte: new Date(`${startStr}T00:00:00.000Z`),
+        lte: new Date(`${endStr}T23:59:59.999Z`),
       };
     } else if (filters?.startDate) {
-      where.date = { gte: new Date(filters.startDate) };
+      const startStr = typeof filters.startDate === 'string' ? filters.startDate.split('T')[0] : new Date(filters.startDate).toISOString().split('T')[0];
+      where.date = { gte: new Date(`${startStr}T00:00:00.000Z`) };
     } else if (filters?.endDate) {
-      where.date = { lte: new Date(filters.endDate) };
+      const endStr = typeof filters.endDate === 'string' ? filters.endDate.split('T')[0] : new Date(filters.endDate).toISOString().split('T')[0];
+      where.date = { lte: new Date(`${endStr}T23:59:59.999Z`) };
     }
 
     if (filters?.status && filters.status !== 'all') {

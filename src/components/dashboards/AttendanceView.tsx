@@ -1887,7 +1887,9 @@ export const AttendanceView: React.FC = () => {
                         title={
                           isFutureDay
                             ? `Day ${cDay.day} (${cDay.dayOfWeek}) - Future date`
-                            : `Click to filter Day ${cDay.day} (${cDay.dayOfWeek})`
+                            : cDay.isHoliday
+                              ? `Day ${cDay.day}: Holiday (${cDay.holidayName || "Public Holiday"})`
+                              : `Click to filter Day ${cDay.day} (${cDay.dayOfWeek})`
                         }
                         className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 dark:border-[var(--color-border)] transition-all ${
                           isFutureDay
@@ -1898,7 +1900,9 @@ export const AttendanceView: React.FC = () => {
                             ? "bg-blue-600 text-white font-bold ring-2 ring-blue-500 ring-inset"
                             : cDay.isWeeklyOff
                               ? "bg-slate-100/70 dark:bg-[#1f1f22] text-slate-700 dark:text-slate-200 font-semibold"
-                              : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
+                              : cDay.isHoliday
+                                ? "bg-amber-100/70 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 font-semibold"
+                                : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
                         }`}
                       >
                         <div className="text-[11px] font-semibold tabular-nums">
@@ -1906,10 +1910,14 @@ export const AttendanceView: React.FC = () => {
                         </div>
                         <div
                           className={`text-[8px] font-medium uppercase ${
-                            isSelectedDay ? "text-blue-100" : "text-slate-400 dark:text-slate-500"
+                            isSelectedDay
+                              ? "text-blue-100"
+                              : cDay.isHoliday
+                                ? "text-amber-700 dark:text-amber-300 font-bold"
+                                : "text-slate-400 dark:text-slate-500"
                           }`}
                         >
-                          {cDay.dayOfWeek}
+                          {cDay.isHoliday ? "HOL" : cDay.dayOfWeek}
                         </div>
                       </th>
                     );
@@ -2010,7 +2018,9 @@ export const AttendanceView: React.FC = () => {
                             className={`py-2 px-1 text-center border-l border-slate-100 dark:border-[var(--color-border)] ${
                               cDay.isWeeklyOff
                                 ? "bg-slate-50/60 dark:bg-[#18181A]"
-                                : ""
+                                : cDay.isHoliday
+                                  ? "bg-amber-50/40 dark:bg-amber-950/20"
+                                  : ""
                             }`}
                           >
                             {renderMatrixBadge(cell, emp)}
