@@ -2725,6 +2725,28 @@ export interface ReportRunLogItem {
   updatedAt: string;
 }
 
+export interface ReportDiagnosticsItem {
+  mailEnabled: boolean;
+  mailDryRun: boolean;
+  smtpHost: string;
+  smtpPort: number;
+  smtpSecure: boolean;
+  smtpUserConfigured: boolean;
+  smtpUserMasked: string | null;
+  smtpPassConfigured: boolean;
+  cronSecretConfigured: boolean;
+  mailFrom: string;
+  mailReplyTo: string;
+  recentErrors: ReportRunLogItem[];
+  lastTestAudit?: {
+    event: string;
+    result: string;
+    summary: string;
+    createdAt: string;
+    metadata?: any;
+  } | null;
+}
+
 export const reportScheduleService = {
   async getDailyAttendanceSchedule(): Promise<ApiResponse<ReportScheduleItem>> {
     const response = await api.get<ApiResponse<ReportScheduleItem>>('/admin/report-schedules/daily-attendance');
@@ -2755,6 +2777,16 @@ export const reportScheduleService = {
 
   async getDailyAttendanceHistory(): Promise<ApiResponse<ReportRunLogItem[]>> {
     const response = await api.get<ApiResponse<ReportRunLogItem[]>>('/admin/report-schedules/daily-attendance/history');
+    return response.data;
+  },
+
+  async getDailyAttendanceDiagnostics(): Promise<ApiResponse<ReportDiagnosticsItem>> {
+    const response = await api.get<ApiResponse<ReportDiagnosticsItem>>('/admin/report-schedules/daily-attendance/diagnostics');
+    return response.data;
+  },
+
+  async verifyDailyAttendanceSmtp(): Promise<ApiResponse<{ verified: boolean; message?: string; fault?: string; code?: string; details?: any }>> {
+    const response = await api.post<ApiResponse<any>>('/admin/report-schedules/daily-attendance/verify-smtp');
     return response.data;
   },
 };

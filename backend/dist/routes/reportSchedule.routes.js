@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { authorize } from '../middleware/rbac.middleware.js';
 import { DailyAttendanceReportService } from '../services/dailyAttendanceReport.service.js';
+import { MailService } from '../services/mail.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import { logger } from '../utils/logger.js';
 const router = Router();
@@ -111,6 +112,38 @@ router.get('/daily-attendance/history', async (req, res) => {
     catch (err) {
         logger.error(`[ReportScheduleRoute] GET /daily-attendance/history error: ${err.message}`);
         return sendError(res, 'Failed to fetch report execution history', 500);
+    }
+});
+/**
+ * GET /api/v1/admin/report-schedules/daily-attendance/diagnostics
+ * Fetches SMTP environment status, configuration checks, and recent failure logs.
+ */
+router.get('/daily-attendance/diagnostics', async (req, res) => {
+    try {
+        const companyId = req.user.companyId;
+        const diagnostics = await DailyAttendanceReportService.getDiagnostics(companyId);
+        return sendSuccess(res, diagnostics, 'Diagnostics fetched successfully');
+    }
+    catch (err) {
+        logger.error(`[ReportScheduleRoute] GET /daily-attendance/diagnostics error: ${err.message}`);
+        return sendError(res, 'Failed to fetch diagnostics', 500);
+    }
+});
+/**
+ * POST /api/v1/admin/report-schedules/daily-attendance/verify-smtp
+ * Directly tests TCP/TLS handshake and SMTP authentication with Hostinger.
+ */
+router.post('/daily-attendance/verify-smtp', async (_req, res) => {
+    try {
+        const result = await MailService.verifyConnection();
+        if (!result.verified) {
+            return sendError(res, result.fault || 'SMTP verification failed', 400, result);
+        }
+        return sendSuccess(res, result, result.message || 'SMTP verified successfully');
+    }
+    catch (err) {
+        logger.error(`[ReportScheduleRoute] POST /daily-attendance/verify-smtp error: ${err.message}`);
+        return sendError(res, err.message || 'Failed to verify SMTP connection', 500);
     }
 });
 export default router;

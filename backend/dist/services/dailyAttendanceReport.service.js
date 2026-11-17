@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { MailService } from './mail.service.js';
 import { AuditService } from './audit.service.js';
@@ -405,6 +406,7 @@ export class DailyAttendanceReportService {
     /**
      * Sends a test email of today's report strictly to the requested user's email.
      * Does NOT consume or mutate the daily ReportRunLog idempotency row.
+     * Throws an explicit error if mail is disabled, unconfigured, or rejected by SMTP.
      */
     static async testSend(options) {
         const { companyId, recipientEmail, actorId } = options;
@@ -412,48 +414,142 @@ export class DailyAttendanceReportService {
         if (!EMAIL_REGEX.test(sanitizedEmail)) {
             throw new Error(`Invalid recipient email address for test send: "${recipientEmail}"`);
         }
+        // Explicit pre-flight environment checks
+        const isMailEnabled = Boolean(env.MAIL_ENABLED || process.env.MAIL_ENABLED === 'true');
+        if (!isMailEnabled) {
+            throw new Error('Email sending is disabled: MAIL_ENABLED is set to false in server environment. Please set MAIL_ENABLED=true in backend/.env to allow outgoing emails.');
+        }
+        const smtpUser = env.SMTP_USER?.trim() || '';
+        if (!smtpUser) {
+            throw new Error('SMTP_USER is not configured in backend/.env. Please specify your Hostinger email address (e.g. attendance@cmkhr.com).');
+        }
+        const smtpPass = env.SMTP_PASS?.trim() || '';
+        if (!smtpPass) {
+            throw new Error('SMTP_PASS is not configured in backend/.env. Please specify your Hostinger email password.');
+        }
         const dateStr = getTodayISTString();
         logger.info(`[DailyAttendanceReport] Generating test report for ${companyId} to ${sanitizedEmail}...`);
-        const snapshot = await getDailyAttendanceSnapshot({
-            companyId,
-            dateStr,
-        });
-        const excelBuffer = generateAttendanceExcelWorkbook(snapshot);
-        const emailContent = buildAttendanceEmailContent(snapshot);
-        const attachmentFilename = `CMK_Attendance_TEST_${dateStr}.xlsx`;
-        const readableDate = formatReadableDate(dateStr);
-        const subject = `[TEST] Daily Attendance Report - ${readableDate} (as of ${snapshot.asOfTime})`;
-        const mailResult = await MailService.sendMail({
-            to: [sanitizedEmail],
-            subject,
-            html: emailContent.html,
-            text: emailContent.text,
-            attachments: [
-                {
-                    filename: attachmentFilename,
-                    content: excelBuffer,
-                    contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        try {
+            const snapshot = await getDailyAttendanceSnapshot({
+                companyId,
+                dateStr,
+            });
+            const excelBuffer = generateAttendanceExcelWorkbook(snapshot);
+            const emailContent = buildAttendanceEmailContent(snapshot);
+            const attachmentFilename = `CMK_Attendance_TEST_${dateStr}.xlsx`;
+            const readableDate = formatReadableDate(dateStr);
+            const subject = `[TEST] Daily Attendance Report - ${readableDate} (as of ${snapshot.asOfTime})`;
+            const mailResult = await MailService.sendMail({
+                to: [sanitizedEmail],
+                subject,
+                html: emailContent.html,
+                text: emailContent.text,
+                requireLive: true,
+                attachments: [
+                    {
+                        filename: attachmentFilename,
+                        content: excelBuffer,
+                        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    },
+                ],
+            });
+            // Record audit log for test send
+            await AuditService.record({
+                companyId,
+                actorId,
+                category: 'reports',
+                action: 'export',
+                event: 'daily_attendance_report_test_sent',
+                summary: `Test attendance report for ${dateStr} sent to ${sanitizedEmail}`,
+                result: 'success',
+                metadata: {
+                    recipient: sanitizedEmail,
+                    messageId: mailResult.messageId,
                 },
-            ],
-        });
-        // Record audit log for test send
-        await AuditService.record({
-            companyId,
-            actorId,
-            category: 'reports',
-            action: 'export',
-            event: 'daily_attendance_report_test_sent',
-            summary: `Test attendance report for ${dateStr} sent to ${sanitizedEmail}`,
-            result: 'success',
-            metadata: {
-                recipient: sanitizedEmail,
+            });
+            return {
+                status: 'sent',
                 messageId: mailResult.messageId,
+                recipient: sanitizedEmail,
+            };
+        }
+        catch (err) {
+            const faultMessage = err?.message || 'Unknown SMTP error occurred during test send';
+            logger.error(`[DailyAttendanceReport] Test send to ${sanitizedEmail} failed: ${faultMessage}`);
+            await AuditService.record({
+                companyId,
+                actorId,
+                category: 'reports',
+                action: 'export',
+                event: 'daily_attendance_report_test_failed',
+                summary: `Test attendance report failed for ${sanitizedEmail}: ${faultMessage}`,
+                result: 'failed',
+                metadata: {
+                    recipient: sanitizedEmail,
+                    error: faultMessage,
+                },
+            });
+            throw new Error(faultMessage);
+        }
+    }
+    /**
+     * Returns complete system, SMTP, and execution diagnostics for administrative inspection.
+     */
+    static async getDiagnostics(companyId) {
+        const isMailEnabled = Boolean(env.MAIL_ENABLED || process.env.MAIL_ENABLED === 'true');
+        const isDryRun = Boolean(env.MAIL_DRY_RUN || process.env.MAIL_DRY_RUN === 'true');
+        const hasSmtpUser = Boolean(env.SMTP_USER && env.SMTP_USER.trim().length > 0);
+        const hasSmtpPass = Boolean(env.SMTP_PASS && env.SMTP_PASS.trim().length > 0);
+        const hasCronSecret = Boolean(env.CRON_SECRET && env.CRON_SECRET.trim().length > 0);
+        const maskedUser = env.SMTP_USER && env.SMTP_USER.trim().length > 0
+            ? env.SMTP_USER.includes('@')
+                ? `${env.SMTP_USER.slice(0, 3)}***@${env.SMTP_USER.split('@')[1]}`
+                : `${env.SMTP_USER.slice(0, 3)}***`
+            : null;
+        // Fetch recent failed / skipped runs
+        const recentErrors = await prisma.reportRunLog.findMany({
+            where: {
+                companyId,
+                reportType: 'daily_attendance',
+                OR: [
+                    { status: 'failed' },
+                    { status: 'skipped' },
+                    { error: { not: null } },
+                ],
             },
+            orderBy: { createdAt: 'desc' },
+            take: 20,
+        });
+        // Fetch last test send audit log
+        const lastTestAudit = await prisma.auditLog.findFirst({
+            where: {
+                companyId,
+                event: { in: ['daily_attendance_report_test_sent', 'daily_attendance_report_test_failed'] },
+            },
+            orderBy: { createdAt: 'desc' },
         });
         return {
-            status: 'sent',
-            messageId: mailResult.messageId,
-            recipient: sanitizedEmail,
+            mailEnabled: isMailEnabled,
+            mailDryRun: isDryRun,
+            smtpHost: env.SMTP_HOST || 'smtp.hostinger.com',
+            smtpPort: env.SMTP_PORT || 465,
+            smtpSecure: env.SMTP_SECURE !== false,
+            smtpUserConfigured: hasSmtpUser,
+            smtpUserMasked: maskedUser,
+            smtpPassConfigured: hasSmtpPass,
+            cronSecretConfigured: hasCronSecret,
+            mailFrom: env.MAIL_FROM || 'CMK Attendance <attendance@cmkhr.com>',
+            mailReplyTo: env.MAIL_REPLY_TO || 'hr@cmkindia.com',
+            recentErrors,
+            lastTestAudit: lastTestAudit
+                ? {
+                    event: lastTestAudit.event,
+                    result: lastTestAudit.result,
+                    summary: lastTestAudit.summary,
+                    createdAt: lastTestAudit.createdAt,
+                    metadata: lastTestAudit.metadata || lastTestAudit.payload || {},
+                }
+                : null,
         };
     }
     /**
