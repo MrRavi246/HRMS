@@ -1,7 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from './attendance.service.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
-import { computeAttendanceSnapshot, resolveDayStatus, isHolidayForEmployee, ALWAYS_PRESENT_CODES_ARRAY, } from '../utils/attendanceResolver.js';
+import { computeAttendanceSnapshot, resolveDayStatus, isHolidayForEmployee, } from '../utils/attendanceResolver.js';
 /**
  * DashboardService
  * -----------------
@@ -48,12 +48,11 @@ export class DashboardService {
         else {
             where.employee = {
                 status: { notIn: ['terminated', 'resigned'] },
-                employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
             };
         }
         const records = await prisma.attendance.findMany({
             where,
-            select: { date: true, status: true },
+            select: { date: true, status: true, punchIn: true },
         });
         const buckets = new Map();
         for (let i = 0; i < days; i++) {
@@ -68,13 +67,20 @@ export class DashboardService {
             if (!b)
                 continue;
             b.total++;
-            if (rec.status === 'present')
+            let status = rec.status;
+            const hasPunch = Boolean(rec.punchIn && rec.punchIn.trim() !== '' && rec.punchIn !== '—' && rec.punchIn !== '--:--');
+            if (hasPunch && (status === 'absent' || status === 'not_punched' || !status)) {
+                status = 'present';
+            }
+            if (status === 'present')
                 b.present++;
-            else if (rec.status === 'late')
+            else if (status === 'late')
                 b.late++;
-            else if (rec.status === 'on_leave')
+            else if (status === 'half_day')
+                b.present += 0.5;
+            else if (status === 'on_leave')
                 b.onLeave++;
-            else if (rec.status === 'weekly_off' || rec.status === 'holiday') {
+            else if (status === 'weekly_off' || status === 'holiday') {
                 /* scheduled off — do not count as attendance denominator noise */
             }
             else
@@ -166,8 +172,7 @@ export class DashboardService {
             where: {
                 companyId,
                 employee: {
-                    status: 'active',
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                    status: { in: ['active', 'probation', 'on_leave'] },
                 },
             },
             select: { grossSalary: true, basicSalary: true, ctc: true, pfApplicable: true, pfValue: true },
@@ -235,8 +240,7 @@ export class DashboardService {
                 by: ['department'],
                 where: {
                     companyId,
-                    status: 'active',
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                    status: { notIn: ['terminated', 'resigned'] },
                 },
                 _count: { _all: true },
             }),
@@ -298,7 +302,6 @@ export class DashboardService {
                 by: ['status'],
                 where: {
                     companyId,
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 },
                 _count: { _all: true },
             }),
@@ -472,8 +475,7 @@ export class DashboardService {
                         select: {
                             employees: {
                                 where: {
-                                    status: 'active',
-                                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                                    status: { notIn: ['terminated', 'resigned'] },
                                 },
                             },
                         },
@@ -497,8 +499,7 @@ export class DashboardService {
             prisma.employee.findMany({
                 where: {
                     companyId,
-                    status: 'active',
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                    status: { notIn: ['terminated', 'resigned'] },
                     joiningDate: { gte: monthStart },
                 },
                 orderBy: { joiningDate: 'desc' },
@@ -587,7 +588,6 @@ export class DashboardService {
                 where: {
                     companyId,
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                     reportingManagerId: managerEmployeeId,
                 },
                 include: {

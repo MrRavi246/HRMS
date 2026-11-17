@@ -64,7 +64,20 @@ export declare class NotificationService {
      */
     static notifyLeaveApplied(companyId: string, leave: any): Promise<void>;
     /**
-     * Leave approved, forwarded to HR, or rejected: notify the employee
+     * Notify substitute colleague that an employee has requested coverage.
+     * NOTE: Never includes leave reason text.
+     */
+    static notifySubstituteRequested(companyId: string, leave: any, applicantName: string, substituteUserId: string): Promise<void>;
+    /**
+     * Reminder to pending substitute after 24h.
+     */
+    static notifySubstituteReminder(companyId: string, leave: any, applicantName: string, substituteUserId: string): Promise<void>;
+    /**
+     * Notify old substitute that coverage was reassigned.
+     */
+    static notifySubstituteReassigned(companyId: string, leave: any, applicantName: string, oldSubstituteUserId: string): Promise<void>;
+    /**
+     * Leave approved, forwarded to HR, rejected, declined, or cancelled: notify relevant parties
      */
     static notifyLeaveStatusChange(companyId: string, leave: any, newStatus: string, approverName?: string, rejectionReason?: string): Promise<void>;
     /**

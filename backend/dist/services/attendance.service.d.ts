@@ -257,6 +257,8 @@ export declare class AttendanceService {
             date: string;
             dayOfWeek: string;
             isWeeklyOff: boolean;
+            isHoliday?: boolean;
+            holidayName?: string;
         }[];
         companyMetrics: {
             totalEmployees: number;
@@ -289,6 +291,7 @@ export declare class AttendanceService {
                 leave: number;
                 absent: number;
                 weeklyOff: number;
+                holiday: number;
                 biometricPunches: number;
                 mobilePunches: number;
                 webPunches: number;

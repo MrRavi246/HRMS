@@ -115,6 +115,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     isCheckedIn,
     punchState,
     shiftEnd,
+    isPunching,
     handleToggleCheckIn,
     logout,
     setModalState,
@@ -649,9 +650,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             </div>
             <button
               onClick={handleToggleCheckIn}
-              className="px-3 py-1 rounded-full text-xs font-black shadow-xs btn-tactile cursor-pointer"
+              disabled={isPunching}
+              className="px-3 py-1 rounded-full text-xs font-black shadow-xs btn-tactile cursor-pointer disabled:opacity-60"
               title={
-                punchState === 'pending_punch_out'
+                !currentUser.allowMobilePunch && !(currentUser as any).canMobilePunch
+                  ? 'Punch restricted: Mobile & Web punch permission is not enabled for your account. Contact HR.'
+                  : punchState === 'pending_punch_out'
                   ? `Shift ended ${shiftEnd || '06:30 PM'} - Clock Out Pending`
                   : undefined
               }
@@ -663,11 +667,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                     : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
               }
             >
-              {punchState === 'pending_punch_out'
-                ? 'Clock Out (Pending)'
-                : isCheckedIn
-                  ? 'Clock Out'
-                  : 'Clock In'}
+              {isPunching
+                ? 'Processing...'
+                : punchState === 'pending_punch_out'
+                  ? 'Clock Out (Pending)'
+                  : isCheckedIn
+                    ? 'Clock Out'
+                    : 'Clock In'}
             </button>
           </div>
 
@@ -1440,7 +1446,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           </div>
           <button
             onClick={handleToggleCheckIn}
-            className="px-2.5 py-0.5 rounded-full text-[10px] font-black shadow-xs btn-tactile cursor-pointer shrink-0"
+            disabled={isPunching}
+            className="px-2.5 py-0.5 rounded-full text-[10px] font-black shadow-xs btn-tactile cursor-pointer shrink-0 disabled:opacity-60"
             style={
               punchState === 'pending_punch_out'
                 ? { backgroundColor: '#D97706', color: '#FFFFFF' }
@@ -1449,11 +1456,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                   : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
             }
           >
-            {punchState === 'pending_punch_out'
-              ? 'Clock Out (Pending)'
-              : isCheckedIn
-                ? 'Clock Out'
-                : 'Clock In'}
+            {isPunching
+              ? '...'
+              : punchState === 'pending_punch_out'
+                ? 'Clock Out (Pending)'
+                : isCheckedIn
+                  ? 'Clock Out'
+                  : 'Clock In'}
           </button>
         </div>
 

@@ -39,21 +39,31 @@ export class LeaveController {
       } else if (scope.isCompanyWide) {
         // Super Admin and HR can view all company leave requests
         employeeIds = undefined;
-      } else if (scope.isManager) {
-        // Department Managers see direct reportees + themselves
+      } else if (scope.isManager || scope.teamEmployeeIds.length > 0) {
+        // Department Managers and reporting managers see direct reportees + themselves
         employeeIds = [...scope.teamEmployeeIds, ...(callerEmpId ? [callerEmpId] : [])];
       } else {
         // Regular employees: return own leaves
         employeeIds = callerEmpId ? [callerEmpId] : [];
       }
 
-      const { status, search, startDate, endDate, page, limit, paginated } = req.query as any;
+      const { status, search, startDate, endDate, role, page, limit, paginated } = req.query as any;
+
+      let substituteEmployeeId: string | undefined = undefined;
+      if (role === 'substitute') {
+        substituteEmployeeId = callerEmpId || 'none';
+        employeeIds = undefined;
+      } else if (role === 'applicant') {
+        employeeIds = callerEmpId ? [callerEmpId] : ['none'];
+      }
 
       const requests = await LeaveService.getRequests(companyId, employeeIds, {
         status,
         search,
         startDate,
         endDate,
+        role,
+        substituteEmployeeId,
         page,
         limit,
         paginated,
@@ -80,6 +90,7 @@ export class LeaveController {
         endDate: req.body.endDate,
         session: req.body.session,
         reason: req.body.reason,
+        substituteEmployeeId: req.body.substituteEmployeeId,
       });
 
       return sendSuccess(res, result, 'Leave validation completed');
@@ -105,12 +116,16 @@ export class LeaveController {
         days: req.body.days,
         session: req.body.session,
         reason: req.body.reason,
+        substituteEmployeeId: req.body.substituteEmployeeId || null,
+        handoverNotes: req.body.handoverNotes || null,
       });
-      SocketService.emitLeaveStatusChange(companyId, employeeId, leave);
-      NotificationService.notifyLeaveApplied(companyId, leave).catch(() => {});
       return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
     } catch (error: any) {
       const isClientError =
+        error.message?.includes('SUBSTITUTE_REQUIRED') ||
+        error.message?.includes('SUBSTITUTE_INELIGIBLE') ||
+        error.message?.includes('SUBSTITUTE_UNAVAILABLE') ||
+        error.message?.includes('SUBSTITUTE_COMMITMENT_CONFLICT') ||
         error.message?.includes('PROBATION_NO_LEAVE') ||
         error.message?.includes('MONTHLY_LEAVE_LIMIT_EXCEEDED') ||
         error.message?.includes('SANDWICH_LEAVE_NOT_ALLOWED') ||
@@ -121,125 +136,155 @@ export class LeaveController {
     }
   }
 
+  static async getCandidates(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const target = (req.query.employeeId as string) || req.user!.employee?.id || req.user!.id;
+      const employeeId = (await resolveEmployeeId(companyId, target)) || req.user!.employee?.id || '';
+
+      if (!employeeId) {
+        return sendError(res, 'No employee record linked to account', 400);
+      }
+
+      const { startDate, endDate, session } = req.query as {
+        startDate: string;
+        endDate: string;
+        session?: string;
+      };
+
+      if (!startDate || !endDate) {
+        return sendError(res, 'Start date and end date are required parameters', 400);
+      }
+
+      const candidates = await LeaveService.getCandidates(companyId, employeeId, {
+        startDate,
+        endDate,
+        session,
+      });
+
+      return sendSuccess(res, candidates, 'Eligible substitute candidates retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to fetch substitute candidates', 500, error.message);
+    }
+  }
+
+  static async reassignSubstitute(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const callerUserId = req.user!.id;
+      const callerName = req.user!.name;
+      const callerRole = req.user!.role;
+      const callerEmpId = req.user!.employee?.id || null;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { substituteEmployeeId, handoverNotes, remarks } = req.body;
+
+      if (!substituteEmployeeId) {
+        return sendError(res, 'Please specify the new substitute employee ID', 400);
+      }
+
+      const actor = {
+        userId: callerUserId,
+        employeeId: callerEmpId,
+        name: callerName,
+        role: callerRole,
+      };
+
+      const updated = await LeaveService.reassignSubstitute(
+        companyId,
+        id,
+        substituteEmployeeId,
+        actor,
+        handoverNotes,
+        remarks
+      );
+
+      return sendSuccess(res, updated, 'Substitute colleague reassigned successfully');
+    } catch (error: any) {
+      const isClientError =
+        error.message?.includes('SUBSTITUTE_INELIGIBLE') ||
+        error.message?.includes('SUBSTITUTE_UNAVAILABLE') ||
+        error.message?.includes('INVALID_STATE');
+      const isForbidden = error.message?.includes('FORBIDDEN');
+      return sendError(
+        res,
+        error.message || 'Failed to reassign substitute',
+        isForbidden ? 403 : isClientError ? 400 : 500,
+        error.message
+      );
+    }
+  }
+
+  static async getTimeline(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const viewerUserId = req.user!.id;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const timeline = await LeaveService.getTimeline(companyId, id, viewerUserId);
+      return sendSuccess(res, timeline, 'Leave timeline retrieved successfully');
+    } catch (error: any) {
+      const isNotFound = error.message?.includes('NOT_FOUND');
+      const isForbidden = error.message?.includes('ACCESS_DENIED');
+      return sendError(
+        res,
+        error.message || 'Failed to fetch leave timeline',
+        isNotFound ? 404 : isForbidden ? 403 : 500,
+        error.message
+      );
+    }
+  }
+
+  static async getPendingApprovals(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const viewerUserId = req.user!.id;
+
+      const approvals = await LeaveService.getPendingApprovals(companyId, viewerUserId);
+      return sendSuccess(res, approvals, 'Pending approval inbox retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to fetch pending approvals', 500, error.message);
+    }
+  }
+
   static async updateStatus(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
       const approverId = req.user!.id;
       const approverRole = req.user!.role;
-      const callerEmpId = req.user!.employee?.id;
       const callerName = req.user!.name;
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-      const { status, action, rejectionReason } = req.body;
+      const { status, action, rejectionReason, remarks, substituteEmployeeId } = req.body;
 
-      const existing = await prisma.leaveRequest.findUnique({
-        where: { id },
-        include: {
-          employee: {
-            include: { user: true },
-          },
-        },
-      });
-
-      if (!existing) {
-        return sendError(res, 'Leave request not found', 404);
-      }
-
-      // Employee self-cancel: only the applicant can cancel their own pending request
-      if (action === 'cancel' || status === 'cancelled') {
-        const callerIsOwner =
-          callerEmpId === existing.employeeId ||
-          (callerName && existing.employee.user?.name?.toLowerCase().trim() === callerName.toLowerCase().trim());
-
-        if (!callerIsOwner && approverRole !== 'super_admin') {
-          return sendForbidden(res, 'Only the applicant or a super admin can cancel a leave request.');
-        }
-
-        if (existing.status !== 'pending_manager' && existing.status !== 'pending_hr' && existing.status !== 'pending') {
-          return sendError(res, `Cannot cancel a leave request that is already ${existing.status}.`, 400);
-        }
-
-        const updated = await LeaveService.updateStatus(companyId, id, 'cancelled', approverId, approverRole, 'Withdrawn by employee');
-        SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-        NotificationService.notifyLeaveStatusChange(companyId, updated, 'cancelled', callerName || 'Applicant').catch(() => {});
-        return sendSuccess(res, updated, 'Leave request cancelled successfully');
-      }
-
-      // A manager cannot approve their own leave request
-      if (callerEmpId && existing.employeeId === callerEmpId) {
-        return sendForbidden(res, 'You cannot approve your own leave request.');
-      }
-
-      // Check if caller is the employee's assigned direct reporting manager
-      const isDirectReportingManager = Boolean(
-        (callerEmpId && existing.employee.reportingManagerId === callerEmpId) ||
-        (callerName &&
-          existing.employee.reportingManagerName &&
-          (existing.employee.reportingManagerName.toLowerCase().trim() === callerName.toLowerCase().trim() ||
-            existing.employee.reportingManagerName.toLowerCase().includes(callerName.toLowerCase().trim()) ||
-            callerName.toLowerCase().includes(existing.employee.reportingManagerName.toLowerCase().trim())))
+      const updated = await LeaveService.updateStatus(
+        companyId,
+        id,
+        status,
+        approverId,
+        approverRole,
+        rejectionReason,
+        action,
+        remarks,
+        callerName,
+        substituteEmployeeId
       );
-      const isSuperAdmin = approverRole === 'super_admin';
-      const isHR = approverRole === 'hr_manager';
 
-      // Enforce the 2-stage workflow: Direct Reporting Manager first -> then HR
-      if (existing.status === 'pending_manager' || existing.status === 'pending') {
-        // Stage 1: Must be reviewed by Direct Reporting Manager (or Super Admin override)
-        if (!isDirectReportingManager && !isSuperAdmin) {
-          if (isHR) {
-            return sendError(
-              res,
-              `This leave request must first be approved by the employee's Reporting Manager (${
-                existing.employee.reportingManagerName || 'Reporting Manager'
-              }) before HR can grant final authorization.`,
-              400
-            );
-          }
-          return sendForbidden(res, 'Access denied: You are not authorized to approve this leave request. Only the direct reporting manager or super admin can approve stage 1.');
-        }
-
-        if (action === 'reject' || status === 'rejected') {
-          const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);
-          SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-          NotificationService.notifyLeaveStatusChange(companyId, updated, 'rejected', callerName || 'Reporting Manager', rejectionReason).catch(() => {});
-          return sendSuccess(res, updated, 'Leave request rejected by reporting manager');
-        }
-
-        // Advance to Stage 2: pending_hr
-        const updated = await LeaveService.updateStatus(companyId, id, 'pending_hr', approverId, approverRole);
-        SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-        NotificationService.notifyLeaveStatusChange(companyId, updated, 'pending_hr', callerName || 'Reporting Manager').catch(() => {});
-        return sendSuccess(res, updated, 'Leave request approved by reporting manager and forwarded to HR');
-      } else if (existing.status === 'pending_hr') {
-        // Stage 2: Requires HR Manager or Super Admin sign-off
-        if (!isHR && !isSuperAdmin) {
-          return sendForbidden(res, 'Access denied: Stage 2 approval requires HR Manager or Super Admin sign-off.');
-        }
-
-        if (action === 'reject' || status === 'rejected') {
-          const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);
-          SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-          NotificationService.notifyLeaveStatusChange(companyId, updated, 'rejected', callerName || 'HR Manager', rejectionReason).catch(() => {});
-          return sendSuccess(res, updated, 'Leave request rejected by HR');
-        }
-
-        // Stage 2 final approval
-        const updated = await LeaveService.updateStatus(companyId, id, 'approved', approverId, approverRole);
-        SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-        NotificationService.notifyLeaveStatusChange(companyId, updated, 'approved', callerName || 'HR Manager').catch(() => {});
-        return sendSuccess(res, updated, 'Leave request authorized and finalized by HR');
-      } else {
-        // Already finalized
-        if (isSuperAdmin) {
-          const targetStatus = action === 'manager_approve' ? 'pending_hr' : action === 'hr_approve' ? 'approved' : status;
-          const updated = await LeaveService.updateStatus(companyId, id, targetStatus, approverId, approverRole, rejectionReason);
-          SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-          NotificationService.notifyLeaveStatusChange(companyId, updated, targetStatus, callerName || 'Super Admin', rejectionReason).catch(() => {});
-          return sendSuccess(res, updated, `Leave request marked as ${targetStatus}`);
-        }
-        return sendError(res, `Leave request is already in '${existing.status}' status.`, 400);
-      }
+      return sendSuccess(res, updated, 'Leave status updated successfully');
     } catch (error: any) {
-      return sendError(res, 'Failed to update leave status', 500, error.message);
+      const isConflict = error.statusCode === 409 || error.message?.includes('CONFLICT');
+      const isForbidden =
+        error.statusCode === 403 ||
+        error.message?.includes('FORBIDDEN') ||
+        error.message?.includes('NO_SELF_APPROVAL') ||
+        error.message?.includes('Access denied');
+      const isClientError =
+        error.statusCode === 400 ||
+        error.message?.includes('INVALID') ||
+        error.message?.includes('REQUIRED') ||
+        error.message?.includes('WAITING');
+      const isNotFound = error.message?.includes('NOT_FOUND');
+
+      const statusCode = isConflict ? 409 : isForbidden ? 403 : isNotFound ? 404 : isClientError ? 400 : 500;
+      return sendError(res, error.message || 'Failed to update leave status', statusCode, error.message);
     }
   }
 

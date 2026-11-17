@@ -2,7 +2,7 @@ import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
-import { isDirectorOrCeo, ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
+import { isDirectorOrCeo, resolveEmployeeShift, parseTimeToMinutes, LATE_GRACE_MINUTES } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 export const REPORT_CATALOG = [
     // --- Category 1: Employee Reports (8) ---
@@ -894,7 +894,7 @@ export class ReportsService {
             // ==========================================
             case 'employee-master': {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
-                const where = { companyId, employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY }, status: { notIn: ['terminated', 'resigned'] } };
+                const where = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     where.department = dept;
                 if (filters.branch && filters.branch !== 'all')
@@ -939,7 +939,7 @@ export class ReportsService {
             }
             case 'active-employees': {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
-                const where = { companyId, status: 'active', employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY } };
+                const where = { companyId, status: { in: ['active', 'probation'] } };
                 if (dept)
                     where.department = dept;
                 if (filters.branch && filters.branch !== 'all')
@@ -990,7 +990,6 @@ export class ReportsService {
                 const where = {
                     companyId,
                     status: filters.status && filters.status !== 'all' ? filters.status : { not: 'active' },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 if (dept)
                     where.department = dept;
@@ -1040,7 +1039,7 @@ export class ReportsService {
             }
             case 'new-joinings': {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
-                const where = { companyId, status: { notIn: ['terminated', 'resigned'] }, employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY } };
+                const where = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     where.department = dept;
                 if (filters.branch && filters.branch !== 'all')
@@ -1102,7 +1101,6 @@ export class ReportsService {
                         ...eventWhere,
                         employee: {
                             ...(eventWhere.employee || {}),
-                            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                         },
                     },
                     include: { employee: { include: { user: true } } },
@@ -1125,7 +1123,7 @@ export class ReportsService {
             }
             case 'department-wise-employee': {
                 const dept = resolveDepartmentFilter(userRole, userDept, undefined);
-                const whereEmp = { companyId, status: { notIn: ['terminated', 'resigned'] }, employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY } };
+                const whereEmp = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     whereEmp.department = dept;
                 if (filters.branch && filters.branch !== 'all')
@@ -1172,7 +1170,7 @@ export class ReportsService {
                 const [branches, emps] = await Promise.all([
                     prisma.branch.findMany({ where: { companyId }, select: { name: true } }),
                     prisma.employee.findMany({
-                        where: { companyId, status: { notIn: ['terminated', 'resigned'] }, employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY }, ...(dept ? { department: dept } : {}) },
+                        where: { companyId, status: { notIn: ['terminated', 'resigned'] }, ...(dept ? { department: dept } : {}) },
                         include: { salaryStructure: true },
                     }),
                 ]);
@@ -1221,7 +1219,7 @@ export class ReportsService {
             }
             case 'designation-wise-employee': {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
-                const where = { companyId, status: { notIn: ['terminated', 'resigned'] }, employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY } };
+                const where = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     where.department = dept;
                 const emps = await prisma.employee.findMany({
@@ -1286,7 +1284,6 @@ export class ReportsService {
                 const whereEmp = {
                     companyId,
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 if (dept)
                     whereEmp.department = dept;
@@ -1307,7 +1304,7 @@ export class ReportsService {
                 }
                 const rawEmps = await prisma.employee.findMany({
                     where: whereEmp,
-                    include: { user: true, lifecycleEvents: true },
+                    include: { user: true, lifecycleEvents: true, shiftRel: true },
                     orderBy: { employeeCode: 'asc' },
                 });
                 // Determine if single day or date range
@@ -1334,10 +1331,18 @@ export class ReportsService {
                         const att = attMap.get(e.id);
                         const isExec = isDirectorOrCeo(e);
                         const isEmpOff = isWeeklyOffForEmployee(targetDateUtc, e);
-                        let status = att ? att.status : (isFuture ? '—' : isEmpOff ? 'weekly_off' : 'absent');
                         let punchIn = att?.punchIn || '—';
                         let punchOut = att?.punchOut || '—';
                         let workingHours = att?.workingHours || '0 hrs';
+                        const hasPunch = Boolean(punchIn && punchIn !== '—' && punchIn !== '--:--' && punchIn.trim() !== '');
+                        let status = att ? att.status : (isFuture ? '—' : isEmpOff ? 'weekly_off' : 'absent');
+                        // CRITICAL FIX: If employee has a valid punchIn, they can NEVER be absent!
+                        if (hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
+                            const punchInMinutes = parseTimeToMinutes(punchIn);
+                            const shift = resolveEmployeeShift(e.shiftRel, e.shift);
+                            const graceCutoff = shift.inMinutes + LATE_GRACE_MINUTES;
+                            status = (punchInMinutes !== null && punchInMinutes > graceCutoff) ? 'late' : 'present';
+                        }
                         if (isExec) {
                             status = 'present';
                             if (!punchIn || punchIn === '—')
@@ -1375,16 +1380,27 @@ export class ReportsService {
                     const recordedRows = attendances.map((att) => {
                         const emp = empMap.get(att.employeeId);
                         const isExec = isDirectorOrCeo(emp);
+                        let punchIn = isExec && (!att.punchIn || att.punchIn === '—') ? '09:30 AM' : (att.punchIn || '—');
+                        let punchOut = isExec && (!att.punchOut || att.punchOut === '—') ? '06:30 PM' : (att.punchOut || '—');
+                        let workingHours = isExec && (!att.workingHours || att.workingHours === '0 hrs') ? '9.0 hrs' : (att.workingHours || '0 hrs');
+                        let status = isExec ? 'present' : att.status;
+                        const hasPunch = Boolean(punchIn && punchIn !== '—' && punchIn !== '--:--' && punchIn.trim() !== '');
+                        if (!isExec && hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
+                            const punchInMinutes = parseTimeToMinutes(punchIn);
+                            const shift = resolveEmployeeShift(emp?.shiftRel, emp?.shift);
+                            const graceCutoff = shift.inMinutes + LATE_GRACE_MINUTES;
+                            status = (punchInMinutes !== null && punchInMinutes > graceCutoff) ? 'late' : 'present';
+                        }
                         return {
                             employeeCode: emp?.employeeCode || '—',
                             name: emp?.user?.name || emp?.employeeCode || '—',
                             department: emp?.department || '—',
                             branch: emp?.branch || '—',
                             date: formatDateIST(att.date),
-                            punchIn: isExec && (!att.punchIn || att.punchIn === '—') ? '09:30 AM' : (att.punchIn || '—'),
-                            punchOut: isExec && (!att.punchOut || att.punchOut === '—') ? '06:30 PM' : (att.punchOut || '—'),
-                            workingHours: isExec && (!att.workingHours || att.workingHours === '0 hrs') ? '9.0 hrs' : (att.workingHours || '0 hrs'),
-                            status: isExec ? 'present' : att.status,
+                            punchIn,
+                            punchOut,
+                            workingHours,
+                            status,
                         };
                     });
                     // Ensure Director and CEO have everyday of the date range represented (30/30)
@@ -1449,7 +1465,6 @@ export class ReportsService {
                 const whereEmp = {
                     companyId,
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 if (dept)
                     whereEmp.department = dept;
@@ -1475,7 +1490,7 @@ export class ReportsService {
                         employeeId: { in: empIds },
                         date: { gte: startDate, lte: endDate },
                     },
-                    select: { employeeId: true, status: true },
+                    select: { employeeId: true, status: true, punchIn: true },
                 });
                 const empAttMap = new Map();
                 for (const a of atts) {
@@ -1483,19 +1498,24 @@ export class ReportsService {
                         empAttMap.set(a.employeeId, { present: 0, absent: 0, halfDay: 0, late: 0, onLeave: 0, weeklyOff: 0 });
                     }
                     const rec = empAttMap.get(a.employeeId);
-                    if (a.status === 'present')
+                    let status = a.status;
+                    const hasPunch = Boolean(a.punchIn && a.punchIn.trim() !== '' && a.punchIn !== '—' && a.punchIn !== '--:--');
+                    if (hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
+                        status = 'present';
+                    }
+                    if (status === 'present')
                         rec.present++;
-                    else if (a.status === 'late') {
+                    else if (status === 'late') {
                         rec.late++;
                         rec.present++;
                     }
-                    else if (a.status === 'half_day')
+                    else if (status === 'half_day')
                         rec.halfDay++;
-                    else if (a.status === 'absent')
+                    else if (status === 'absent')
                         rec.absent++;
-                    else if (a.status === 'on_leave')
+                    else if (status === 'on_leave')
                         rec.onLeave++;
-                    else if (a.status === 'weekly_off')
+                    else if (status === 'weekly_off')
                         rec.weeklyOff++;
                 }
                 const monthDate = new Date(`${monthName} 1, ${year}`);
@@ -1538,7 +1558,6 @@ export class ReportsService {
                         where: {
                             companyId,
                             status: { notIn: ['terminated', 'resigned'] },
-                            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                             ...(dept ? { department: dept } : {}),
                         },
                         select: { id: true },
@@ -1607,14 +1626,20 @@ export class ReportsService {
                 rows = atts.map((a) => {
                     const dt = new Date(a.date);
                     const dayIndex = dt.getUTCDay();
+                    let status = a.status;
+                    const punchIn = a.punchIn || '—';
+                    const hasPunch = Boolean(punchIn !== '—' && punchIn !== '--:--' && punchIn.trim() !== '');
+                    if (hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
+                        status = 'present';
+                    }
                     return {
                         date: formatDateIST(a.date),
                         dayOfWeek: dayNames[dayIndex],
-                        punchIn: a.punchIn || '—',
+                        punchIn,
                         lunchDuration: a.lunchMinutes ? `${a.lunchMinutes} mins` : '—',
                         punchOut: a.punchOut || '—',
                         workingHours: a.workingHours || '0 hrs',
-                        status: a.status,
+                        status,
                     };
                 });
                 summary = {
@@ -1637,7 +1662,6 @@ export class ReportsService {
                             date: { gte: startDate, lte: endDate },
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
-                                employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                                 ...(dept ? { department: dept } : {}),
                             },
                         },
@@ -1656,13 +1680,18 @@ export class ReportsService {
                     }
                     const item = bMap.get(bName);
                     item.totalStaff.add(a.employee.id);
-                    if (a.status === 'present' || a.status === 'half_day')
+                    let status = a.status;
+                    const hasPunch = Boolean(a.punchIn && a.punchIn.trim() !== '' && a.punchIn !== '—' && a.punchIn !== '--:--');
+                    if (hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
+                        status = 'present';
+                    }
+                    if (status === 'present' || status === 'half_day')
                         item.present++;
-                    else if (a.status === 'late') {
+                    else if (status === 'late') {
                         item.late++;
                         item.present++;
                     }
-                    else if (a.status === 'absent')
+                    else if (status === 'absent')
                         item.absent++;
                 }
                 rows = Array.from(bMap.entries()).map(([branch, item]) => {
@@ -1699,7 +1728,6 @@ export class ReportsService {
                             date: { gte: startDate, lte: endDate },
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
-                                employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                                 ...(dept ? { department: dept } : {}),
                                 ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
                             },
@@ -1719,13 +1747,18 @@ export class ReportsService {
                     }
                     const item = dMap.get(dName);
                     item.totalStaff.add(a.employee.id);
-                    if (a.status === 'present' || a.status === 'half_day')
+                    let status = a.status;
+                    const hasPunch = Boolean(a.punchIn && a.punchIn.trim() !== '' && a.punchIn !== '—' && a.punchIn !== '--:--');
+                    if (hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
+                        status = 'present';
+                    }
+                    if (status === 'present' || status === 'half_day')
                         item.present++;
-                    else if (a.status === 'late') {
+                    else if (status === 'late') {
                         item.late++;
                         item.present++;
                     }
-                    else if (a.status === 'absent')
+                    else if (status === 'absent')
                         item.absent++;
                     if (a.workingHours && a.workingHours.includes('h')) {
                         const match = a.workingHours.match(/(\d+)h(?:\s*(\d+)m)?/);
@@ -1789,7 +1822,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
@@ -1861,14 +1893,20 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
                     include: { employee: { include: { user: true } } },
                     orderBy: [{ employeeId: 'asc' }, { date: 'asc' }],
                 });
-                const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee) && !isWeeklyOffForEmployee(a.date, a.employee));
+                const filteredAtts = atts.filter((a) => {
+                    if (isDirectorOrCeo(a.employee) || isWeeklyOffForEmployee(a.date, a.employee))
+                        return false;
+                    const hasPunch = Boolean(a.punchIn && a.punchIn.trim() !== '' && a.punchIn !== '—' && a.punchIn !== '--:--');
+                    if (hasPunch)
+                        return false;
+                    return true;
+                });
                 const consecutiveMap = new Map();
                 rows = filteredAtts.map((a) => {
                     const cur = (consecutiveMap.get(a.employeeId) || 0) + 1;
@@ -1918,7 +1956,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
@@ -1989,7 +2026,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
@@ -2045,7 +2081,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const leaves = await prisma.leaveRequest.findMany({
                     where,
@@ -2076,7 +2111,6 @@ export class ReportsService {
                 const whereEmp = {
                     companyId,
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 if (dept)
                     whereEmp.department = dept;
@@ -2137,7 +2171,6 @@ export class ReportsService {
                             companyId,
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
-                                employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                                 ...(dept ? { department: dept } : {}),
                                 ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
                             },
@@ -2186,7 +2219,6 @@ export class ReportsService {
                         where: {
                             companyId,
                             status: { notIn: ['terminated', 'resigned'] },
-                            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                             ...(dept ? { department: dept } : {}),
                         },
                         select: { id: true },
@@ -2239,7 +2271,6 @@ export class ReportsService {
                             appliedOn: { gte: startDate, lte: endDate },
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
-                                employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                                 ...(dept ? { department: dept } : {}),
                             },
                         },
@@ -2305,7 +2336,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
@@ -2357,7 +2387,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
@@ -2404,7 +2433,6 @@ export class ReportsService {
                             month: { contains: monthName },
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
-                                employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                                 ...(dept ? { department: dept } : {}),
                             },
                         },
@@ -2467,7 +2495,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
@@ -2513,7 +2540,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const loans = await prisma.loan.findMany({
                     where,
@@ -2561,7 +2587,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const loans = await prisma.loan.findMany({
                     where,
@@ -2608,7 +2633,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
@@ -2657,7 +2681,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
@@ -2705,7 +2728,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
@@ -2761,7 +2783,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const claims = await prisma.expenseClaim.findMany({
                     where,
@@ -2791,7 +2812,6 @@ export class ReportsService {
                     companyId,
                     employee: {
                         status: { notIn: ['terminated', 'resigned'] },
-                        employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                         ...(dept ? { department: dept } : {}),
                     },
                 };
@@ -2849,7 +2869,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const claims = await prisma.expenseClaim.findMany({
                     where,
@@ -2896,7 +2915,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const claims = await prisma.expenseClaim.findMany({
                     where,
@@ -2943,7 +2961,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const claims = await prisma.expenseClaim.findMany({
                     where,
@@ -2990,7 +3007,6 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
-                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                 };
                 const claims = await prisma.expenseClaim.findMany({
                     where,
@@ -3024,7 +3040,7 @@ export class ReportsService {
                     include: { employee: { include: { user: true } } },
                     orderBy: { assetCode: 'asc' },
                 });
-                const assets = rawAssets.filter((a) => !a.employee || (a.employee.status !== 'terminated' && a.employee.status !== 'resigned' && !ALWAYS_PRESENT_CODES_ARRAY.includes(a.employee.employeeCode)));
+                const assets = rawAssets.filter((a) => !a.employee || (a.employee.status !== 'terminated' && a.employee.status !== 'resigned'));
                 rows = assets.map((a) => ({
                     assetCode: a.assetCode,
                     name: a.name,
@@ -3050,7 +3066,6 @@ export class ReportsService {
                         where: {
                             companyId,
                             status: { notIn: ['terminated', 'resigned'] },
-                            employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                             ...(dept ? { department: dept } : {}),
                             assets: { some: {} },
                         },
@@ -3089,7 +3104,6 @@ export class ReportsService {
                     status: 'in_use',
                     employee: {
                         status: { notIn: ['terminated', 'resigned'] },
-                        employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                     },
                 };
                 if (dept || filters.search) {

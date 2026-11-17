@@ -65,6 +65,10 @@ export declare class EmployeeService {
             updatedAt: Date;
             employeeId: string;
             esicApplicable: boolean;
+            esicType: string;
+            esicValue: number;
+            advanceBonusApplicable: boolean;
+            advanceBonusAmount: number;
             hra: number;
             grossSalary: number;
             basicSalary: number;
@@ -165,6 +169,10 @@ export declare class EmployeeService {
                 updatedAt: Date;
                 employeeId: string;
                 esicApplicable: boolean;
+                esicType: string;
+                esicValue: number;
+                advanceBonusApplicable: boolean;
+                advanceBonusAmount: number;
                 hra: number;
                 grossSalary: number;
                 basicSalary: number;
@@ -265,6 +273,10 @@ export declare class EmployeeService {
                 updatedAt: Date;
                 employeeId: string;
                 esicApplicable: boolean;
+                esicType: string;
+                esicValue: number;
+                advanceBonusApplicable: boolean;
+                advanceBonusAmount: number;
                 hra: number;
                 grossSalary: number;
                 basicSalary: number;
@@ -402,6 +414,10 @@ export declare class EmployeeService {
             updatedAt: Date;
             employeeId: string;
             esicApplicable: boolean;
+            esicType: string;
+            esicValue: number;
+            advanceBonusApplicable: boolean;
+            advanceBonusAmount: number;
             hra: number;
             grossSalary: number;
             basicSalary: number;
@@ -516,6 +532,7 @@ export declare class EmployeeService {
             monthlyCtc: number | null;
             periodKey: string | null;
             hra: number;
+            advanceBonus: number;
             grossSalary: number;
             pt: number;
             employerEsic: number;
@@ -839,6 +856,10 @@ export declare class EmployeeService {
         employerPfType?: 'percentage' | 'amount';
         employerPfValue?: number;
         esicApplicable?: boolean;
+        esicType?: 'percentage' | 'amount';
+        esicValue?: number;
+        advanceBonusApplicable?: boolean;
+        advanceBonusAmount?: number;
         ptApplicable?: boolean;
         ptAmount?: number;
         gratuityApplicable?: boolean;
@@ -865,6 +886,10 @@ export declare class EmployeeService {
         updatedAt: Date;
         employeeId: string;
         esicApplicable: boolean;
+        esicType: string;
+        esicValue: number;
+        advanceBonusApplicable: boolean;
+        advanceBonusAmount: number;
         hra: number;
         grossSalary: number;
         basicSalary: number;

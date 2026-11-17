@@ -904,8 +904,19 @@ export const TasksView: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredPermissions.map((perm: any) => {
-                    const isPending = perm.status === 'pending' || perm.status === 'PENDING';
-                    const isApproved = perm.status === 'approved' || perm.status === 'APPROVED';
+                    const isAtManagerStage = perm.status === 'pending' || perm.status === 'pending_manager';
+                    const isAtHrStage = perm.status === 'pending_hr';
+                    const isPending = isAtManagerStage || isAtHrStage;
+                    const isApproved = perm.status === 'approved';
+                    const isRejected = perm.status === 'rejected';
+
+                    const isSuperAdmin = currentUser?.role === 'super_admin';
+                    const isHR = currentUser?.role === 'hr_manager' || isSuperAdmin;
+                    const isDeptManager = currentUser?.role === 'department_manager' || isSuperAdmin;
+
+                    const canActAtManagerStage = isDeptManager && isAtManagerStage;
+                    const canActAtHrStage = isHR && isAtHrStage;
+                    const canAct = canActAtManagerStage || canActAtHrStage;
 
                     return (
                       <div
@@ -951,6 +962,22 @@ export const TasksView: React.FC = () => {
                             )}
                           </div>
 
+                          {/* Stage Progress Pill */}
+                          {isPending && (
+                            <div className="flex items-center gap-1.5 text-[10.5px]">
+                              <span className="text-slate-400 font-medium">Stage:</span>
+                              {isAtManagerStage ? (
+                                <span className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200 dark:border-amber-800">
+                                  Waiting for Dept Manager
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-800">
+                                  Dept Approved ({perm.managerApprovedByName || 'Manager'}) • Awaiting HR
+                                </span>
+                              )}
+                            </div>
+                          )}
+
                           {perm.reason && (
                             <p className="text-xs text-slate-600 dark:text-zinc-400 italic">
                               "{perm.reason}"
@@ -958,36 +985,47 @@ export const TasksView: React.FC = () => {
                           )}
                         </div>
 
-                        {isPending ? (
+                        {canAct ? (
                           <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                try {
-                                  await updatePermissionMutation.mutateAsync({ id: perm.id, status: 'approved' });
-                                  showToast('Shift permission approved');
-                                } catch (e: any) {
-                                  showToast('Failed to approve permission');
-                                }
-                              }}
-                              disabled={updatePermissionMutation.isPending}
-                              className="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 disabled:opacity-50"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Approve</span>
-                            </button>
                             <button
                               type="button"
                               onClick={async () => {
                                 try {
                                   await updatePermissionMutation.mutateAsync({
                                     id: perm.id,
-                                    status: 'rejected',
-                                    rejectionReason: 'Declined by HR',
+                                    status: isAtManagerStage ? 'pending_hr' : 'approved',
+                                    action: isAtManagerStage ? 'manager_approve' : 'hr_approve',
+                                    remarks: isAtManagerStage ? 'Approved by Dept Manager' : 'Final authorization by HR',
                                   });
-                                  showToast('Shift permission rejected');
+                                  showToast(isAtManagerStage ? 'Permission approved & forwarded to HR' : 'Permission authorized & finalized');
                                 } catch (e: any) {
-                                  showToast('Failed to reject permission');
+                                  showToast(e?.message || 'Failed to approve permission');
+                                }
+                              }}
+                              disabled={updatePermissionMutation.isPending}
+                              className="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 disabled:opacity-50"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>{isAtManagerStage ? 'Approve (Send to HR)' : 'Final Approve (HR)'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const reason = window.prompt(
+                                  'Please enter the reason for rejecting this 1-hr permission:',
+                                  'Schedule conflict / operational requirement'
+                                );
+                                if (!reason || !reason.trim()) return;
+                                try {
+                                  await updatePermissionMutation.mutateAsync({
+                                    id: perm.id,
+                                    status: 'rejected',
+                                    action: 'reject',
+                                    rejectionReason: reason.trim(),
+                                  });
+                                  showToast('Permission rejected');
+                                } catch (e: any) {
+                                  showToast(e?.message || 'Failed to reject permission');
                                 }
                               }}
                               disabled={updatePermissionMutation.isPending}
@@ -997,9 +1035,36 @@ export const TasksView: React.FC = () => {
                               <span>Reject</span>
                             </button>
                           </div>
+                        ) : isPending ? (
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            {isAtManagerStage ? (
+                              <span className="text-amber-600 dark:text-amber-400 font-medium">
+                                Awaiting Department Manager review before HR can approve.
+                              </span>
+                            ) : (
+                              <span className="text-blue-600 dark:text-blue-400 font-medium">
+                                Approved by Manager ({perm.managerApprovedByName || 'Manager'}) • Waiting for HR.
+                              </span>
+                            )}
+                          </div>
                         ) : (
-                          <div className="text-[11px] text-slate-400 dark:text-zinc-500 pt-2 border-t border-slate-100 dark:border-zinc-800">
-                            Status: <span className="capitalize">{perm.status}</span>
+                          <div className="text-[11px] space-y-1 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            {isApproved && (
+                              <div className="text-emerald-700 dark:text-emerald-400 font-medium flex flex-col gap-0.5">
+                                <span>✓ Approved by: {perm.hrApprovedByName || perm.approvedByName || 'HR Manager'}</span>
+                                {perm.managerApprovedByName && (
+                                  <span className="text-[10px] text-slate-400">Dept Manager: {perm.managerApprovedByName}</span>
+                                )}
+                              </div>
+                            )}
+                            {isRejected && (
+                              <div className="text-rose-700 dark:text-rose-400 font-medium flex flex-col gap-0.5">
+                                <span>✕ Rejected by: {perm.rejectedByName || 'Reviewer'} ({perm.rejectedStage || 'Review'})</span>
+                                {perm.rejectionReason && (
+                                  <span className="text-[10px] text-rose-500 italic">"{perm.rejectionReason}"</span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>

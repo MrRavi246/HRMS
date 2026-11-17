@@ -293,7 +293,53 @@ export const useApplyLeaveMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-requests'] });
       queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['pending-approvals'] });
     },
+  });
+};
+
+export const usePendingApprovalsQuery = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['pending-approvals'],
+    queryFn: async () => {
+      const res = await leaveService.getPendingApprovals();
+      return res.data;
+    },
+    enabled,
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useLeaveTimelineQuery = (leaveId?: string, enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['leave-timeline', leaveId],
+    queryFn: async () => {
+      if (!leaveId) return null;
+      const res = await leaveService.getTimeline(leaveId);
+      return res.data;
+    },
+    enabled: Boolean(leaveId) && enabled,
+    staleTime: 15 * 1000,
+  });
+};
+
+export const useSubstituteCandidatesQuery = (
+  params?: { startDate?: string; endDate?: string; session?: string },
+  enabled: boolean = true
+) => {
+  return useQuery({
+    queryKey: ['substitute-candidates', params],
+    queryFn: async () => {
+      if (!params?.startDate || !params?.endDate) return [];
+      const res = await leaveService.getCandidates({
+        startDate: params.startDate,
+        endDate: params.endDate,
+        session: params.session,
+      });
+      return res.data;
+    },
+    enabled: Boolean(params?.startDate && params?.endDate) && enabled,
+    staleTime: 60 * 1000,
   });
 };
 
@@ -662,12 +708,16 @@ export const useUpdatePermissionStatusMutation = () => {
       id,
       status,
       rejectionReason,
+      action,
+      remarks,
     }: {
       id: string;
-      status: 'approved' | 'rejected';
+      status: 'approved' | 'rejected' | 'pending_hr' | string;
       rejectionReason?: string;
+      action?: string;
+      remarks?: string;
     }) => {
-      return await attendancePermissionService.updateStatus(id, status, rejectionReason);
+      return await attendancePermissionService.updateStatus(id, status, rejectionReason, action, remarks);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['attendance-permission-balance'] });

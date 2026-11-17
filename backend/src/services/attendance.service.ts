@@ -14,6 +14,7 @@ import { resolveDayStatus,
   isDirectorOrCeo,
   isAlwaysPresentEmployee,
   ALWAYS_PRESENT_CODES_ARRAY,
+  LATE_GRACE_MINUTES,
 } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
@@ -407,6 +408,15 @@ export class AttendanceService {
         effectiveStatus = 'present';
       }
 
+      // CRITICAL: Any employee with a valid punch-in can NEVER be absent!
+      const hasPunch = Boolean(r.punchIn && r.punchIn.trim() !== '' && r.punchIn !== '—' && r.punchIn !== '--:--');
+      if (hasPunch && (effectiveStatus === 'absent' || effectiveStatus === 'not_punched' || effectiveStatus === 'unpunched' || !effectiveStatus)) {
+        const pInMin = this.parseTimeToMinutes(r.punchIn);
+        const shiftObj = resolveEmployeeShift(null, r.employee?.shift);
+        const graceCutoff = shiftObj.inMinutes + LATE_GRACE_MINUTES;
+        effectiveStatus = (pInMin !== null && pInMin > graceCutoff) ? 'late' : 'present';
+      }
+
       const isODFromRecord =
         (r.location || '').toLowerCase().includes('outdoor') ||
         (r.regularizationReason || '').toLowerCase().includes('outdoor duty');
@@ -603,25 +613,37 @@ export class AttendanceService {
     });
 
     // Calendar days array
-    const calendarDays: Array<{ day: number; date: string; dayOfWeek: string; isWeeklyOff: boolean }> = [];
+    const calendarDays: Array<{
+      day: number;
+      date: string;
+      dayOfWeek: string;
+      isWeeklyOff: boolean;
+      isHoliday?: boolean;
+      holidayName?: string;
+    }> = [];
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     for (let day = 1; day <= totalDaysInMonth; day++) {
       const d = new Date(Date.UTC(targetYear, monthIdx, day));
       const dayOfWeekNum = d.getUTCDay();
       const dateStr = `${targetYear}-${(monthIdx + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+      const matchedH = holidaysInMonth.find((h) => {
+        const hStr = h.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        return hStr === dateStr;
+      });
       calendarDays.push({
         day,
         date: dateStr,
         dayOfWeek: dayNames[dayOfWeekNum],
         isWeeklyOff: dayOfWeekNum === 0, // Sunday
+        isHoliday: Boolean(matchedH),
+        holidayName: matchedH?.name,
       });
     }
 
-    // Employees filter - exclude terminated/resigned and always-present personnel
+    // Employees filter - exclude terminated/resigned
     const empWhere: any = {
       companyId,
       status: { notIn: ['terminated', 'resigned'] },
-      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     if (filters?.employeeId) {
@@ -784,6 +806,7 @@ export class AttendanceService {
       let leaveDaysCount = 0;
       let absentCount = 0;
       let weeklyOffCount = 0;
+      let holidayCount = 0;
       let biometricCount = 0;
       let mobileCount = 0;
       let webCount = 0;
@@ -862,7 +885,7 @@ export class AttendanceService {
         } else if (status === 'weekly_off') {
           weeklyOffCount++;
         } else if (status === 'holiday') {
-          // Scheduled holiday
+          holidayCount++;
         } else if (status === 'absent') {
           absentCount++;
         }
@@ -944,7 +967,8 @@ export class AttendanceService {
           sourceLabel,
           deviceId,
           deviceName,
-          location: att?.location || (status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
+          holidayName: matchedHoliday?.name || (status === 'holiday' ? 'Public Holiday' : null),
+          location: att?.location || (status === 'holiday' ? `Holiday: ${matchedHoliday?.name || 'Public Holiday'}` : status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
           permission: permByDate.get(cDay.date)
             ? {
                 id: permByDate.get(cDay.date).id,
@@ -1019,6 +1043,7 @@ export class AttendanceService {
           leave: leaveDaysCount,
           absent: absentCount,
           weeklyOff: weeklyOffCount,
+          holiday: holidayCount,
           biometricPunches: biometricCount,
           mobilePunches: mobileCount,
           webPunches: webCount,
@@ -1132,8 +1157,8 @@ export class AttendanceService {
     const punchLocation = location || 'Mobile App (GPS Verified)';
 
     if (type === 'in') {
-      if (!record) {
-        // Initial morning punch in
+      if (!record || !record.punchIn) {
+        // Initial morning punch in (or first punch if unpunched/absent row was pre-created)
         const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shiftRel || emp?.shift);
         let punchStatus = initialStatus;
         if (punchStatus === 'late') {
@@ -1155,19 +1180,33 @@ export class AttendanceService {
           breaks: [],
         };
 
-        record = await prisma.attendance.create({
-          data: {
-            companyId,
-            employeeId,
-            date: today,
-            punchIn: nowTimeStr,
-            punchOut: null,
-            status: punchStatus,
-            location: punchLocation,
-            geofenceValid: true,
-            regularizationReason: this.serializeMetadata(meta),
-          },
-        });
+        if (!record) {
+          record = await prisma.attendance.create({
+            data: {
+              companyId,
+              employeeId,
+              date: today,
+              punchIn: nowTimeStr,
+              punchOut: null,
+              status: punchStatus,
+              location: punchLocation,
+              geofenceValid: true,
+              regularizationReason: this.serializeMetadata(meta),
+            },
+          });
+        } else {
+          record = await prisma.attendance.update({
+            where: { id: record.id },
+            data: {
+              punchIn: nowTimeStr,
+              punchOut: null,
+              status: punchStatus,
+              location: punchLocation,
+              geofenceValid: true,
+              regularizationReason: this.serializeMetadata(meta),
+            },
+          });
+        }
       } else if (record.punchOut) {
         // Upgrade 3: Resume shift from Break / Lunch
         const meta = this.parseMetadata(record.regularizationReason);
@@ -1230,12 +1269,10 @@ export class AttendanceService {
         const durationStr = `${hours}h ${mins.toString().padStart(2, '0')}m`;
 
         // Upgrade 4: Half-Day & Minimum Working Hours Rules
-        // < 120m (2h) -> absent, 120m-269m (2h - 4.5h) -> half_day, >= 270m (4.5h) -> present / late
+        // If employee punched in and out, they are at worst half_day, NEVER absent!
         let evaluatedStatus = record.status;
         if (record.status !== 'on_leave' && record.status !== 'weekly_off') {
-          if (totalProductiveMinutes < 120) {
-            evaluatedStatus = 'absent';
-          } else if (totalProductiveMinutes >= 120 && totalProductiveMinutes < 270) {
+          if (totalProductiveMinutes < 270) {
             evaluatedStatus = 'half_day';
           } else {
             evaluatedStatus = record.status === 'late' ? 'late' : 'present';
@@ -1373,9 +1410,7 @@ export class AttendanceService {
         );
         let resolvedStatus = existing.status;
         if (resolvedStatus !== 'on_leave' && resolvedStatus !== 'weekly_off') {
-          if (totalMinutes < 120) {
-            resolvedStatus = 'absent';
-          } else if (totalMinutes < 270) {
+          if (totalMinutes < 270) {
             resolvedStatus = 'half_day';
           } else {
             resolvedStatus = existing.status === 'late' ? 'late' : 'present';
@@ -2111,7 +2146,6 @@ export class AttendanceService {
     const empWhere: any = {
       companyId,
       status: { notIn: ['terminated', 'resigned'] },
-      employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
     };
 
     let attWhere: any = { companyId, date: today };
@@ -2213,7 +2247,6 @@ export class AttendanceService {
         where: {
           companyId: cid,
           status: { notIn: ['terminated', 'resigned'] },
-          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
         },
         include: { lifecycleEvents: true, branchRel: true },
       });

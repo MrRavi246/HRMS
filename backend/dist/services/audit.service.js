@@ -450,10 +450,26 @@ export class AuditService {
                     return d;
                 });
             }
-            // Human-readable summary fallback
-            const summary = l.summary ||
-                payload.summary ||
-                l.event.replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            const actorName = l.user?.name ||
+                payload.details?.actor?.name ||
+                payload.actorName ||
+                (l.userId ? 'Administrator' : 'System Automation');
+            const actorRole = l.actorRole ||
+                payload.details?.actor?.role ||
+                payload.actorRole ||
+                l.user?.role?.displayName ||
+                l.user?.role?.name ||
+                (l.userId ? 'Administrator' : 'System');
+            // Human-readable summary with support for snapshot details
+            let summary = l.summary || payload.summary;
+            if (!summary && payload.details?.applicant?.name) {
+                const d = payload.details;
+                const actLabel = d.action === 'approved' ? 'approved' : d.action === 'rejected' ? 'rejected' : d.action === 'declined' ? 'declined' : d.action;
+                summary = `${actorName} (${actorRole}) ${actLabel} leave of ${d.applicant.name}, ${d.startDate || ''} (${d.days || 1} day(s))`;
+            }
+            if (!summary) {
+                summary = l.event.replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            }
             // Normalized category and action fallbacks for historical logs
             const inferredCategory = l.category !== 'system' ? l.category : this.inferCategory(l.event);
             const inferredAction = l.action !== 'action' ? l.action : this.inferAction(l.event);
@@ -469,10 +485,13 @@ export class AuditService {
                 result: l.result || payload.result || 'success',
                 source: l.source || 'ui',
                 actor_id: l.userId,
-                actor_name: l.user?.name || (l.userId ? 'Administrator' : 'System Automation'),
+                actor_name: actorName,
                 actor_email: l.user?.email || null,
                 actor_avatar: l.user?.avatar || null,
-                actor_role: l.actorRole || l.user?.role?.displayName || l.user?.role?.name || (l.userId ? 'Administrator' : 'System'),
+                actor_role: actorRole,
+                actorName,
+                actorRole,
+                details: payload.details || null,
                 ip_address: l.ipAddress || '127.0.0.1',
                 user_agent: l.userAgent || null,
                 diff,

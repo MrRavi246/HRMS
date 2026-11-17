@@ -111,6 +111,7 @@ export declare class IntegrationService {
             id: string;
             companyId: string;
             errorCount: number;
+            errorMessage: string | null;
             completedAt: Date | null;
             deviceId: string;
             requestId: string;
@@ -119,7 +120,6 @@ export declare class IntegrationService {
             recordsInserted: number;
             recordsDuplicate: number;
             recordsRejected: number;
-            errorMessage: string | null;
             cursorBefore: string | null;
             cursorAfter: string | null;
             integrationDeviceId: string | null;
@@ -129,11 +129,11 @@ export declare class IntegrationService {
             companyId: string;
             employeeCode: string | null;
             resolved: boolean;
-            deviceId: string;
+            errorCode: string;
             errorMessage: string;
+            deviceId: string;
             integrationDeviceId: string | null;
             sourceRecordId: string | null;
-            errorCode: string;
             rawData: string | null;
             receivedAt: Date;
             resolvedAt: Date | null;
@@ -255,6 +255,7 @@ export declare class IntegrationService {
             id: string;
             companyId: string;
             errorCount: number;
+            errorMessage: string | null;
             completedAt: Date | null;
             deviceId: string;
             requestId: string;
@@ -263,7 +264,6 @@ export declare class IntegrationService {
             recordsInserted: number;
             recordsDuplicate: number;
             recordsRejected: number;
-            errorMessage: string | null;
             cursorBefore: string | null;
             cursorAfter: string | null;
             integrationDeviceId: string | null;
@@ -284,11 +284,11 @@ export declare class IntegrationService {
             companyId: string;
             employeeCode: string | null;
             resolved: boolean;
-            deviceId: string;
+            errorCode: string;
             errorMessage: string;
+            deviceId: string;
             integrationDeviceId: string | null;
             sourceRecordId: string | null;
-            errorCode: string;
             rawData: string | null;
             receivedAt: Date;
             resolvedAt: Date | null;
@@ -304,11 +304,11 @@ export declare class IntegrationService {
         companyId: string;
         employeeCode: string | null;
         resolved: boolean;
-        deviceId: string;
+        errorCode: string;
         errorMessage: string;
+        deviceId: string;
         integrationDeviceId: string | null;
         sourceRecordId: string | null;
-        errorCode: string;
         rawData: string | null;
         receivedAt: Date;
         resolvedAt: Date | null;

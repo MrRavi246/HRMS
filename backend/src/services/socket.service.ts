@@ -131,12 +131,15 @@ class SocketManager {
   }
 
   /**
-   * Broadcast leave status update to employee and company
+   * Broadcast leave status update to employee, substitute, and company
    */
   public emitLeaveStatusChange(companyId: string, userId: string, leaveData: any) {
     if (!this.io) return;
     if (userId) {
       this.io.to(`user_${userId}`).emit('leave:status_changed', leaveData);
+    }
+    if (leaveData?.substituteUserId && leaveData.substituteUserId !== userId) {
+      this.io.to(`user_${leaveData.substituteUserId}`).emit('leave:status_changed', leaveData);
     }
     this.io.to(`company_${companyId}`).emit('leave:status_changed', leaveData);
   }

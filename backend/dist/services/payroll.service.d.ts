@@ -30,6 +30,10 @@ export declare class PayrollService {
         employerPfType: string;
         employerPfValue: number;
         esicApplicable: boolean;
+        esicType: string;
+        esicValue: number;
+        advanceBonusApplicable: boolean;
+        advanceBonusAmount: number;
         ptApplicable: boolean;
         ptAmount: number;
         gratuityApplicable: boolean;
@@ -51,6 +55,10 @@ export declare class PayrollService {
         updatedAt: Date;
         employeeId: string;
         esicApplicable: boolean;
+        esicType: string;
+        esicValue: number;
+        advanceBonusApplicable: boolean;
+        advanceBonusAmount: number;
         hra: number;
         grossSalary: number;
         basicSalary: number;
@@ -91,6 +99,10 @@ export declare class PayrollService {
         updatedAt: Date;
         employeeId: string;
         esicApplicable: boolean;
+        esicType: string;
+        esicValue: number;
+        advanceBonusApplicable: boolean;
+        advanceBonusAmount: number;
         hra: number;
         grossSalary: number;
         basicSalary: number;
@@ -416,6 +428,10 @@ export declare class PayrollService {
                 updatedAt: Date;
                 employeeId: string;
                 esicApplicable: boolean;
+                esicType: string;
+                esicValue: number;
+                advanceBonusApplicable: boolean;
+                advanceBonusAmount: number;
                 hra: number;
                 grossSalary: number;
                 basicSalary: number;
@@ -501,6 +517,7 @@ export declare class PayrollService {
         month: string;
         employeeId: string;
         hra: number;
+        advanceBonus: number;
         grossSalary: number;
         pt: number;
         totalDeductions: number;

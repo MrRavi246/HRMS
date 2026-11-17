@@ -71,6 +71,15 @@ export const EditCompensationModal: React.FC = () => {
   const [hraPercent, setHraPercent] = useState<number>(30);
   const [specialAllowancePercent, setSpecialAllowancePercent] = useState<number>(20);
 
+  // Advance Bonus (Optional component of Monthly Wages: BASIC + HRA + ADVANCE BONUS)
+  const [advanceBonusApplicable, setAdvanceBonusApplicable] = useState<boolean>(false);
+  const [advanceBonusAmount, setAdvanceBonusAmount] = useState<number>(0);
+
+  // ESIC settings - configurable by amount or percentage (Std 0.75% of Gross)
+  const [esicApplicable, setEsicApplicable] = useState<boolean>(false);
+  const [esicType, setEsicType] = useState<'percentage' | 'amount'>('percentage');
+  const [esicValue, setEsicValue] = useState<number>(0.75);
+
   // Employee PF settings - user can enter ANY custom amount or percentage
   const [pfApplicable, setPfApplicable] = useState<boolean>(true);
   const [pfType, setPfType] = useState<'percentage' | 'amount'>('percentage');
@@ -243,6 +252,20 @@ export const EditCompensationModal: React.FC = () => {
         setSelectedSite(site);
         setSelectedSiteId(freshEmp.workingSiteId);
 
+        // Advance Bonus (Optional)
+        const advBonusApp = struct?.advanceBonusApplicable ?? false;
+        const advBonusAmt = struct?.advanceBonusAmount !== undefined ? Number(struct.advanceBonusAmount) : 0;
+        setAdvanceBonusApplicable(advBonusApp);
+        setAdvanceBonusAmount(advBonusAmt);
+
+        // ESIC
+        const isEsicApp = struct?.esicApplicable ?? (gross <= 21000);
+        const esicT = (struct?.esicType as any) || 'percentage';
+        const esicV = struct?.esicValue !== undefined ? Number(struct.esicValue) : 0.75;
+        setEsicApplicable(isEsicApp);
+        setEsicType(esicT);
+        setEsicValue(esicV);
+
         // Store authoritative baseline snapshot for partial updates
         setOriginalSnapshot({
           ctc: aCtc,
@@ -252,13 +275,17 @@ export const EditCompensationModal: React.FC = () => {
           hra: computedHra,
           conveyance: conv,
           specialAllowance: special,
+          advanceBonusApplicable: advBonusApp,
+          advanceBonusAmount: advBonusAmt,
           pfApplicable: isEmpPf,
           pfType: empPfT,
           pfValue: empPfV,
           employerPfApplicable: isErPf,
           employerPfType: erPfT,
           employerPfValue: erPfV,
-          esicApplicable: gross <= 21000,
+          esicApplicable: isEsicApp,
+          esicType: esicT,
+          esicValue: esicV,
           ptApplicable: ptApp,
           ptAmount: ptAmt,
           tdsMonthly: tdsAmt,
@@ -424,7 +451,8 @@ export const EditCompensationModal: React.FC = () => {
 
   // Auto-Balance into Special Allowance
   const autoBalanceIntoSpecialAllowance = () => {
-    const rem = grossSalary - basicSalary - hra;
+    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+    const rem = grossSalary - basicSalary - hra - advanceBonus;
     const s = Math.max(0, rem);
     setSpecialAllowance(s);
     const sPct = grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0;
@@ -444,7 +472,11 @@ export const EditCompensationModal: React.FC = () => {
     setEmployerPfCapBasic(newCapBasic);
   };
 
-  const calculatedESIC = grossSalary <= 21000 ? Math.round(grossSalary * 0.0075) : 0;
+  const calculatedESIC = esicApplicable
+    ? esicType === 'amount'
+      ? Math.max(0, Math.round(esicValue))
+      : Math.round(grossSalary * (esicValue / 100))
+    : 0;
   const calculatedPT = ptApplicable ? Math.round(ptAmount) : 0;
 
   const calculatedGratuity = gratuityApplicable
@@ -513,13 +545,17 @@ export const EditCompensationModal: React.FC = () => {
         hra,
         conveyance,
         specialAllowance,
+        advanceBonusApplicable,
+        advanceBonusAmount: advanceBonusApplicable ? advanceBonusAmount : 0,
         pfApplicable,
         pfType,
         pfValue,
         employerPfApplicable,
         employerPfType,
         employerPfValue,
-        esicApplicable: grossSalary <= 21000,
+        esicApplicable,
+        esicType,
+        esicValue,
         ptApplicable,
         ptAmount,
         gratuityApplicable,
@@ -1002,8 +1038,8 @@ export const EditCompensationModal: React.FC = () => {
                   </div>
                 )}
 
-                {/* 3 Component Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {/* Component Cards (Basic + HRA + Advance Bonus + Special Allowance) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                   {/* Basic Salary */}
                   <div className="bg-slate-50/70 dark:bg-[var(--surface-2)]/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
                     <div className="flex items-center justify-between">
@@ -1146,6 +1182,74 @@ export const EditCompensationModal: React.FC = () => {
                     </p>
                   </div>
 
+                  {/* Advance Bonus (Optional) */}
+                  <div className={`p-3.5 rounded-xl border space-y-2.5 transition-all flex flex-col justify-between ${
+                    advanceBonusApplicable
+                      ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800/60'
+                      : 'bg-slate-50/50 dark:bg-[var(--surface-2)]/40 border-slate-200/60 dark:border-[var(--color-border)]'
+                  }`}>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                          <span>Advance Bonus</span>
+                        </span>
+                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                          <input
+                            type="checkbox"
+                            checked={advanceBonusApplicable}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setAdvanceBonusApplicable(checked);
+                              if (!checked) {
+                                setAdvanceBonusAmount(0);
+                              } else if (advanceBonusAmount === 0) {
+                                setAdvanceBonusAmount(2000);
+                              }
+                            }}
+                            className="w-4 h-4 rounded accent-amber-600 cursor-pointer"
+                          />
+                          <span className="text-[10px] font-semibold">{advanceBonusApplicable ? 'Active' : 'Optional'}</span>
+                        </label>
+                      </div>
+
+                      {advanceBonusApplicable ? (
+                        <div>
+                          <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                            Amount (₹ Monthly Advance Bonus)
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              ₹
+                            </span>
+                            <input
+                              type="number"
+                              min="0"
+                              step="100"
+                              value={advanceBonusAmount || ''}
+                              onChange={(e) => setAdvanceBonusAmount(Math.max(0, Number(e.target.value)))}
+                              placeholder="e.g. 2000"
+                              className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-amber-500 tabular-nums"
+                            />
+                          </div>
+                          <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                            <span>Part of Wages:</span>
+                            <span className="font-bold text-amber-700 dark:text-amber-400 font-mono tabular-nums">
+                              {grossSalary > 0 ? ((advanceBonusAmount / grossSalary) * 100).toFixed(1) : 0}% of Gross
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="py-2 text-[10px] text-slate-500 dark:text-slate-400 leading-normal">
+                          Optional advance bonus component in wages formula (BASIC + HRA + ADVANCE BONUS).
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
+                      Formula: BASIC + HRA + ADVANCE BONUS
+                    </p>
+                  </div>
+
                   {/* Special Allowance */}
                   <div className="bg-slate-50/70 dark:bg-[var(--surface-2)]/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
                     <div className="flex items-center justify-between">
@@ -1220,9 +1324,10 @@ export const EditCompensationModal: React.FC = () => {
 
                 {/* Allocation Balance Banner */}
                 {(() => {
-                  const totalSum = basicSalary + hra + specialAllowance;
+                  const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+                  const totalSum = basicSalary + hra + advanceBonus + specialAllowance;
                   const diff = grossSalary - totalSum;
-                  const totalPct = Number((basicPercent + hraPercent + specialAllowancePercent).toFixed(1));
+                  const totalPct = grossSalary > 0 ? Number(((totalSum / grossSalary) * 100).toFixed(1)) : 100;
                   const isBalanced = diff === 0;
 
                   return (
@@ -1242,7 +1347,7 @@ export const EditCompensationModal: React.FC = () => {
                         <span className="font-medium">
                           {isBalanced ? (
                             <span>
-                              Balanced Allocation: 100% of Gross (Basic ₹{basicSalary.toLocaleString('en-IN')} + HRA ₹{hra.toLocaleString('en-IN')} + Spl ₹{specialAllowance.toLocaleString('en-IN')} = ₹{grossSalary.toLocaleString('en-IN')})
+                              Balanced Allocation: 100% of Gross (Basic ₹{basicSalary.toLocaleString('en-IN')} + HRA ₹{hra.toLocaleString('en-IN')}{advanceBonusApplicable ? ` + Advance Bonus ₹${advanceBonus.toLocaleString('en-IN')}` : ''} + Spl ₹{specialAllowance.toLocaleString('en-IN')} = ₹{grossSalary.toLocaleString('en-IN')})
                             </span>
                           ) : (
                             <span>
@@ -1285,7 +1390,7 @@ export const EditCompensationModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Employee PF */}
                 <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
                   <div>
@@ -1509,6 +1614,168 @@ export const EditCompensationModal: React.FC = () => {
                     <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly PT Cut:</span>
                     <span className="font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums">
                       {ptApplicable ? `₹${calculatedPT.toLocaleString('en-IN')}` : '₹0'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* ESIC Deduction */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                        <Receipt className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                        <span>ESIC Deduction</span>
+                      </span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={esicApplicable}
+                          onChange={(e) => setEsicApplicable(e.target.checked)}
+                          className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
+                        />
+                        <span>Active</span>
+                      </label>
+                    </div>
+
+                    {esicApplicable && (
+                      <div className="space-y-2.5 pt-1">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/60 dark:bg-[var(--surface-3)]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEsicType('percentage');
+                              setEsicValue(0.75);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              esicType === 'percentage'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Percent className="w-3 h-3" />
+                            <span>% Rate</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEsicType('amount');
+                              if (esicValue <= 5) setEsicValue(Math.round(grossSalary * 0.0075) || 200);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              esicType === 'amount'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Coins className="w-3 h-3" />
+                            <span>Amount (₹)</span>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                            {esicType === 'amount' ? 'Fixed ESIC Amount (₹/mo)' : 'ESIC Rate (% of Gross)'}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              {esicType === 'amount' ? '₹' : '%'}
+                            </span>
+                            <input
+                              type="number"
+                              step={esicType === 'percentage' ? '0.05' : '10'}
+                              min="0"
+                              value={esicValue}
+                              onChange={(e) => setEsicValue(Number(e.target.value))}
+                              placeholder={esicType === 'amount' ? 'e.g. 250' : '0.75'}
+                              className="w-full bg-white dark:bg-[var(--surface-1)] pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Presets */}
+                        <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                          {esicType === 'percentage' ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setEsicValue(0.75)}
+                                className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                  esicValue === 0.75
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                    : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                                }`}
+                              >
+                                0.75% (Std)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEsicValue(1.75)}
+                                className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                  esicValue === 1.75
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                    : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                                }`}
+                              >
+                                1.75%
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEsicValue(0)}
+                                className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                  esicValue === 0
+                                    ? 'bg-rose-600 text-white border-transparent'
+                                    : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                                }`}
+                              >
+                                0% Exempt
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setEsicValue(200)}
+                                className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                  esicValue === 200
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                    : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                                }`}
+                              >
+                                ₹200
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEsicValue(300)}
+                                className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                  esicValue === 300
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                    : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                                }`}
+                              >
+                                ₹300
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEsicValue(0)}
+                                className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                  esicValue === 0
+                                    ? 'bg-rose-600 text-white border-transparent'
+                                    : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                                }`}
+                              >
+                                ₹0 Exempt
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly ESIC Cut:</span>
+                    <span className="font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                      {esicApplicable ? `₹${calculatedESIC.toLocaleString('en-IN')}` : '₹0'}
                     </span>
                   </div>
                 </div>

@@ -11,15 +11,23 @@ import { prisma } from '../config/prisma.js';
 export async function getAuthorizedEmployeeScope(user) {
     const role = user.role;
     const companyId = user.companyId;
-    // Resolve self employee ID
+    // Resolve self employee info
     let selfEmployeeId = user.employee?.id || null;
-    if (!selfEmployeeId && user.id) {
-        const emp = await prisma.employee.findUnique({
-            where: { userId: user.id },
-            select: { id: true },
+    let selfEmployeeCode = user.employee?.employeeCode || null;
+    let selfUserName = user.name || null;
+    if (user.id && (!selfEmployeeId || !selfEmployeeCode || !selfUserName)) {
+        const emp = await prisma.employee.findFirst({
+            where: { companyId, OR: [{ userId: user.id }, ...(selfEmployeeId ? [{ id: selfEmployeeId }] : [])] },
+            select: { id: true, employeeCode: true, user: { select: { name: true } } },
         });
-        if (emp)
-            selfEmployeeId = emp.id;
+        if (emp) {
+            if (!selfEmployeeId)
+                selfEmployeeId = emp.id;
+            if (!selfEmployeeCode)
+                selfEmployeeCode = emp.employeeCode;
+            if (!selfUserName && emp.user?.name)
+                selfUserName = emp.user.name;
+        }
     }
     // 1. Super Admin and HR Manager: Full organization-wide access
     if (role === 'super_admin' || role === 'hr_manager') {
@@ -38,20 +46,35 @@ export async function getAuthorizedEmployeeScope(user) {
             scopedWhere: (baseWhere = {}) => ({ companyId, ...baseWhere }),
         };
     }
-    // 2. Department Manager: Strictly limited to direct reports where reportingManagerId == manager.id
-    if (role === 'department_manager') {
-        let teamEmployeeIds = [];
-        if (selfEmployeeId) {
-            const reports = await prisma.employee.findMany({
-                where: {
-                    companyId,
-                    reportingManagerId: selfEmployeeId,
-                    status: { not: 'terminated' },
-                },
-                select: { id: true },
-            });
-            teamEmployeeIds = reports.map((r) => r.id);
-        }
+    // Find direct reportees for this manager/employee
+    let teamEmployeeIds = [];
+    const orConditions = [];
+    if (selfEmployeeId) {
+        orConditions.push({ reportingManagerId: selfEmployeeId });
+        orConditions.push({ reportingManagerId: selfEmployeeId.replace(/^emp-/, '') });
+        orConditions.push({ reportingManagerId: `emp-cmk-${selfEmployeeId.replace(/^emp-cmk-|^emp-/, '')}` });
+    }
+    if (selfEmployeeCode) {
+        orConditions.push({ reportingManagerId: selfEmployeeCode });
+    }
+    if (selfUserName) {
+        orConditions.push({ reportingManagerName: selfUserName });
+        orConditions.push({ reportingManagerName: { contains: selfUserName } });
+    }
+    if (orConditions.length > 0) {
+        const reports = await prisma.employee.findMany({
+            where: {
+                companyId,
+                status: { not: 'terminated' },
+                OR: orConditions,
+            },
+            select: { id: true },
+        });
+        teamEmployeeIds = Array.from(new Set(reports.map((r) => r.id).filter((id) => id !== selfEmployeeId)));
+    }
+    const hasReports = teamEmployeeIds.length > 0;
+    // 2. Department Manager or Employee with Direct Reportees:
+    if (role === 'department_manager' || hasReports) {
         const teamSet = new Set(teamEmployeeIds);
         return {
             role,
@@ -60,7 +83,7 @@ export async function getAuthorizedEmployeeScope(user) {
             employeeId: selfEmployeeId,
             isCompanyWide: false,
             isManager: true,
-            isEmployee: false,
+            isEmployee: !hasReports,
             teamEmployeeIds,
             authorizedEmployeeIds: teamEmployeeIds,
             isEmployeeAuthorized: (targetId, options = {}) => {
@@ -75,7 +98,7 @@ export async function getAuthorizedEmployeeScope(user) {
                     return {
                         companyId,
                         OR: [
-                            { reportingManagerId: selfEmployeeId },
+                            ...orConditions,
                             { id: selfEmployeeId },
                         ],
                         ...baseWhere,
@@ -83,7 +106,7 @@ export async function getAuthorizedEmployeeScope(user) {
                 }
                 return {
                     companyId,
-                    reportingManagerId: selfEmployeeId || 'unmatched-manager-never',
+                    OR: orConditions.length > 0 ? orConditions : [{ id: 'unmatched-manager-never' }],
                     ...baseWhere,
                 };
             },
@@ -94,7 +117,7 @@ export async function getAuthorizedEmployeeScope(user) {
                     : teamEmployeeIds;
                 return {
                     companyId,
-                    [field]: { in: targetIds },
+                    [field]: { in: targetIds.length > 0 ? targetIds : ['unmatched-scope-never'] },
                     ...baseWhere,
                 };
             },

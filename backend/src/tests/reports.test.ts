@@ -94,6 +94,26 @@ async function runReportTests() {
     assert.ok(csvContent.startsWith('"Sr. No."') || csvContent.startsWith('Sr. No.'), 'CSV must start with Sr. No.');
   });
 
+  // Test 4: Verify employees with punch-in time are strictly resolved as present/late/half_day, never absent
+  await test('4. Punch-In Presence Resolution: Employee with valid punchIn is never reported as absent', async () => {
+    const companyId = 'comp-cmk-01';
+
+    // Fetch daily attendance report for today
+    const dailyReport = await ReportsService.generateReport(companyId, 'daily-attendance', {}, 'super_admin');
+    for (const row of dailyReport.data) {
+      if (row.punchIn && row.punchIn !== '—' && row.punchIn !== '--:--' && String(row.punchIn).trim() !== '') {
+        assert.notStrictEqual(row.status, 'absent', `Employee ${row.employeeCode} has punchIn (${row.punchIn}) and must not be absent in daily-attendance`);
+      }
+    }
+
+    // Fetch absent report
+    const absentReport = await ReportsService.generateReport(companyId, 'absent-report', {}, 'super_admin');
+    for (const row of absentReport.data) {
+      // In absent report, verify no row has punchIn
+      assert.ok(!row.punchIn || row.punchIn === '—' || row.punchIn === '--:--', `Absent report must not contain employees with punch-in`);
+    }
+  });
+
   console.log(`\n========================================`);
   console.log(`All ${passedTests} of ${totalTests} Reports Unit Tests Passed Successfully!`);
   console.log(`========================================\n`);

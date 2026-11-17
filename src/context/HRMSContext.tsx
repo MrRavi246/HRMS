@@ -82,7 +82,8 @@ interface HRMSContextType {
   workingSeconds: number;
   punchState?: 'not_punched' | 'working' | 'pending_punch_out' | 'completed' | 'missed_punch_out';
   shiftEnd?: string | null;
-  handleToggleCheckIn: () => void;
+  isPunching?: boolean;
+  handleToggleCheckIn: () => Promise<void> | void;
 
   // Data Stores
   employees: BackendEmployee[];
@@ -97,6 +98,7 @@ interface HRMSContextType {
   tasks: TaskItem[];
   aiInsights: AIInsight[];
   dailyActivityReports: DailyActivityReport[];
+  refreshDARs: (params?: { date?: string; startDate?: string; endDate?: string }) => Promise<void>;
   submitDAR: (
     dar: Partial<DailyActivityReport> & { isDraft?: boolean },
   ) => Promise<void>;
@@ -141,6 +143,14 @@ interface HRMSContextType {
   approveLeaveRequest: (id: string) => void;
   managerApproveLeave: (id: string, notes?: string) => void;
   hrApproveLeave: (id: string, notes?: string) => void;
+  substituteApproveLeave: (id: string, remarks?: string) => Promise<void>;
+  substituteDeclineLeave: (id: string, remarks?: string) => Promise<void>;
+  reassignLeaveSubstitute: (
+    id: string,
+    substituteEmployeeId: string,
+    handoverNotes?: string,
+    remarks?: string,
+  ) => Promise<void>;
   rejectLeaveRequest: (id: string, reason?: string) => void;
   cancelLeaveRequest: (id: string) => void;
   regularizeAttendance: (recordId: string, reason: string) => void;
@@ -991,6 +1001,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   >('not_punched');
   const [shiftEnd, setShiftEnd] = useState<string | null>(null);
 
+  const [isPunching, setIsPunching] = useState<boolean>(false);
+
   const syncTodayStatus = useCallback(async () => {
     try {
       const res = await attendanceService.getToday();
@@ -1002,6 +1014,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         if (res.data.punchState) setPunchState(res.data.punchState);
         if (res.data.shiftEnd) setShiftEnd(res.data.shiftEnd);
+        if (res.data.allowMobilePunch !== undefined || res.data.canMobilePunch !== undefined) {
+          setCurrentUser((prev) => ({
+            ...prev,
+            allowMobilePunch: res.data.allowMobilePunch ?? prev.allowMobilePunch,
+            canMobilePunch: res.data.canMobilePunch ?? (prev as any).canMobilePunch,
+          }));
+        }
       }
     } catch {
       // non-blocking
@@ -1263,6 +1282,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     socket.on("employee:updated", handleEmployeeUpdated);
 
+    const handleLeaveSync = () => {
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+    };
+    socket.on("leave:status_changed", handleLeaveSync);
+
     // Sync on window focus and visibility change (sockets handle real-time updates)
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -1281,6 +1308,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       socket.off("task:subtask_toggled", handleTaskSync);
       socket.off("task:deleted", handleTaskDeleted);
       socket.off("employee:updated", handleEmployeeUpdated);
+      socket.off("leave:status_changed", handleLeaveSync);
     };
   }, [isAuthenticated]);
 
@@ -1326,24 +1354,32 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   const [dailyActivityReports, setDailyActivityReports] = useState<DailyActivityReport[]>([]);
 
   // Fetch real Daily Activity Reports for authenticated user & role scope
+  const refreshDARs = async (params?: { date?: string; startDate?: string; endDate?: string }) => {
+    if (!isAuthenticated) return;
+    try {
+      const res = await darApi.getDARs(params);
+      if (res.success && Array.isArray(res.data)) {
+        setDailyActivityReports((prev) => {
+          if (!params || (!params.date && !params.startDate)) {
+            return res.data;
+          }
+          const map = new Map<string, DailyActivityReport>();
+          prev.forEach((r) => map.set(r.id, r));
+          res.data.forEach((r) => map.set(r.id, r));
+          return Array.from(map.values());
+        });
+      }
+    } catch (err) {
+      console.warn('[HRMSContext] Failed to load DARs:', err);
+    }
+  };
+
   useEffect(() => {
     if (!isAuthenticated || !currentUser?.id) {
       setDailyActivityReports([]);
       return;
     }
-    let isSubscribed = true;
-    darApi.getDARs()
-      .then((res) => {
-        if (isSubscribed && res.success && Array.isArray(res.data)) {
-          setDailyActivityReports(res.data);
-        }
-      })
-      .catch((err) => {
-        console.warn('[HRMSContext] Failed to load DARs:', err);
-      });
-    return () => {
-      isSubscribed = false;
-    };
+    refreshDARs();
   }, [isAuthenticated, currentUser?.id]);
 
   const submitDAR = async (
@@ -2493,98 +2529,109 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     showToast("Profile updated! Basic information saved successfully.");
   };
 
-  const handleToggleCheckIn = () => {
+  const handleToggleCheckIn = async () => {
+    const hasPermission = Boolean(currentUser.allowMobilePunch || (currentUser as any).canMobilePunch);
+    if (!hasPermission) {
+      showToast(
+        "Clock In / Out restricted: Mobile & Web punch permission is not enabled for your account. Please contact HR."
+      );
+      return;
+    }
+
+    if (isPunching) return;
+    setIsPunching(true);
+
     const now = new Date();
     const timeStr = now.toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const nextType = (isCheckedIn || punchState === 'pending_punch_out') ? 'out' : 'in';
+    const location = `${currentUser.branch || "Head Office"} (Web Verified)`;
     const empTarget = currentUser.employeeCode || currentUser.id;
 
-    if (isCheckedIn) {
-      setIsCheckedIn(false);
-      showToast(
-        `Clocked Out successfully at ${timeStr}. Total working hours recorded.`,
+    try {
+      const res = await attendanceService.punch(
+        nextType,
+        location,
+        empTarget,
+        'web'
       );
 
-      const currentSecs = liveWorkingSecondsHolder;
-      const hours = Math.floor(currentSecs / 3600);
-      const mins = Math.floor((currentSecs % 3600) / 60);
-      const dur = `${hours.toString().padStart(2, "0")}h ${mins.toString().padStart(2, "0")}m`;
+      if (res.success) {
+        if (nextType === 'out') {
+          setIsCheckedIn(false);
+          setPunchState('completed');
+          showToast(`Clocked Out successfully at ${timeStr}. Total working hours recorded.`);
 
-      setAttendanceRecords((prev) => {
-        const idx = prev.findIndex(
-          (r) =>
-            (r.date.startsWith(todayStr) || r.date.includes("Today")) &&
-            (!r.employeeCode ||
-              r.employeeCode === currentUser.employeeCode ||
-              (r as any).employeeId === empTarget),
-        );
-        if (idx >= 0) {
-          const updated = [...prev];
-          updated[idx] = {
-            ...updated[idx],
-            punchOut: timeStr,
-            workingHours: dur,
+          const currentSecs = liveWorkingSecondsHolder;
+          const hours = Math.floor(currentSecs / 3600);
+          const mins = Math.floor((currentSecs % 3600) / 60);
+          const dur = `${hours.toString().padStart(2, "0")}h ${mins.toString().padStart(2, "0")}m`;
+
+          setAttendanceRecords((prev) => {
+            const idx = prev.findIndex(
+              (r) =>
+                (r.date.startsWith(todayStr) || r.date.includes("Today")) &&
+                (!r.employeeCode ||
+                  r.employeeCode === currentUser.employeeCode ||
+                  (r as any).employeeId === empTarget),
+            );
+            if (idx >= 0) {
+              const updated = [...prev];
+              updated[idx] = {
+                ...updated[idx],
+                punchOut: timeStr,
+                workingHours: dur,
+              };
+              return updated;
+            }
+            return prev;
+          });
+        } else {
+          setIsCheckedIn(true);
+          setCheckInTime(timeStr);
+          setPunchState('working');
+          showToast(`Clocked In successfully at ${timeStr} (Web Verified: ${currentUser.branch || "Head Office"})`);
+
+          const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+          const newRec: AttendanceRecord = {
+            id: `att-live-${Date.now()}`,
+            date: `${todayStr} (Today)`,
+            punchIn: timeStr,
+            punchOut: "--:--",
+            workingHours: "Active",
+            status: isLate ? "late" : "present",
+            location: `${currentUser.branch || "Head Office"} (Web Verified)`,
+            geofenceValid: true,
+            regularizationStatus: "none",
+            employeeCode: currentUser.employeeCode,
+            employeeName: currentUser.name,
+            department: currentUser.department,
           };
-          return updated;
+
+          setAttendanceRecords((prev) => {
+            const filtered = prev.filter(
+              (r) =>
+                !(
+                  (r.date.startsWith(todayStr) || r.date.includes("Today")) &&
+                  (r.employeeCode === currentUser.employeeCode ||
+                    (r as any).employeeId === empTarget)
+                ),
+            );
+            return [newRec, ...filtered];
+          });
         }
-        return prev;
-      });
-
-      attendanceService
-        .punch(
-          "out",
-          `${currentUser.branch || "Head Office"} (Geofence Verified)`,
-          empTarget,
-        )
-        .then(() => syncTodayStatus())
-        .catch(() => {});
-    } else {
-      setIsCheckedIn(true);
-      setCheckInTime(timeStr);
-      showToast(
-        `Clocked In successfully at ${timeStr} (Geofence verified: ${currentUser.branch || "Head Office"})`,
-      );
-
-      const isLate =
-        now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
-      const newRec: AttendanceRecord = {
-        id: `att-live-${Date.now()}`,
-        date: `${todayStr} (Today)`,
-        punchIn: timeStr,
-        punchOut: "--:--",
-        workingHours: "Active",
-        status: isLate ? "late" : "present",
-        location: `${currentUser.branch || "Head Office"} (Geofence Verified)`,
-        geofenceValid: true,
-        regularizationStatus: "none",
-        employeeCode: currentUser.employeeCode,
-        employeeName: currentUser.name,
-        department: currentUser.department,
-      };
-
-      setAttendanceRecords((prev) => {
-        const filtered = prev.filter(
-          (r) =>
-            !(
-              (r.date.startsWith(todayStr) || r.date.includes("Today")) &&
-              (r.employeeCode === currentUser.employeeCode ||
-                (r as any).employeeId === empTarget)
-            ),
-        );
-        return [newRec, ...filtered];
-      });
-
-      attendanceService
-        .punch(
-          "in",
-          `${currentUser.branch || "Head Office"} (Geofence Verified)`,
-          empTarget,
-        )
-        .then(() => syncTodayStatus())
-        .catch(() => {});
+        await syncTodayStatus();
+      } else {
+        showToast(res.message || 'Failed to record punch');
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to record punch';
+      showToast(msg);
+    } finally {
+      setIsPunching(false);
     }
   };
 
@@ -2613,6 +2660,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const assignedMgr = currentUser.reportingManager || "Executive Management";
     const assignedMgrId = currentUser.reportingManagerId;
+    const hasSubstitute = Boolean(req.substituteEmployeeId);
+    const initialStatus = hasSubstitute ? ("pending_substitute" as const) : ("pending_manager" as const);
+    const initialStage = hasSubstitute ? "substitute" : "manager";
 
     const newReq: LeaveRequest = {
       ...req,
@@ -2625,8 +2675,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       reporting_manager: assignedMgr,
       reportingManagerId: assignedMgrId,
       appliedOn: "Today",
-      status: "pending_manager",
-      stage: "manager",
+      status: initialStatus,
+      stage: initialStage,
+      substituteApprovalStatus: hasSubstitute ? "pending" : "not_required",
       managerApprovalStatus: "pending",
       hrApprovalStatus: "pending",
     };
@@ -2641,9 +2692,15 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           remaining: Math.max(0, bal.remaining - req.days),
         })),
       );
-      showToast(
-        `Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
-      );
+      if (hasSubstitute) {
+        showToast(
+          `Leave application for ${req.days} day(s) submitted! Forwarded to covering colleague for confirmation first.`,
+        );
+      } else {
+        showToast(
+          `Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
+        );
+      }
     } else {
       showToast(
         `Outdoor Duty request for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial review.`,
@@ -2658,8 +2715,105 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         days: req.days,
         session: req.session || "full",
         reason: req.reason,
+        substituteEmployeeId: req.substituteEmployeeId || undefined,
+        handoverNotes: req.handoverNotes || undefined,
       })
-      .catch(() => {});
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+        queryClient.invalidateQueries({ queryKey: ["leave-balances"] });
+        queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      })
+      .catch((err) => {
+        showToast(err?.response?.data?.message || err?.message || "Failed to submit leave to backend");
+      });
+  };
+
+  const substituteApproveLeave = async (id: string, remarks?: string) => {
+    try {
+      await leaveService.updateStatus(id, "pending_manager", undefined, "substitute_approve", remarks);
+      setLeaveRequests((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                status: "pending_manager",
+                stage: "manager",
+                substituteApprovalStatus: "approved",
+                substituteRemarks: remarks,
+              }
+            : r,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+      showToast("Coverage accepted! The request has moved to reporting manager review.");
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || "Failed to accept coverage");
+      throw err;
+    }
+  };
+
+  const substituteDeclineLeave = async (id: string, remarks?: string) => {
+    try {
+      await leaveService.updateStatus(id, "substitute_declined", remarks, "substitute_decline", remarks);
+      setLeaveRequests((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                status: "substitute_declined",
+                stage: "substitute",
+                substituteApprovalStatus: "rejected",
+                substituteRemarks: remarks,
+              }
+            : r,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+      showToast("Coverage request declined. The applicant will be notified to nominate another substitute.");
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || "Failed to decline coverage");
+      throw err;
+    }
+  };
+
+  const reassignLeaveSubstitute = async (
+    id: string,
+    substituteEmployeeId: string,
+    handoverNotes?: string,
+    remarks?: string,
+  ) => {
+    try {
+      await leaveService.reassignSubstitute(id, {
+        substituteEmployeeId,
+        handoverNotes,
+        remarks,
+      });
+      setLeaveRequests((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                substituteEmployeeId,
+                status: "pending_substitute",
+                stage: "substitute",
+                substituteApprovalStatus: "pending",
+                handoverNotes: handoverNotes || r.handoverNotes,
+              }
+            : r,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["leave-timeline"] });
+      showToast("Substitute updated! Request sent for new covering confirmation.");
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || "Failed to reassign substitute");
+      throw err;
+    }
   };
 
   const managerApproveLeave = (id: string, notes?: string) => {
@@ -3893,6 +4047,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     workingSeconds,
     punchState,
     shiftEnd,
+    isPunching,
     handleToggleCheckIn,
     employees,
     attendanceRecords,
@@ -3909,6 +4064,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     approveLeaveRequest,
     managerApproveLeave,
     hrApproveLeave,
+    substituteApproveLeave,
+    substituteDeclineLeave,
+    reassignLeaveSubstitute,
     rejectLeaveRequest,
     cancelLeaveRequest,
     openRejectLeaveModal,
@@ -3957,6 +4115,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     resetEmployeePassword,
     refreshEmployees,
     dailyActivityReports,
+    refreshDARs,
     submitDAR,
     reviewDAR,
     rejectDAR,

@@ -68,6 +68,18 @@ export function validateLeaveRequest(input) {
             errorMessage: 'End date cannot be earlier than start date.',
         };
     }
+    // Past leave application window check:
+    // Employees are allowed to apply for leave for up to 7 days in the past (7-day window period for missed leaves).
+    const todayISTStr = toISODateStr(input.now || new Date());
+    const minAllowedPastDate = addDaysStr(todayISTStr, -7);
+    if (startDate < minAllowedPastDate) {
+        return {
+            ...defaultResult,
+            valid: false,
+            errorCode: 'PAST_LEAVE_WINDOW_EXCEEDED',
+            errorMessage: `Leaves can only be applied up to 7 days in the past (earliest allowed date: ${minAllowedPastDate}). Past leave window has expired.`,
+        };
+    }
     // Calculate calendar days
     const startD = new Date(`${startDate}T00:00:00.000Z`);
     const endD = new Date(`${endDate}T00:00:00.000Z`);
@@ -151,7 +163,7 @@ export function validateLeaveRequest(input) {
     const activeExistingLeaves = existingLeaves.filter((l) => {
         if (excludeRequestId && l.id === excludeRequestId)
             return false;
-        return ['pending_manager', 'pending_hr', 'approved'].includes(l.status);
+        return ['pending_substitute', 'pending_manager', 'pending_hr', 'approved'].includes(l.status);
     });
     // Map of existing leave days: dateStr -> LeaveRequestRecord
     const existingLeaveDayMap = new Map();
@@ -177,6 +189,25 @@ export function validateLeaveRequest(input) {
                 errorCode: 'OVERLAPPING_LEAVE',
                 errorMessage: `You already have an active leave request (${st}) from ${oStart} to ${oEnd} overlapping ${wDate}.`,
             };
+        }
+    }
+    // 5b. Substitute commitment conflict check: employee cannot apply for leave if they already agreed to cover a colleague
+    if (input.acceptedCoverages && input.acceptedCoverages.length > 0) {
+        for (const cov of input.acceptedCoverages) {
+            const cStart = toISODateStr(cov.startDate);
+            const cEnd = toISODateStr(cov.endDate);
+            for (const wDate of workingDates) {
+                if (wDate >= cStart && wDate <= cEnd) {
+                    return {
+                        ...defaultResult,
+                        valid: false,
+                        workingDates,
+                        offDates,
+                        errorCode: 'SUBSTITUTE_COMMITMENT_CONFLICT',
+                        errorMessage: `You have already agreed to cover as a substitute for ${cov.applicantName || 'a colleague'} from ${cStart} to ${cEnd}. You cannot apply for leave during your coverage commitment.`,
+                    };
+                }
+            }
         }
     }
     // 6. Sandwich Leave Detection (Applies only to regular paid leaves, not Outdoor Duty or LWP)

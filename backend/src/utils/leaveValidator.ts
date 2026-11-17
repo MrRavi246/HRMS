@@ -7,7 +7,7 @@ export interface LeaveRequestRecord {
   endDate: Date | string;
   days: number;
   session?: string | null;
-  status: string; // 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'cancelled'
+  status: string; // 'pending_substitute' | 'substitute_declined' | 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'cancelled'
   type?: string | null;
 }
 
@@ -52,6 +52,7 @@ export interface ValidateLeaveInput {
   balance?: BalanceValidationInfo | null;
   sandwichPolicy?: 'block' | 'count_off_days';
   excludeRequestId?: string;
+  acceptedCoverages?: Array<{ id: string; startDate: Date | string; endDate: Date | string; applicantName?: string }>;
   now?: Date;
 }
 
@@ -67,9 +68,11 @@ export interface ValidateLeaveResult {
   valid: boolean;
   errorCode?:
     | 'PROBATION_NO_LEAVE'
+    | 'PAST_LEAVE_WINDOW_EXCEEDED'
     | 'INVALID_DATE_RANGE'
     | 'NO_WORKING_DAYS_IN_RANGE'
     | 'OVERLAPPING_LEAVE'
+    | 'SUBSTITUTE_COMMITMENT_CONFLICT'
     | 'MAX_CONSECUTIVE_DAYS_EXCEEDED'
     | 'MONTHLY_LEAVE_LIMIT_EXCEEDED'
     | 'SANDWICH_LEAVE_NOT_ALLOWED'
@@ -175,6 +178,19 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     };
   }
 
+  // Past leave application window check:
+  // Employees are allowed to apply for leave for up to 7 days in the past (7-day window period for missed leaves).
+  const todayISTStr = toISODateStr(input.now || new Date());
+  const minAllowedPastDate = addDaysStr(todayISTStr, -7);
+  if (startDate < minAllowedPastDate) {
+    return {
+      ...defaultResult,
+      valid: false,
+      errorCode: 'PAST_LEAVE_WINDOW_EXCEEDED',
+      errorMessage: `Leaves can only be applied up to 7 days in the past (earliest allowed date: ${minAllowedPastDate}). Past leave window has expired.`,
+    };
+  }
+
   // Calculate calendar days
   const startD = new Date(`${startDate}T00:00:00.000Z`);
   const endD = new Date(`${endDate}T00:00:00.000Z`);
@@ -264,7 +280,7 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
   // 5. Overlap check against existing active leaves (pending or approved)
   const activeExistingLeaves = existingLeaves.filter((l) => {
     if (excludeRequestId && l.id === excludeRequestId) return false;
-    return ['pending_manager', 'pending_hr', 'approved'].includes(l.status);
+    return ['pending_substitute', 'pending_manager', 'pending_hr', 'approved'].includes(l.status);
   });
 
   // Map of existing leave days: dateStr -> LeaveRequestRecord
@@ -292,6 +308,26 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
         errorCode: 'OVERLAPPING_LEAVE',
         errorMessage: `You already have an active leave request (${st}) from ${oStart} to ${oEnd} overlapping ${wDate}.`,
       };
+    }
+  }
+
+  // 5b. Substitute commitment conflict check: employee cannot apply for leave if they already agreed to cover a colleague
+  if (input.acceptedCoverages && input.acceptedCoverages.length > 0) {
+    for (const cov of input.acceptedCoverages) {
+      const cStart = toISODateStr(cov.startDate);
+      const cEnd = toISODateStr(cov.endDate);
+      for (const wDate of workingDates) {
+        if (wDate >= cStart && wDate <= cEnd) {
+          return {
+            ...defaultResult,
+            valid: false,
+            workingDates,
+            offDates,
+            errorCode: 'SUBSTITUTE_COMMITMENT_CONFLICT',
+            errorMessage: `You have already agreed to cover as a substitute for ${cov.applicantName || 'a colleague'} from ${cStart} to ${cEnd}. You cannot apply for leave during your coverage commitment.`,
+          };
+        }
+      }
     }
   }
 

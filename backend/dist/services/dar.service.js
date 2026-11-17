@@ -177,7 +177,7 @@ export class DARService {
      * Get single DAR by ID with company scoping
      */
     static async getDARById(companyId, id) {
-        return prisma.dailyActivityReport.findFirst({
+        const d = await prisma.dailyActivityReport.findFirst({
             where: { id, companyId },
             include: {
                 employee: {
@@ -189,6 +189,19 @@ export class DARService {
                 },
             },
         });
+        if (!d)
+            return null;
+        return {
+            ...d,
+            date: d.date ? (d.date instanceof Date ? d.date.toISOString().split('T')[0] : String(d.date).split('T')[0]) : '',
+            employeeName: d.employee?.user?.name || '',
+            employeeCode: d.employee?.employeeCode || '',
+            department: d.employee?.department || '',
+            designation: d.employee?.designation || '',
+            branch: d.employee?.branch || '',
+            avatar: d.employee?.user?.avatar || null,
+            phone: d.employee?.phone || d.employee?.user?.phone || null,
+        };
     }
     /**
      * Get submitted DARs with role scoping, filters, search, and pagination
@@ -212,19 +225,29 @@ export class DARService {
             where.employeeId = filters.employeeId;
         }
         if (filters?.date) {
-            where.date = new Date(filters.date);
+            const dateOnly = typeof filters.date === 'string' ? filters.date.split('T')[0] : new Date(filters.date).toISOString().split('T')[0];
+            const startOfDay = new Date(`${dateOnly}T00:00:00.000Z`);
+            const endOfDay = new Date(`${dateOnly}T23:59:59.999Z`);
+            where.date = {
+                gte: startOfDay,
+                lte: endOfDay,
+            };
         }
         else if (filters?.startDate && filters?.endDate) {
+            const startStr = typeof filters.startDate === 'string' ? filters.startDate.split('T')[0] : new Date(filters.startDate).toISOString().split('T')[0];
+            const endStr = typeof filters.endDate === 'string' ? filters.endDate.split('T')[0] : new Date(filters.endDate).toISOString().split('T')[0];
             where.date = {
-                gte: new Date(filters.startDate),
-                lte: new Date(filters.endDate),
+                gte: new Date(`${startStr}T00:00:00.000Z`),
+                lte: new Date(`${endStr}T23:59:59.999Z`),
             };
         }
         else if (filters?.startDate) {
-            where.date = { gte: new Date(filters.startDate) };
+            const startStr = typeof filters.startDate === 'string' ? filters.startDate.split('T')[0] : new Date(filters.startDate).toISOString().split('T')[0];
+            where.date = { gte: new Date(`${startStr}T00:00:00.000Z`) };
         }
         else if (filters?.endDate) {
-            where.date = { lte: new Date(filters.endDate) };
+            const endStr = typeof filters.endDate === 'string' ? filters.endDate.split('T')[0] : new Date(filters.endDate).toISOString().split('T')[0];
+            where.date = { lte: new Date(`${endStr}T23:59:59.999Z`) };
         }
         if (filters?.status && filters.status !== 'all') {
             where.status = filters.status;
@@ -249,7 +272,7 @@ export class DARService {
         }
         const take = filters?.limit ? Math.min(200, Number(filters.limit)) : 200;
         const skip = filters?.page && filters?.limit ? (Number(filters.page) - 1) * Number(filters.limit) : undefined;
-        return prisma.dailyActivityReport.findMany({
+        const rawList = await prisma.dailyActivityReport.findMany({
             where,
             include: {
                 employee: {
@@ -264,6 +287,17 @@ export class DARService {
             take,
             skip,
         });
+        return rawList.map((d) => ({
+            ...d,
+            date: d.date ? (d.date instanceof Date ? d.date.toISOString().split('T')[0] : String(d.date).split('T')[0]) : '',
+            employeeName: d.employee?.user?.name || '',
+            employeeCode: d.employee?.employeeCode || '',
+            department: d.employee?.department || '',
+            designation: d.employee?.designation || '',
+            branch: d.employee?.branch || '',
+            avatar: d.employee?.user?.avatar || null,
+            phone: d.employee?.phone || d.employee?.user?.phone || null,
+        }));
     }
     /**
      * Get all active employees who have NOT yet submitted their DAR for the given date.

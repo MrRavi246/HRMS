@@ -17,6 +17,7 @@ export interface User {
   joiningDate: string;
   phone?: string | null;
   allowMobilePunch?: boolean;
+  canMobilePunch?: boolean;
   shift: string;
   shiftId?: string;
   address?: string;
@@ -154,9 +155,21 @@ export interface AttendancePermissionItem {
   expectedTime?: string;
   shiftTiming?: string;
   reason: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | string;
+  currentStage?: 'manager' | 'hr' | 'completed' | 'rejected' | string;
   approvedById?: string;
+  approvedByName?: string;
   approvedAt?: string;
+  managerApprovalStatus?: string;
+  managerApprovedById?: string;
+  managerApprovedByName?: string;
+  managerApprovedAt?: string;
+  hrApprovalStatus?: string;
+  hrApprovedById?: string;
+  hrApprovedByName?: string;
+  hrApprovedAt?: string;
+  rejectedStage?: string;
+  rejectedByName?: string;
   rejectionReason?: string;
   createdAt: string;
   updatedAt: string;
@@ -207,6 +220,7 @@ export interface LeaveBalance {
 export interface LeaveRequest {
   id: string;
   employeeId: string;
+  rawEmployeeId?: string;
   employeeName: string;
   avatar: string;
   phone?: string | null;
@@ -221,12 +235,34 @@ export interface LeaveRequest {
   days: number;
   session?: 'full' | 'first_half' | 'second_half';
   reason: string;
-  status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending' | 'cancelled';
-  stage?: 'manager' | 'hr' | 'completed';
-  managerApprovalStatus?: 'pending' | 'approved' | 'rejected';
+  status:
+    | 'pending_substitute'
+    | 'substitute_declined'
+    | 'pending_manager'
+    | 'pending_hr'
+    | 'approved'
+    | 'rejected'
+    | 'pending'
+    | 'cancelled'
+    | (string & {});
+  stage?: 'substitute' | 'manager' | 'hr' | 'completed' | (string & {});
+  substituteEmployeeId?: string | null;
+  substituteName?: string | null;
+  substituteCode?: string | null;
+  substituteDepartment?: string | null;
+  substituteAvatar?: string | null;
+  substituteApprovalStatus?: string;
+  substituteRequestedAt?: string | null;
+  substituteRespondedAt?: string | null;
+  substituteRemarks?: string | null;
+  handoverNotes?: string | null;
+  currentStage?: string;
+  rejectedStage?: string | null;
+  pendingWith?: string;
+  managerApprovalStatus?: 'pending' | 'approved' | 'rejected' | string;
   managerApprovedAt?: string | null;
   managerApprovedBy?: string;
-  hrApprovalStatus?: 'pending' | 'approved' | 'rejected';
+  hrApprovalStatus?: 'pending' | 'approved' | 'rejected' | string;
   hrApprovedAt?: string | null;
   hrApprovedBy?: string;
   rejectionReason?: string;
@@ -249,6 +285,7 @@ export interface PayslipItem {
   hra: number;
   conveyance: number;
   specialAllowance: number;
+  advanceBonus?: number;
   overtimePay?: number;
   totalEarnings?: number;
   pf: number;
@@ -309,6 +346,11 @@ export interface SalaryStructureItem {
   employerPfType?: 'percentage' | 'amount';
   employerPfValue?: number;
   esicApplicable?: boolean;
+  esicType?: 'percentage' | 'amount';
+  esicValue?: number;
+  advanceBonusApplicable?: boolean;
+  advanceBonusAmount?: number;
+  advanceBonus?: number;
   ptApplicable?: boolean;
   ptAmount?: number;
   gratuityApplicable?: boolean;

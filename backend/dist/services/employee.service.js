@@ -34,17 +34,11 @@ export class EmployeeService {
             where.department = filters.department;
         }
         if (filters.status && filters.status !== 'all') {
-            if (filters.status !== 'terminated' && filters.status !== 'resigned') {
-                where.status = filters.status;
-            }
-            else {
-                where.status = { notIn: ['terminated', 'resigned'] };
-            }
+            where.status = filters.status;
         }
-        else {
+        else if (filters.status !== 'all') {
             where.status = { notIn: ['terminated', 'resigned'] };
         }
-        where.employeeCode = { notIn: ALWAYS_PRESENT_CODES_ARRAY };
         if (filters.search && filters.search.trim()) {
             const s = filters.search.trim();
             const searchConditions = [
@@ -902,6 +896,10 @@ export class EmployeeService {
                 employerPfType: empPfType,
                 employerPfValue: empPfVal,
                 esicApplicable: data.esicApplicable ?? false,
+                esicType: data.esicType || 'percentage',
+                esicValue: data.esicValue ?? 0.75,
+                advanceBonusApplicable: data.advanceBonusApplicable ?? false,
+                advanceBonusAmount: data.advanceBonusAmount ?? 0,
                 ptApplicable: data.ptApplicable ?? true,
                 ptAmount: data.ptAmount ?? 200,
                 gratuityApplicable: data.gratuityApplicable ?? false,
@@ -932,6 +930,10 @@ export class EmployeeService {
                 ...(data.employerPfType !== undefined ? { employerPfType: data.employerPfType } : {}),
                 ...(data.employerPfValue !== undefined ? { employerPfValue: data.employerPfValue } : {}),
                 ...(data.esicApplicable !== undefined ? { esicApplicable: data.esicApplicable } : {}),
+                ...(data.esicType !== undefined ? { esicType: data.esicType } : {}),
+                ...(data.esicValue !== undefined ? { esicValue: data.esicValue } : {}),
+                ...(data.advanceBonusApplicable !== undefined ? { advanceBonusApplicable: data.advanceBonusApplicable } : {}),
+                ...(data.advanceBonusAmount !== undefined ? { advanceBonusAmount: data.advanceBonusAmount } : {}),
                 ...(data.ptApplicable !== undefined ? { ptApplicable: data.ptApplicable } : {}),
                 ...(data.ptAmount !== undefined ? { ptAmount: data.ptAmount } : {}),
                 ...(data.gratuityApplicable !== undefined ? { gratuityApplicable: data.gratuityApplicable } : {}),

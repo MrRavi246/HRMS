@@ -36,11 +36,13 @@ import {
   FileDown,
   ExternalLink,
   Lock,
+  History,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { LeaveTimelineModal } from '../modals/LeaveTimelineModal';
 
 export interface AuditDiffItem {
   field: string;
@@ -135,6 +137,8 @@ export const AuditLogsView: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [exportingFormat, setExportingFormat] = useState<'xlsx' | 'csv' | null>(null);
+  const [timelineModalOpen, setTimelineModalOpen] = useState<boolean>(false);
+  const [selectedTimelineLeaveId, setSelectedTimelineLeaveId] = useState<string | null>(null);
 
   // Filters
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -853,6 +857,19 @@ export const AuditLogsView: React.FC = () => {
                               )}
                             </div>
                           )}
+                          {((log.category === 'leave' || log.target_type === 'leave_request' || log.target_type === 'leave') && (log.target_id || log.metadata?.leaveId)) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedTimelineLeaveId(log.target_id || log.metadata?.leaveId);
+                                setTimelineModalOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline pt-0.5 cursor-pointer"
+                            >
+                              <History className="w-3 h-3" />
+                              <span>View leave timeline</span>
+                            </button>
+                          )}
                         </div>
                       </td>
 
@@ -1133,6 +1150,16 @@ export const AuditLogsView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Leave Approval Audit Timeline Modal */}
+      <LeaveTimelineModal
+        isOpen={timelineModalOpen}
+        onClose={() => {
+          setTimelineModalOpen(false);
+          setSelectedTimelineLeaveId(null);
+        }}
+        leaveId={selectedTimelineLeaveId}
+      />
     </div>
   );
 };

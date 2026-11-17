@@ -4,6 +4,10 @@ export declare class LeaveController {
     static getRequests(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static validate(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static apply(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getCandidates(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static reassignSubstitute(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getTimeline(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getPendingApprovals(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateStatus(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static downloadTemplate(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static scanBulkUpload(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

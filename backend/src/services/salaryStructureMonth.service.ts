@@ -107,6 +107,7 @@ export class SalaryStructureMonthService {
         yearlyCtc,
         basicDa: monthRow.basicDa,
         hra: monthRow.hra,
+        advanceBonus: (monthRow as any).advanceBonus || 0,
         grossSalary,
         pfEmployee: monthRow.pfEmployee,
         pfEmployer: monthRow.pfEmployer,
@@ -128,6 +129,7 @@ export class SalaryStructureMonthService {
           bonusMonthly: monthRow.bonusMonthly,
           bonusAnnual: monthRow.bonusAnnual,
           esicTotal: monthRow.employerEsic + monthRow.employeeEsic,
+          advanceBonus: (monthRow as any).advanceBonus || 0,
           monthlyCtc,
           yearlyCtc,
         },
@@ -192,6 +194,10 @@ export class SalaryStructureMonthService {
           basicDa: baseStructure.basicSalary > 0 ? baseStructure.basicSalary : undefined,
           bonusAnnual,
           esicApplicable: baseStructure.esicApplicable,
+          esicType: baseStructure.esicType as any,
+          esicValue: baseStructure.esicValue,
+          advanceBonusApplicable: baseStructure.advanceBonusApplicable,
+          advanceBonusAmount: baseStructure.advanceBonusAmount,
         });
 
         return {
@@ -246,6 +252,7 @@ export class SalaryStructureMonthService {
           yearlyCtc: row.yearlyCtc || row.monthlyCtc * 12,
           basicDa: row.basicDa,
           hra: monthRowHra(row),
+          advanceBonus: (row as any).advanceBonus || 0,
           grossSalary: row.grossSalary,
           pfEmployee: row.pfEmployee,
           pfEmployer: row.pfEmployer,
@@ -267,6 +274,7 @@ export class SalaryStructureMonthService {
             bonusMonthly: row.bonusMonthly,
             bonusAnnual: row.bonusAnnual,
             esicTotal: row.employerEsic + row.employeeEsic,
+            advanceBonus: (row as any).advanceBonus || 0,
             monthlyCtc: row.monthlyCtc,
             yearlyCtc: row.yearlyCtc || row.monthlyCtc * 12,
           },
@@ -350,6 +358,10 @@ export class SalaryStructureMonthService {
           basicDa: base.basicSalary > 0 ? base.basicSalary : undefined,
           bonusAnnual,
           esicApplicable: base.esicApplicable,
+          esicType: base.esicType as any,
+          esicValue: base.esicValue,
+          advanceBonusApplicable: base.advanceBonusApplicable,
+          advanceBonusAmount: base.advanceBonusAmount,
         });
 
         result.set(base.employeeId, {

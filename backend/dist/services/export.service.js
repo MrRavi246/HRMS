@@ -116,6 +116,7 @@ export class ExportService {
             'Year',
             'Basic Salary',
             'HRA',
+            'Advance Bonus',
             'Conveyance',
             'Special Allowance',
             'Gross Salary',
@@ -142,6 +143,7 @@ export class ExportService {
                 p.year,
                 p.basicSalary,
                 p.hra,
+                p.advanceBonus || 0,
                 p.conveyance,
                 p.specialAllowance,
                 p.grossSalary,
@@ -163,7 +165,7 @@ export class ExportService {
         const employees = await prisma.employee.findMany({
             where: {
                 companyId,
-                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+                OR: [{ status: { in: ['active', 'probation', 'on_leave'] } }, { status: { in: ['resigned', 'terminated'] } }],
             },
             include: {
                 user: true,
@@ -206,7 +208,16 @@ export class ExportService {
                     employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
                 }
             }
-            const esic = gross <= 21000 ? Math.round(gross * 0.0075) : 0;
+            const advanceBonus = s?.advanceBonusApplicable ? (s?.advanceBonusAmount || 0) : 0;
+            let esic = 0;
+            if (s?.esicApplicable || (s?.esicApplicable === undefined && gross <= 21000)) {
+                if (s?.esicType === 'amount') {
+                    esic = Math.round(s.esicValue || 0);
+                }
+                else {
+                    esic = Math.round(gross * ((s?.esicValue !== undefined && s?.esicValue !== null ? s.esicValue : 0.75) / 100));
+                }
+            }
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);
@@ -222,6 +233,7 @@ export class ExportService {
                 year,
                 basic,
                 hra,
+                advanceBonus,
                 conveyance,
                 special,
                 gross,
@@ -302,7 +314,7 @@ export class ExportService {
         const employees = await prisma.employee.findMany({
             where: {
                 companyId,
-                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+                OR: [{ status: { in: ['active', 'probation', 'on_leave'] } }, { status: { in: ['resigned', 'terminated'] } }],
             },
             include: {
                 user: true,
@@ -387,6 +399,7 @@ export class ExportService {
             'Leave Details',
             'Days Absent',
             'Weekly Offs',
+            'Holidays',
             'Total Working Hours',
             'Payable Days',
             'Attendance Rate %',
@@ -408,6 +421,8 @@ export class ExportService {
                     return `LEAVE: ${dStat.leaveType || 'Approved'}`;
                 if (dStat.status === 'half_day')
                     return `HALF-DAY (${dStat.punchIn}-${dStat.punchOut})`;
+                if (dStat.status === 'holiday')
+                    return `HOLIDAY (${dStat.holidayName || 'Holiday'})`;
                 if (dStat.status === 'weekly_off')
                     return 'WEEKLY OFF';
                 return 'ABSENT';
@@ -428,6 +443,7 @@ export class ExportService {
                 leaveSummaryStr,
                 emp.stats.absent,
                 emp.stats.weeklyOff,
+                emp.stats.holiday || 0,
                 emp.stats.workingHours,
                 emp.stats.payableDays,
                 `${emp.stats.attendanceRate}%`,

@@ -1,0 +1,610 @@
+export type LeaveWorkflowStatus =
+  | 'pending_substitute'
+  | 'substitute_declined'
+  | 'pending_manager'
+  | 'pending_hr'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled';
+
+export type LeaveWorkflowAction =
+  | 'substitute_approve'
+  | 'substitute_decline'
+  | 'manager_approve'
+  | 'hr_approve'
+  | 'reject'
+  | 'cancel'
+  | 'reassign_substitute'
+  | 'bypass_substitute'
+  | (string & {});
+
+export type LeaveStepStage = 'applied' | 'substitute' | 'manager' | 'hr' | 'override';
+export type LeaveStepAction =
+  | 'submitted'
+  | 'approved'
+  | 'rejected'
+  | 'declined'
+  | 'reassigned'
+  | 'bypassed'
+  | 'cancelled'
+  | 'reminded';
+
+export interface WorkflowActor {
+  userId: string;
+  employeeId?: string | null;
+  name: string;
+  role: string;
+}
+
+export interface WorkflowApprovers {
+  directManagerUserIds: string[];
+  departmentManagerUserIds: string[];
+  allManagerUserIds: string[];
+  skipManagerStage?: boolean;
+  skipToSuperAdmin?: boolean;
+  skipReason?: string;
+}
+
+export interface WorkflowRequestTarget {
+  id: string;
+  employeeId: string;
+  substituteEmployeeId?: string | null;
+  substituteApprovalStatus?: string | null;
+  status: string;
+  type?: string;
+  days?: number;
+  startDate?: string | Date;
+  endDate?: string | Date;
+}
+
+export interface WorkflowTransitionResult {
+  allowed: boolean;
+  errorCode?: string;
+  errorMessage?: string;
+  statusCode?: number;
+  nextStatus: LeaveWorkflowStatus;
+  currentStage: string;
+  rejectedStage?: string | null;
+  substituteApprovalStatus?: string;
+  balanceAction: 'hold' | 'finalize' | 'release' | 'none';
+  step?: {
+    stage: LeaveStepStage;
+    action: LeaveStepAction;
+    actorUserId: string | null;
+    actorEmployeeId: string | null;
+    actorName: string;
+    actorRole: string;
+    remarks: string | null;
+    fromStatus: string;
+    toStatus: string;
+  };
+}
+
+/**
+ * Pure state machine transition function governing all leave status changes.
+ */
+export function transitionLeaveWorkflow(input: {
+  currentStatus: string;
+  action?: string;
+  status?: string;
+  actor: WorkflowActor;
+  approvers: WorkflowApprovers;
+  request: WorkflowRequestTarget;
+  remarks?: string;
+  newSubstituteEmployeeId?: string;
+}): WorkflowTransitionResult {
+  const { currentStatus, actor, approvers, request, remarks } = input;
+  const isSuperAdmin = actor.role === 'super_admin';
+  const isHR = actor.role === 'hr_manager';
+  const rawAction = (input.action || input.status || '').toLowerCase().trim();
+
+  // Normalize action name
+  let action = rawAction;
+  if (rawAction === 'cancel' || input.status === 'cancelled') action = 'cancel';
+  else if (rawAction === 'reject' || input.status === 'rejected') action = 'reject';
+  else if (rawAction === 'approved' && currentStatus === 'pending_manager') action = 'manager_approve';
+  else if (rawAction === 'approved' && currentStatus === 'pending_hr') action = 'hr_approve';
+
+  // 1. Employee Self-Cancel (Permitted from any non-final state by applicant or super admin)
+  if (action === 'cancel') {
+    const isApplicant = actor.employeeId && actor.employeeId === request.employeeId;
+    if (!isApplicant && !isSuperAdmin) {
+      return {
+        allowed: false,
+        errorCode: 'FORBIDDEN_CANCEL',
+        errorMessage: 'Only the applicant or a super administrator can cancel this leave request.',
+        statusCode: 403,
+        nextStatus: currentStatus as LeaveWorkflowStatus,
+        currentStage: currentStatus,
+        balanceAction: 'none',
+      };
+    }
+
+    if (currentStatus === 'approved' || currentStatus === 'rejected' || currentStatus === 'cancelled') {
+      return {
+        allowed: false,
+        errorCode: 'INVALID_STATE_FOR_CANCEL',
+        errorMessage: `Cannot cancel a leave request that is already ${currentStatus}.`,
+        statusCode: 400,
+        nextStatus: currentStatus as LeaveWorkflowStatus,
+        currentStage: currentStatus,
+        balanceAction: 'none',
+      };
+    }
+
+    return {
+      allowed: true,
+      nextStatus: 'cancelled',
+      currentStage: 'cancelled',
+      balanceAction: 'release',
+      step: {
+        stage: 'applied',
+        action: 'cancelled',
+        actorUserId: actor.userId || null,
+        actorEmployeeId: actor.employeeId || null,
+        actorName: actor.name,
+        actorRole: actor.role,
+        remarks: remarks || 'Withdrawn by employee',
+        fromStatus: currentStatus,
+        toStatus: 'cancelled',
+      },
+    };
+  }
+
+  // 2. Strict No Self-Approval Rule:
+  // An applicant cannot approve or decline their own leave at substitute, manager, or HR stages
+  const isApplicant = Boolean(actor.employeeId && actor.employeeId === request.employeeId);
+  if (isApplicant && ['substitute_approve', 'manager_approve', 'hr_approve'].includes(action)) {
+    return {
+      allowed: false,
+      errorCode: 'NO_SELF_APPROVAL',
+      errorMessage: 'You cannot approve your own leave request.',
+      statusCode: 403,
+      nextStatus: currentStatus as LeaveWorkflowStatus,
+      currentStage: currentStatus,
+      balanceAction: 'none',
+    };
+  }
+
+  // =========================================================================
+  // Stage A: PENDING_SUBSTITUTE
+  // =========================================================================
+  if (currentStatus === 'pending_substitute') {
+    // A1. HR / Super Admin Overrides: bypass_substitute or reassign_substitute
+    if (action === 'bypass_substitute' || action === 'override_bypass') {
+      if (!isHR && !isSuperAdmin) {
+        return {
+          allowed: false,
+          errorCode: 'FORBIDDEN_OVERRIDE',
+          errorMessage: 'Only HR Manager or Super Admin can bypass the substitute approval stage.',
+          statusCode: 403,
+          nextStatus: currentStatus,
+          currentStage: 'substitute',
+          balanceAction: 'none',
+        };
+      }
+      if (!remarks || !remarks.trim()) {
+        return {
+          allowed: false,
+          errorCode: 'REMARKS_REQUIRED',
+          errorMessage: 'A reason/remarks is required when bypassing substitute approval.',
+          statusCode: 400,
+          nextStatus: currentStatus,
+          currentStage: 'substitute',
+          balanceAction: 'none',
+        };
+      }
+
+      // Next status depends on whether applicant skips manager stage
+      const nextStatus = approvers.skipManagerStage ? 'pending_hr' : 'pending_manager';
+      const nextStage = approvers.skipManagerStage ? 'hr' : 'manager';
+
+      return {
+        allowed: true,
+        nextStatus,
+        currentStage: nextStage,
+        substituteApprovalStatus: 'approved',
+        balanceAction: 'none',
+        step: {
+          stage: 'override',
+          action: 'bypassed',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks,
+          fromStatus: currentStatus,
+          toStatus: nextStatus,
+        },
+      };
+    }
+
+    if (action === 'reassign_substitute') {
+      const isOwnerOrHR = isApplicant || isHR || isSuperAdmin;
+      if (!isOwnerOrHR) {
+        return {
+          allowed: false,
+          errorCode: 'FORBIDDEN_REASSIGN',
+          errorMessage: 'Only the applicant or HR/Admin can reassign the covering substitute.',
+          statusCode: 403,
+          nextStatus: currentStatus,
+          currentStage: 'substitute',
+          balanceAction: 'none',
+        };
+      }
+
+      return {
+        allowed: true,
+        nextStatus: 'pending_substitute',
+        currentStage: 'substitute',
+        substituteApprovalStatus: 'pending',
+        balanceAction: 'none',
+        step: {
+          stage: 'substitute',
+          action: 'reassigned',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'Covering substitute reassigned',
+          fromStatus: currentStatus,
+          toStatus: 'pending_substitute',
+        },
+      };
+    }
+
+    // A2. Substitute Decisions: substitute_approve or substitute_decline
+    const isNamedSubstitute = Boolean(
+      actor.employeeId &&
+      request.substituteEmployeeId &&
+      actor.employeeId === request.substituteEmployeeId
+    );
+
+    if (!isNamedSubstitute && !isSuperAdmin) {
+      return {
+        allowed: false,
+        errorCode: 'FORBIDDEN_SUBSTITUTE_ACTION',
+        errorMessage: 'Access denied: Only the named substitute employee can approve or decline coverage.',
+        statusCode: 403,
+        nextStatus: currentStatus,
+        currentStage: 'substitute',
+        balanceAction: 'none',
+      };
+    }
+
+    if (action === 'substitute_decline' || action === 'decline') {
+      return {
+        allowed: true,
+        nextStatus: 'substitute_declined',
+        currentStage: 'substitute_declined',
+        substituteApprovalStatus: 'rejected',
+        balanceAction: 'none',
+        step: {
+          stage: 'substitute',
+          action: 'declined',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'Coverage declined by substitute colleague',
+          fromStatus: currentStatus,
+          toStatus: 'substitute_declined',
+        },
+      };
+    }
+
+    if (action === 'substitute_approve' || action === 'approve') {
+      const nextStatus = approvers.skipManagerStage ? 'pending_hr' : 'pending_manager';
+      const nextStage = approvers.skipManagerStage ? 'hr' : 'manager';
+
+      return {
+        allowed: true,
+        nextStatus,
+        currentStage: nextStage,
+        substituteApprovalStatus: 'approved',
+        balanceAction: 'none',
+        step: {
+          stage: 'substitute',
+          action: 'approved',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'Coverage confirmed by substitute colleague',
+          fromStatus: currentStatus,
+          toStatus: nextStatus,
+        },
+      };
+    }
+
+    if (action === 'reject') {
+      if (!isHR && !isSuperAdmin) {
+        return {
+          allowed: false,
+          errorCode: 'FORBIDDEN_REJECT',
+          errorMessage: 'Substitute colleagues can decline coverage, but only management can reject the application.',
+          statusCode: 403,
+          nextStatus: currentStatus,
+          currentStage: 'substitute',
+          balanceAction: 'none',
+        };
+      }
+      return {
+        allowed: true,
+        nextStatus: 'rejected',
+        currentStage: 'rejected',
+        rejectedStage: 'substitute',
+        balanceAction: 'release',
+        step: {
+          stage: 'substitute',
+          action: 'rejected',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'Rejected during substitute coverage stage',
+          fromStatus: currentStatus,
+          toStatus: 'rejected',
+        },
+      };
+    }
+
+    return {
+      allowed: false,
+      errorCode: 'INVALID_ACTION',
+      errorMessage: `Action '${action}' is not valid for leave in 'pending_substitute' state.`,
+      statusCode: 400,
+      nextStatus: currentStatus,
+      currentStage: 'substitute',
+      balanceAction: 'none',
+    };
+  }
+
+  // =========================================================================
+  // Stage B: SUBSTITUTE_DECLINED
+  // =========================================================================
+  if (currentStatus === 'substitute_declined') {
+    if (action === 'reassign_substitute') {
+      const isOwnerOrHR = isApplicant || isHR || isSuperAdmin;
+      if (!isOwnerOrHR) {
+        return {
+          allowed: false,
+          errorCode: 'FORBIDDEN_REASSIGN',
+          errorMessage: 'Only the applicant or HR/Admin can reassign the substitute colleague.',
+          statusCode: 403,
+          nextStatus: currentStatus,
+          currentStage: 'substitute_declined',
+          balanceAction: 'none',
+        };
+      }
+
+      return {
+        allowed: true,
+        nextStatus: 'pending_substitute',
+        currentStage: 'substitute',
+        substituteApprovalStatus: 'pending',
+        balanceAction: 'none',
+        step: {
+          stage: 'substitute',
+          action: 'reassigned',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'New substitute selected following previous decline',
+          fromStatus: currentStatus,
+          toStatus: 'pending_substitute',
+        },
+      };
+    }
+
+    return {
+      allowed: false,
+      errorCode: 'SUBSTITUTE_DECLINED_LOCKED',
+      errorMessage: 'The chosen substitute declined. Please choose another substitute colleague or cancel the request.',
+      statusCode: 400,
+      nextStatus: currentStatus,
+      currentStage: 'substitute_declined',
+      balanceAction: 'none',
+    };
+  }
+
+  // =========================================================================
+  // Stage C: PENDING_MANAGER (or legacy 'pending')
+  // =========================================================================
+  if (currentStatus === 'pending_manager' || currentStatus === 'pending') {
+    // Check if caller is authorized at manager stage
+    const isEligibleManager =
+      approvers.allManagerUserIds.includes(actor.userId) || isSuperAdmin;
+
+    if (!isEligibleManager) {
+      if (isHR) {
+        return {
+          allowed: false,
+          errorCode: 'WAITING_FOR_MANAGER',
+          errorMessage: 'This leave request must first be approved by the applicant\'s reporting manager or department manager before HR can act.',
+          statusCode: 400,
+          nextStatus: currentStatus as LeaveWorkflowStatus,
+          currentStage: 'manager',
+          balanceAction: 'none',
+        };
+      }
+      return {
+        allowed: false,
+        errorCode: 'FORBIDDEN_MANAGER_APPROVAL',
+        errorMessage: 'Access denied: You are not authorized to approve stage 1 for this employee. Only their reporting manager, department manager, or super admin can approve.',
+        statusCode: 403,
+        nextStatus: currentStatus as LeaveWorkflowStatus,
+        currentStage: 'manager',
+        balanceAction: 'none',
+      };
+    }
+
+    if (action === 'reject') {
+      if (!remarks || !remarks.trim()) {
+        return {
+          allowed: false,
+          errorCode: 'REJECTION_REASON_REQUIRED',
+          errorMessage: 'Rejection reason is required when declining a leave request.',
+          statusCode: 400,
+          nextStatus: currentStatus as LeaveWorkflowStatus,
+          currentStage: 'manager',
+          balanceAction: 'none',
+        };
+      }
+
+      return {
+        allowed: true,
+        nextStatus: 'rejected',
+        currentStage: 'rejected',
+        rejectedStage: 'manager',
+        balanceAction: 'release',
+        step: {
+          stage: 'manager',
+          action: 'rejected',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks,
+          fromStatus: currentStatus,
+          toStatus: 'rejected',
+        },
+      };
+    }
+
+    if (action === 'manager_approve' || action === 'approve') {
+      return {
+        allowed: true,
+        nextStatus: 'pending_hr',
+        currentStage: 'hr',
+        balanceAction: 'none',
+        step: {
+          stage: 'manager',
+          action: 'approved',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'Recommended and forwarded to HR',
+          fromStatus: currentStatus,
+          toStatus: 'pending_hr',
+        },
+      };
+    }
+
+    return {
+      allowed: false,
+      errorCode: 'INVALID_ACTION',
+      errorMessage: `Action '${action}' is not valid for leave in 'pending_manager' state.`,
+      statusCode: 400,
+      nextStatus: currentStatus as LeaveWorkflowStatus,
+      currentStage: 'manager',
+      balanceAction: 'none',
+    };
+  }
+
+  // =========================================================================
+  // Stage D: PENDING_HR
+  // =========================================================================
+  if (currentStatus === 'pending_hr') {
+    if (approvers.skipToSuperAdmin && !isSuperAdmin) {
+      return {
+        allowed: false,
+        errorCode: 'REQUIRES_SUPER_ADMIN_APPROVAL',
+        errorMessage: 'Applicant is an HR Manager; final leave approval must be performed by a Super Admin.',
+        statusCode: 403,
+        nextStatus: currentStatus,
+        currentStage: 'hr',
+        balanceAction: 'none',
+      };
+    }
+
+    const isAuthorizedHR = isHR || isSuperAdmin;
+    if (!isAuthorizedHR) {
+      return {
+        allowed: false,
+        errorCode: 'FORBIDDEN_HR_APPROVAL',
+        errorMessage: 'Access denied: Final leave approval requires HR Manager or Super Admin authorization.',
+        statusCode: 403,
+        nextStatus: currentStatus,
+        currentStage: 'hr',
+        balanceAction: 'none',
+      };
+    }
+
+    if (action === 'reject') {
+      if (!remarks || !remarks.trim()) {
+        return {
+          allowed: false,
+          errorCode: 'REJECTION_REASON_REQUIRED',
+          errorMessage: 'Rejection reason is required when declining a leave request.',
+          statusCode: 400,
+          nextStatus: currentStatus,
+          currentStage: 'hr',
+          balanceAction: 'none',
+        };
+      }
+
+      return {
+        allowed: true,
+        nextStatus: 'rejected',
+        currentStage: 'rejected',
+        rejectedStage: 'hr',
+        balanceAction: 'release',
+        step: {
+          stage: 'hr',
+          action: 'rejected',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks,
+          fromStatus: currentStatus,
+          toStatus: 'rejected',
+        },
+      };
+    }
+
+    if (action === 'hr_approve' || action === 'approve') {
+      return {
+        allowed: true,
+        nextStatus: 'approved',
+        currentStage: 'completed',
+        balanceAction: 'finalize',
+        step: {
+          stage: 'hr',
+          action: 'approved',
+          actorUserId: actor.userId || null,
+          actorEmployeeId: actor.employeeId || null,
+          actorName: actor.name,
+          actorRole: actor.role,
+          remarks: remarks || 'Authorized and finalized by HR',
+          fromStatus: currentStatus,
+          toStatus: 'approved',
+        },
+      };
+    }
+
+    return {
+      allowed: false,
+      errorCode: 'INVALID_ACTION',
+      errorMessage: `Action '${action}' is not valid for leave in 'pending_hr' state.`,
+      statusCode: 400,
+      nextStatus: currentStatus,
+      currentStage: 'hr',
+      balanceAction: 'none',
+    };
+  }
+
+  // Already Finalized
+  return {
+    allowed: false,
+    errorCode: 'LEAVE_ALREADY_FINALIZED',
+    errorMessage: `This leave request is already '${currentStatus}' and cannot be modified.`,
+    statusCode: 400,
+    nextStatus: currentStatus as LeaveWorkflowStatus,
+    currentStage: currentStatus,
+    balanceAction: 'none',
+  };
+}

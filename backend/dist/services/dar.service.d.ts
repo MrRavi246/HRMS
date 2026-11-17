@@ -117,7 +117,15 @@ export declare class DARService {
     /**
      * Get single DAR by ID with company scoping
      */
-    static getDARById(companyId: string, id: string): Promise<({
+    static getDARById(companyId: string, id: string): Promise<{
+        date: string;
+        employeeName: string;
+        employeeCode: string;
+        department: string;
+        designation: string;
+        branch: string;
+        avatar: string | null;
+        phone: string | null;
         employee: {
             user: {
                 email: string;
@@ -166,9 +174,7 @@ export declare class DARService {
             confirmedAt: Date | null;
             sourceCandidateId: string | null;
         };
-    } & {
         status: string;
-        date: Date;
         createdAt: Date;
         id: string;
         summary: string;
@@ -187,11 +193,19 @@ export declare class DARService {
         reviewedAt: Date | null;
         reviewRemarks: string | null;
         revisionCount: number;
-    }) | null>;
+    } | null>;
     /**
      * Get submitted DARs with role scoping, filters, search, and pagination
      */
-    static getDARs(companyId: string, filters?: GetDARsFilter): Promise<({
+    static getDARs(companyId: string, filters?: GetDARsFilter): Promise<{
+        date: string;
+        employeeName: string;
+        employeeCode: string;
+        department: string;
+        designation: string;
+        branch: string;
+        avatar: string | null;
+        phone: string | null;
         employee: {
             user: {
                 email: string;
@@ -240,9 +254,7 @@ export declare class DARService {
             confirmedAt: Date | null;
             sourceCandidateId: string | null;
         };
-    } & {
         status: string;
-        date: Date;
         createdAt: Date;
         id: string;
         summary: string;
@@ -261,7 +273,7 @@ export declare class DARService {
         reviewedAt: Date | null;
         reviewRemarks: string | null;
         revisionCount: number;
-    })[]>;
+    }[]>;
     /**
      * Get all active employees who have NOT yet submitted their DAR for the given date.
      * Scoped to allowedEmployeeIds for managers.

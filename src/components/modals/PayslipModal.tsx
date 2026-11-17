@@ -71,6 +71,9 @@ export const PayslipModal: React.FC = () => {
   const earningsList: { name: string; amount: number }[] = [];
   earningsList.push({ name: 'Basic', amount: payslip.basicSalary || 0 });
   earningsList.push({ name: 'H.R.A', amount: payslip.hra || 0 });
+  if (payslip.advanceBonus && payslip.advanceBonus > 0) {
+    earningsList.push({ name: 'Advance Bonus', amount: payslip.advanceBonus });
+  }
   if (payslip.conveyance && payslip.conveyance > 0) {
     earningsList.push({ name: 'Conveyance', amount: payslip.conveyance });
   }

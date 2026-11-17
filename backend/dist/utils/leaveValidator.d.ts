@@ -48,6 +48,12 @@ export interface ValidateLeaveInput {
     balance?: BalanceValidationInfo | null;
     sandwichPolicy?: 'block' | 'count_off_days';
     excludeRequestId?: string;
+    acceptedCoverages?: Array<{
+        id: string;
+        startDate: Date | string;
+        endDate: Date | string;
+        applicantName?: string;
+    }>;
     now?: Date;
 }
 export interface MonthBreakdownItem {
@@ -59,7 +65,7 @@ export interface MonthBreakdownItem {
 }
 export interface ValidateLeaveResult {
     valid: boolean;
-    errorCode?: 'PROBATION_NO_LEAVE' | 'INVALID_DATE_RANGE' | 'NO_WORKING_DAYS_IN_RANGE' | 'OVERLAPPING_LEAVE' | 'MAX_CONSECUTIVE_DAYS_EXCEEDED' | 'MONTHLY_LEAVE_LIMIT_EXCEEDED' | 'SANDWICH_LEAVE_NOT_ALLOWED' | 'INSUFFICIENT_LEAVE_BALANCE';
+    errorCode?: 'PROBATION_NO_LEAVE' | 'PAST_LEAVE_WINDOW_EXCEEDED' | 'INVALID_DATE_RANGE' | 'NO_WORKING_DAYS_IN_RANGE' | 'OVERLAPPING_LEAVE' | 'SUBSTITUTE_COMMITMENT_CONFLICT' | 'MAX_CONSECUTIVE_DAYS_EXCEEDED' | 'MONTHLY_LEAVE_LIMIT_EXCEEDED' | 'SANDWICH_LEAVE_NOT_ALLOWED' | 'INSUFFICIENT_LEAVE_BALANCE';
     errorMessage?: string;
     isOutdoorDuty: boolean;
     isLwp: boolean;

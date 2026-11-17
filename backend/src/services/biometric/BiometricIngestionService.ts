@@ -84,8 +84,8 @@ export class BiometricIngestionService {
 
         const terminalLocation = log.terminalLocation || 'Realtime PRO1100B Terminal';
 
-        if (!existingRecord) {
-          // First punch of the day -> Clock In
+        if (!existingRecord || !existingRecord.punchIn) {
+          // First punch of the day -> Clock In (or first punch after unpunched/absent row was seeded)
           let status = AttendanceService.determineStatusFromShift(punchTimeFormatted, emp.shift);
           if (status === 'late') {
             const approvedPerm = await prisma.attendancePermission.findFirst({
@@ -98,17 +98,29 @@ export class BiometricIngestionService {
             });
             if (approvedPerm) status = 'present';
           }
-          await prisma.attendance.create({
-            data: {
-              companyId,
-              employeeId: emp.id,
-              date: dayNormalized,
-              punchIn: punchTimeFormatted,
-              status,
-              location: terminalLocation,
-              geofenceValid: true,
-            },
-          });
+          if (!existingRecord) {
+            await prisma.attendance.create({
+              data: {
+                companyId,
+                employeeId: emp.id,
+                date: dayNormalized,
+                punchIn: punchTimeFormatted,
+                status,
+                location: terminalLocation,
+                geofenceValid: true,
+              },
+            });
+          } else {
+            await prisma.attendance.update({
+              where: { id: existingRecord.id },
+              data: {
+                punchIn: punchTimeFormatted,
+                status,
+                location: terminalLocation,
+                geofenceValid: true,
+              },
+            });
+          }
           result.successfullyIngested++;
         } else {
           // If already punched in, check for 5-minute debounce
@@ -125,11 +137,17 @@ export class BiometricIngestionService {
               punchTimeFormatted
             ).durationStr;
 
+            let resolvedStatus = existingRecord.status;
+            if (!resolvedStatus || resolvedStatus === 'absent' || resolvedStatus === 'not_punched') {
+              resolvedStatus = AttendanceService.determineStatusFromShift(existingRecord.punchIn, emp.shift);
+            }
+
             await prisma.attendance.update({
               where: { id: existingRecord.id },
               data: {
                 punchOut: punchTimeFormatted,
                 workingHours,
+                status: resolvedStatus,
                 missedPunchOut: false,
                 missedPunchOutAt: null,
               },
@@ -142,11 +160,17 @@ export class BiometricIngestionService {
               punchTimeFormatted
             ).durationStr;
 
+            let resolvedStatus = existingRecord.status;
+            if (!resolvedStatus || resolvedStatus === 'absent' || resolvedStatus === 'not_punched') {
+              resolvedStatus = AttendanceService.determineStatusFromShift(existingRecord.punchIn, emp.shift);
+            }
+
             await prisma.attendance.update({
               where: { id: existingRecord.id },
               data: {
                 punchOut: punchTimeFormatted,
                 workingHours,
+                status: resolvedStatus,
                 missedPunchOut: false,
                 missedPunchOutAt: null,
               },

@@ -31,6 +31,7 @@ model Company {
   leaveAccrualLogs LeaveAccrualLog[]
   leaveAdjustments LeaveAdjustment[]
   bulkLeaveUploads BulkLeaveUpload[]
+  leaveApprovalSteps LeaveApprovalStep[]
   payslips    Payslip[]
   jobs        JobOpening[]
   candidates  Candidate[]
@@ -161,8 +162,10 @@ model Employee {
   workingSite         String         @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
   workingSiteId       String?
   weeklyOff           String         @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
-  reportingManagerId  String?
-  reportingManagerName String?       @db.VarChar(100)
+  reportingManagerId   String?
+  reportingManagerName String?        @db.VarChar(100)
+  reportingManager     Employee?      @relation("DirectReports", fields: [reportingManagerId], references: [id], onDelete: SetNull)
+  directReports        Employee[]     @relation("DirectReports")
   joiningDate         DateTime       @default(now())
   phone               String?        @db.VarChar(30)
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
@@ -196,7 +199,8 @@ model Employee {
   designationRel      Designation?   @relation(fields: [designationId], references: [id], onDelete: SetNull)
   shiftRel            Shift?         @relation(fields: [shiftId], references: [id], onDelete: SetNull)
   attendances         Attendance[]
-  leaveRequests       LeaveRequest[]
+  leaveRequests       LeaveRequest[] @relation("ApplicantLeaves")
+  substituteCoverages LeaveRequest[] @relation("SubstituteCoverages")
   leaveBalances       LeaveBalance[]
   leaveAccrualLogs    LeaveAccrualLog[]
   leaveAdjustments    LeaveAdjustment[]
@@ -231,6 +235,12 @@ model Employee {
   @@index([department])
   @@index([status])
   @@index([companyId, status])
+  @@index([companyId, department])
+  @@index([companyId, branchId])
+  @@index([companyId, employeeCode])
+  @@index([companyId, joiningDate])
+  @@index([reportingManagerId])
+  @@index([companyId, reportingManagerId])
   @@map("employees")
 }
 
@@ -271,30 +281,44 @@ model Attendance {
   @@index([companyId])
   @@index([date])
   @@index([status])
+  @@index([companyId, date])
   @@index([companyId, date, status])
+  @@index([employeeId, date, status])
   @@index([companyId, missedPunchOut, date])
   @@map("attendances")
 }
 
 model AttendancePermission {
-  id              String    @id @default(uuid())
-  companyId       String
-  employeeId      String
-  type            String    @db.VarChar(30) // 'late_coming' | 'early_going'
-  date            DateTime  @db.Date
-  durationMinutes Int       @default(60) // up to 60 minutes (1 hr)
-  expectedTime    String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
-  shiftTiming     String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
-  reason          String    @db.Text
-  status          String    @default("pending") @db.VarChar(30) // 'pending' | 'approved' | 'rejected'
-  approvedById    String?   @db.VarChar(100)
-  approvedAt      DateTime?
-  rejectionReason String?   @db.Text
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                    String    @id @default(uuid())
+  companyId             String
+  employeeId            String
+  type                  String    @db.VarChar(30) // 'late_coming' | 'early_going'
+  date                  DateTime  @db.Date
+  durationMinutes       Int       @default(60) // up to 60 minutes (1 hr)
+  expectedTime          String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
+  shiftTiming           String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
+  reason                String    @db.Text
+  status                String    @default("pending_manager") @db.VarChar(30) // 'pending_manager' | 'pending_hr' | 'approved' | 'rejected'
+  currentStage          String?   @db.VarChar(30)
+  approvedById          String?   @db.VarChar(100)
+  approvedByName        String?   @db.VarChar(100)
+  approvedAt            DateTime?
+  managerApprovalStatus String?   @db.VarChar(30)
+  managerApprovedById   String?   @db.VarChar(100)
+  managerApprovedByName String?   @db.VarChar(100)
+  managerApprovedAt     DateTime?
+  hrApprovalStatus      String?   @db.VarChar(30)
+  hrApprovedById        String?   @db.VarChar(100)
+  hrApprovedByName      String?   @db.VarChar(100)
+  hrApprovedAt          DateTime?
+  rejectedStage         String?   @db.VarChar(30)
+  rejectedByName        String?   @db.VarChar(100)
+  rejectionReason       String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee              Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([companyId])
   @@index([employeeId, date])
@@ -327,35 +351,73 @@ model LeaveBalance {
 }
 
 model LeaveRequest {
-  id                    String    @id @default(uuid())
-  companyId             String
-  employeeId            String
-  type                  String    @db.VarChar(50)
-  startDate             DateTime  @db.Date
-  endDate               DateTime  @db.Date
-  days                  Float     @default(1.0)
-  session               String?   @db.VarChar(20) // full, first_half, second_half
-  reason                String    @db.Text
-  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected, cancelled
-  appliedOn             DateTime  @default(now())
-  managerApprovalStatus String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
-  managerApprovedAt     DateTime?
-  managerApprovedById   String?   @db.VarChar(100)
-  hrApprovalStatus      String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
-  hrApprovedAt          DateTime?
-  hrApprovedById        String?   @db.VarChar(100)
-  approvedById          String?   @db.VarChar(100)
-  rejectionReason       String?   @db.Text
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  id                        String    @id @default(uuid())
+  companyId                 String
+  employeeId                String
+  substituteEmployeeId      String?
+  type                      String    @db.VarChar(50)
+  startDate                 DateTime  @db.Date
+  endDate                   DateTime  @db.Date
+  days                      Float     @default(1.0)
+  session                   String?   @db.VarChar(20) // full, first_half, second_half
+  reason                    String    @db.Text
+  status                    String    @default("pending_manager") @db.VarChar(50) // pending_substitute, substitute_declined, pending_manager, pending_hr, approved, rejected, cancelled
+  substituteApprovalStatus  String    @default("not_required") @db.VarChar(50) // not_required, pending, approved, rejected
+  substituteRequestedAt     DateTime?
+  substituteRespondedAt     DateTime?
+  substituteRemarks         String?   @db.Text
+  handoverNotes             String?   @db.Text
+  currentStage              String?   @db.VarChar(30) // substitute, manager, hr, completed, rejected, cancelled
+  rejectedStage             String?   @db.VarChar(30)
+  appliedOn                 DateTime  @default(now())
+  managerApprovalStatus     String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
+  managerApprovedAt         DateTime?
+  managerApprovedById       String?   @db.VarChar(100)
+  hrApprovalStatus          String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
+  hrApprovedAt              DateTime?
+  hrApprovedById            String?   @db.VarChar(100)
+  approvedById              String?   @db.VarChar(100)
+  rejectionReason           String?   @db.Text
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
 
-  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee              Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company                   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee                  Employee  @relation("ApplicantLeaves", fields: [employeeId], references: [id], onDelete: Cascade)
+  substituteEmployee        Employee? @relation("SubstituteCoverages", fields: [substituteEmployeeId], references: [id], onDelete: SetNull)
+  approvalSteps             LeaveApprovalStep[]
 
   @@index([companyId])
   @@index([employeeId])
   @@index([status])
+  @@index([substituteEmployeeId])
+  @@index([companyId, substituteEmployeeId, status])
+  @@index([companyId, status, appliedOn])
+  @@index([companyId, startDate, endDate])
+  @@index([employeeId, status])
   @@map("leave_requests")
+}
+
+model LeaveApprovalStep {
+  id               String       @id @default(uuid())
+  companyId        String
+  leaveRequestId   String
+  stage            String       @db.VarChar(30) // applied, substitute, manager, hr, override
+  action           String       @db.VarChar(50) // submitted, approved, rejected, declined, reassigned, bypassed, cancelled, reminded
+  actorUserId      String?      @db.VarChar(191)
+  actorEmployeeId  String?      @db.VarChar(191)
+  actorName        String       @db.VarChar(100) // SNAPSHOT
+  actorRole        String       @db.VarChar(50)  // SNAPSHOT
+  remarks          String?      @db.Text
+  fromStatus       String?      @db.VarChar(50)
+  toStatus         String?      @db.VarChar(50)
+  createdAt        DateTime     @default(now())
+
+  company          Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  leaveRequest     LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+
+  @@index([leaveRequestId])
+  @@index([companyId, actorUserId, createdAt])
+  @@map("leave_approval_steps")
 }
 
 model LeaveAccrualLog {
@@ -480,8 +542,12 @@ model Payslip {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([status])
+  @@index([companyId, status])
   @@index([companyId, month, year])
+  @@index([companyId, year, month, status])
   @@index([companyId, periodKey])
+  @@index([employeeId, year])
   @@map("payslips")
 }
 
@@ -969,6 +1035,9 @@ model ExpenseClaim {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([companyId, status])
+  @@index([companyId, date])
+  @@index([employeeId, status])
   @@map("expense_claims")
 }
 
@@ -1029,6 +1098,9 @@ model Task {
   @@index([status])
   @@index([isDeleted])
   @@index([projectId])
+  @@index([companyId, status, priority])
+  @@index([companyId, isDeleted, status])
+  @@index([assignedToId, isDeleted, status])
   @@map("tasks")
 }
 
@@ -1582,6 +1654,8 @@ model Holiday {
   @@index([companyId])
   @@index([branchId])
   @@index([date])
+  @@index([companyId, date])
+  @@index([companyId, year])
   @@map("holidays")
 }
 
@@ -1615,6 +1689,7 @@ model DailyActivityReport {
   @@index([date])
   @@index([status])
   @@index([companyId, date])
+  @@index([companyId, date, status])
   @@map("daily_activity_reports")
 }
 

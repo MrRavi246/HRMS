@@ -361,10 +361,7 @@ export class FingerprintRecognitionService {
                 const halfShiftMinutes = Math.floor(resolvedShift.workingMinutes / 2) || 270;
                 let finalStatus = currentAtt?.status || 'present';
                 if (finalStatus !== 'on_leave' && finalStatus !== 'weekly_off') {
-                    if (totalProductiveMinutes < 120) {
-                        finalStatus = 'absent';
-                    }
-                    else if (totalProductiveMinutes < halfShiftMinutes) {
+                    if (totalProductiveMinutes < halfShiftMinutes) {
                         finalStatus = 'half_day';
                     }
                     else {

@@ -134,7 +134,17 @@ export class PayrollController {
 
   static async previewStructure(req: Request, res: Response) {
     try {
-      const { monthlyCtc, basicDa, bonusAnnual, ctcBasicPercent, esicApplicable } = req.body;
+      const {
+        monthlyCtc,
+        basicDa,
+        bonusAnnual,
+        ctcBasicPercent,
+        esicApplicable,
+        esicType,
+        esicValue,
+        advanceBonusApplicable,
+        advanceBonusAmount,
+      } = req.body;
       if (!monthlyCtc || Number(monthlyCtc) <= 0) {
         return sendError(res, 'Monthly CTC must be greater than 0', 400);
       }
@@ -145,6 +155,10 @@ export class PayrollController {
         bonusAnnual: bonusAnnual !== undefined ? Number(bonusAnnual) : 0,
         ctcBasicPercent: ctcBasicPercent !== undefined ? Number(ctcBasicPercent) : 60,
         esicApplicable: !!esicApplicable,
+        esicType: esicType as any,
+        esicValue: esicValue !== undefined ? Number(esicValue) : undefined,
+        advanceBonusApplicable: !!advanceBonusApplicable,
+        advanceBonusAmount: advanceBonusAmount !== undefined ? Number(advanceBonusAmount) : 0,
       });
 
       return sendSuccess(res, preview, 'CTC structure calculated successfully');
@@ -239,6 +253,10 @@ export class PayrollController {
           basicDa: structure.basicSalary > 0 ? structure.basicSalary : undefined,
           bonusAnnual: (structure.diwaliBonusMonthlyDeduction || 0) * 12,
           esicApplicable: structure.esicApplicable,
+          esicType: structure.esicType as any,
+          esicValue: structure.esicValue,
+          advanceBonusApplicable: structure.advanceBonusApplicable,
+          advanceBonusAmount: structure.advanceBonusAmount,
         });
         augmented = { ...augmented, ...computed };
       } catch {}

@@ -82,7 +82,9 @@ export declare function isEmployedInMonth(employeeOrInfo: (EmployeeWithLifecycle
  */
 export declare function employedInRangeWhere(rangeStart: Date, rangeEnd: Date): {
     OR: ({
-        status: string;
+        status: {
+            in: string[];
+        };
         updatedAt?: undefined;
     } | {
         status: {
