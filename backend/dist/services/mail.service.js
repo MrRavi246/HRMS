@@ -57,6 +57,68 @@ export class MailService {
         this.transporter = custom;
     }
     /**
+     * Verifies SMTP server connectivity and authentication with Hostinger.
+     * Performs real TCP/TLS handshake and EHLO/AUTH verification without sending an email.
+     */
+    static async verifyConnection() {
+        const isMailEnabled = Boolean(env.MAIL_ENABLED || process.env.MAIL_ENABLED === 'true');
+        const isDryRun = Boolean(env.MAIL_DRY_RUN || process.env.MAIL_DRY_RUN === 'true');
+        const user = env.SMTP_USER?.trim() || '';
+        const pass = env.SMTP_PASS?.trim() || '';
+        const host = env.SMTP_HOST || 'smtp.hostinger.com';
+        const port = env.SMTP_PORT || 465;
+        if (!isMailEnabled) {
+            return {
+                verified: false,
+                fault: 'MAIL_ENABLED is false in server environment. Set MAIL_ENABLED=true in backend/.env to enable email transmissions.',
+                code: 'MAIL_DISABLED',
+            };
+        }
+        if (!user) {
+            return {
+                verified: false,
+                fault: 'SMTP_USER is not configured in backend/.env. Please specify your Hostinger email (e.g. attendance@cmkhr.com).',
+                code: 'MISSING_SMTP_USER',
+            };
+        }
+        if (!pass) {
+            return {
+                verified: false,
+                fault: 'SMTP_PASS is not configured in backend/.env. Please specify your Hostinger email password.',
+                code: 'MISSING_SMTP_PASS',
+            };
+        }
+        if (isDryRun) {
+            return {
+                verified: true,
+                dryRun: true,
+                message: 'MAIL_DRY_RUN=true is enabled. SMTP credentials are provided, but outgoing emails will be saved locally to /tmp/cmk-mail-dry-run without network dispatch.',
+            };
+        }
+        try {
+            const transporter = this.getTransporter();
+            await transporter.verify();
+            return {
+                verified: true,
+                message: `SMTP connection and authentication verified successfully with ${host}:${port}. Server accepted credentials.`,
+            };
+        }
+        catch (err) {
+            const faultMsg = err.message || 'SMTP handshake failed';
+            logger.error(`[MailService] SMTP verification failed: ${faultMsg}`);
+            return {
+                verified: false,
+                fault: faultMsg,
+                code: err.code || 'SMTP_HANDSHAKE_ERROR',
+                details: {
+                    response: err.response,
+                    responseCode: err.responseCode,
+                    command: err.command,
+                },
+            };
+        }
+    }
+    /**
      * Sends an email, safely handling dry-run, disabled, and error modes.
      * Never prints credentials, full recipient lists at info level, or attachment content.
      */
@@ -84,6 +146,9 @@ export class MailService {
             }
             const fakeId = `<dry-run-${timestamp}@cmkhr.local>`;
             logger.info(`[MailService] DRY-RUN: Simulated send of "${options.subject}" to ${toList.length} recipient(s). Saved HTML to: ${htmlPath}`);
+            if (options.requireLive) {
+                throw new Error(`Email was not sent over the network because MAIL_DRY_RUN=true is enabled. The email HTML and Excel file were written locally to: ${htmlPath}`);
+            }
             return {
                 messageId: fakeId,
                 status: 'dry_run',
@@ -93,12 +158,23 @@ export class MailService {
         }
         // 2. Disabled mode: MAIL_ENABLED is false
         if (!env.MAIL_ENABLED && process.env.MAIL_ENABLED !== 'true') {
-            logger.info(`[MailService] Mail is disabled (MAIL_ENABLED=false). Skipping dispatch of "${options.subject}"`);
+            const disabledMsg = 'Mail sending is disabled (MAIL_ENABLED=false in server environment). Set MAIL_ENABLED=true in backend/.env to allow outgoing emails.';
+            logger.warn(`[MailService] ${disabledMsg} Skipping dispatch of "${options.subject}"`);
+            if (options.requireLive) {
+                throw new Error(disabledMsg);
+            }
             return {
                 messageId: `<disabled-${Date.now()}@cmkhr.local>`,
                 status: 'disabled',
+                error: disabledMsg,
                 accepted: [],
             };
+        }
+        // Validate credentials before live dispatch
+        if (!env.SMTP_USER || !env.SMTP_PASS) {
+            const credsMsg = 'SMTP_USER or SMTP_PASS is missing in server environment variables. Please configure your Hostinger email credentials in backend/.env.';
+            logger.error(`[MailService] ${credsMsg}`);
+            throw new Error(credsMsg);
         }
         // 3. Live SMTP dispatch
         const transporter = this.getTransporter();
