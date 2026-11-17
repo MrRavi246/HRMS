@@ -349,6 +349,16 @@ export type BonusRecord = $Result.DefaultSelection<Prisma.$BonusRecordPayload>
  * 
  */
 export type AppVersion = $Result.DefaultSelection<Prisma.$AppVersionPayload>
+/**
+ * Model ReportSchedule
+ * 
+ */
+export type ReportSchedule = $Result.DefaultSelection<Prisma.$ReportSchedulePayload>
+/**
+ * Model ReportRunLog
+ * 
+ */
+export type ReportRunLog = $Result.DefaultSelection<Prisma.$ReportRunLogPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1142,6 +1152,26 @@ export class PrismaClient<
     * ```
     */
   get appVersion(): Prisma.AppVersionDelegate<ExtArgs>;
+
+  /**
+   * `prisma.reportSchedule`: Exposes CRUD operations for the **ReportSchedule** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ReportSchedules
+    * const reportSchedules = await prisma.reportSchedule.findMany()
+    * ```
+    */
+  get reportSchedule(): Prisma.ReportScheduleDelegate<ExtArgs>;
+
+  /**
+   * `prisma.reportRunLog`: Exposes CRUD operations for the **ReportRunLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ReportRunLogs
+    * const reportRunLogs = await prisma.reportRunLog.findMany()
+    * ```
+    */
+  get reportRunLog(): Prisma.ReportRunLogDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -1649,7 +1679,9 @@ export namespace Prisma {
     FingerprintEnrollment: 'FingerprintEnrollment',
     BiometricAuditLog: 'BiometricAuditLog',
     BonusRecord: 'BonusRecord',
-    AppVersion: 'AppVersion'
+    AppVersion: 'AppVersion',
+    ReportSchedule: 'ReportSchedule',
+    ReportRunLog: 'ReportRunLog'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1665,7 +1697,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveApprovalStep" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "documentType" | "employeeDocument" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord" | "appVersion"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveApprovalStep" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "documentType" | "employeeDocument" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord" | "appVersion" | "reportSchedule" | "reportRunLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6091,6 +6123,138 @@ export namespace Prisma {
           }
         }
       }
+      ReportSchedule: {
+        payload: Prisma.$ReportSchedulePayload<ExtArgs>
+        fields: Prisma.ReportScheduleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ReportScheduleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ReportScheduleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>
+          }
+          findFirst: {
+            args: Prisma.ReportScheduleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ReportScheduleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>
+          }
+          findMany: {
+            args: Prisma.ReportScheduleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>[]
+          }
+          create: {
+            args: Prisma.ReportScheduleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>
+          }
+          createMany: {
+            args: Prisma.ReportScheduleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ReportScheduleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>
+          }
+          update: {
+            args: Prisma.ReportScheduleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>
+          }
+          deleteMany: {
+            args: Prisma.ReportScheduleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ReportScheduleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ReportScheduleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportSchedulePayload>
+          }
+          aggregate: {
+            args: Prisma.ReportScheduleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateReportSchedule>
+          }
+          groupBy: {
+            args: Prisma.ReportScheduleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ReportScheduleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ReportScheduleCountArgs<ExtArgs>
+            result: $Utils.Optional<ReportScheduleCountAggregateOutputType> | number
+          }
+        }
+      }
+      ReportRunLog: {
+        payload: Prisma.$ReportRunLogPayload<ExtArgs>
+        fields: Prisma.ReportRunLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ReportRunLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ReportRunLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>
+          }
+          findFirst: {
+            args: Prisma.ReportRunLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ReportRunLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>
+          }
+          findMany: {
+            args: Prisma.ReportRunLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>[]
+          }
+          create: {
+            args: Prisma.ReportRunLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>
+          }
+          createMany: {
+            args: Prisma.ReportRunLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ReportRunLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>
+          }
+          update: {
+            args: Prisma.ReportRunLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.ReportRunLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ReportRunLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ReportRunLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportRunLogPayload>
+          }
+          aggregate: {
+            args: Prisma.ReportRunLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateReportRunLog>
+          }
+          groupBy: {
+            args: Prisma.ReportRunLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ReportRunLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ReportRunLogCountArgs<ExtArgs>
+            result: $Utils.Optional<ReportRunLogCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -6308,6 +6472,8 @@ export namespace Prisma {
     interviewFeedbacks: number
     generatedLetters: number
     letterSequences: number
+    reportSchedules: number
+    reportRunLogs: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6367,6 +6533,8 @@ export namespace Prisma {
     interviewFeedbacks?: boolean | CompanyCountOutputTypeCountInterviewFeedbacksArgs
     generatedLetters?: boolean | CompanyCountOutputTypeCountGeneratedLettersArgs
     letterSequences?: boolean | CompanyCountOutputTypeCountLetterSequencesArgs
+    reportSchedules?: boolean | CompanyCountOutputTypeCountReportSchedulesArgs
+    reportRunLogs?: boolean | CompanyCountOutputTypeCountReportRunLogsArgs
   }
 
   // Custom InputTypes
@@ -6770,6 +6938,20 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountLetterSequencesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LetterSequenceWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountReportSchedulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReportScheduleWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountReportRunLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReportRunLogWhereInput
   }
 
 
@@ -8147,6 +8329,8 @@ export namespace Prisma {
     interviewFeedbacks?: boolean | Company$interviewFeedbacksArgs<ExtArgs>
     generatedLetters?: boolean | Company$generatedLettersArgs<ExtArgs>
     letterSequences?: boolean | Company$letterSequencesArgs<ExtArgs>
+    reportSchedules?: boolean | Company$reportSchedulesArgs<ExtArgs>
+    reportRunLogs?: boolean | Company$reportRunLogsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -8220,6 +8404,8 @@ export namespace Prisma {
     interviewFeedbacks?: boolean | Company$interviewFeedbacksArgs<ExtArgs>
     generatedLetters?: boolean | Company$generatedLettersArgs<ExtArgs>
     letterSequences?: boolean | Company$letterSequencesArgs<ExtArgs>
+    reportSchedules?: boolean | Company$reportSchedulesArgs<ExtArgs>
+    reportRunLogs?: boolean | Company$reportRunLogsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -8282,6 +8468,8 @@ export namespace Prisma {
       interviewFeedbacks: Prisma.$InterviewFeedbackPayload<ExtArgs>[]
       generatedLetters: Prisma.$GeneratedLetterPayload<ExtArgs>[]
       letterSequences: Prisma.$LetterSequencePayload<ExtArgs>[]
+      reportSchedules: Prisma.$ReportSchedulePayload<ExtArgs>[]
+      reportRunLogs: Prisma.$ReportRunLogPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -8689,6 +8877,8 @@ export namespace Prisma {
     interviewFeedbacks<T extends Company$interviewFeedbacksArgs<ExtArgs> = {}>(args?: Subset<T, Company$interviewFeedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InterviewFeedbackPayload<ExtArgs>, T, "findMany"> | Null>
     generatedLetters<T extends Company$generatedLettersArgs<ExtArgs> = {}>(args?: Subset<T, Company$generatedLettersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GeneratedLetterPayload<ExtArgs>, T, "findMany"> | Null>
     letterSequences<T extends Company$letterSequencesArgs<ExtArgs> = {}>(args?: Subset<T, Company$letterSequencesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LetterSequencePayload<ExtArgs>, T, "findMany"> | Null>
+    reportSchedules<T extends Company$reportSchedulesArgs<ExtArgs> = {}>(args?: Subset<T, Company$reportSchedulesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "findMany"> | Null>
+    reportRunLogs<T extends Company$reportRunLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$reportRunLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10143,6 +10333,46 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: LetterSequenceScalarFieldEnum | LetterSequenceScalarFieldEnum[]
+  }
+
+  /**
+   * Company.reportSchedules
+   */
+  export type Company$reportSchedulesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    where?: ReportScheduleWhereInput
+    orderBy?: ReportScheduleOrderByWithRelationInput | ReportScheduleOrderByWithRelationInput[]
+    cursor?: ReportScheduleWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ReportScheduleScalarFieldEnum | ReportScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * Company.reportRunLogs
+   */
+  export type Company$reportRunLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    where?: ReportRunLogWhereInput
+    orderBy?: ReportRunLogOrderByWithRelationInput | ReportRunLogOrderByWithRelationInput[]
+    cursor?: ReportRunLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ReportRunLogScalarFieldEnum | ReportRunLogScalarFieldEnum[]
   }
 
   /**
@@ -80955,6 +81185,2002 @@ export namespace Prisma {
 
 
   /**
+   * Model ReportSchedule
+   */
+
+  export type AggregateReportSchedule = {
+    _count: ReportScheduleCountAggregateOutputType | null
+    _min: ReportScheduleMinAggregateOutputType | null
+    _max: ReportScheduleMaxAggregateOutputType | null
+  }
+
+  export type ReportScheduleMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    reportType: string | null
+    enabled: boolean | null
+    sendTime: string | null
+    timezone: string | null
+    mode: string | null
+    sendOnHolidays: boolean | null
+    updatedById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReportScheduleMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    reportType: string | null
+    enabled: boolean | null
+    sendTime: string | null
+    timezone: string | null
+    mode: string | null
+    sendOnHolidays: boolean | null
+    updatedById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReportScheduleCountAggregateOutputType = {
+    id: number
+    companyId: number
+    reportType: number
+    enabled: number
+    sendTime: number
+    timezone: number
+    toEmails: number
+    ccEmails: number
+    mode: number
+    sendOnHolidays: number
+    updatedById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ReportScheduleMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    reportType?: true
+    enabled?: true
+    sendTime?: true
+    timezone?: true
+    mode?: true
+    sendOnHolidays?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReportScheduleMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    reportType?: true
+    enabled?: true
+    sendTime?: true
+    timezone?: true
+    mode?: true
+    sendOnHolidays?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReportScheduleCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    reportType?: true
+    enabled?: true
+    sendTime?: true
+    timezone?: true
+    toEmails?: true
+    ccEmails?: true
+    mode?: true
+    sendOnHolidays?: true
+    updatedById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ReportScheduleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReportSchedule to aggregate.
+     */
+    where?: ReportScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportSchedules to fetch.
+     */
+    orderBy?: ReportScheduleOrderByWithRelationInput | ReportScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ReportScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ReportSchedules
+    **/
+    _count?: true | ReportScheduleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ReportScheduleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ReportScheduleMaxAggregateInputType
+  }
+
+  export type GetReportScheduleAggregateType<T extends ReportScheduleAggregateArgs> = {
+        [P in keyof T & keyof AggregateReportSchedule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateReportSchedule[P]>
+      : GetScalarType<T[P], AggregateReportSchedule[P]>
+  }
+
+
+
+
+  export type ReportScheduleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReportScheduleWhereInput
+    orderBy?: ReportScheduleOrderByWithAggregationInput | ReportScheduleOrderByWithAggregationInput[]
+    by: ReportScheduleScalarFieldEnum[] | ReportScheduleScalarFieldEnum
+    having?: ReportScheduleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ReportScheduleCountAggregateInputType | true
+    _min?: ReportScheduleMinAggregateInputType
+    _max?: ReportScheduleMaxAggregateInputType
+  }
+
+  export type ReportScheduleGroupByOutputType = {
+    id: string
+    companyId: string
+    reportType: string
+    enabled: boolean
+    sendTime: string
+    timezone: string
+    toEmails: JsonValue
+    ccEmails: JsonValue | null
+    mode: string
+    sendOnHolidays: boolean
+    updatedById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ReportScheduleCountAggregateOutputType | null
+    _min: ReportScheduleMinAggregateOutputType | null
+    _max: ReportScheduleMaxAggregateOutputType | null
+  }
+
+  type GetReportScheduleGroupByPayload<T extends ReportScheduleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ReportScheduleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ReportScheduleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ReportScheduleGroupByOutputType[P]>
+            : GetScalarType<T[P], ReportScheduleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ReportScheduleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    reportType?: boolean
+    enabled?: boolean
+    sendTime?: boolean
+    timezone?: boolean
+    toEmails?: boolean
+    ccEmails?: boolean
+    mode?: boolean
+    sendOnHolidays?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["reportSchedule"]>
+
+
+  export type ReportScheduleSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    reportType?: boolean
+    enabled?: boolean
+    sendTime?: boolean
+    timezone?: boolean
+    toEmails?: boolean
+    ccEmails?: boolean
+    mode?: boolean
+    sendOnHolidays?: boolean
+    updatedById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ReportScheduleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $ReportSchedulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ReportSchedule"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      reportType: string
+      enabled: boolean
+      sendTime: string
+      timezone: string
+      toEmails: Prisma.JsonValue
+      ccEmails: Prisma.JsonValue | null
+      mode: string
+      sendOnHolidays: boolean
+      updatedById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["reportSchedule"]>
+    composites: {}
+  }
+
+  type ReportScheduleGetPayload<S extends boolean | null | undefined | ReportScheduleDefaultArgs> = $Result.GetResult<Prisma.$ReportSchedulePayload, S>
+
+  type ReportScheduleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ReportScheduleFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ReportScheduleCountAggregateInputType | true
+    }
+
+  export interface ReportScheduleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ReportSchedule'], meta: { name: 'ReportSchedule' } }
+    /**
+     * Find zero or one ReportSchedule that matches the filter.
+     * @param {ReportScheduleFindUniqueArgs} args - Arguments to find a ReportSchedule
+     * @example
+     * // Get one ReportSchedule
+     * const reportSchedule = await prisma.reportSchedule.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ReportScheduleFindUniqueArgs>(args: SelectSubset<T, ReportScheduleFindUniqueArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ReportSchedule that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ReportScheduleFindUniqueOrThrowArgs} args - Arguments to find a ReportSchedule
+     * @example
+     * // Get one ReportSchedule
+     * const reportSchedule = await prisma.reportSchedule.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ReportScheduleFindUniqueOrThrowArgs>(args: SelectSubset<T, ReportScheduleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ReportSchedule that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleFindFirstArgs} args - Arguments to find a ReportSchedule
+     * @example
+     * // Get one ReportSchedule
+     * const reportSchedule = await prisma.reportSchedule.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ReportScheduleFindFirstArgs>(args?: SelectSubset<T, ReportScheduleFindFirstArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ReportSchedule that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleFindFirstOrThrowArgs} args - Arguments to find a ReportSchedule
+     * @example
+     * // Get one ReportSchedule
+     * const reportSchedule = await prisma.reportSchedule.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ReportScheduleFindFirstOrThrowArgs>(args?: SelectSubset<T, ReportScheduleFindFirstOrThrowArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ReportSchedules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ReportSchedules
+     * const reportSchedules = await prisma.reportSchedule.findMany()
+     * 
+     * // Get first 10 ReportSchedules
+     * const reportSchedules = await prisma.reportSchedule.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const reportScheduleWithIdOnly = await prisma.reportSchedule.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ReportScheduleFindManyArgs>(args?: SelectSubset<T, ReportScheduleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ReportSchedule.
+     * @param {ReportScheduleCreateArgs} args - Arguments to create a ReportSchedule.
+     * @example
+     * // Create one ReportSchedule
+     * const ReportSchedule = await prisma.reportSchedule.create({
+     *   data: {
+     *     // ... data to create a ReportSchedule
+     *   }
+     * })
+     * 
+     */
+    create<T extends ReportScheduleCreateArgs>(args: SelectSubset<T, ReportScheduleCreateArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ReportSchedules.
+     * @param {ReportScheduleCreateManyArgs} args - Arguments to create many ReportSchedules.
+     * @example
+     * // Create many ReportSchedules
+     * const reportSchedule = await prisma.reportSchedule.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ReportScheduleCreateManyArgs>(args?: SelectSubset<T, ReportScheduleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ReportSchedule.
+     * @param {ReportScheduleDeleteArgs} args - Arguments to delete one ReportSchedule.
+     * @example
+     * // Delete one ReportSchedule
+     * const ReportSchedule = await prisma.reportSchedule.delete({
+     *   where: {
+     *     // ... filter to delete one ReportSchedule
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ReportScheduleDeleteArgs>(args: SelectSubset<T, ReportScheduleDeleteArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ReportSchedule.
+     * @param {ReportScheduleUpdateArgs} args - Arguments to update one ReportSchedule.
+     * @example
+     * // Update one ReportSchedule
+     * const reportSchedule = await prisma.reportSchedule.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ReportScheduleUpdateArgs>(args: SelectSubset<T, ReportScheduleUpdateArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ReportSchedules.
+     * @param {ReportScheduleDeleteManyArgs} args - Arguments to filter ReportSchedules to delete.
+     * @example
+     * // Delete a few ReportSchedules
+     * const { count } = await prisma.reportSchedule.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ReportScheduleDeleteManyArgs>(args?: SelectSubset<T, ReportScheduleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReportSchedules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ReportSchedules
+     * const reportSchedule = await prisma.reportSchedule.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ReportScheduleUpdateManyArgs>(args: SelectSubset<T, ReportScheduleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ReportSchedule.
+     * @param {ReportScheduleUpsertArgs} args - Arguments to update or create a ReportSchedule.
+     * @example
+     * // Update or create a ReportSchedule
+     * const reportSchedule = await prisma.reportSchedule.upsert({
+     *   create: {
+     *     // ... data to create a ReportSchedule
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ReportSchedule we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ReportScheduleUpsertArgs>(args: SelectSubset<T, ReportScheduleUpsertArgs<ExtArgs>>): Prisma__ReportScheduleClient<$Result.GetResult<Prisma.$ReportSchedulePayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ReportSchedules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleCountArgs} args - Arguments to filter ReportSchedules to count.
+     * @example
+     * // Count the number of ReportSchedules
+     * const count = await prisma.reportSchedule.count({
+     *   where: {
+     *     // ... the filter for the ReportSchedules we want to count
+     *   }
+     * })
+    **/
+    count<T extends ReportScheduleCountArgs>(
+      args?: Subset<T, ReportScheduleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ReportScheduleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ReportSchedule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ReportScheduleAggregateArgs>(args: Subset<T, ReportScheduleAggregateArgs>): Prisma.PrismaPromise<GetReportScheduleAggregateType<T>>
+
+    /**
+     * Group by ReportSchedule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportScheduleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ReportScheduleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ReportScheduleGroupByArgs['orderBy'] }
+        : { orderBy?: ReportScheduleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ReportScheduleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetReportScheduleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ReportSchedule model
+   */
+  readonly fields: ReportScheduleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ReportSchedule.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ReportScheduleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ReportSchedule model
+   */ 
+  interface ReportScheduleFieldRefs {
+    readonly id: FieldRef<"ReportSchedule", 'String'>
+    readonly companyId: FieldRef<"ReportSchedule", 'String'>
+    readonly reportType: FieldRef<"ReportSchedule", 'String'>
+    readonly enabled: FieldRef<"ReportSchedule", 'Boolean'>
+    readonly sendTime: FieldRef<"ReportSchedule", 'String'>
+    readonly timezone: FieldRef<"ReportSchedule", 'String'>
+    readonly toEmails: FieldRef<"ReportSchedule", 'Json'>
+    readonly ccEmails: FieldRef<"ReportSchedule", 'Json'>
+    readonly mode: FieldRef<"ReportSchedule", 'String'>
+    readonly sendOnHolidays: FieldRef<"ReportSchedule", 'Boolean'>
+    readonly updatedById: FieldRef<"ReportSchedule", 'String'>
+    readonly createdAt: FieldRef<"ReportSchedule", 'DateTime'>
+    readonly updatedAt: FieldRef<"ReportSchedule", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ReportSchedule findUnique
+   */
+  export type ReportScheduleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportSchedule to fetch.
+     */
+    where: ReportScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReportSchedule findUniqueOrThrow
+   */
+  export type ReportScheduleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportSchedule to fetch.
+     */
+    where: ReportScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReportSchedule findFirst
+   */
+  export type ReportScheduleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportSchedule to fetch.
+     */
+    where?: ReportScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportSchedules to fetch.
+     */
+    orderBy?: ReportScheduleOrderByWithRelationInput | ReportScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReportSchedules.
+     */
+    cursor?: ReportScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportSchedules.
+     */
+    distinct?: ReportScheduleScalarFieldEnum | ReportScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * ReportSchedule findFirstOrThrow
+   */
+  export type ReportScheduleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportSchedule to fetch.
+     */
+    where?: ReportScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportSchedules to fetch.
+     */
+    orderBy?: ReportScheduleOrderByWithRelationInput | ReportScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReportSchedules.
+     */
+    cursor?: ReportScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportSchedules.
+     */
+    distinct?: ReportScheduleScalarFieldEnum | ReportScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * ReportSchedule findMany
+   */
+  export type ReportScheduleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportSchedules to fetch.
+     */
+    where?: ReportScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportSchedules to fetch.
+     */
+    orderBy?: ReportScheduleOrderByWithRelationInput | ReportScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ReportSchedules.
+     */
+    cursor?: ReportScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportSchedules.
+     */
+    skip?: number
+    distinct?: ReportScheduleScalarFieldEnum | ReportScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * ReportSchedule create
+   */
+  export type ReportScheduleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ReportSchedule.
+     */
+    data: XOR<ReportScheduleCreateInput, ReportScheduleUncheckedCreateInput>
+  }
+
+  /**
+   * ReportSchedule createMany
+   */
+  export type ReportScheduleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ReportSchedules.
+     */
+    data: ReportScheduleCreateManyInput | ReportScheduleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReportSchedule update
+   */
+  export type ReportScheduleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ReportSchedule.
+     */
+    data: XOR<ReportScheduleUpdateInput, ReportScheduleUncheckedUpdateInput>
+    /**
+     * Choose, which ReportSchedule to update.
+     */
+    where: ReportScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReportSchedule updateMany
+   */
+  export type ReportScheduleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ReportSchedules.
+     */
+    data: XOR<ReportScheduleUpdateManyMutationInput, ReportScheduleUncheckedUpdateManyInput>
+    /**
+     * Filter which ReportSchedules to update
+     */
+    where?: ReportScheduleWhereInput
+  }
+
+  /**
+   * ReportSchedule upsert
+   */
+  export type ReportScheduleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ReportSchedule to update in case it exists.
+     */
+    where: ReportScheduleWhereUniqueInput
+    /**
+     * In case the ReportSchedule found by the `where` argument doesn't exist, create a new ReportSchedule with this data.
+     */
+    create: XOR<ReportScheduleCreateInput, ReportScheduleUncheckedCreateInput>
+    /**
+     * In case the ReportSchedule was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ReportScheduleUpdateInput, ReportScheduleUncheckedUpdateInput>
+  }
+
+  /**
+   * ReportSchedule delete
+   */
+  export type ReportScheduleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+    /**
+     * Filter which ReportSchedule to delete.
+     */
+    where: ReportScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReportSchedule deleteMany
+   */
+  export type ReportScheduleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReportSchedules to delete
+     */
+    where?: ReportScheduleWhereInput
+  }
+
+  /**
+   * ReportSchedule without action
+   */
+  export type ReportScheduleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportSchedule
+     */
+    select?: ReportScheduleSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportScheduleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ReportRunLog
+   */
+
+  export type AggregateReportRunLog = {
+    _count: ReportRunLogCountAggregateOutputType | null
+    _avg: ReportRunLogAvgAggregateOutputType | null
+    _sum: ReportRunLogSumAggregateOutputType | null
+    _min: ReportRunLogMinAggregateOutputType | null
+    _max: ReportRunLogMaxAggregateOutputType | null
+  }
+
+  export type ReportRunLogAvgAggregateOutputType = {
+    attempts: number | null
+  }
+
+  export type ReportRunLogSumAggregateOutputType = {
+    attempts: number | null
+  }
+
+  export type ReportRunLogMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    reportType: string | null
+    reportDate: Date | null
+    scheduledFor: Date | null
+    status: string | null
+    attempts: number | null
+    messageId: string | null
+    attachmentName: string | null
+    error: string | null
+    startedAt: Date | null
+    sentAt: Date | null
+    triggeredBy: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReportRunLogMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    reportType: string | null
+    reportDate: Date | null
+    scheduledFor: Date | null
+    status: string | null
+    attempts: number | null
+    messageId: string | null
+    attachmentName: string | null
+    error: string | null
+    startedAt: Date | null
+    sentAt: Date | null
+    triggeredBy: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReportRunLogCountAggregateOutputType = {
+    id: number
+    companyId: number
+    reportType: number
+    reportDate: number
+    scheduledFor: number
+    status: number
+    attempts: number
+    recipients: number
+    messageId: number
+    attachmentName: number
+    summaryJson: number
+    error: number
+    startedAt: number
+    sentAt: number
+    triggeredBy: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ReportRunLogAvgAggregateInputType = {
+    attempts?: true
+  }
+
+  export type ReportRunLogSumAggregateInputType = {
+    attempts?: true
+  }
+
+  export type ReportRunLogMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    reportType?: true
+    reportDate?: true
+    scheduledFor?: true
+    status?: true
+    attempts?: true
+    messageId?: true
+    attachmentName?: true
+    error?: true
+    startedAt?: true
+    sentAt?: true
+    triggeredBy?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReportRunLogMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    reportType?: true
+    reportDate?: true
+    scheduledFor?: true
+    status?: true
+    attempts?: true
+    messageId?: true
+    attachmentName?: true
+    error?: true
+    startedAt?: true
+    sentAt?: true
+    triggeredBy?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReportRunLogCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    reportType?: true
+    reportDate?: true
+    scheduledFor?: true
+    status?: true
+    attempts?: true
+    recipients?: true
+    messageId?: true
+    attachmentName?: true
+    summaryJson?: true
+    error?: true
+    startedAt?: true
+    sentAt?: true
+    triggeredBy?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ReportRunLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReportRunLog to aggregate.
+     */
+    where?: ReportRunLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportRunLogs to fetch.
+     */
+    orderBy?: ReportRunLogOrderByWithRelationInput | ReportRunLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ReportRunLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportRunLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportRunLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ReportRunLogs
+    **/
+    _count?: true | ReportRunLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ReportRunLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ReportRunLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ReportRunLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ReportRunLogMaxAggregateInputType
+  }
+
+  export type GetReportRunLogAggregateType<T extends ReportRunLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateReportRunLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateReportRunLog[P]>
+      : GetScalarType<T[P], AggregateReportRunLog[P]>
+  }
+
+
+
+
+  export type ReportRunLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReportRunLogWhereInput
+    orderBy?: ReportRunLogOrderByWithAggregationInput | ReportRunLogOrderByWithAggregationInput[]
+    by: ReportRunLogScalarFieldEnum[] | ReportRunLogScalarFieldEnum
+    having?: ReportRunLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ReportRunLogCountAggregateInputType | true
+    _avg?: ReportRunLogAvgAggregateInputType
+    _sum?: ReportRunLogSumAggregateInputType
+    _min?: ReportRunLogMinAggregateInputType
+    _max?: ReportRunLogMaxAggregateInputType
+  }
+
+  export type ReportRunLogGroupByOutputType = {
+    id: string
+    companyId: string
+    reportType: string
+    reportDate: Date
+    scheduledFor: Date
+    status: string
+    attempts: number
+    recipients: JsonValue
+    messageId: string | null
+    attachmentName: string | null
+    summaryJson: JsonValue | null
+    error: string | null
+    startedAt: Date
+    sentAt: Date | null
+    triggeredBy: string
+    createdAt: Date
+    updatedAt: Date
+    _count: ReportRunLogCountAggregateOutputType | null
+    _avg: ReportRunLogAvgAggregateOutputType | null
+    _sum: ReportRunLogSumAggregateOutputType | null
+    _min: ReportRunLogMinAggregateOutputType | null
+    _max: ReportRunLogMaxAggregateOutputType | null
+  }
+
+  type GetReportRunLogGroupByPayload<T extends ReportRunLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ReportRunLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ReportRunLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ReportRunLogGroupByOutputType[P]>
+            : GetScalarType<T[P], ReportRunLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ReportRunLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    reportType?: boolean
+    reportDate?: boolean
+    scheduledFor?: boolean
+    status?: boolean
+    attempts?: boolean
+    recipients?: boolean
+    messageId?: boolean
+    attachmentName?: boolean
+    summaryJson?: boolean
+    error?: boolean
+    startedAt?: boolean
+    sentAt?: boolean
+    triggeredBy?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["reportRunLog"]>
+
+
+  export type ReportRunLogSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    reportType?: boolean
+    reportDate?: boolean
+    scheduledFor?: boolean
+    status?: boolean
+    attempts?: boolean
+    recipients?: boolean
+    messageId?: boolean
+    attachmentName?: boolean
+    summaryJson?: boolean
+    error?: boolean
+    startedAt?: boolean
+    sentAt?: boolean
+    triggeredBy?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ReportRunLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $ReportRunLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ReportRunLog"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      reportType: string
+      reportDate: Date
+      scheduledFor: Date
+      status: string
+      attempts: number
+      recipients: Prisma.JsonValue
+      messageId: string | null
+      attachmentName: string | null
+      summaryJson: Prisma.JsonValue | null
+      error: string | null
+      startedAt: Date
+      sentAt: Date | null
+      triggeredBy: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["reportRunLog"]>
+    composites: {}
+  }
+
+  type ReportRunLogGetPayload<S extends boolean | null | undefined | ReportRunLogDefaultArgs> = $Result.GetResult<Prisma.$ReportRunLogPayload, S>
+
+  type ReportRunLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ReportRunLogFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ReportRunLogCountAggregateInputType | true
+    }
+
+  export interface ReportRunLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ReportRunLog'], meta: { name: 'ReportRunLog' } }
+    /**
+     * Find zero or one ReportRunLog that matches the filter.
+     * @param {ReportRunLogFindUniqueArgs} args - Arguments to find a ReportRunLog
+     * @example
+     * // Get one ReportRunLog
+     * const reportRunLog = await prisma.reportRunLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ReportRunLogFindUniqueArgs>(args: SelectSubset<T, ReportRunLogFindUniqueArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one ReportRunLog that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ReportRunLogFindUniqueOrThrowArgs} args - Arguments to find a ReportRunLog
+     * @example
+     * // Get one ReportRunLog
+     * const reportRunLog = await prisma.reportRunLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ReportRunLogFindUniqueOrThrowArgs>(args: SelectSubset<T, ReportRunLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first ReportRunLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogFindFirstArgs} args - Arguments to find a ReportRunLog
+     * @example
+     * // Get one ReportRunLog
+     * const reportRunLog = await prisma.reportRunLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ReportRunLogFindFirstArgs>(args?: SelectSubset<T, ReportRunLogFindFirstArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first ReportRunLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogFindFirstOrThrowArgs} args - Arguments to find a ReportRunLog
+     * @example
+     * // Get one ReportRunLog
+     * const reportRunLog = await prisma.reportRunLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ReportRunLogFindFirstOrThrowArgs>(args?: SelectSubset<T, ReportRunLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more ReportRunLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ReportRunLogs
+     * const reportRunLogs = await prisma.reportRunLog.findMany()
+     * 
+     * // Get first 10 ReportRunLogs
+     * const reportRunLogs = await prisma.reportRunLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const reportRunLogWithIdOnly = await prisma.reportRunLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ReportRunLogFindManyArgs>(args?: SelectSubset<T, ReportRunLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a ReportRunLog.
+     * @param {ReportRunLogCreateArgs} args - Arguments to create a ReportRunLog.
+     * @example
+     * // Create one ReportRunLog
+     * const ReportRunLog = await prisma.reportRunLog.create({
+     *   data: {
+     *     // ... data to create a ReportRunLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends ReportRunLogCreateArgs>(args: SelectSubset<T, ReportRunLogCreateArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many ReportRunLogs.
+     * @param {ReportRunLogCreateManyArgs} args - Arguments to create many ReportRunLogs.
+     * @example
+     * // Create many ReportRunLogs
+     * const reportRunLog = await prisma.reportRunLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ReportRunLogCreateManyArgs>(args?: SelectSubset<T, ReportRunLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ReportRunLog.
+     * @param {ReportRunLogDeleteArgs} args - Arguments to delete one ReportRunLog.
+     * @example
+     * // Delete one ReportRunLog
+     * const ReportRunLog = await prisma.reportRunLog.delete({
+     *   where: {
+     *     // ... filter to delete one ReportRunLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ReportRunLogDeleteArgs>(args: SelectSubset<T, ReportRunLogDeleteArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one ReportRunLog.
+     * @param {ReportRunLogUpdateArgs} args - Arguments to update one ReportRunLog.
+     * @example
+     * // Update one ReportRunLog
+     * const reportRunLog = await prisma.reportRunLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ReportRunLogUpdateArgs>(args: SelectSubset<T, ReportRunLogUpdateArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more ReportRunLogs.
+     * @param {ReportRunLogDeleteManyArgs} args - Arguments to filter ReportRunLogs to delete.
+     * @example
+     * // Delete a few ReportRunLogs
+     * const { count } = await prisma.reportRunLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ReportRunLogDeleteManyArgs>(args?: SelectSubset<T, ReportRunLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReportRunLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ReportRunLogs
+     * const reportRunLog = await prisma.reportRunLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ReportRunLogUpdateManyArgs>(args: SelectSubset<T, ReportRunLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ReportRunLog.
+     * @param {ReportRunLogUpsertArgs} args - Arguments to update or create a ReportRunLog.
+     * @example
+     * // Update or create a ReportRunLog
+     * const reportRunLog = await prisma.reportRunLog.upsert({
+     *   create: {
+     *     // ... data to create a ReportRunLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ReportRunLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ReportRunLogUpsertArgs>(args: SelectSubset<T, ReportRunLogUpsertArgs<ExtArgs>>): Prisma__ReportRunLogClient<$Result.GetResult<Prisma.$ReportRunLogPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of ReportRunLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogCountArgs} args - Arguments to filter ReportRunLogs to count.
+     * @example
+     * // Count the number of ReportRunLogs
+     * const count = await prisma.reportRunLog.count({
+     *   where: {
+     *     // ... the filter for the ReportRunLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends ReportRunLogCountArgs>(
+      args?: Subset<T, ReportRunLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ReportRunLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ReportRunLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ReportRunLogAggregateArgs>(args: Subset<T, ReportRunLogAggregateArgs>): Prisma.PrismaPromise<GetReportRunLogAggregateType<T>>
+
+    /**
+     * Group by ReportRunLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportRunLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ReportRunLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ReportRunLogGroupByArgs['orderBy'] }
+        : { orderBy?: ReportRunLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ReportRunLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetReportRunLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ReportRunLog model
+   */
+  readonly fields: ReportRunLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ReportRunLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ReportRunLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ReportRunLog model
+   */ 
+  interface ReportRunLogFieldRefs {
+    readonly id: FieldRef<"ReportRunLog", 'String'>
+    readonly companyId: FieldRef<"ReportRunLog", 'String'>
+    readonly reportType: FieldRef<"ReportRunLog", 'String'>
+    readonly reportDate: FieldRef<"ReportRunLog", 'DateTime'>
+    readonly scheduledFor: FieldRef<"ReportRunLog", 'DateTime'>
+    readonly status: FieldRef<"ReportRunLog", 'String'>
+    readonly attempts: FieldRef<"ReportRunLog", 'Int'>
+    readonly recipients: FieldRef<"ReportRunLog", 'Json'>
+    readonly messageId: FieldRef<"ReportRunLog", 'String'>
+    readonly attachmentName: FieldRef<"ReportRunLog", 'String'>
+    readonly summaryJson: FieldRef<"ReportRunLog", 'Json'>
+    readonly error: FieldRef<"ReportRunLog", 'String'>
+    readonly startedAt: FieldRef<"ReportRunLog", 'DateTime'>
+    readonly sentAt: FieldRef<"ReportRunLog", 'DateTime'>
+    readonly triggeredBy: FieldRef<"ReportRunLog", 'String'>
+    readonly createdAt: FieldRef<"ReportRunLog", 'DateTime'>
+    readonly updatedAt: FieldRef<"ReportRunLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ReportRunLog findUnique
+   */
+  export type ReportRunLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportRunLog to fetch.
+     */
+    where: ReportRunLogWhereUniqueInput
+  }
+
+  /**
+   * ReportRunLog findUniqueOrThrow
+   */
+  export type ReportRunLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportRunLog to fetch.
+     */
+    where: ReportRunLogWhereUniqueInput
+  }
+
+  /**
+   * ReportRunLog findFirst
+   */
+  export type ReportRunLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportRunLog to fetch.
+     */
+    where?: ReportRunLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportRunLogs to fetch.
+     */
+    orderBy?: ReportRunLogOrderByWithRelationInput | ReportRunLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReportRunLogs.
+     */
+    cursor?: ReportRunLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportRunLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportRunLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportRunLogs.
+     */
+    distinct?: ReportRunLogScalarFieldEnum | ReportRunLogScalarFieldEnum[]
+  }
+
+  /**
+   * ReportRunLog findFirstOrThrow
+   */
+  export type ReportRunLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportRunLog to fetch.
+     */
+    where?: ReportRunLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportRunLogs to fetch.
+     */
+    orderBy?: ReportRunLogOrderByWithRelationInput | ReportRunLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReportRunLogs.
+     */
+    cursor?: ReportRunLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportRunLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportRunLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportRunLogs.
+     */
+    distinct?: ReportRunLogScalarFieldEnum | ReportRunLogScalarFieldEnum[]
+  }
+
+  /**
+   * ReportRunLog findMany
+   */
+  export type ReportRunLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportRunLogs to fetch.
+     */
+    where?: ReportRunLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportRunLogs to fetch.
+     */
+    orderBy?: ReportRunLogOrderByWithRelationInput | ReportRunLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ReportRunLogs.
+     */
+    cursor?: ReportRunLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportRunLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportRunLogs.
+     */
+    skip?: number
+    distinct?: ReportRunLogScalarFieldEnum | ReportRunLogScalarFieldEnum[]
+  }
+
+  /**
+   * ReportRunLog create
+   */
+  export type ReportRunLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ReportRunLog.
+     */
+    data: XOR<ReportRunLogCreateInput, ReportRunLogUncheckedCreateInput>
+  }
+
+  /**
+   * ReportRunLog createMany
+   */
+  export type ReportRunLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ReportRunLogs.
+     */
+    data: ReportRunLogCreateManyInput | ReportRunLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReportRunLog update
+   */
+  export type ReportRunLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ReportRunLog.
+     */
+    data: XOR<ReportRunLogUpdateInput, ReportRunLogUncheckedUpdateInput>
+    /**
+     * Choose, which ReportRunLog to update.
+     */
+    where: ReportRunLogWhereUniqueInput
+  }
+
+  /**
+   * ReportRunLog updateMany
+   */
+  export type ReportRunLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ReportRunLogs.
+     */
+    data: XOR<ReportRunLogUpdateManyMutationInput, ReportRunLogUncheckedUpdateManyInput>
+    /**
+     * Filter which ReportRunLogs to update
+     */
+    where?: ReportRunLogWhereInput
+  }
+
+  /**
+   * ReportRunLog upsert
+   */
+  export type ReportRunLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ReportRunLog to update in case it exists.
+     */
+    where: ReportRunLogWhereUniqueInput
+    /**
+     * In case the ReportRunLog found by the `where` argument doesn't exist, create a new ReportRunLog with this data.
+     */
+    create: XOR<ReportRunLogCreateInput, ReportRunLogUncheckedCreateInput>
+    /**
+     * In case the ReportRunLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ReportRunLogUpdateInput, ReportRunLogUncheckedUpdateInput>
+  }
+
+  /**
+   * ReportRunLog delete
+   */
+  export type ReportRunLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+    /**
+     * Filter which ReportRunLog to delete.
+     */
+    where: ReportRunLogWhereUniqueInput
+  }
+
+  /**
+   * ReportRunLog deleteMany
+   */
+  export type ReportRunLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReportRunLogs to delete
+     */
+    where?: ReportRunLogWhereInput
+  }
+
+  /**
+   * ReportRunLog without action
+   */
+  export type ReportRunLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportRunLog
+     */
+    select?: ReportRunLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportRunLogInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -82473,6 +84699,48 @@ export namespace Prisma {
   export type AppVersionScalarFieldEnum = (typeof AppVersionScalarFieldEnum)[keyof typeof AppVersionScalarFieldEnum]
 
 
+  export const ReportScheduleScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    reportType: 'reportType',
+    enabled: 'enabled',
+    sendTime: 'sendTime',
+    timezone: 'timezone',
+    toEmails: 'toEmails',
+    ccEmails: 'ccEmails',
+    mode: 'mode',
+    sendOnHolidays: 'sendOnHolidays',
+    updatedById: 'updatedById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ReportScheduleScalarFieldEnum = (typeof ReportScheduleScalarFieldEnum)[keyof typeof ReportScheduleScalarFieldEnum]
+
+
+  export const ReportRunLogScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    reportType: 'reportType',
+    reportDate: 'reportDate',
+    scheduledFor: 'scheduledFor',
+    status: 'status',
+    attempts: 'attempts',
+    recipients: 'recipients',
+    messageId: 'messageId',
+    attachmentName: 'attachmentName',
+    summaryJson: 'summaryJson',
+    error: 'error',
+    startedAt: 'startedAt',
+    sentAt: 'sentAt',
+    triggeredBy: 'triggeredBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ReportRunLogScalarFieldEnum = (typeof ReportRunLogScalarFieldEnum)[keyof typeof ReportRunLogScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -82632,6 +84900,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackListRelationFilter
     generatedLetters?: GeneratedLetterListRelationFilter
     letterSequences?: LetterSequenceListRelationFilter
+    reportSchedules?: ReportScheduleListRelationFilter
+    reportRunLogs?: ReportRunLogListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -82700,6 +84970,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackOrderByRelationAggregateInput
     generatedLetters?: GeneratedLetterOrderByRelationAggregateInput
     letterSequences?: LetterSequenceOrderByRelationAggregateInput
+    reportSchedules?: ReportScheduleOrderByRelationAggregateInput
+    reportRunLogs?: ReportRunLogOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -82771,6 +85043,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackListRelationFilter
     generatedLetters?: GeneratedLetterListRelationFilter
     letterSequences?: LetterSequenceListRelationFilter
+    reportSchedules?: ReportScheduleListRelationFilter
+    reportRunLogs?: ReportRunLogListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -90778,6 +93052,220 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"AppVersion"> | Date | string
   }
 
+  export type ReportScheduleWhereInput = {
+    AND?: ReportScheduleWhereInput | ReportScheduleWhereInput[]
+    OR?: ReportScheduleWhereInput[]
+    NOT?: ReportScheduleWhereInput | ReportScheduleWhereInput[]
+    id?: StringFilter<"ReportSchedule"> | string
+    companyId?: StringFilter<"ReportSchedule"> | string
+    reportType?: StringFilter<"ReportSchedule"> | string
+    enabled?: BoolFilter<"ReportSchedule"> | boolean
+    sendTime?: StringFilter<"ReportSchedule"> | string
+    timezone?: StringFilter<"ReportSchedule"> | string
+    toEmails?: JsonFilter<"ReportSchedule">
+    ccEmails?: JsonNullableFilter<"ReportSchedule">
+    mode?: StringFilter<"ReportSchedule"> | string
+    sendOnHolidays?: BoolFilter<"ReportSchedule"> | boolean
+    updatedById?: StringNullableFilter<"ReportSchedule"> | string | null
+    createdAt?: DateTimeFilter<"ReportSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportSchedule"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }
+
+  export type ReportScheduleOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    enabled?: SortOrder
+    sendTime?: SortOrder
+    timezone?: SortOrder
+    toEmails?: SortOrder
+    ccEmails?: SortOrderInput | SortOrder
+    mode?: SortOrder
+    sendOnHolidays?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type ReportScheduleWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_reportType?: ReportScheduleCompanyIdReportTypeCompoundUniqueInput
+    AND?: ReportScheduleWhereInput | ReportScheduleWhereInput[]
+    OR?: ReportScheduleWhereInput[]
+    NOT?: ReportScheduleWhereInput | ReportScheduleWhereInput[]
+    companyId?: StringFilter<"ReportSchedule"> | string
+    reportType?: StringFilter<"ReportSchedule"> | string
+    enabled?: BoolFilter<"ReportSchedule"> | boolean
+    sendTime?: StringFilter<"ReportSchedule"> | string
+    timezone?: StringFilter<"ReportSchedule"> | string
+    toEmails?: JsonFilter<"ReportSchedule">
+    ccEmails?: JsonNullableFilter<"ReportSchedule">
+    mode?: StringFilter<"ReportSchedule"> | string
+    sendOnHolidays?: BoolFilter<"ReportSchedule"> | boolean
+    updatedById?: StringNullableFilter<"ReportSchedule"> | string | null
+    createdAt?: DateTimeFilter<"ReportSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportSchedule"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }, "id" | "companyId_reportType">
+
+  export type ReportScheduleOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    enabled?: SortOrder
+    sendTime?: SortOrder
+    timezone?: SortOrder
+    toEmails?: SortOrder
+    ccEmails?: SortOrderInput | SortOrder
+    mode?: SortOrder
+    sendOnHolidays?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ReportScheduleCountOrderByAggregateInput
+    _max?: ReportScheduleMaxOrderByAggregateInput
+    _min?: ReportScheduleMinOrderByAggregateInput
+  }
+
+  export type ReportScheduleScalarWhereWithAggregatesInput = {
+    AND?: ReportScheduleScalarWhereWithAggregatesInput | ReportScheduleScalarWhereWithAggregatesInput[]
+    OR?: ReportScheduleScalarWhereWithAggregatesInput[]
+    NOT?: ReportScheduleScalarWhereWithAggregatesInput | ReportScheduleScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ReportSchedule"> | string
+    companyId?: StringWithAggregatesFilter<"ReportSchedule"> | string
+    reportType?: StringWithAggregatesFilter<"ReportSchedule"> | string
+    enabled?: BoolWithAggregatesFilter<"ReportSchedule"> | boolean
+    sendTime?: StringWithAggregatesFilter<"ReportSchedule"> | string
+    timezone?: StringWithAggregatesFilter<"ReportSchedule"> | string
+    toEmails?: JsonWithAggregatesFilter<"ReportSchedule">
+    ccEmails?: JsonNullableWithAggregatesFilter<"ReportSchedule">
+    mode?: StringWithAggregatesFilter<"ReportSchedule"> | string
+    sendOnHolidays?: BoolWithAggregatesFilter<"ReportSchedule"> | boolean
+    updatedById?: StringNullableWithAggregatesFilter<"ReportSchedule"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ReportSchedule"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ReportSchedule"> | Date | string
+  }
+
+  export type ReportRunLogWhereInput = {
+    AND?: ReportRunLogWhereInput | ReportRunLogWhereInput[]
+    OR?: ReportRunLogWhereInput[]
+    NOT?: ReportRunLogWhereInput | ReportRunLogWhereInput[]
+    id?: StringFilter<"ReportRunLog"> | string
+    companyId?: StringFilter<"ReportRunLog"> | string
+    reportType?: StringFilter<"ReportRunLog"> | string
+    reportDate?: DateTimeFilter<"ReportRunLog"> | Date | string
+    scheduledFor?: DateTimeFilter<"ReportRunLog"> | Date | string
+    status?: StringFilter<"ReportRunLog"> | string
+    attempts?: IntFilter<"ReportRunLog"> | number
+    recipients?: JsonFilter<"ReportRunLog">
+    messageId?: StringNullableFilter<"ReportRunLog"> | string | null
+    attachmentName?: StringNullableFilter<"ReportRunLog"> | string | null
+    summaryJson?: JsonNullableFilter<"ReportRunLog">
+    error?: StringNullableFilter<"ReportRunLog"> | string | null
+    startedAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    sentAt?: DateTimeNullableFilter<"ReportRunLog"> | Date | string | null
+    triggeredBy?: StringFilter<"ReportRunLog"> | string
+    createdAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }
+
+  export type ReportRunLogOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    reportDate?: SortOrder
+    scheduledFor?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    recipients?: SortOrder
+    messageId?: SortOrderInput | SortOrder
+    attachmentName?: SortOrderInput | SortOrder
+    summaryJson?: SortOrderInput | SortOrder
+    error?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    triggeredBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type ReportRunLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_reportType_reportDate?: ReportRunLogCompanyIdReportTypeReportDateCompoundUniqueInput
+    AND?: ReportRunLogWhereInput | ReportRunLogWhereInput[]
+    OR?: ReportRunLogWhereInput[]
+    NOT?: ReportRunLogWhereInput | ReportRunLogWhereInput[]
+    companyId?: StringFilter<"ReportRunLog"> | string
+    reportType?: StringFilter<"ReportRunLog"> | string
+    reportDate?: DateTimeFilter<"ReportRunLog"> | Date | string
+    scheduledFor?: DateTimeFilter<"ReportRunLog"> | Date | string
+    status?: StringFilter<"ReportRunLog"> | string
+    attempts?: IntFilter<"ReportRunLog"> | number
+    recipients?: JsonFilter<"ReportRunLog">
+    messageId?: StringNullableFilter<"ReportRunLog"> | string | null
+    attachmentName?: StringNullableFilter<"ReportRunLog"> | string | null
+    summaryJson?: JsonNullableFilter<"ReportRunLog">
+    error?: StringNullableFilter<"ReportRunLog"> | string | null
+    startedAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    sentAt?: DateTimeNullableFilter<"ReportRunLog"> | Date | string | null
+    triggeredBy?: StringFilter<"ReportRunLog"> | string
+    createdAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }, "id" | "companyId_reportType_reportDate">
+
+  export type ReportRunLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    reportDate?: SortOrder
+    scheduledFor?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    recipients?: SortOrder
+    messageId?: SortOrderInput | SortOrder
+    attachmentName?: SortOrderInput | SortOrder
+    summaryJson?: SortOrderInput | SortOrder
+    error?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    triggeredBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ReportRunLogCountOrderByAggregateInput
+    _avg?: ReportRunLogAvgOrderByAggregateInput
+    _max?: ReportRunLogMaxOrderByAggregateInput
+    _min?: ReportRunLogMinOrderByAggregateInput
+    _sum?: ReportRunLogSumOrderByAggregateInput
+  }
+
+  export type ReportRunLogScalarWhereWithAggregatesInput = {
+    AND?: ReportRunLogScalarWhereWithAggregatesInput | ReportRunLogScalarWhereWithAggregatesInput[]
+    OR?: ReportRunLogScalarWhereWithAggregatesInput[]
+    NOT?: ReportRunLogScalarWhereWithAggregatesInput | ReportRunLogScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ReportRunLog"> | string
+    companyId?: StringWithAggregatesFilter<"ReportRunLog"> | string
+    reportType?: StringWithAggregatesFilter<"ReportRunLog"> | string
+    reportDate?: DateTimeWithAggregatesFilter<"ReportRunLog"> | Date | string
+    scheduledFor?: DateTimeWithAggregatesFilter<"ReportRunLog"> | Date | string
+    status?: StringWithAggregatesFilter<"ReportRunLog"> | string
+    attempts?: IntWithAggregatesFilter<"ReportRunLog"> | number
+    recipients?: JsonWithAggregatesFilter<"ReportRunLog">
+    messageId?: StringNullableWithAggregatesFilter<"ReportRunLog"> | string | null
+    attachmentName?: StringNullableWithAggregatesFilter<"ReportRunLog"> | string | null
+    summaryJson?: JsonNullableWithAggregatesFilter<"ReportRunLog">
+    error?: StringNullableWithAggregatesFilter<"ReportRunLog"> | string | null
+    startedAt?: DateTimeWithAggregatesFilter<"ReportRunLog"> | Date | string
+    sentAt?: DateTimeNullableWithAggregatesFilter<"ReportRunLog"> | Date | string | null
+    triggeredBy?: StringWithAggregatesFilter<"ReportRunLog"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"ReportRunLog"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ReportRunLog"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -90844,6 +93332,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -90912,6 +93402,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -90980,6 +93472,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -91048,6 +93542,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -100293,6 +102789,256 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ReportScheduleCreateInput = {
+    id?: string
+    reportType?: string
+    enabled?: boolean
+    sendTime?: string
+    timezone?: string
+    toEmails: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: string
+    sendOnHolidays?: boolean
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutReportSchedulesInput
+  }
+
+  export type ReportScheduleUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    reportType?: string
+    enabled?: boolean
+    sendTime?: string
+    timezone?: string
+    toEmails: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: string
+    sendOnHolidays?: boolean
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportScheduleUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutReportSchedulesNestedInput
+  }
+
+  export type ReportScheduleUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportScheduleCreateManyInput = {
+    id?: string
+    companyId: string
+    reportType?: string
+    enabled?: boolean
+    sendTime?: string
+    timezone?: string
+    toEmails: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: string
+    sendOnHolidays?: boolean
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportScheduleUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportScheduleUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportRunLogCreateInput = {
+    id?: string
+    reportType?: string
+    reportDate: Date | string
+    scheduledFor: Date | string
+    status?: string
+    attempts?: number
+    recipients: JsonNullValueInput | InputJsonValue
+    messageId?: string | null
+    attachmentName?: string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+    startedAt?: Date | string
+    sentAt?: Date | string | null
+    triggeredBy?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutReportRunLogsInput
+  }
+
+  export type ReportRunLogUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    reportType?: string
+    reportDate: Date | string
+    scheduledFor: Date | string
+    status?: string
+    attempts?: number
+    recipients: JsonNullValueInput | InputJsonValue
+    messageId?: string | null
+    attachmentName?: string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+    startedAt?: Date | string
+    sentAt?: Date | string | null
+    triggeredBy?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportRunLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutReportRunLogsNestedInput
+  }
+
+  export type ReportRunLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportRunLogCreateManyInput = {
+    id?: string
+    companyId: string
+    reportType?: string
+    reportDate: Date | string
+    scheduledFor: Date | string
+    status?: string
+    attempts?: number
+    recipients: JsonNullValueInput | InputJsonValue
+    messageId?: string | null
+    attachmentName?: string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+    startedAt?: Date | string
+    sentAt?: Date | string | null
+    triggeredBy?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportRunLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportRunLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -100673,6 +103419,18 @@ export namespace Prisma {
     none?: LetterSequenceWhereInput
   }
 
+  export type ReportScheduleListRelationFilter = {
+    every?: ReportScheduleWhereInput
+    some?: ReportScheduleWhereInput
+    none?: ReportScheduleWhereInput
+  }
+
+  export type ReportRunLogListRelationFilter = {
+    every?: ReportRunLogWhereInput
+    some?: ReportRunLogWhereInput
+    none?: ReportRunLogWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -100899,6 +103657,14 @@ export namespace Prisma {
   }
 
   export type LetterSequenceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ReportScheduleOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ReportRunLogOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -105978,6 +108744,125 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type ReportScheduleCompanyIdReportTypeCompoundUniqueInput = {
+    companyId: string
+    reportType: string
+  }
+
+  export type ReportScheduleCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    enabled?: SortOrder
+    sendTime?: SortOrder
+    timezone?: SortOrder
+    toEmails?: SortOrder
+    ccEmails?: SortOrder
+    mode?: SortOrder
+    sendOnHolidays?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportScheduleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    enabled?: SortOrder
+    sendTime?: SortOrder
+    timezone?: SortOrder
+    mode?: SortOrder
+    sendOnHolidays?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportScheduleMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    enabled?: SortOrder
+    sendTime?: SortOrder
+    timezone?: SortOrder
+    mode?: SortOrder
+    sendOnHolidays?: SortOrder
+    updatedById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportRunLogCompanyIdReportTypeReportDateCompoundUniqueInput = {
+    companyId: string
+    reportType: string
+    reportDate: Date | string
+  }
+
+  export type ReportRunLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    reportDate?: SortOrder
+    scheduledFor?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    recipients?: SortOrder
+    messageId?: SortOrder
+    attachmentName?: SortOrder
+    summaryJson?: SortOrder
+    error?: SortOrder
+    startedAt?: SortOrder
+    sentAt?: SortOrder
+    triggeredBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportRunLogAvgOrderByAggregateInput = {
+    attempts?: SortOrder
+  }
+
+  export type ReportRunLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    reportDate?: SortOrder
+    scheduledFor?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    messageId?: SortOrder
+    attachmentName?: SortOrder
+    error?: SortOrder
+    startedAt?: SortOrder
+    sentAt?: SortOrder
+    triggeredBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportRunLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    reportType?: SortOrder
+    reportDate?: SortOrder
+    scheduledFor?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    messageId?: SortOrder
+    attachmentName?: SortOrder
+    error?: SortOrder
+    startedAt?: SortOrder
+    sentAt?: SortOrder
+    triggeredBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportRunLogSumOrderByAggregateInput = {
+    attempts?: SortOrder
+  }
+
   export type UserCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -106370,6 +109255,20 @@ export namespace Prisma {
     connect?: LetterSequenceWhereUniqueInput | LetterSequenceWhereUniqueInput[]
   }
 
+  export type ReportScheduleCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<ReportScheduleCreateWithoutCompanyInput, ReportScheduleUncheckedCreateWithoutCompanyInput> | ReportScheduleCreateWithoutCompanyInput[] | ReportScheduleUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportScheduleCreateOrConnectWithoutCompanyInput | ReportScheduleCreateOrConnectWithoutCompanyInput[]
+    createMany?: ReportScheduleCreateManyCompanyInputEnvelope
+    connect?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+  }
+
+  export type ReportRunLogCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<ReportRunLogCreateWithoutCompanyInput, ReportRunLogUncheckedCreateWithoutCompanyInput> | ReportRunLogCreateWithoutCompanyInput[] | ReportRunLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportRunLogCreateOrConnectWithoutCompanyInput | ReportRunLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: ReportRunLogCreateManyCompanyInputEnvelope
+    connect?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -106760,6 +109659,20 @@ export namespace Prisma {
     connectOrCreate?: LetterSequenceCreateOrConnectWithoutCompanyInput | LetterSequenceCreateOrConnectWithoutCompanyInput[]
     createMany?: LetterSequenceCreateManyCompanyInputEnvelope
     connect?: LetterSequenceWhereUniqueInput | LetterSequenceWhereUniqueInput[]
+  }
+
+  export type ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<ReportScheduleCreateWithoutCompanyInput, ReportScheduleUncheckedCreateWithoutCompanyInput> | ReportScheduleCreateWithoutCompanyInput[] | ReportScheduleUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportScheduleCreateOrConnectWithoutCompanyInput | ReportScheduleCreateOrConnectWithoutCompanyInput[]
+    createMany?: ReportScheduleCreateManyCompanyInputEnvelope
+    connect?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+  }
+
+  export type ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<ReportRunLogCreateWithoutCompanyInput, ReportRunLogUncheckedCreateWithoutCompanyInput> | ReportRunLogCreateWithoutCompanyInput[] | ReportRunLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportRunLogCreateOrConnectWithoutCompanyInput | ReportRunLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: ReportRunLogCreateManyCompanyInputEnvelope
+    connect?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -107562,6 +110475,34 @@ export namespace Prisma {
     deleteMany?: LetterSequenceScalarWhereInput | LetterSequenceScalarWhereInput[]
   }
 
+  export type ReportScheduleUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<ReportScheduleCreateWithoutCompanyInput, ReportScheduleUncheckedCreateWithoutCompanyInput> | ReportScheduleCreateWithoutCompanyInput[] | ReportScheduleUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportScheduleCreateOrConnectWithoutCompanyInput | ReportScheduleCreateOrConnectWithoutCompanyInput[]
+    upsert?: ReportScheduleUpsertWithWhereUniqueWithoutCompanyInput | ReportScheduleUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: ReportScheduleCreateManyCompanyInputEnvelope
+    set?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    disconnect?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    delete?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    connect?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    update?: ReportScheduleUpdateWithWhereUniqueWithoutCompanyInput | ReportScheduleUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: ReportScheduleUpdateManyWithWhereWithoutCompanyInput | ReportScheduleUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: ReportScheduleScalarWhereInput | ReportScheduleScalarWhereInput[]
+  }
+
+  export type ReportRunLogUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<ReportRunLogCreateWithoutCompanyInput, ReportRunLogUncheckedCreateWithoutCompanyInput> | ReportRunLogCreateWithoutCompanyInput[] | ReportRunLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportRunLogCreateOrConnectWithoutCompanyInput | ReportRunLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: ReportRunLogUpsertWithWhereUniqueWithoutCompanyInput | ReportRunLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: ReportRunLogCreateManyCompanyInputEnvelope
+    set?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    disconnect?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    delete?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    connect?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    update?: ReportRunLogUpdateWithWhereUniqueWithoutCompanyInput | ReportRunLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: ReportRunLogUpdateManyWithWhereWithoutCompanyInput | ReportRunLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: ReportRunLogScalarWhereInput | ReportRunLogScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -108344,6 +111285,34 @@ export namespace Prisma {
     update?: LetterSequenceUpdateWithWhereUniqueWithoutCompanyInput | LetterSequenceUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: LetterSequenceUpdateManyWithWhereWithoutCompanyInput | LetterSequenceUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: LetterSequenceScalarWhereInput | LetterSequenceScalarWhereInput[]
+  }
+
+  export type ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<ReportScheduleCreateWithoutCompanyInput, ReportScheduleUncheckedCreateWithoutCompanyInput> | ReportScheduleCreateWithoutCompanyInput[] | ReportScheduleUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportScheduleCreateOrConnectWithoutCompanyInput | ReportScheduleCreateOrConnectWithoutCompanyInput[]
+    upsert?: ReportScheduleUpsertWithWhereUniqueWithoutCompanyInput | ReportScheduleUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: ReportScheduleCreateManyCompanyInputEnvelope
+    set?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    disconnect?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    delete?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    connect?: ReportScheduleWhereUniqueInput | ReportScheduleWhereUniqueInput[]
+    update?: ReportScheduleUpdateWithWhereUniqueWithoutCompanyInput | ReportScheduleUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: ReportScheduleUpdateManyWithWhereWithoutCompanyInput | ReportScheduleUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: ReportScheduleScalarWhereInput | ReportScheduleScalarWhereInput[]
+  }
+
+  export type ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<ReportRunLogCreateWithoutCompanyInput, ReportRunLogUncheckedCreateWithoutCompanyInput> | ReportRunLogCreateWithoutCompanyInput[] | ReportRunLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ReportRunLogCreateOrConnectWithoutCompanyInput | ReportRunLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: ReportRunLogUpsertWithWhereUniqueWithoutCompanyInput | ReportRunLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: ReportRunLogCreateManyCompanyInputEnvelope
+    set?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    disconnect?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    delete?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    connect?: ReportRunLogWhereUniqueInput | ReportRunLogWhereUniqueInput[]
+    update?: ReportRunLogUpdateWithWhereUniqueWithoutCompanyInput | ReportRunLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: ReportRunLogUpdateManyWithWhereWithoutCompanyInput | ReportRunLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: ReportRunLogScalarWhereInput | ReportRunLogScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutRoleInput = {
@@ -113310,6 +116279,34 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutBonusRecordsInput, EmployeeUpdateWithoutBonusRecordsInput>, EmployeeUncheckedUpdateWithoutBonusRecordsInput>
   }
 
+  export type CompanyCreateNestedOneWithoutReportSchedulesInput = {
+    create?: XOR<CompanyCreateWithoutReportSchedulesInput, CompanyUncheckedCreateWithoutReportSchedulesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutReportSchedulesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutReportSchedulesNestedInput = {
+    create?: XOR<CompanyCreateWithoutReportSchedulesInput, CompanyUncheckedCreateWithoutReportSchedulesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutReportSchedulesInput
+    upsert?: CompanyUpsertWithoutReportSchedulesInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutReportSchedulesInput, CompanyUpdateWithoutReportSchedulesInput>, CompanyUncheckedUpdateWithoutReportSchedulesInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutReportRunLogsInput = {
+    create?: XOR<CompanyCreateWithoutReportRunLogsInput, CompanyUncheckedCreateWithoutReportRunLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutReportRunLogsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutReportRunLogsNestedInput = {
+    create?: XOR<CompanyCreateWithoutReportRunLogsInput, CompanyUncheckedCreateWithoutReportRunLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutReportRunLogsInput
+    upsert?: CompanyUpsertWithoutReportRunLogsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutReportRunLogsInput, CompanyUpdateWithoutReportRunLogsInput>, CompanyUncheckedUpdateWithoutReportRunLogsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -116375,6 +119372,94 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ReportScheduleCreateWithoutCompanyInput = {
+    id?: string
+    reportType?: string
+    enabled?: boolean
+    sendTime?: string
+    timezone?: string
+    toEmails: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: string
+    sendOnHolidays?: boolean
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportScheduleUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    reportType?: string
+    enabled?: boolean
+    sendTime?: string
+    timezone?: string
+    toEmails: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: string
+    sendOnHolidays?: boolean
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportScheduleCreateOrConnectWithoutCompanyInput = {
+    where: ReportScheduleWhereUniqueInput
+    create: XOR<ReportScheduleCreateWithoutCompanyInput, ReportScheduleUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type ReportScheduleCreateManyCompanyInputEnvelope = {
+    data: ReportScheduleCreateManyCompanyInput | ReportScheduleCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ReportRunLogCreateWithoutCompanyInput = {
+    id?: string
+    reportType?: string
+    reportDate: Date | string
+    scheduledFor: Date | string
+    status?: string
+    attempts?: number
+    recipients: JsonNullValueInput | InputJsonValue
+    messageId?: string | null
+    attachmentName?: string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+    startedAt?: Date | string
+    sentAt?: Date | string | null
+    triggeredBy?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportRunLogUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    reportType?: string
+    reportDate: Date | string
+    scheduledFor: Date | string
+    status?: string
+    attempts?: number
+    recipients: JsonNullValueInput | InputJsonValue
+    messageId?: string | null
+    attachmentName?: string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+    startedAt?: Date | string
+    sentAt?: Date | string | null
+    triggeredBy?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportRunLogCreateOrConnectWithoutCompanyInput = {
+    where: ReportRunLogWhereUniqueInput
+    create: XOR<ReportRunLogCreateWithoutCompanyInput, ReportRunLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type ReportRunLogCreateManyCompanyInputEnvelope = {
+    data: ReportRunLogCreateManyCompanyInput | ReportRunLogCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutCompanyInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutCompanyInput, UserUncheckedUpdateWithoutCompanyInput>
@@ -118536,6 +121621,80 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"LetterSequence"> | Date | string
   }
 
+  export type ReportScheduleUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: ReportScheduleWhereUniqueInput
+    update: XOR<ReportScheduleUpdateWithoutCompanyInput, ReportScheduleUncheckedUpdateWithoutCompanyInput>
+    create: XOR<ReportScheduleCreateWithoutCompanyInput, ReportScheduleUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type ReportScheduleUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: ReportScheduleWhereUniqueInput
+    data: XOR<ReportScheduleUpdateWithoutCompanyInput, ReportScheduleUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type ReportScheduleUpdateManyWithWhereWithoutCompanyInput = {
+    where: ReportScheduleScalarWhereInput
+    data: XOR<ReportScheduleUpdateManyMutationInput, ReportScheduleUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type ReportScheduleScalarWhereInput = {
+    AND?: ReportScheduleScalarWhereInput | ReportScheduleScalarWhereInput[]
+    OR?: ReportScheduleScalarWhereInput[]
+    NOT?: ReportScheduleScalarWhereInput | ReportScheduleScalarWhereInput[]
+    id?: StringFilter<"ReportSchedule"> | string
+    companyId?: StringFilter<"ReportSchedule"> | string
+    reportType?: StringFilter<"ReportSchedule"> | string
+    enabled?: BoolFilter<"ReportSchedule"> | boolean
+    sendTime?: StringFilter<"ReportSchedule"> | string
+    timezone?: StringFilter<"ReportSchedule"> | string
+    toEmails?: JsonFilter<"ReportSchedule">
+    ccEmails?: JsonNullableFilter<"ReportSchedule">
+    mode?: StringFilter<"ReportSchedule"> | string
+    sendOnHolidays?: BoolFilter<"ReportSchedule"> | boolean
+    updatedById?: StringNullableFilter<"ReportSchedule"> | string | null
+    createdAt?: DateTimeFilter<"ReportSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportSchedule"> | Date | string
+  }
+
+  export type ReportRunLogUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: ReportRunLogWhereUniqueInput
+    update: XOR<ReportRunLogUpdateWithoutCompanyInput, ReportRunLogUncheckedUpdateWithoutCompanyInput>
+    create: XOR<ReportRunLogCreateWithoutCompanyInput, ReportRunLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type ReportRunLogUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: ReportRunLogWhereUniqueInput
+    data: XOR<ReportRunLogUpdateWithoutCompanyInput, ReportRunLogUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type ReportRunLogUpdateManyWithWhereWithoutCompanyInput = {
+    where: ReportRunLogScalarWhereInput
+    data: XOR<ReportRunLogUpdateManyMutationInput, ReportRunLogUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type ReportRunLogScalarWhereInput = {
+    AND?: ReportRunLogScalarWhereInput | ReportRunLogScalarWhereInput[]
+    OR?: ReportRunLogScalarWhereInput[]
+    NOT?: ReportRunLogScalarWhereInput | ReportRunLogScalarWhereInput[]
+    id?: StringFilter<"ReportRunLog"> | string
+    companyId?: StringFilter<"ReportRunLog"> | string
+    reportType?: StringFilter<"ReportRunLog"> | string
+    reportDate?: DateTimeFilter<"ReportRunLog"> | Date | string
+    scheduledFor?: DateTimeFilter<"ReportRunLog"> | Date | string
+    status?: StringFilter<"ReportRunLog"> | string
+    attempts?: IntFilter<"ReportRunLog"> | number
+    recipients?: JsonFilter<"ReportRunLog">
+    messageId?: StringNullableFilter<"ReportRunLog"> | string | null
+    attachmentName?: StringNullableFilter<"ReportRunLog"> | string | null
+    summaryJson?: JsonNullableFilter<"ReportRunLog">
+    error?: StringNullableFilter<"ReportRunLog"> | string | null
+    startedAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    sentAt?: DateTimeNullableFilter<"ReportRunLog"> | Date | string | null
+    triggeredBy?: StringFilter<"ReportRunLog"> | string
+    createdAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportRunLog"> | Date | string
+  }
+
   export type UserCreateWithoutRoleInput = {
     id?: string
     name: string
@@ -118675,6 +121834,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -118742,6 +121903,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -119334,6 +122497,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -119401,6 +122566,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -119815,6 +122982,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDepartmentsInput = {
@@ -119882,6 +123051,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDepartmentsInput = {
@@ -120159,6 +123330,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDepartmentsInput = {
@@ -120226,6 +123399,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutDepartmentRelInput = {
@@ -120636,6 +123811,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -120703,6 +123880,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -122896,6 +126075,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -122963,6 +126144,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -124123,6 +127306,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancesInput = {
@@ -124190,6 +127375,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancesInput = {
@@ -124426,6 +127613,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancesInput = {
@@ -124493,6 +127682,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancesInput = {
@@ -124719,6 +127910,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancePermissionsInput = {
@@ -124786,6 +127979,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancePermissionsInput = {
@@ -125022,6 +128217,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancePermissionsInput = {
@@ -125089,6 +128286,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancePermissionsInput = {
@@ -125315,6 +128514,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveBalancesInput = {
@@ -125382,6 +128583,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveBalancesInput = {
@@ -125672,6 +128875,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -125739,6 +128944,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveBalancesInput = {
@@ -125981,6 +129188,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeavesInput = {
@@ -126048,6 +129257,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeavesInput = {
@@ -126477,6 +129688,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeavesInput = {
@@ -126544,6 +129757,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveRequestsInput = {
@@ -126945,6 +130160,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveApprovalStepsInput = {
@@ -127012,6 +130229,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveApprovalStepsInput = {
@@ -127164,6 +130383,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveApprovalStepsInput = {
@@ -127231,6 +130452,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type LeaveRequestUpsertWithoutApprovalStepsInput = {
@@ -127373,6 +130596,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveAccrualLogsInput = {
@@ -127440,6 +130665,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveAccrualLogsInput = {
@@ -127676,6 +130903,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveAccrualLogsInput = {
@@ -127743,6 +130972,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveAccrualLogsInput = {
@@ -127969,6 +131200,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkLeaveUploadsInput = {
@@ -128036,6 +131269,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkLeaveUploadsInput = {
@@ -128173,6 +131408,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkLeaveUploadsInput = {
@@ -128240,6 +131477,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput = {
@@ -128323,6 +131562,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveAdjustmentsInput = {
@@ -128390,6 +131631,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveAdjustmentsInput = {
@@ -128706,6 +131949,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveAdjustmentsInput = {
@@ -128773,6 +132018,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveAdjustmentsInput = {
@@ -129091,6 +132338,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPayslipsInput = {
@@ -129158,6 +132407,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPayslipsInput = {
@@ -129420,6 +132671,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPayslipsInput = {
@@ -129487,6 +132740,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayslipsInput = {
@@ -129741,6 +132996,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructuresInput = {
@@ -129808,6 +133065,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructuresInput = {
@@ -130044,6 +133303,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructuresInput = {
@@ -130111,6 +133372,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureInput = {
@@ -130337,6 +133600,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryRevisionsInput = {
@@ -130404,6 +133669,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryRevisionsInput = {
@@ -130640,6 +133907,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryRevisionsInput = {
@@ -130707,6 +133976,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryRevisionsInput = {
@@ -130933,6 +134204,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructureMonthsInput = {
@@ -131000,6 +134273,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructureMonthsInput = {
@@ -131236,6 +134511,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructureMonthsInput = {
@@ -131303,6 +134580,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureMonthsInput = {
@@ -131529,6 +134808,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkCtcUploadsInput = {
@@ -131596,6 +134877,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkCtcUploadsInput = {
@@ -131717,6 +135000,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkCtcUploadsInput = {
@@ -131784,6 +135069,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput = {
@@ -131867,6 +135154,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput = {
@@ -131934,6 +135223,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkAttendanceUploadsInput = {
@@ -132017,6 +135308,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkAttendanceUploadsInput = {
@@ -132084,6 +135377,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutCtcChangeHistoryInput = {
@@ -132151,6 +135446,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCtcChangeHistoryInput = {
@@ -132218,6 +135515,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCtcChangeHistoryInput = {
@@ -132499,6 +135798,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCtcChangeHistoryInput = {
@@ -132566,6 +135867,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutCtcChangeHistoryInput = {
@@ -132843,6 +136146,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLoansInput = {
@@ -132910,6 +136215,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLoansInput = {
@@ -133172,6 +136479,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLoansInput = {
@@ -133239,6 +136548,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLoansInput = {
@@ -133741,6 +137052,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobsInput = {
@@ -133808,6 +137121,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobsInput = {
@@ -134027,6 +137342,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobsInput = {
@@ -134094,6 +137411,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithWhereUniqueWithoutJobOpeningInput = {
@@ -134193,6 +137512,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidatesInput = {
@@ -134260,6 +137581,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidatesInput = {
@@ -134476,6 +137799,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidatesInput = {
@@ -134543,6 +137868,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobOpeningUpsertWithoutCandidatesInput = {
@@ -134697,6 +138024,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobApplicationsInput = {
@@ -134764,6 +138093,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobApplicationsInput = {
@@ -135099,6 +138430,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobApplicationsInput = {
@@ -135166,6 +138499,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithoutApplicationsInput = {
@@ -135423,6 +138758,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidateActivitiesInput = {
@@ -135490,6 +138827,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidateActivitiesInput = {
@@ -135699,6 +139038,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidateActivitiesInput = {
@@ -135766,6 +139107,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithoutActivitiesInput = {
@@ -135971,6 +139314,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInterviewsInput = {
@@ -136038,6 +139383,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInterviewsInput = {
@@ -136224,6 +139571,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInterviewsInput = {
@@ -136291,6 +139640,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobApplicationUpsertWithoutInterviewsInput = {
@@ -136441,6 +139792,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInterviewPanelistsInput = {
@@ -136508,6 +139861,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInterviewPanelistsInput = {
@@ -136787,6 +140142,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInterviewPanelistsInput = {
@@ -136854,6 +140211,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InterviewUpsertWithoutPanelistsInput = {
@@ -137129,6 +140488,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInterviewFeedbacksInput = {
@@ -137196,6 +140557,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInterviewFeedbacksInput = {
@@ -137475,6 +140838,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInterviewFeedbacksInput = {
@@ -137542,6 +140907,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InterviewUpsertWithoutFeedbackInput = {
@@ -137817,6 +141184,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutGeneratedLettersInput = {
@@ -137884,6 +141253,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutGeneratedLettersInput = {
@@ -138165,6 +141536,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutGeneratedLettersInput = {
@@ -138232,6 +141605,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobApplicationUpsertWithoutLettersInput = {
@@ -138509,6 +141884,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLetterSequencesInput = {
@@ -138576,6 +141953,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLetterSequencesInput = {
@@ -138659,6 +142038,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLetterSequencesInput = {
@@ -138726,6 +142107,8 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutExpensesInput = {
@@ -138793,6 +142176,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutExpensesInput = {
@@ -138860,6 +142245,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutExpensesInput = {
@@ -139096,6 +142483,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutExpensesInput = {
@@ -139163,6 +142552,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutExpensesInput = {
@@ -139389,6 +142780,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAssetsInput = {
@@ -139456,6 +142849,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAssetsInput = {
@@ -139692,6 +143087,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAssetsInput = {
@@ -139759,6 +143156,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssetsInput = {
@@ -139985,6 +143384,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTasksInput = {
@@ -140052,6 +143453,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTasksInput = {
@@ -140381,6 +143784,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTasksInput = {
@@ -140448,6 +143853,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssignedTasksInput = {
@@ -140767,6 +144174,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutProjectsInput = {
@@ -140834,6 +144243,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutProjectsInput = {
@@ -141005,6 +144416,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutProjectsInput = {
@@ -141072,6 +144485,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type TaskUpsertWithWhereUniqueWithoutProjectInput = {
@@ -142135,6 +145550,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAuditLogsInput = {
@@ -142202,6 +145619,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAuditLogsInput = {
@@ -142338,6 +145757,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAuditLogsInput = {
@@ -142405,6 +145826,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -142531,6 +145954,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutNotificationsInput = {
@@ -142598,6 +146023,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutNotificationsInput = {
@@ -142734,6 +146161,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutNotificationsInput = {
@@ -142801,6 +146230,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutNotificationsInput = {
@@ -142980,6 +146411,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPushDevicesInput = {
@@ -143047,6 +146480,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPushDevicesInput = {
@@ -143189,6 +146624,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPushDevicesInput = {
@@ -143256,6 +146693,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserCreateWithoutNotificationPreferenceInput = {
@@ -143435,6 +146874,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBranchesInput = {
@@ -143502,6 +146943,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBranchesInput = {
@@ -143783,6 +147226,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBranchesInput = {
@@ -143850,6 +147295,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutBranchRelInput = {
@@ -143949,6 +147396,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkingSitesInput = {
@@ -144016,6 +147465,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkingSitesInput = {
@@ -144257,6 +147708,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkingSitesInput = {
@@ -144324,6 +147777,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutWorkingSiteRelInput = {
@@ -144407,6 +147862,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDesignationsInput = {
@@ -144474,6 +147931,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDesignationsInput = {
@@ -144750,6 +148209,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDesignationsInput = {
@@ -144817,6 +148278,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DepartmentUpsertWithoutDesignationsInput = {
@@ -144941,6 +148404,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -145008,6 +148473,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -145244,6 +148711,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -145311,6 +148780,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDocumentsInput = {
@@ -145537,6 +149008,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentTypesInput = {
@@ -145604,6 +149077,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentTypesInput = {
@@ -145749,6 +149224,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentTypesInput = {
@@ -145816,6 +149293,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput = {
@@ -145899,6 +149378,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeeDocumentsInput = {
@@ -145966,6 +149447,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeeDocumentsInput = {
@@ -146345,6 +149828,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeeDocumentsInput = {
@@ -146412,6 +149897,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutEmployeeDocumentsInput = {
@@ -146799,6 +150286,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLifecycleEventsInput = {
@@ -146866,6 +150355,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLifecycleEventsInput = {
@@ -147102,6 +150593,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -147169,6 +150662,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLifecycleEventsInput = {
@@ -147507,6 +151002,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutShiftsInput = {
@@ -147574,6 +151071,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutShiftsInput = {
@@ -147815,6 +151314,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutShiftsInput = {
@@ -147882,6 +151383,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutShiftRelInput = {
@@ -148277,6 +151780,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutHolidaysInput = {
@@ -148344,6 +151849,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutHolidaysInput = {
@@ -148472,6 +151979,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutHolidaysInput = {
@@ -148539,6 +152048,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type BranchUpsertWithoutHolidaysInput = {
@@ -148657,6 +152168,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -148724,6 +152237,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -148960,6 +152475,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -149027,6 +152544,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDailyActivityReportsInput = {
@@ -149253,6 +152772,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCompanyEventsInput = {
@@ -149320,6 +152841,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCompanyEventsInput = {
@@ -149403,6 +152926,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCompanyEventsInput = {
@@ -149470,6 +152995,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutEmployeeAchievementsInput = {
@@ -149537,6 +153064,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeeAchievementsInput = {
@@ -149604,6 +153133,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeeAchievementsInput = {
@@ -149840,6 +153371,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeeAchievementsInput = {
@@ -149907,6 +153440,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAchievementsInput = {
@@ -150133,6 +153668,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPersonalTodosInput = {
@@ -150200,6 +153737,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPersonalTodosInput = {
@@ -150336,6 +153875,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPersonalTodosInput = {
@@ -150403,6 +153944,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutPersonalTodosInput = {
@@ -150529,6 +154072,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutIntegrationDevicesInput = {
@@ -150596,6 +154141,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutIntegrationDevicesInput = {
@@ -150819,6 +154366,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutIntegrationDevicesInput = {
@@ -150886,6 +154435,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput = {
@@ -151001,6 +154552,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSyncLogsInput = {
@@ -151068,6 +154621,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSyncLogsInput = {
@@ -151248,6 +154803,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSyncLogsInput = {
@@ -151315,6 +154872,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutSyncLogsInput = {
@@ -151459,6 +155018,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSyncErrorsInput = {
@@ -151526,6 +155087,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSyncErrorsInput = {
@@ -151709,6 +155272,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSyncErrorsInput = {
@@ -151776,6 +155341,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutSyncErrorsInput = {
@@ -151955,6 +155522,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPunchLogsInput = {
@@ -152022,6 +155591,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPunchLogsInput = {
@@ -152313,6 +155884,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPunchLogsInput = {
@@ -152380,6 +155953,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPunchLogsInput = {
@@ -152667,6 +156242,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutFaceEnrollmentsInput = {
@@ -152734,6 +156311,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutFaceEnrollmentsInput = {
@@ -152970,6 +156549,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutFaceEnrollmentsInput = {
@@ -153037,6 +156618,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutFaceEnrollmentInput = {
@@ -153263,6 +156846,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutFingerprintEnrollmentsInput = {
@@ -153330,6 +156915,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutFingerprintEnrollmentsInput = {
@@ -153566,6 +157153,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutFingerprintEnrollmentsInput = {
@@ -153633,6 +157222,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutFingerprintEnrollmentsInput = {
@@ -153859,6 +157450,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBiometricAuditLogsInput = {
@@ -153926,6 +157519,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBiometricAuditLogsInput = {
@@ -154162,6 +157757,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBiometricAuditLogsInput = {
@@ -154229,6 +157826,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutBiometricAuditLogsInput = {
@@ -154455,6 +158054,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBonusRecordsInput = {
@@ -154522,6 +158123,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
     generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
     letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBonusRecordsInput = {
@@ -154758,6 +158361,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBonusRecordsInput = {
@@ -154825,6 +158430,8 @@ export namespace Prisma {
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
     letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutBonusRecordsInput = {
@@ -154984,6 +158591,590 @@ export namespace Prisma {
     interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
     interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
     generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutReportSchedulesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    leaveApprovalSteps?: LeaveApprovalStepCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutReportSchedulesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    leaveApprovalSteps?: LeaveApprovalStepUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutReportSchedulesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutReportSchedulesInput, CompanyUncheckedCreateWithoutReportSchedulesInput>
+  }
+
+  export type CompanyUpsertWithoutReportSchedulesInput = {
+    update: XOR<CompanyUpdateWithoutReportSchedulesInput, CompanyUncheckedUpdateWithoutReportSchedulesInput>
+    create: XOR<CompanyCreateWithoutReportSchedulesInput, CompanyUncheckedCreateWithoutReportSchedulesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutReportSchedulesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutReportSchedulesInput, CompanyUncheckedUpdateWithoutReportSchedulesInput>
+  }
+
+  export type CompanyUpdateWithoutReportSchedulesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    leaveApprovalSteps?: LeaveApprovalStepUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutReportSchedulesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveApprovalSteps?: LeaveApprovalStepUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyCreateWithoutReportRunLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    leaveApprovalSteps?: LeaveApprovalStepCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutReportRunLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    leaveApprovalSteps?: LeaveApprovalStepUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutReportRunLogsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutReportRunLogsInput, CompanyUncheckedCreateWithoutReportRunLogsInput>
+  }
+
+  export type CompanyUpsertWithoutReportRunLogsInput = {
+    update: XOR<CompanyUpdateWithoutReportRunLogsInput, CompanyUncheckedUpdateWithoutReportRunLogsInput>
+    create: XOR<CompanyCreateWithoutReportRunLogsInput, CompanyUncheckedCreateWithoutReportRunLogsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutReportRunLogsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutReportRunLogsInput, CompanyUncheckedUpdateWithoutReportRunLogsInput>
+  }
+
+  export type CompanyUpdateWithoutReportRunLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    leaveApprovalSteps?: LeaveApprovalStepUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutReportRunLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveApprovalSteps?: LeaveApprovalStepUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserCreateManyCompanyInput = {
@@ -156023,6 +160214,40 @@ export namespace Prisma {
     id?: string
     letterType: string
     lastNumber?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportScheduleCreateManyCompanyInput = {
+    id?: string
+    reportType?: string
+    enabled?: boolean
+    sendTime?: string
+    timezone?: string
+    toEmails: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: string
+    sendOnHolidays?: boolean
+    updatedById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportRunLogCreateManyCompanyInput = {
+    id?: string
+    reportType?: string
+    reportDate: Date | string
+    scheduledFor: Date | string
+    status?: string
+    attempts?: number
+    recipients: JsonNullValueInput | InputJsonValue
+    messageId?: string | null
+    attachmentName?: string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: string | null
+    startedAt?: Date | string
+    sentAt?: Date | string | null
+    triggeredBy?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -159292,6 +163517,108 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     letterType?: StringFieldUpdateOperationsInput | string
     lastNumber?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportScheduleUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportScheduleUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportScheduleUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    sendTime?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    toEmails?: JsonNullValueInput | InputJsonValue
+    ccEmails?: NullableJsonNullValueInput | InputJsonValue
+    mode?: StringFieldUpdateOperationsInput | string
+    sendOnHolidays?: BoolFieldUpdateOperationsInput | boolean
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportRunLogUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportRunLogUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportRunLogUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportType?: StringFieldUpdateOperationsInput | string
+    reportDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheduledFor?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    attempts?: IntFieldUpdateOperationsInput | number
+    recipients?: JsonNullValueInput | InputJsonValue
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    attachmentName?: NullableStringFieldUpdateOperationsInput | string | null
+    summaryJson?: NullableJsonNullValueInput | InputJsonValue
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    triggeredBy?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -165381,6 +169708,14 @@ export namespace Prisma {
      * @deprecated Use AppVersionDefaultArgs instead
      */
     export type AppVersionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AppVersionDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ReportScheduleDefaultArgs instead
+     */
+    export type ReportScheduleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ReportScheduleDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ReportRunLogDefaultArgs instead
+     */
+    export type ReportRunLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ReportRunLogDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

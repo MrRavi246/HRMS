@@ -108,7 +108,11 @@ import bonusRoutes from './bonus.routes.js';
 import attendancePermissionRoutes from './attendancePermission.routes.js';
 import auditLogRoutes from './auditLog.routes.js';
 import fingerprintRoutes from './fingerprint.routes.js';
+import cronRoutes from './cron.routes.js';
+import reportScheduleRoutes from './reportSchedule.routes.js';
 
+router.use('/internal/cron', cronRoutes);
+router.use('/admin/report-schedules', reportScheduleRoutes);
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
 router.use('/employee-masters', employeeMasterRoutes);

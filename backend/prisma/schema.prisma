@@ -76,6 +76,8 @@ model Company {
   interviewFeedbacks   InterviewFeedback[]
   generatedLetters     GeneratedLetter[]
   letterSequences      LetterSequence[]
+  reportSchedules      ReportSchedule[]
+  reportRunLogs        ReportRunLog[]
 
   @@map("companies")
 }
@@ -2006,6 +2008,54 @@ model AppVersion {
   @@index([isActive])
   @@map("app_versions")
 }
+
+model ReportSchedule {
+  id              String    @id @default(uuid())
+  companyId       String
+  reportType      String    @default("daily_attendance") @db.VarChar(50)
+  enabled         Boolean   @default(false)
+  sendTime        String    @default("10:30") @db.VarChar(5) // Format: "HH:mm" in 24h
+  timezone        String    @default("Asia/Kolkata") @db.VarChar(50)
+  toEmails        Json      // Array of email strings, max 20
+  ccEmails        Json?     // Array of email strings
+  mode            String    @default("today_snapshot_plus_previous_final") @db.VarChar(50)
+  sendOnHolidays  Boolean   @default(true)
+  updatedById     String?   @db.VarChar(191)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, reportType])
+  @@map("report_schedules")
+}
+
+model ReportRunLog {
+  id              String    @id @default(uuid())
+  companyId       String
+  reportType      String    @default("daily_attendance") @db.VarChar(50)
+  reportDate      DateTime  @db.Date
+  scheduledFor    DateTime
+  status          String    @default("sending") @db.VarChar(30) // 'sending' | 'sent' | 'failed' | 'skipped'
+  attempts        Int       @default(1)
+  recipients      Json      // Array of delivered email strings
+  messageId       String?   @db.VarChar(255)
+  attachmentName  String?   @db.VarChar(255)
+  summaryJson     Json?     // Compact snapshot counts for quick UI inspection
+  error           String?   @db.Text
+  startedAt       DateTime  @default(now())
+  sentAt          DateTime?
+  triggeredBy     String    @default("cron_http") @db.VarChar(30) // 'cron_http' | 'timer' | 'manual' | 'test'
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, reportType, reportDate])
+  @@index([companyId, reportType, createdAt])
+  @@map("report_run_logs")
+}
+
 
 
 

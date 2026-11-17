@@ -20,6 +20,7 @@ import { InterviewService } from './services/interview.service.js';
 import { EmployeeService } from './services/employee.service.js';
 import { LeaveAccrualService } from './services/leaveAccrual.service.js';
 import { LeaveService } from './services/leave.service.js';
+import { DailyAttendanceReportService } from './services/dailyAttendanceReport.service.js';
 import { prisma } from './config/prisma.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -93,6 +94,7 @@ const corsOptions: cors.CorsOptions = {
     'X-Requested-With',
     'X-App-Source',
     'X-Kiosk-Device-Id',
+    'X-Cron-Key',
   ],
   optionsSuccessStatus: 204,
   maxAge: 86400,
@@ -319,6 +321,28 @@ setTimeout(async () => {
   }
 }, 35 * 1000).unref();
 
+// Backup in-process timer for daily attendance report (Primary trigger is external hPanel cron cURL)
+// Checks every minute in case Node server is running continuously without sleep
+let lastDailyReportRunDate = '';
+const dailyAttendanceReportTimer = setInterval(async () => {
+  try {
+    const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const hours = nowIST.getHours();
+    const minutes = nowIST.getMinutes();
+    const dateStr = nowIST.toISOString().split('T')[0];
+
+    // Trigger at 10:30 AM IST (or between 10:30 and 10:35 AM IST once per calendar day)
+    if (hours === 10 && minutes >= 30 && minutes <= 35 && lastDailyReportRunDate !== dateStr) {
+      lastDailyReportRunDate = dateStr;
+      logger.info(`[DailyAttendanceReport Timer] Triggering in-process backup daily attendance report for ${dateStr}...`);
+      await DailyAttendanceReportService.triggerAllActiveSchedules('timer');
+    }
+  } catch (err: any) {
+    logger.error(`[DailyAttendanceReport Timer] Execution error: ${err.message}`);
+  }
+}, 60 * 1000);
+dailyAttendanceReportTimer.unref();
+
 
 // Background reminder scanner:
 // 1. Notifies assignees of tasks due within 24h (deduped per task/day).
@@ -374,6 +398,7 @@ const gracefulShutdown = async (signal: string) => {
   // Clear background timers
   clearInterval(eodTimer);
   clearInterval(leaveAccrualTimer);
+  clearInterval(dailyAttendanceReportTimer);
 
   // Close Socket.IO server if initialized
   const io = SocketService.getIO();

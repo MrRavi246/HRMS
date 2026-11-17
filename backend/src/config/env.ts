@@ -48,6 +48,34 @@ const envSchema = z.object({
     .default('false')
     .transform((val) => val === true || val === 'true'),
   STORAGE_PATH: z.string().default('./uploads'),
+  // Mailer & Automated Daily Attendance Reporting
+  MAIL_ENABLED: z
+    .union([z.string(), z.boolean()])
+    .optional()
+    .default('false')
+    .transform((val) => val === true || val === 'true'),
+  MAIL_DRY_RUN: z
+    .union([z.string(), z.boolean()])
+    .optional()
+    .default('false')
+    .transform((val) => val === true || val === 'true'),
+  SMTP_HOST: z.string().optional().default('smtp.hostinger.com'),
+  SMTP_PORT: z
+    .union([z.string(), z.number()])
+    .optional()
+    .default('465')
+    .transform((val) => Number(val) || 465),
+  SMTP_SECURE: z
+    .union([z.string(), z.boolean()])
+    .optional()
+    .default('true')
+    .transform((val) => val === true || val === 'true'),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  MAIL_FROM: z.string().optional().default('CMK Attendance <attendance@cmkhr.com>'),
+  MAIL_REPLY_TO: z.string().optional().default('hr@cmkindia.com'),
+  CRON_SECRET: z.string().optional().default(''),
+  APP_URL: z.string().optional().default('https://cmkhr.com'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -74,6 +102,17 @@ export const env = parsedEnv.success
       CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
       ALLOW_DEMO_AUTH: false,
       STORAGE_PATH: process.env.STORAGE_PATH || './uploads',
+      MAIL_ENABLED: process.env.MAIL_ENABLED === 'true',
+      MAIL_DRY_RUN: process.env.MAIL_DRY_RUN === 'true',
+      SMTP_HOST: process.env.SMTP_HOST || 'smtp.hostinger.com',
+      SMTP_PORT: Number(process.env.SMTP_PORT) || 465,
+      SMTP_SECURE: process.env.SMTP_SECURE !== 'false',
+      SMTP_USER: process.env.SMTP_USER || '',
+      SMTP_PASS: process.env.SMTP_PASS || '',
+      MAIL_FROM: process.env.MAIL_FROM || 'CMK Attendance <attendance@cmkhr.com>',
+      MAIL_REPLY_TO: process.env.MAIL_REPLY_TO || 'hr@cmkindia.com',
+      CRON_SECRET: process.env.CRON_SECRET || '',
+      APP_URL: process.env.APP_URL || 'https://cmkhr.com',
     };
 
 if (env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {

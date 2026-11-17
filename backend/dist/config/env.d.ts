@@ -7,4 +7,15 @@ export declare const env: {
     CORS_ORIGIN: string;
     ALLOW_DEMO_AUTH: boolean;
     STORAGE_PATH: string;
+    MAIL_ENABLED: boolean;
+    MAIL_DRY_RUN: boolean;
+    SMTP_HOST: string;
+    SMTP_PORT: number;
+    SMTP_SECURE: boolean;
+    SMTP_USER: string;
+    SMTP_PASS: string;
+    MAIL_FROM: string;
+    MAIL_REPLY_TO: string;
+    CRON_SECRET: string;
+    APP_URL: string;
 };
