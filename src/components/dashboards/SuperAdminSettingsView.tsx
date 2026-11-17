@@ -38,10 +38,11 @@ import {
 import { Avatar } from '../common/Avatar';
 import { ThemeSettingsPanel } from '../settings/ThemeSettingsPanel';
 import { AppVersionManagementPanel } from '../admin/AppVersionManagementPanel';
+import { DailyAttendanceReportSettingsPanel } from '../admin/DailyAttendanceReportSettingsPanel';
 
 export const SuperAdminSettingsView: React.FC = () => {
   const { currentUser, showToast, activeRole, setModalState } = useHRMS();
-  const [activeCategory, setActiveCategory] = useState<'profile' | 'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance' | 'app_version'>(
+  const [activeCategory, setActiveCategory] = useState<'profile' | 'general' | 'reports' | 'security' | 'notifications' | 'database' | 'api' | 'appearance' | 'app_version'>(
     'profile'
   );
   const [saving, setSaving] = useState(false);
@@ -216,6 +217,7 @@ export const SuperAdminSettingsView: React.FC = () => {
       roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
     },
     { id: 'general' as const, label: 'General & Company', icon: Building2, roles: ['super_admin', 'hr_manager'] },
+    { id: 'reports' as const, label: 'Email Reports', icon: Mail, badge: 'Daily 10:30', roles: ['super_admin', 'hr_manager'] },
     { id: 'appearance' as const, label: 'Appearance & Theme', icon: Palette, badge: 'Theme', roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
     { id: 'notifications' as const, label: 'Alerts & Escalations', icon: Bell, roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
     { id: 'security' as const, label: 'Security & 2FA', icon: ShieldCheck, badge: 'SOC2', roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
@@ -661,6 +663,11 @@ export const SuperAdminSettingsView: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* CATEGORY: AUTOMATED DAILY ATTENDANCE EMAIL REPORTS */}
+      {activeCategory === 'reports' && (
+        <DailyAttendanceReportSettingsPanel />
       )}
 
       {/* CATEGORY 2: SECURITY, 2FA & GEOFENCE */}

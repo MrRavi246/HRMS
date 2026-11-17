@@ -14,7 +14,8 @@
     "postinstall": "prisma generate --schema=prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
     "prisma:db:push": "prisma db push --schema=prisma/schema.prisma",
-    "prisma:seed": "tsx src/seed.ts"
+    "prisma:seed": "tsx src/seed.ts",
+    "test:report": "tsx src/tests/dailyAttendanceReport.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -41,6 +42,7 @@
     "jsonwebtoken": "^9.0.2",
     "mammoth": "^1.13.0",
     "multer": "^2.4.0",
+    "nodemailer": "^10.6.0",
     "onnxruntime-node": "^1.30.0",
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.20.2",
@@ -52,6 +54,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
     "tsx": "^4.23.15"
   }
 }

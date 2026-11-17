@@ -98,3 +98,21 @@ export const kioskRegisterLimiter = rateLimit({
   },
 });
 
+// Internal cron endpoint limiter (max 10 triggers per hour per IP)
+export const cronLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    return `cron_${req.ip || req.socket.remoteAddress || 'unknown'}`;
+  },
+  message: {
+    success: false,
+    message: 'Cron trigger rate limit exceeded (maximum 10 executions per hour)',
+    data: null,
+    error: 'CRON_RATE_LIMIT_EXCEEDED',
+  },
+});
+
+

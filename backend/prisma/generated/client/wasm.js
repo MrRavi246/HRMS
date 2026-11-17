@@ -1426,6 +1426,42 @@ exports.Prisma.AppVersionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ReportScheduleScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  reportType: 'reportType',
+  enabled: 'enabled',
+  sendTime: 'sendTime',
+  timezone: 'timezone',
+  toEmails: 'toEmails',
+  ccEmails: 'ccEmails',
+  mode: 'mode',
+  sendOnHolidays: 'sendOnHolidays',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ReportRunLogScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  reportType: 'reportType',
+  reportDate: 'reportDate',
+  scheduledFor: 'scheduledFor',
+  status: 'status',
+  attempts: 'attempts',
+  recipients: 'recipients',
+  messageId: 'messageId',
+  attachmentName: 'attachmentName',
+  summaryJson: 'summaryJson',
+  error: 'error',
+  startedAt: 'startedAt',
+  sentAt: 'sentAt',
+  triggeredBy: 'triggeredBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1519,7 +1555,9 @@ exports.Prisma.ModelName = {
   FingerprintEnrollment: 'FingerprintEnrollment',
   BiometricAuditLog: 'BiometricAuditLog',
   BonusRecord: 'BonusRecord',
-  AppVersion: 'AppVersion'
+  AppVersion: 'AppVersion',
+  ReportSchedule: 'ReportSchedule',
+  ReportRunLog: 'ReportRunLog'
 };
 
 /**

@@ -2689,6 +2689,76 @@ export const auditService = {
   exportAuditLogs: adminService.exportAuditLogs,
 };
 
+export interface ReportScheduleItem {
+  id: string;
+  companyId: string;
+  reportType: string;
+  enabled: boolean;
+  sendTime: string;
+  timezone: string;
+  toEmails: string[];
+  ccEmails: string[];
+  mode: string;
+  sendOnHolidays: boolean;
+  updatedById?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReportRunLogItem {
+  id: string;
+  companyId: string;
+  reportType: string;
+  reportDate: string;
+  scheduledFor: string;
+  status: 'sending' | 'sent' | 'failed' | 'skipped';
+  attempts: number;
+  recipients: string[];
+  messageId?: string | null;
+  attachmentName?: string | null;
+  summaryJson?: any;
+  error?: string | null;
+  startedAt: string;
+  sentAt?: string | null;
+  triggeredBy: 'cron_http' | 'timer' | 'manual' | 'test' | 'retry';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const reportScheduleService = {
+  async getDailyAttendanceSchedule(): Promise<ApiResponse<ReportScheduleItem>> {
+    const response = await api.get<ApiResponse<ReportScheduleItem>>('/admin/report-schedules/daily-attendance');
+    return response.data;
+  },
+
+  async updateDailyAttendanceSchedule(payload: {
+    enabled?: boolean;
+    sendTime?: string;
+    toEmails?: string[];
+    ccEmails?: string[];
+    mode?: string;
+    sendOnHolidays?: boolean;
+  }): Promise<ApiResponse<ReportScheduleItem>> {
+    const response = await api.put<ApiResponse<ReportScheduleItem>>('/admin/report-schedules/daily-attendance', payload);
+    return response.data;
+  },
+
+  async sendDailyAttendanceTest(): Promise<ApiResponse<{ status: string; messageId?: string; recipient: string }>> {
+    const response = await api.post<ApiResponse<any>>('/admin/report-schedules/daily-attendance/test');
+    return response.data;
+  },
+
+  async runDailyAttendanceManual(payload: { confirm: boolean; force?: boolean }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/admin/report-schedules/daily-attendance/run', payload);
+    return response.data;
+  },
+
+  async getDailyAttendanceHistory(): Promise<ApiResponse<ReportRunLogItem[]>> {
+    const response = await api.get<ApiResponse<ReportRunLogItem[]>>('/admin/report-schedules/daily-attendance/history');
+    return response.data;
+  },
+};
+
 export * from './appVersionService';
 
 export default api;
