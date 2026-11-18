@@ -140,6 +140,12 @@ export const LeaveView: React.FC = () => {
     setActiveTab: setGlobalActiveTab,
   } = useHRMS();
 
+  const myName = (currentUser.name || '').toLowerCase().trim();
+  const myCode = (currentUser.employeeCode || '').toLowerCase().trim();
+  const myId = (currentUser.id || '').toLowerCase().trim();
+  const myEmpId = (currentUser.id?.replace('usr-', 'emp-') || '').toLowerCase().trim();
+  const rawMyId = (currentUser.id?.replace(/^usr-|^emp-/, '') || '').toLowerCase().trim();
+
   // Dynamic live query from backend API
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbBalances = [] } = useLeaveBalancesQuery();
@@ -155,6 +161,12 @@ export const LeaveView: React.FC = () => {
   const isHR = activeRole === 'hr_manager';
   const isDeptManager = activeRole === 'department_manager';
   const isElevated = isSuperAdmin || isHR;
+
+  const { data: pendingApprovalsData } = usePendingApprovalsQuery();
+  const coverCount = pendingApprovalsData?.counts?.cover_requests || 0;
+  const managerApprovalsCount = pendingApprovalsData?.counts?.manager || 0;
+  const hrApprovalsCount = pendingApprovalsData?.counts?.hr || 0;
+  const pendingApprovalsCount = isElevated ? (managerApprovalsCount + hrApprovalsCount) : managerApprovalsCount;
 
   // Check if current user is assigned as Reporting Manager
   const isReportingManager = useMemo(() => {
@@ -257,12 +269,6 @@ export const LeaveView: React.FC = () => {
     } catch {}
     return activeRole === 'employee' ? 'my' : 'everyone';
   });
-
-  const { data: pendingApprovalsData } = usePendingApprovalsQuery();
-  const coverCount = pendingApprovalsData?.counts?.cover_requests || 0;
-  const managerApprovalsCount = pendingApprovalsData?.counts?.manager || 0;
-  const hrApprovalsCount = pendingApprovalsData?.counts?.hr || 0;
-  const pendingApprovalsCount = isElevated ? (managerApprovalsCount + hrApprovalsCount) : managerApprovalsCount;
 
   // Timeline & Substitute Modals
   const [timelineModalOpen, setTimelineModalOpen] = useState(false);
@@ -1076,6 +1082,17 @@ export const LeaveView: React.FC = () => {
 
                   // Check if this is the current user's own request
                   const isSelfRequest = req.employeeId === currentUser.employeeCode || req.employeeName === currentUser.name;
+
+                  // Check if current user is the nominated substitute for this request
+                  const isCovering = Boolean(
+                    (req.substituteEmployeeId && (
+                      req.substituteEmployeeId === myId ||
+                      req.substituteEmployeeId === currentUser.employeeCode ||
+                      req.substituteEmployeeId === currentUser.id
+                    )) ||
+                    (req.substituteName && req.substituteName.toLowerCase().trim() === myName) ||
+                    (req.substituteCode && req.substituteCode.toLowerCase().trim() === myCode)
+                  );
 
                   return (
                     <tr

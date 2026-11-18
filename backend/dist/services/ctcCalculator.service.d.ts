@@ -6,6 +6,9 @@ export interface CtcCalculationInput {
     esicApplicable?: boolean;
     esicType?: 'percentage' | 'amount';
     esicValue?: number;
+    employerEsicApplicable?: boolean;
+    employerEsicType?: 'percentage' | 'amount';
+    employerEsicValue?: number;
     advanceBonusApplicable?: boolean;
     advanceBonusAmount?: number;
 }

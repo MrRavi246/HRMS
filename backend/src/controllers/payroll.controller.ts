@@ -142,6 +142,9 @@ export class PayrollController {
         esicApplicable,
         esicType,
         esicValue,
+        employerEsicApplicable,
+        employerEsicType,
+        employerEsicValue,
         advanceBonusApplicable,
         advanceBonusAmount,
       } = req.body;
@@ -157,6 +160,9 @@ export class PayrollController {
         esicApplicable: !!esicApplicable,
         esicType: esicType as any,
         esicValue: esicValue !== undefined ? Number(esicValue) : undefined,
+        employerEsicApplicable: employerEsicApplicable !== undefined ? !!employerEsicApplicable : undefined,
+        employerEsicType: employerEsicType as any,
+        employerEsicValue: employerEsicValue !== undefined ? Number(employerEsicValue) : undefined,
         advanceBonusApplicable: !!advanceBonusApplicable,
         advanceBonusAmount: advanceBonusAmount !== undefined ? Number(advanceBonusAmount) : 0,
       });
@@ -255,6 +261,9 @@ export class PayrollController {
           esicApplicable: structure.esicApplicable,
           esicType: structure.esicType as any,
           esicValue: structure.esicValue,
+          employerEsicApplicable: structure.employerEsicApplicable,
+          employerEsicType: structure.employerEsicType as any,
+          employerEsicValue: structure.employerEsicValue,
           advanceBonusApplicable: structure.advanceBonusApplicable,
           advanceBonusAmount: structure.advanceBonusAmount,
         });

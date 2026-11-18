@@ -274,8 +274,8 @@ export declare class LeaveService {
         hrApprovedById: string | null;
         hrApprovedAt: Date | null;
         rejectedStage: string | null;
-        session: string | null;
         substituteEmployeeId: string | null;
+        session: string | null;
         substituteApprovalStatus: string;
         substituteRequestedAt: Date | null;
         substituteRespondedAt: Date | null;
@@ -308,8 +308,8 @@ export declare class LeaveService {
         hrApprovedById: string | null;
         hrApprovedAt: Date | null;
         rejectedStage: string | null;
-        session: string | null;
         substituteEmployeeId: string | null;
+        session: string | null;
         substituteApprovalStatus: string;
         substituteRequestedAt: Date | null;
         substituteRespondedAt: Date | null;
@@ -344,8 +344,8 @@ export declare class LeaveService {
         hrApprovedById: string | null;
         hrApprovedAt: Date | null;
         rejectedStage: string | null;
-        session: string | null;
         substituteEmployeeId: string | null;
+        session: string | null;
         substituteApprovalStatus: string;
         substituteRequestedAt: Date | null;
         substituteRespondedAt: Date | null;

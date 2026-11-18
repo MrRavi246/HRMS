@@ -89,6 +89,11 @@ export declare class NotificationService {
      * so they appear directly in notifications and remain until HR resolves them.
      */
     static getPendingApprovalsForHR(companyId: string): Promise<any[]>;
+    static getPendingApprovalsForManager(companyId: string, userId: string): Promise<any[]>;
+    /**
+     * Notify manager/approvers when shift permission (Late Coming / Early Going) is requested
+     */
+    static notifyPermissionApplied(companyId: string, permission: any, applicantName: string, approverUserIds: string[]): Promise<void>;
     static getForUser(companyId: string, userId: string, opts?: {
         unreadOnly?: boolean;
         limit?: number;

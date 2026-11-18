@@ -573,6 +573,9 @@ model SalaryStructure {
   esicApplicable              Boolean  @default(false)
   esicType                    String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   esicValue                   Float    @default(0.75) // 0.75% of gross or fixed monthly amount
+  employerEsicApplicable      Boolean  @default(false)
+  employerEsicType            String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  employerEsicValue           Float    @default(3.25) // 3.25% of gross or fixed monthly amount
   advanceBonusApplicable      Boolean  @default(false)
   advanceBonusAmount          Float    @default(0)
   ptApplicable                Boolean  @default(true)

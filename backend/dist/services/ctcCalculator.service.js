@@ -4,7 +4,7 @@ import { PayrollConfigService } from './payrollConfig.service.js';
  * Single source of truth for backend, APIs, exports, and UI preview
  */
 export function calculateCtcStructure(input) {
-    const { monthlyCtc, basicDa, bonusAnnual = 0, ctcBasicPercent = 60, esicApplicable = false, esicType = 'percentage', esicValue, advanceBonusApplicable = false, advanceBonusAmount = 0, } = input;
+    const { monthlyCtc, basicDa, bonusAnnual = 0, ctcBasicPercent = 60, esicApplicable, esicType = 'percentage', esicValue, employerEsicApplicable, employerEsicType = 'percentage', employerEsicValue, advanceBonusApplicable = false, advanceBonusAmount = 0, } = input;
     if (typeof monthlyCtc !== 'number' || isNaN(monthlyCtc) || monthlyCtc <= 0) {
         throw new Error('Monthly CTC must be a positive number');
     }
@@ -31,19 +31,32 @@ export function calculateCtcStructure(input) {
     // PF Employer E: Basic >= 25,000: 3,250; else 13% of Basic
     const P = PayrollConfigService.calculatePF(B, true);
     const E = PayrollConfigService.calculateEmployerPF(B, true);
-    // ESIC rule (amount-wise or percentage-wise)
+    // ESIC rules (Employee & Employer side contributions)
     const isEsicEligible = esicApplicable || (esicApplicable === undefined && G <= 21000);
-    let employerEsic = 0;
     let employeeEsic = 0;
     if (isEsicEligible) {
         if (esicType === 'amount') {
             employeeEsic = Math.round(esicValue !== undefined && esicValue !== null ? esicValue : 0);
-            employerEsic = Math.round(employeeEsic * (3.25 / 0.75));
         }
         else {
             const pct = esicValue !== undefined && esicValue !== null ? esicValue : 0.75;
             employeeEsic = Math.round(G * (pct / 100));
-            employerEsic = Math.round(G * 0.0325);
+        }
+    }
+    // Employer ESIC option: cut from employee side in deduction
+    const isEmployerEsicEligible = employerEsicApplicable !== undefined
+        ? Boolean(employerEsicApplicable)
+        : isEsicEligible;
+    let employerEsic = 0;
+    if (isEmployerEsicEligible) {
+        if (employerEsicType === 'amount') {
+            employerEsic = Math.round(employerEsicValue !== undefined && employerEsicValue !== null
+                ? employerEsicValue
+                : (employeeEsic > 0 ? employeeEsic * (3.25 / 0.75) : 0));
+        }
+        else {
+            const erPct = employerEsicValue !== undefined && employerEsicValue !== null ? employerEsicValue : 3.25;
+            employerEsic = Math.round(G * (erPct / 100));
         }
     }
     // Employer contribution: E + bonusMonthly + employerEsic

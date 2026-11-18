@@ -32,6 +32,9 @@ export declare class PayrollService {
         esicApplicable: boolean;
         esicType: string;
         esicValue: number;
+        employerEsicApplicable: boolean;
+        employerEsicType: string;
+        employerEsicValue: number;
         advanceBonusApplicable: boolean;
         advanceBonusAmount: number;
         ptApplicable: boolean;
@@ -57,6 +60,9 @@ export declare class PayrollService {
         esicApplicable: boolean;
         esicType: string;
         esicValue: number;
+        employerEsicApplicable: boolean;
+        employerEsicType: string;
+        employerEsicValue: number;
         advanceBonusApplicable: boolean;
         advanceBonusAmount: number;
         hra: number;
@@ -101,6 +107,9 @@ export declare class PayrollService {
         esicApplicable: boolean;
         esicType: string;
         esicValue: number;
+        employerEsicApplicable: boolean;
+        employerEsicType: string;
+        employerEsicValue: number;
         advanceBonusApplicable: boolean;
         advanceBonusAmount: number;
         hra: number;
@@ -430,6 +439,9 @@ export declare class PayrollService {
                 esicApplicable: boolean;
                 esicType: string;
                 esicValue: number;
+                employerEsicApplicable: boolean;
+                employerEsicType: string;
+                employerEsicValue: number;
                 advanceBonusApplicable: boolean;
                 advanceBonusAmount: number;
                 hra: number;

@@ -631,13 +631,46 @@ export class DashboardService {
   static async getManagerOverview(companyId: string, managerEmployeeId?: string, department?: string) {
     const today = AttendanceService.getISTDate();
 
-    // Team = strictly direct reports (reportingManagerId == managerEmployeeId)
-    const team = managerEmployeeId
+    let managerEmployee: any = null;
+    if (managerEmployeeId) {
+      managerEmployee = await prisma.employee.findFirst({
+        where: {
+          companyId,
+          OR: [
+            { id: managerEmployeeId },
+            { employeeCode: managerEmployeeId },
+            { id: `emp-cmk-${managerEmployeeId.replace(/^emp-cmk-|^emp-/, '')}` },
+          ],
+        },
+        include: { user: { select: { name: true } } },
+      });
+    }
+
+    const orConditions: any[] = [];
+    if (managerEmployee) {
+      const cleanEmpId = managerEmployee.id.replace(/^emp-cmk-|^emp-/, '');
+      orConditions.push({ reportingManagerId: managerEmployee.id });
+      orConditions.push({ reportingManagerId: cleanEmpId });
+      orConditions.push({ reportingManagerId: `emp-cmk-${cleanEmpId}` });
+      orConditions.push({ reportingManagerId: `emp-${cleanEmpId}` });
+      if (managerEmployee.employeeCode) {
+        orConditions.push({ reportingManagerId: managerEmployee.employeeCode });
+      }
+      if (managerEmployee.user?.name) {
+        orConditions.push({ reportingManagerName: managerEmployee.user.name });
+        orConditions.push({ reportingManagerName: { contains: managerEmployee.user.name } });
+      }
+    } else if (managerEmployeeId) {
+      orConditions.push({ reportingManagerId: managerEmployeeId });
+    }
+
+    // Team = strictly direct reports (matching ID, code, or name)
+    const team = orConditions.length > 0
       ? await prisma.employee.findMany({
           where: {
             companyId,
             status: { notIn: ['terminated', 'resigned'] },
-            reportingManagerId: managerEmployeeId,
+            OR: orConditions,
           },
           include: {
             user: { select: { name: true, avatar: true } },
@@ -656,6 +689,8 @@ export class DashboardService {
       teamLeaves,
       holidays,
       pendingLeaves,
+      pendingPermissions,
+      teamRecentPermissions,
       pendingDar,
       pendingTasks,
       attendanceTrend,
@@ -679,8 +714,21 @@ export class DashboardService {
         where: { companyId, status: 'active', date: today },
       }),
       teamIds.length
-        ? prisma.leaveRequest.count({ where: { companyId, employeeId: { in: teamIds }, status: 'pending_manager' } })
+        ? prisma.leaveRequest.count({ where: { companyId, employeeId: { in: teamIds }, status: { in: ['pending', 'pending_manager'] } } })
         : 0,
+      teamIds.length
+        ? prisma.attendancePermission.count({
+            where: { companyId, employeeId: { in: teamIds }, status: { in: ['pending', 'pending_manager'] } },
+          })
+        : 0,
+      teamIds.length
+        ? prisma.attendancePermission.findMany({
+            where: { companyId, employeeId: { in: teamIds }, status: { in: ['pending', 'pending_manager'] } },
+            orderBy: { createdAt: 'desc' },
+            take: 10,
+            include: { employee: { include: { user: { select: { name: true, avatar: true } } } } },
+          })
+        : [],
       teamIds.length
         ? prisma.dailyActivityReport.count({ where: { companyId, employeeId: { in: teamIds }, status: { in: ['submitted', 'pending', 'late'] } } })
         : 0,
@@ -770,9 +818,28 @@ export class DashboardService {
       },
       approvals: {
         pendingLeaves,
+        pendingPermissions,
         pendingDar,
         pendingExpenses: pendingExpenses._count._all,
         pendingExpensesAmount: pendingExpenses._sum.amount || 0,
+      },
+      permissions: {
+        pendingCount: pendingPermissions,
+        latestRequests: teamRecentPermissions.map((p) => ({
+          id: p.id,
+          employeeId: p.employeeId,
+          employeeName: p.employee?.user?.name || p.employee?.employeeCode,
+          employeeCode: p.employee?.employeeCode,
+          department: p.employee?.department,
+          avatar: p.employee?.user?.avatar,
+          type: p.type,
+          date: p.date ? new Date(p.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '',
+          durationMinutes: p.durationMinutes,
+          expectedTime: p.expectedTime,
+          reason: p.reason,
+          status: p.status,
+          createdAt: p.createdAt ? p.createdAt.toISOString() : null,
+        })),
       },
       dar: {
         pendingReview: pendingDar,
@@ -834,12 +901,56 @@ export class DashboardService {
     const taskCounts: Record<string, number> = {};
     for (const t of myTasks) taskCounts[t.status] = t._count._all;
 
+    // Check if this employee is also a reporting manager with direct reports
+    const cleanEmpId = employeeId.replace(/^emp-cmk-|^emp-/, '');
+    const directReports = await prisma.employee.findMany({
+      where: {
+        companyId,
+        status: { notIn: ['terminated', 'resigned'] },
+        OR: [
+          { reportingManagerId: employeeId },
+          { reportingManagerId: cleanEmpId },
+          { reportingManagerId: `emp-cmk-${cleanEmpId}` },
+          { reportingManagerId: `emp-${cleanEmpId}` },
+        ],
+      },
+      select: { id: true },
+    });
+    const directReportIds = directReports.map((d) => d.id);
+    let teamApprovals = {
+      isReportingManager: directReportIds.length > 0,
+      directReportCount: directReportIds.length,
+      pendingLeaves: 0,
+      pendingPermissions: 0,
+    };
+    if (directReportIds.length > 0) {
+      const [pendingLeavesTeam, pendingPermissionsTeam] = await Promise.all([
+        prisma.leaveRequest.count({
+          where: {
+            companyId,
+            employeeId: { in: directReportIds },
+            status: { in: ['pending', 'pending_manager'] },
+          },
+        }),
+        prisma.attendancePermission.count({
+          where: {
+            companyId,
+            employeeId: { in: directReportIds },
+            status: { in: ['pending', 'pending_manager'] },
+          },
+        }),
+      ]);
+      teamApprovals.pendingLeaves = pendingLeavesTeam;
+      teamApprovals.pendingPermissions = pendingPermissionsTeam;
+    }
+
     return {
       generatedAt: new Date().toISOString(),
       scope: 'self',
       attendance: myStats,
       leaveBalances,
       leaves: { pending: pendingLeaves },
+      teamApprovals,
       payslip: latestPayslip
         ? {
             month: latestPayslip.month,

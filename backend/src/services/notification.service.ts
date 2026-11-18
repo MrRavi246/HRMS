@@ -686,7 +686,7 @@ export class NotificationService {
           take: 30,
         }).catch(() => []),
         prisma.attendancePermission.findMany({
-          where: { companyId, status: 'pending' },
+          where: { companyId, status: { in: ['pending', 'pending_manager', 'pending_hr'] } },
           include: { employee: { include: { user: true } } },
           orderBy: { date: 'desc' },
           take: 30,
@@ -791,6 +791,176 @@ export class NotificationService {
     }
   }
 
+  static async getPendingApprovalsForManager(companyId: string, userId: string) {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { employee: true },
+      });
+      if (!user) return [];
+      const callerEmpId = user.employee?.id;
+      const callerCode = user.employee?.employeeCode;
+      const callerName = user.name;
+
+      const orConditions: any[] = [];
+      if (callerEmpId) {
+        const cleanEmpId = callerEmpId.replace(/^emp-cmk-|^emp-/, '');
+        orConditions.push({ reportingManagerId: callerEmpId });
+        orConditions.push({ reportingManagerId: cleanEmpId });
+        orConditions.push({ reportingManagerId: `emp-cmk-${cleanEmpId}` });
+        orConditions.push({ reportingManagerId: `emp-${cleanEmpId}` });
+      }
+      if (callerCode) {
+        orConditions.push({ reportingManagerId: callerCode });
+      }
+      if (callerName) {
+        orConditions.push({ reportingManagerName: callerName });
+        orConditions.push({ reportingManagerName: { contains: callerName } });
+      }
+
+      if (orConditions.length === 0) return [];
+
+      const directReports = await prisma.employee.findMany({
+        where: {
+          companyId,
+          status: { notIn: ['terminated', 'resigned'] },
+          OR: orConditions,
+        },
+        select: { id: true },
+      });
+
+      const teamIds = directReports.map((d) => d.id);
+      if (teamIds.length === 0) return [];
+
+      const [pendingLeaves, pendingPermissions] = await Promise.all([
+        prisma.leaveRequest.findMany({
+          where: {
+            companyId,
+            employeeId: { in: teamIds },
+            status: { in: ['pending', 'pending_manager'] },
+          },
+          include: { employee: { include: { user: true } } },
+          orderBy: { startDate: 'desc' },
+          take: 30,
+        }),
+        prisma.attendancePermission.findMany({
+          where: {
+            companyId,
+            employeeId: { in: teamIds },
+            status: { in: ['pending', 'pending_manager'] },
+          },
+          include: { employee: { include: { user: true } } },
+          orderBy: { date: 'desc' },
+          take: 30,
+        }),
+      ]);
+
+      const approvalNotifs: any[] = [];
+
+      for (const leave of pendingLeaves) {
+        const applicantName = leave.employee?.user?.name || leave.employee?.employeeCode || 'Employee';
+        const sStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+        const eStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+        approvalNotifs.push({
+          id: `pending-leave-${leave.id}`,
+          companyId,
+          userId,
+          type: 'pending_approval_leave',
+          title: 'Team Leave Request Pending',
+          body: `${applicantName} requested ${leave.days || 1} day(s) ${leave.type?.toUpperCase()} from ${sStr} to ${eStr}`,
+          entityType: 'leave',
+          entityId: leave.id,
+          isRead: false,
+          createdAt: leave.createdAt,
+          metadata: {
+            category: 'leave_request',
+            approvalId: leave.id,
+            leaveId: leave.id,
+            employeeId: leave.employeeId,
+            employeeName: applicantName,
+            employeeCode: leave.employee?.employeeCode,
+            leaveType: leave.type,
+            startDate: sStr,
+            endDate: eStr,
+            days: leave.days,
+            reason: leave.reason,
+            route: '/leaves',
+            tab: 'approvals',
+          },
+        });
+      }
+
+      for (const perm of pendingPermissions) {
+        const dStr = perm.date ? new Date(perm.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '';
+        approvalNotifs.push({
+          id: `pending-perm-${perm.id}`,
+          companyId,
+          userId,
+          type: 'pending_approval_permission',
+          title: 'Shift Permission Pending',
+          body: `${perm.employee?.user?.name || perm.employee?.employeeCode || 'Employee'} requested ${perm.type === 'early_going' ? 'Early Going (-1h)' : 'Late Coming (+1h)'} on ${dStr}`,
+          entityType: 'permission',
+          entityId: perm.id,
+          isRead: false,
+          createdAt: perm.createdAt,
+          metadata: {
+            category: 'shift_permission',
+            approvalId: perm.id,
+            permissionId: perm.id,
+            employeeId: perm.employeeId,
+            employeeName: perm.employee?.user?.name,
+            employeeCode: perm.employee?.employeeCode,
+            date: dStr,
+            expectedTime: (perm as any).expectedTime,
+            durationMinutes: perm.durationMinutes,
+            reason: perm.reason,
+            route: '/overview',
+            tab: 'approvals',
+            subCategory: 'permission',
+          },
+        });
+      }
+      return approvalNotifs;
+    } catch (err: any) {
+      console.warn('[NotificationService] getPendingApprovalsForManager error:', err?.message);
+      return [];
+    }
+  }
+
+  /**
+   * Notify manager/approvers when shift permission (Late Coming / Early Going) is requested
+   */
+  static async notifyPermissionApplied(companyId: string, permission: any, applicantName: string, approverUserIds: string[]) {
+    try {
+      if (!approverUserIds || approverUserIds.length === 0) return;
+      const typeLabel = permission.type === 'late_coming' ? 'Late Coming (+1h)' : 'Early Going (-1h)';
+      const dStr = permission.date ? new Date(permission.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '';
+      const title = `${typeLabel} Permission Request`;
+      const body = `${applicantName} requested ${typeLabel} for ${dStr}. Reason: ${permission.reason}`;
+
+      await this.createForUsers(companyId, approverUserIds, {
+        type: 'pending_approval_permission',
+        title,
+        body,
+        entityType: 'permission',
+        entityId: permission.id,
+        actorName: applicantName,
+        channelId: CHANNELS.attendance,
+        data: {
+          category: 'shift_permission',
+          approvalId: permission.id,
+          permissionId: permission.id,
+          employeeId: permission.employeeId,
+          type: permission.type,
+          expectedTime: permission.expectedTime,
+          durationMinutes: permission.durationMinutes,
+        },
+      });
+    } catch (err: any) {
+      console.warn('[NotificationService] notifyPermissionApplied error:', err.message);
+    }
+  }
+
   static async getForUser(
     companyId: string,
     userId: string,
@@ -800,6 +970,8 @@ export class NotificationService {
     let pendingApprovals: any[] = [];
     if (isElevated && (!opts.type || opts.type.startsWith('pending_approval'))) {
       pendingApprovals = await NotificationService.getPendingApprovalsForHR(companyId);
+    } else if (!opts.type || opts.type.startsWith('pending_approval')) {
+      pendingApprovals = await NotificationService.getPendingApprovalsForManager(companyId, userId);
     }
 
     const where: any = { companyId, userId };
@@ -838,6 +1010,9 @@ export class NotificationService {
     let pendingCount = 0;
     if (isElevated) {
       const pendingApprovals = await NotificationService.getPendingApprovalsForHR(companyId);
+      pendingCount = pendingApprovals.length;
+    } else {
+      const pendingApprovals = await NotificationService.getPendingApprovalsForManager(companyId, userId);
       pendingCount = pendingApprovals.length;
     }
     const dbCount = await prisma.notification.count({ where: { companyId, userId, isRead: false } });

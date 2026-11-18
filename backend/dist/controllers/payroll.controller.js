@@ -122,7 +122,7 @@ export class PayrollController {
     }
     static async previewStructure(req, res) {
         try {
-            const { monthlyCtc, basicDa, bonusAnnual, ctcBasicPercent, esicApplicable, esicType, esicValue, advanceBonusApplicable, advanceBonusAmount, } = req.body;
+            const { monthlyCtc, basicDa, bonusAnnual, ctcBasicPercent, esicApplicable, esicType, esicValue, employerEsicApplicable, employerEsicType, employerEsicValue, advanceBonusApplicable, advanceBonusAmount, } = req.body;
             if (!monthlyCtc || Number(monthlyCtc) <= 0) {
                 return sendError(res, 'Monthly CTC must be greater than 0', 400);
             }
@@ -134,6 +134,9 @@ export class PayrollController {
                 esicApplicable: !!esicApplicable,
                 esicType: esicType,
                 esicValue: esicValue !== undefined ? Number(esicValue) : undefined,
+                employerEsicApplicable: employerEsicApplicable !== undefined ? !!employerEsicApplicable : undefined,
+                employerEsicType: employerEsicType,
+                employerEsicValue: employerEsicValue !== undefined ? Number(employerEsicValue) : undefined,
                 advanceBonusApplicable: !!advanceBonusApplicable,
                 advanceBonusAmount: advanceBonusAmount !== undefined ? Number(advanceBonusAmount) : 0,
             });
@@ -222,6 +225,9 @@ export class PayrollController {
                     esicApplicable: structure.esicApplicable,
                     esicType: structure.esicType,
                     esicValue: structure.esicValue,
+                    employerEsicApplicable: structure.employerEsicApplicable,
+                    employerEsicType: structure.employerEsicType,
+                    employerEsicValue: structure.employerEsicValue,
                     advanceBonusApplicable: structure.advanceBonusApplicable,
                     advanceBonusAmount: structure.advanceBonusAmount,
                 });

@@ -80,6 +80,7 @@ export declare class AttendancePermissionService {
      */
     static listPermissions(companyId: string, filters?: {
         employeeId?: string;
+        employeeIds?: string[];
         month?: number;
         year?: number;
         status?: string;

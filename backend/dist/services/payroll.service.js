@@ -71,6 +71,9 @@ export class PayrollService {
             esicApplicable: gross <= 21000,
             esicType: 'percentage',
             esicValue: 0.75,
+            employerEsicApplicable: false,
+            employerEsicType: 'percentage',
+            employerEsicValue: 3.25,
             advanceBonusApplicable: false,
             advanceBonusAmount: 0,
             ptApplicable: true,
@@ -129,6 +132,9 @@ export class PayrollService {
             'esicApplicable',
             'esicType',
             'esicValue',
+            'employerEsicApplicable',
+            'employerEsicType',
+            'employerEsicValue',
             'advanceBonusApplicable',
             'advanceBonusAmount',
             'ptApplicable',
@@ -587,8 +593,8 @@ export class PayrollService {
                 // Client Rule: bonus provision is already taken out of CTC in the employer contribution block.
                 // It MUST NOT be deducted again from net take-home!
                 const diwaliBonusDeduction = 0;
-                // Correct Net Salary: Employer PF is NOT deducted from employee take-home pay
-                const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + totalLopDeduction;
+                // Deductions from Gross: Employee PF, Employee ESIC, Employer ESIC (if applicable), PT, TDS, Loan EMI, LOP
+                const totalDeductions = pf + esic + employerEsic + pt + tds + loanEmi + diwaliBonusDeduction + totalLopDeduction;
                 const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
                 let remarks = '';
                 const exitDateObj = empWindow.exitDate;

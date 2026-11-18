@@ -670,6 +670,8 @@ export const useAttendancePermissionsQuery = (filters?: {
   year?: number;
   status?: string;
   type?: string;
+  scope?: string;
+  subordinates?: boolean;
 }) => {
   return useQuery({
     queryKey: ['attendance-permissions', filters],

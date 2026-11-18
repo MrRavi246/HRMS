@@ -25858,6 +25858,7 @@ export namespace Prisma {
     pfValue: number | null
     employerPfValue: number | null
     esicValue: number | null
+    employerEsicValue: number | null
     advanceBonusAmount: number | null
     ptAmount: number | null
     tdsMonthly: number | null
@@ -25877,6 +25878,7 @@ export namespace Prisma {
     pfValue: number | null
     employerPfValue: number | null
     esicValue: number | null
+    employerEsicValue: number | null
     advanceBonusAmount: number | null
     ptAmount: number | null
     tdsMonthly: number | null
@@ -25905,6 +25907,9 @@ export namespace Prisma {
     esicApplicable: boolean | null
     esicType: string | null
     esicValue: number | null
+    employerEsicApplicable: boolean | null
+    employerEsicType: string | null
+    employerEsicValue: number | null
     advanceBonusApplicable: boolean | null
     advanceBonusAmount: number | null
     ptApplicable: boolean | null
@@ -25945,6 +25950,9 @@ export namespace Prisma {
     esicApplicable: boolean | null
     esicType: string | null
     esicValue: number | null
+    employerEsicApplicable: boolean | null
+    employerEsicType: string | null
+    employerEsicValue: number | null
     advanceBonusApplicable: boolean | null
     advanceBonusAmount: number | null
     ptApplicable: boolean | null
@@ -25985,6 +25993,9 @@ export namespace Prisma {
     esicApplicable: number
     esicType: number
     esicValue: number
+    employerEsicApplicable: number
+    employerEsicType: number
+    employerEsicValue: number
     advanceBonusApplicable: number
     advanceBonusAmount: number
     ptApplicable: number
@@ -26018,6 +26029,7 @@ export namespace Prisma {
     pfValue?: true
     employerPfValue?: true
     esicValue?: true
+    employerEsicValue?: true
     advanceBonusAmount?: true
     ptAmount?: true
     tdsMonthly?: true
@@ -26037,6 +26049,7 @@ export namespace Prisma {
     pfValue?: true
     employerPfValue?: true
     esicValue?: true
+    employerEsicValue?: true
     advanceBonusAmount?: true
     ptAmount?: true
     tdsMonthly?: true
@@ -26065,6 +26078,9 @@ export namespace Prisma {
     esicApplicable?: true
     esicType?: true
     esicValue?: true
+    employerEsicApplicable?: true
+    employerEsicType?: true
+    employerEsicValue?: true
     advanceBonusApplicable?: true
     advanceBonusAmount?: true
     ptApplicable?: true
@@ -26105,6 +26121,9 @@ export namespace Prisma {
     esicApplicable?: true
     esicType?: true
     esicValue?: true
+    employerEsicApplicable?: true
+    employerEsicType?: true
+    employerEsicValue?: true
     advanceBonusApplicable?: true
     advanceBonusAmount?: true
     ptApplicable?: true
@@ -26145,6 +26164,9 @@ export namespace Prisma {
     esicApplicable?: true
     esicType?: true
     esicValue?: true
+    employerEsicApplicable?: true
+    employerEsicType?: true
+    employerEsicValue?: true
     advanceBonusApplicable?: true
     advanceBonusAmount?: true
     ptApplicable?: true
@@ -26272,6 +26294,9 @@ export namespace Prisma {
     esicApplicable: boolean
     esicType: string
     esicValue: number
+    employerEsicApplicable: boolean
+    employerEsicType: string
+    employerEsicValue: number
     advanceBonusApplicable: boolean
     advanceBonusAmount: number
     ptApplicable: boolean
@@ -26331,6 +26356,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: boolean
     esicValue?: boolean
+    employerEsicApplicable?: boolean
+    employerEsicType?: boolean
+    employerEsicValue?: boolean
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: boolean
     ptApplicable?: boolean
@@ -26374,6 +26402,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: boolean
     esicValue?: boolean
+    employerEsicApplicable?: boolean
+    employerEsicType?: boolean
+    employerEsicValue?: boolean
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: boolean
     ptApplicable?: boolean
@@ -26425,6 +26456,9 @@ export namespace Prisma {
       esicApplicable: boolean
       esicType: string
       esicValue: number
+      employerEsicApplicable: boolean
+      employerEsicType: string
+      employerEsicValue: number
       advanceBonusApplicable: boolean
       advanceBonusAmount: number
       ptApplicable: boolean
@@ -26833,6 +26867,9 @@ export namespace Prisma {
     readonly esicApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly esicType: FieldRef<"SalaryStructure", 'String'>
     readonly esicValue: FieldRef<"SalaryStructure", 'Float'>
+    readonly employerEsicApplicable: FieldRef<"SalaryStructure", 'Boolean'>
+    readonly employerEsicType: FieldRef<"SalaryStructure", 'String'>
+    readonly employerEsicValue: FieldRef<"SalaryStructure", 'Float'>
     readonly advanceBonusApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly advanceBonusAmount: FieldRef<"SalaryStructure", 'Float'>
     readonly ptApplicable: FieldRef<"SalaryStructure", 'Boolean'>
@@ -83562,6 +83599,9 @@ export namespace Prisma {
     esicApplicable: 'esicApplicable',
     esicType: 'esicType',
     esicValue: 'esicValue',
+    employerEsicApplicable: 'employerEsicApplicable',
+    employerEsicType: 'employerEsicType',
+    employerEsicValue: 'employerEsicValue',
     advanceBonusApplicable: 'advanceBonusApplicable',
     advanceBonusAmount: 'advanceBonusAmount',
     ptApplicable: 'ptApplicable',
@@ -86997,6 +87037,9 @@ export namespace Prisma {
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
     esicType?: StringFilter<"SalaryStructure"> | string
     esicValue?: FloatFilter<"SalaryStructure"> | number
+    employerEsicApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    employerEsicType?: StringFilter<"SalaryStructure"> | string
+    employerEsicValue?: FloatFilter<"SalaryStructure"> | number
     advanceBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
     advanceBonusAmount?: FloatFilter<"SalaryStructure"> | number
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
@@ -87039,6 +87082,9 @@ export namespace Prisma {
     esicApplicable?: SortOrder
     esicType?: SortOrder
     esicValue?: SortOrder
+    employerEsicApplicable?: SortOrder
+    employerEsicType?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusApplicable?: SortOrder
     advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
@@ -87084,6 +87130,9 @@ export namespace Prisma {
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
     esicType?: StringFilter<"SalaryStructure"> | string
     esicValue?: FloatFilter<"SalaryStructure"> | number
+    employerEsicApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    employerEsicType?: StringFilter<"SalaryStructure"> | string
+    employerEsicValue?: FloatFilter<"SalaryStructure"> | number
     advanceBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
     advanceBonusAmount?: FloatFilter<"SalaryStructure"> | number
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
@@ -87126,6 +87175,9 @@ export namespace Prisma {
     esicApplicable?: SortOrder
     esicType?: SortOrder
     esicValue?: SortOrder
+    employerEsicApplicable?: SortOrder
+    employerEsicType?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusApplicable?: SortOrder
     advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
@@ -87174,6 +87226,9 @@ export namespace Prisma {
     esicApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     esicType?: StringWithAggregatesFilter<"SalaryStructure"> | string
     esicValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
+    employerEsicApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
+    employerEsicType?: StringWithAggregatesFilter<"SalaryStructure"> | string
+    employerEsicValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     advanceBonusApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     advanceBonusAmount?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     ptApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
@@ -95826,6 +95881,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -95868,6 +95926,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -95906,6 +95967,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -95948,6 +96012,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -95988,6 +96055,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -96026,6 +96096,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -96066,6 +96139,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -105154,6 +105230,9 @@ export namespace Prisma {
     esicApplicable?: SortOrder
     esicType?: SortOrder
     esicValue?: SortOrder
+    employerEsicApplicable?: SortOrder
+    employerEsicType?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusApplicable?: SortOrder
     advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
@@ -105185,6 +105264,7 @@ export namespace Prisma {
     pfValue?: SortOrder
     employerPfValue?: SortOrder
     esicValue?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusAmount?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -105213,6 +105293,9 @@ export namespace Prisma {
     esicApplicable?: SortOrder
     esicType?: SortOrder
     esicValue?: SortOrder
+    employerEsicApplicable?: SortOrder
+    employerEsicType?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusApplicable?: SortOrder
     advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
@@ -105253,6 +105336,9 @@ export namespace Prisma {
     esicApplicable?: SortOrder
     esicType?: SortOrder
     esicValue?: SortOrder
+    employerEsicApplicable?: SortOrder
+    employerEsicType?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusApplicable?: SortOrder
     advanceBonusAmount?: SortOrder
     ptApplicable?: SortOrder
@@ -105284,6 +105370,7 @@ export namespace Prisma {
     pfValue?: SortOrder
     employerPfValue?: SortOrder
     esicValue?: SortOrder
+    employerEsicValue?: SortOrder
     advanceBonusAmount?: SortOrder
     ptAmount?: SortOrder
     tdsMonthly?: SortOrder
@@ -117785,6 +117872,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -117825,6 +117915,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -120348,6 +120441,9 @@ export namespace Prisma {
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
     esicType?: StringFilter<"SalaryStructure"> | string
     esicValue?: FloatFilter<"SalaryStructure"> | number
+    employerEsicApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    employerEsicType?: StringFilter<"SalaryStructure"> | string
+    employerEsicValue?: FloatFilter<"SalaryStructure"> | number
     advanceBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
     advanceBonusAmount?: FloatFilter<"SalaryStructure"> | number
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
@@ -124742,6 +124838,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -124782,6 +124881,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -126614,6 +126716,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -126654,6 +126759,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -159625,6 +159733,9 @@ export namespace Prisma {
     esicApplicable?: boolean
     esicType?: string
     esicValue?: number
+    employerEsicApplicable?: boolean
+    employerEsicType?: string
+    employerEsicValue?: number
     advanceBonusApplicable?: boolean
     advanceBonusAmount?: number
     ptApplicable?: boolean
@@ -161673,6 +161784,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -161713,6 +161827,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
@@ -161752,6 +161869,9 @@ export namespace Prisma {
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     esicType?: StringFieldUpdateOperationsInput | string
     esicValue?: FloatFieldUpdateOperationsInput | number
+    employerEsicApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerEsicType?: StringFieldUpdateOperationsInput | string
+    employerEsicValue?: FloatFieldUpdateOperationsInput | number
     advanceBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     advanceBonusAmount?: FloatFieldUpdateOperationsInput | number
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
