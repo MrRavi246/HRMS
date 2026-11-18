@@ -192,11 +192,18 @@ export class LeaveService {
         if (!employee) {
             throw new Error('EMPLOYEE_NOT_FOUND: Employee record not found');
         }
+        const reqYear = payload.startDate ? new Date(payload.startDate).getFullYear() : new Date().getFullYear();
         const currentYear = new Date().getFullYear();
-        const balance = await prisma.leaveBalance.findFirst({
-            where: { companyId, employeeId: employee.id, year: currentYear },
+        let balance = await prisma.leaveBalance.findFirst({
+            where: { companyId, employeeId: employee.id, year: reqYear },
             orderBy: { createdAt: 'desc' },
         });
+        if (!balance && reqYear !== currentYear) {
+            balance = await prisma.leaveBalance.findFirst({
+                where: { companyId, employeeId: employee.id, year: currentYear },
+                orderBy: { createdAt: 'desc' },
+            });
+        }
         const holidays = await prisma.holiday.findMany({ where: { companyId } });
         const existingLeaves = await prisma.leaveRequest.findMany({
             where: {
@@ -234,12 +241,14 @@ export class LeaveService {
             existingLeaves,
             holidays,
             acceptedCoverages: mappedCoverages,
+            monthlyAccrual: balance?.monthlyAccrual ?? 1.5,
             balance: balance
                 ? {
                     allocated: balance.allocated,
                     used: balance.used,
                     pending: balance.pending,
                     remaining: balance.remaining,
+                    monthlyAccrual: balance.monthlyAccrual ?? 1.5,
                 }
                 : null,
             sandwichPolicy: process.env.SANDWICH_POLICY || 'block',
@@ -379,7 +388,23 @@ export class LeaveService {
     }
     static async getRequests(companyId, employeeIds, filters) {
         const where = { companyId };
-        if (employeeIds !== undefined) {
+        const andConditions = [];
+        if (employeeIds !== undefined && filters?.includeCoveringForEmpId) {
+            const cleanEmpId = filters.includeCoveringForEmpId.replace(/^emp-cmk-|^emp-/, '');
+            const covIds = Array.from(new Set([
+                filters.includeCoveringForEmpId,
+                cleanEmpId,
+                `emp-cmk-${cleanEmpId}`,
+                `emp-${cleanEmpId}`,
+            ]));
+            andConditions.push({
+                OR: [
+                    { employeeId: { in: employeeIds } },
+                    { substituteEmployeeId: { in: covIds } },
+                ],
+            });
+        }
+        else if (employeeIds !== undefined) {
             where.employeeId = { in: employeeIds };
         }
         if (filters?.substituteEmployeeId) {
@@ -397,14 +422,19 @@ export class LeaveService {
         }
         if (filters?.search && filters.search.trim()) {
             const q = filters.search.trim();
-            where.OR = [
-                { reason: { contains: q } },
-                { type: { contains: q } },
-                { employee: { employeeCode: { contains: q } } },
-                { employee: { user: { name: { contains: q } } } },
-                { substituteEmployee: { employeeCode: { contains: q } } },
-                { substituteEmployee: { user: { name: { contains: q } } } },
-            ];
+            andConditions.push({
+                OR: [
+                    { reason: { contains: q } },
+                    { type: { contains: q } },
+                    { employee: { employeeCode: { contains: q } } },
+                    { employee: { user: { name: { contains: q } } } },
+                    { substituteEmployee: { employeeCode: { contains: q } } },
+                    { substituteEmployee: { user: { name: { contains: q } } } },
+                ],
+            });
+        }
+        if (andConditions.length > 0) {
+            where.AND = andConditions;
         }
         const isPaginated = filters?.paginated === true || filters?.paginated === 'true' || filters?.page !== undefined;
         const pageNum = isPaginated ? Math.max(Number(filters?.page) || 1, 1) : 1;
@@ -564,11 +594,18 @@ export class LeaveService {
             validatedSubstitute = subVal.substitute;
         }
         // 2. Fetch existing balances, holidays, and active leaves
+        const reqYear = payload.startDate ? new Date(payload.startDate).getFullYear() : new Date().getFullYear();
         const currentYear = new Date().getFullYear();
-        const balance = await prisma.leaveBalance.findFirst({
-            where: { companyId, employeeId: employee.id, year: currentYear },
+        let balance = await prisma.leaveBalance.findFirst({
+            where: { companyId, employeeId: employee.id, year: reqYear },
             orderBy: { createdAt: 'desc' },
         });
+        if (!balance && reqYear !== currentYear) {
+            balance = await prisma.leaveBalance.findFirst({
+                where: { companyId, employeeId: employee.id, year: currentYear },
+                orderBy: { createdAt: 'desc' },
+            });
+        }
         const holidays = await prisma.holiday.findMany({ where: { companyId } });
         const existingLeaves = await prisma.leaveRequest.findMany({
             where: {
@@ -607,12 +644,14 @@ export class LeaveService {
             existingLeaves,
             holidays,
             acceptedCoverages: mappedCoverages,
+            monthlyAccrual: balance?.monthlyAccrual ?? 1.5,
             balance: balance
                 ? {
                     allocated: balance.allocated,
                     used: balance.used,
                     pending: balance.pending,
                     remaining: balance.remaining,
+                    monthlyAccrual: balance.monthlyAccrual ?? 1.5,
                 }
                 : null,
             sandwichPolicy: process.env.SANDWICH_POLICY || 'block',
@@ -895,9 +934,14 @@ export class LeaveService {
         const actor = {
             userId: approverId || '',
             employeeId: actorEmployeeId,
+            employeeCode: actorUser?.employee?.employeeCode || null,
             name: actorResolvedName,
             role: actorResolvedRole,
         };
+        // Attach substitute identifiers if populated for workflow checks
+        existing.substituteUserId =
+            existing.substituteEmployee?.userId || existing.substituteEmployee?.user?.id || null;
+        existing.substituteEmployeeCode = existing.substituteEmployee?.employeeCode || null;
         // Derive Eligible Approvers
         const approvers = await getLeaveApproversFor(companyId, existing.employeeId);
         // Re-validate policy conditions at EACH stage
@@ -1360,10 +1404,19 @@ export class LeaveService {
         // 1. Cover Requests: Requests waiting for this caller as named substitute
         let coverRequests = [];
         if (callerEmpId) {
+            const cleanEmpId = callerEmpId.replace(/^emp-cmk-|^emp-/, '');
+            const candidateSubIds = Array.from(new Set([
+                callerEmpId,
+                cleanEmpId,
+                `emp-cmk-${cleanEmpId}`,
+                `emp-${cleanEmpId}`,
+                viewer.employee?.employeeCode,
+                viewer.id,
+            ].filter(Boolean)));
             coverRequests = await prisma.leaveRequest.findMany({
                 where: {
                     companyId,
-                    substituteEmployeeId: callerEmpId,
+                    substituteEmployeeId: { in: candidateSubIds },
                     status: 'pending_substitute',
                 },
                 include: {
@@ -1381,7 +1434,8 @@ export class LeaveService {
             managerRequests = await prisma.leaveRequest.findMany({
                 where: {
                     companyId,
-                    status: 'pending_manager',
+                    status: { in: ['pending_manager', 'pending'] },
+                    managerApprovalStatus: { not: 'approved' },
                 },
                 include: {
                     employee: {
@@ -1401,6 +1455,11 @@ export class LeaveService {
             orConditions.push({ reportingManagerId: cleanEmpId });
             orConditions.push({ reportingManagerId: `emp-cmk-${cleanEmpId}` });
             orConditions.push({ reportingManagerId: `emp-${cleanEmpId}` });
+            if (viewer.id) {
+                const cleanUserId = viewer.id.replace(/^usr-cmk-|^usr-/, '');
+                orConditions.push({ reportingManagerId: viewer.id });
+                orConditions.push({ reportingManagerId: cleanUserId });
+            }
             if (viewer.employee?.employeeCode) {
                 orConditions.push({ reportingManagerId: viewer.employee.employeeCode });
             }
@@ -1411,7 +1470,7 @@ export class LeaveService {
             const directReports = await prisma.employee.findMany({
                 where: {
                     companyId,
-                    status: 'active',
+                    status: { notIn: ['terminated', 'resigned'] },
                     OR: orConditions,
                 },
                 select: { id: true },
@@ -1422,7 +1481,7 @@ export class LeaveService {
                 deptPeerReports = await prisma.employee.findMany({
                     where: {
                         companyId,
-                        status: 'active',
+                        status: { notIn: ['terminated', 'resigned'] },
                         id: { not: callerEmpId }, // no self
                     },
                     select: { id: true, department: true },
@@ -1435,7 +1494,8 @@ export class LeaveService {
                     where: {
                         companyId,
                         employeeId: { in: eligibleEmpIds },
-                        status: 'pending_manager',
+                        status: { in: ['pending_manager', 'pending'] },
+                        managerApprovalStatus: { not: 'approved' },
                     },
                     include: {
                         employee: {

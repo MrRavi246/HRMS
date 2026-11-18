@@ -244,6 +244,10 @@ export const ApplyLeaveModal: React.FC = () => {
             <span className="text-amber-600 dark:text-amber-400 font-semibold">
               ⚠️ Probation: 0 paid leave balance
             </span>
+          ) : validationResult?.isAdvanceLeave ? (
+            <>
+              Projected quota for future month: <strong className="font-semibold text-blue-700 dark:text-blue-300">{validationResult.effectiveRemaining ?? balances[0]?.remaining ?? 0} days</strong>
+            </>
           ) : (
             <>
               Quota remaining: <strong className="font-semibold text-zinc-800 dark:text-zinc-200">{balances[0]?.remaining ?? 0} days</strong>
@@ -453,6 +457,19 @@ export const ApplyLeaveModal: React.FC = () => {
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
             <div className="text-xs leading-relaxed font-medium">
               {validationResult.errorMessage}
+            </div>
+          </div>
+        )}
+
+        {/* Advance Leave Notice Banner */}
+        {validationResult && validationResult.valid && validationResult.isAdvanceLeave && (
+          <div className="p-3 rounded-lg border border-blue-200 bg-blue-50/80 dark:border-blue-900/60 dark:bg-blue-950/30 flex items-start gap-2.5 text-blue-800 dark:text-blue-200 animate-in fade-in duration-150">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
+            <div className="text-xs leading-relaxed">
+              <strong className="font-semibold block mb-0.5 text-blue-950 dark:text-blue-100">
+                Advance Leave Application (Future Month)
+              </strong>
+              Applying in advance for upcoming month(s). Projected quota available for that period: <strong>{validationResult.effectiveRemaining} days</strong> (includes current balance + future monthly accrual of +{validationResult.projectedAccrual}d).
             </div>
           </div>
         )}

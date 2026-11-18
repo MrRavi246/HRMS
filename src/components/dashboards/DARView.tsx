@@ -67,6 +67,25 @@ export const DARView: React.FC = () => {
   const isHRorAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager';
   const todayStr = useISTDate();
 
+  // Dynamic Reporting Manager Check (user has direct reportees in the company)
+  const isReportingManager = useMemo(() => {
+    if (isHRorAdmin) return true;
+    const myId = (currentUser?.id || '').replace(/^usr-cmk-|^usr-/, '');
+    const myCode = currentUser?.employeeCode || '';
+    const myName = (currentUser?.name || '').toLowerCase().trim();
+
+    return (employees || []).some((emp) => {
+      const mgrId = emp.reportingManagerId || (emp as any).reporting_manager_id;
+      const mgrName = (emp.reporting_manager || (emp as any).reportingManagerName || '').toLowerCase().trim();
+      return (
+        (mgrId && (mgrId === myId || mgrId === myCode || mgrId === currentUser?.id || mgrId === `emp-cmk-${myCode}`)) ||
+        (mgrName && myName && (mgrName === myName || mgrName.includes(myName)))
+      );
+    });
+  }, [isHRorAdmin, employees, currentUser]);
+
+  const canManageDARs = isHRorAdmin || isReportingManager;
+
   // Helper to normalize dates consistently across ISO strings and YYYY-MM-DD
   const normalizeDate = (d: any): string => {
     if (!d) return '';
@@ -79,9 +98,10 @@ export const DARView: React.FC = () => {
     return String(d).split('T')[0];
   };
 
-  // Selected date for HR inspection (defaults to today)
+  // Selected date for HR / Manager inspection (defaults to today)
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-  const [activeTab, setActiveTab] = useState<'submitted' | 'pending'>('submitted');
+  const [viewScope, setViewScope] = useState<'selected_date' | 'recent_7_days'>('selected_date');
+  const [activeTab, setActiveTab] = useState<'submitted' | 'pending' | 'my_dars'>('submitted');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedBranch, setSelectedBranch] = useState('all');
@@ -142,12 +162,17 @@ export const DARView: React.FC = () => {
     return () => clearInterval(interval);
   }, [selectedDate]);
 
-  // Automatically sync DARs for selected date
+  // Automatically sync DARs for selected date or recent range
   useEffect(() => {
-    if (selectedDate && refreshDARs) {
-      refreshDARs({ date: selectedDate });
+    if (!refreshDARs) return;
+    if (viewScope === 'selected_date') {
+      if (selectedDate) refreshDARs({ date: selectedDate });
+    } else {
+      const d = new Date();
+      d.setDate(d.getDate() - 7);
+      refreshDARs({ startDate: d.toISOString().split('T')[0], endDate: todayStr });
     }
-  }, [selectedDate, refreshDARs]);
+  }, [selectedDate, viewScope, refreshDARs, todayStr]);
 
   // Check if current user has already submitted DAR for formDate
   const currentEmpId = currentUser.id || currentUser.employeeCode || '';
@@ -284,12 +309,44 @@ export const DARView: React.FC = () => {
     setIsSubmitFormOpen(false);
   };
 
-  // Filtered Submitted DARs for selected date
+  // Dynamic Squad Team Members under this Manager / Department
+  const squadEmployees = useMemo(() => {
+    if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
+      return employees || [];
+    }
+    const myId = (currentUser?.id || '').replace(/^usr-cmk-|^usr-/, '');
+    const myCode = currentUser?.employeeCode || '';
+    const myName = (currentUser?.name || '').toLowerCase().trim();
+    const myDept = (currentUser?.department || '').toLowerCase().trim();
+
+    return (employees || []).filter((emp) => {
+      // Exclude self from squad review list
+      const isSelf = emp.employee_code === myCode || emp.id === currentUser?.id;
+      if (isSelf) return false;
+
+      const empMgrId = emp.reportingManagerId || (emp as any).reporting_manager_id;
+      const empMgrName = (emp.reporting_manager || (emp as any).reportingManagerName || '').toLowerCase().trim();
+
+      const isDirect = (
+        (empMgrId && (empMgrId === myId || empMgrId === myCode || empMgrId === currentUser?.id || empMgrId === `emp-cmk-${myCode}`)) ||
+        (empMgrName && myName && (empMgrName === myName || empMgrName.includes(myName)))
+      );
+      if (isDirect) return true;
+
+      if (myDept && emp.department?.toLowerCase().trim() === myDept) {
+        return true;
+      }
+      return false;
+    });
+  }, [activeRole, employees, currentUser]);
+
+  const baseEmployeesList = (activeRole === 'super_admin' || activeRole === 'hr_manager') ? (employees || []) : squadEmployees;
+
+  // Filtered Submitted DARs
   const submittedDARsForDate = useMemo(() => {
     return dailyActivityReports.filter((r: any) => {
       const rDate = normalizeDate(r.date || r.reportDate);
-      const matchDate = rDate === selectedDate;
-      if (!matchDate) return false;
+      if (viewScope === 'selected_date' && rDate !== selectedDate) return false;
       if (r.status === 'draft') return false;
 
       const empName = r.employeeName || r.employee?.user?.name || '';
@@ -308,7 +365,7 @@ export const DARView: React.FC = () => {
 
       return matchDept && matchBranch && matchStatus && matchQuery;
     });
-  }, [dailyActivityReports, selectedDate, selectedDept, selectedBranch, selectedStatus, searchQuery]);
+  }, [dailyActivityReports, selectedDate, viewScope, selectedDept, selectedBranch, selectedStatus, searchQuery]);
 
   // Set of employee codes/IDs who submitted for selectedDate
   const submittedEmpIdentifiers = useMemo(() => {
@@ -316,7 +373,7 @@ export const DARView: React.FC = () => {
     dailyActivityReports
       .filter((r: any) => {
         const rDate = normalizeDate(r.date || r.reportDate);
-        return rDate === selectedDate && r.status !== 'draft';
+        return (viewScope === 'recent_7_days' || rDate === selectedDate) && r.status !== 'draft';
       })
       .forEach((r: any) => {
         const empCode = r.employeeCode || r.employee?.employeeCode;
@@ -327,11 +384,11 @@ export const DARView: React.FC = () => {
         if (empName) set.add(empName.toLowerCase());
       });
     return set;
-  }, [dailyActivityReports, selectedDate]);
+  }, [dailyActivityReports, selectedDate, viewScope]);
 
   // Compute Pending Employees for selectedDate
   const pendingEmployees = useMemo(() => {
-    return (employees || []).filter((emp) => {
+    return baseEmployeesList.filter((emp) => {
       const code = (emp.employee_code || (emp as any).employeeCode || '').toLowerCase();
       const id = (emp.id || '').toLowerCase();
       const name = (emp.name || '').toLowerCase();
@@ -353,17 +410,17 @@ export const DARView: React.FC = () => {
 
       return matchDept && matchBranch && matchQuery;
     });
-  }, [employees, submittedEmpIdentifiers, selectedDept, selectedBranch, searchQuery]);
+  }, [baseEmployeesList, submittedEmpIdentifiers, selectedDept, selectedBranch, searchQuery]);
 
   // Summary KPI Metrics for selectedDate
-  const totalActiveHeadcount = employees?.length || 0;
+  const totalActiveHeadcount = baseEmployeesList.length;
   const nonDraftDARs = useMemo(
-    () => dailyActivityReports.filter((r: any) => normalizeDate(r.date || r.reportDate) === selectedDate && r.status !== 'draft'),
-    [dailyActivityReports, selectedDate]
+    () => dailyActivityReports.filter((r: any) => (viewScope === 'recent_7_days' || normalizeDate(r.date || r.reportDate) === selectedDate) && r.status !== 'draft'),
+    [dailyActivityReports, selectedDate, viewScope]
   );
   const submittedCount = submittedDARsForDate.length;
   const pendingCount = Math.max(0, totalActiveHeadcount - nonDraftDARs.length);
-  const complianceRate = Math.round((nonDraftDARs.length / totalActiveHeadcount) * 100);
+  const complianceRate = totalActiveHeadcount > 0 ? Math.round((submittedCount / totalActiveHeadcount) * 100) : 100;
   const totalHoursWorked = submittedDARsForDate.reduce((sum, r) => sum + (r.totalHoursWorked || 0), 0);
   const avgHours = submittedCount > 0 ? (totalHoursWorked / submittedCount).toFixed(1) : '0.0';
   const reviewedCount = nonDraftDARs.filter((r) => r.status === 'reviewed' || r.status === 'approved').length;
@@ -372,11 +429,11 @@ export const DARView: React.FC = () => {
   // Departments List
   const departments = useMemo(() => {
     const set = new Set<string>();
-    employees?.forEach((e) => {
+    baseEmployeesList.forEach((e) => {
       if (e.department) set.add(e.department);
     });
     return Array.from(set);
-  }, [employees]);
+  }, [baseEmployeesList]);
 
   // Employee's own DAR history
   const myDARHistory = useMemo(() => {
@@ -464,7 +521,7 @@ export const DARView: React.FC = () => {
       </div>
 
       {/* 2. Top Metric Cards (Leadership / HR View) */}
-      {isHRorAdmin && (
+      {canManageDARs && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
           <MetricCard
             title="Total Active Workforce"
@@ -512,7 +569,7 @@ export const DARView: React.FC = () => {
       )}
 
       {/* 3. Employee Self-Service Workspace Card (for standard employee view) */}
-      {!isHRorAdmin && (
+      {!canManageDARs && (
         <div className="space-y-4">
           {/* Rejected DAR Alert Banner */}
           {myRejectedDARs.length > 0 && (
@@ -837,8 +894,8 @@ export const DARView: React.FC = () => {
         </div>
       )}
 
-      {/* 4. HR & Super Admin Management Center */}
-      {isHRorAdmin && (
+      {/* 4. Management Center (Leadership, HR & Reporting Managers) */}
+      {canManageDARs && (
         <Card>
           {/* Controls: Date Picker, Search, Tabs */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
@@ -877,28 +934,72 @@ export const DARView: React.FC = () => {
                     {pendingCount}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('my_dars')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+                    activeTab === 'my_dars'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-blue-600 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-blue-600'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  <span>My Reports</span>
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-mono font-semibold">
+                    {myDARHistory.length}
+                  </span>
+                </button>
               </div>
 
-              {/* Date Selector */}
-              <div className="flex items-center gap-2">
-                <input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-mono font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-white"
-                />
-                {selectedDate !== todayStr && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedDate(todayStr)}
-                    className="text-xs py-1 px-2.5 rounded-lg"
-                  >
-                    Reset to Today
-                  </Button>
-                )}
+              {/* View Scope Toggle (Day View vs Recent 7 Days) */}
+              <div className="flex items-center bg-slate-100 dark:bg-[var(--surface-2)] p-0.5 rounded-xl border border-slate-200/60 dark:border-[var(--color-border)]">
+                <button
+                  type="button"
+                  onClick={() => setViewScope('selected_date')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                    viewScope === 'selected_date'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  Day View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewScope('recent_7_days')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                    viewScope === 'recent_7_days'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  Recent 7 Days
+                </button>
               </div>
+
+              {/* Date Selector (for Day View) */}
+              {viewScope === 'selected_date' && (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-mono font-medium text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-white"
+                  />
+                  {selectedDate !== todayStr && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelectedDate(todayStr)}
+                      className="text-xs py-1 px-2.5 rounded-lg"
+                    >
+                      Reset to Today
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Right: Filters and Search */}
@@ -1167,6 +1268,119 @@ export const DARView: React.FC = () => {
               )}
             </div>
           )}
+
+          {/* TAB 3: MY PERSONAL DAR HISTORY (FOR MANAGERS & LEADERS) */}
+          {activeTab === 'my_dars' && (
+            <div className="pt-4 space-y-4">
+              {myRejectedDARs.length > 0 && (
+                <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
+                  <div className="flex items-center gap-2 mb-2">
+                    <XCircle className="w-4 h-4 text-rose-600" />
+                    <span className="text-xs font-bold text-rose-800 dark:text-rose-200">
+                      {myRejectedDARs.length} of your DAR{myRejectedDARs.length > 1 ? 's' : ''} was rejected — Revision Required
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {myRejectedDARs.map((dar) => (
+                      <div
+                        key={dar.id}
+                        className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-200/60 dark:border-rose-800/40 flex items-center justify-between text-xs"
+                      >
+                        <div>
+                          <span className="font-semibold text-primaryText">{dar.date}</span>
+                          <span className="text-secondaryText mx-2">•</span>
+                          <span className="text-rose-700 dark:text-rose-300">
+                            Reason: {dar.rejectionReason || 'No reason provided'}
+                          </span>
+                          {dar.reviewedByName && (
+                            <span className="text-secondaryText ml-2">— by {dar.reviewedByName}</span>
+                          )}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          onClick={() => openRevisionForm(dar)}
+                          icon={<RotateCcw className="w-3.5 h-3.5" />}
+                          className="text-[11px] py-1 px-2.5"
+                        >
+                          Revise &amp; Re-submit
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {myDARHistory.length === 0 ? (
+                <div className="py-12 text-center text-xs text-secondaryText">
+                  <FileText className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                  <p className="font-bold text-primaryText text-sm">No Personal Activity Reports Found</p>
+                  <p className="mt-1">You haven't submitted any DARs yet. Click "Submit Today's DAR" above to file your report.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-100 dark:border-slate-800 text-secondaryText text-left">
+                        <th className="py-3 px-3">Date</th>
+                        <th className="py-3 px-3">Summary / Core Work</th>
+                        <th className="py-3 px-3">Hours</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-3">Supervisor Feedback</th>
+                        <th className="py-3 px-3 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {myDARHistory.map((report) => (
+                        <tr key={report.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                          <td className="py-3 px-3 font-semibold font-mono text-primaryText whitespace-nowrap">
+                            {report.date}
+                          </td>
+                          <td className="py-3 px-3 max-w-[320px] truncate text-slate-700 dark:text-slate-300">
+                            {report.summary || (report.status === 'draft' ? '(Draft — not submitted)' : '')}
+                          </td>
+                          <td className="py-3 px-3 font-mono font-bold text-slate-800 dark:text-slate-200">
+                            {report.totalHoursWorked}h
+                          </td>
+                          <td className="py-3 px-3">
+                            {getStatusBadge(report.status)}
+                          </td>
+                          <td className="py-3 px-3 text-[11px] text-secondaryText max-w-[200px] truncate">
+                            {report.status === 'rejected'
+                              ? <span className="text-rose-600 dark:text-rose-400">{report.rejectionReason || 'Rejected'}</span>
+                              : report.reviewRemarks || 'Awaiting review'}
+                          </td>
+                          <td className="py-3 px-3 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              {report.status === 'rejected' && (
+                                <button
+                                  type="button"
+                                  onClick={() => openRevisionForm(report)}
+                                  className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                  title="Revise & Re-submit"
+                                >
+                                  <RotateCcw className="w-4 h-4" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setInspectingDAR(report)}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-primaryText hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                title="View Details"
+                              >
+                                <Eye className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
         </Card>
       )}
 
@@ -1292,13 +1506,13 @@ export const DARView: React.FC = () => {
               </div>
             )}
 
-            {/* Check if current user is manager inspecting their own DAR */}
-            {isHRorAdmin && activeRole === 'department_manager' && (inspectingDAR.employeeId === currentEmpId || (currentUser.employeeCode && inspectingDAR.employeeCode === currentUser.employeeCode)) ? (
+            {/* Check if current user is inspecting their own DAR */}
+            {canManageDARs && (inspectingDAR.employeeId === currentEmpId || (currentUser.employeeCode && inspectingDAR.employeeCode === currentUser.employeeCode)) ? (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>This is your own Daily Activity Report. Managers cannot review or approve their own DAR. Your report must be reviewed by HR or Super Admin.</span>
               </div>
-            ) : isHRorAdmin && inspectingDAR.status !== 'approved' && (
+            ) : canManageDARs && inspectingDAR.status !== 'approved' && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
                 {/* Action selector tabs */}
                 <div className="flex items-center gap-2">
@@ -1417,7 +1631,7 @@ export const DARView: React.FC = () => {
             )}
 
             {/* If already approved, show read-only */}
-            {isHRorAdmin && inspectingDAR.status === 'approved' && (
+            {canManageDARs && inspectingDAR.status === 'approved' && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
                 <Button
                   type="button"
@@ -1430,8 +1644,8 @@ export const DARView: React.FC = () => {
               </div>
             )}
 
-            {/* Non-HR employee viewing their own DAR detail — just a close button */}
-            {!isHRorAdmin && (
+            {/* Non-manager employee viewing their own DAR detail — just a close button */}
+            {!canManageDARs && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
                 <Button
                   type="button"

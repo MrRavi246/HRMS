@@ -101,6 +101,7 @@ async function runLeavePolicyTests() {
     balance: { allocated: 18, used: 2, pending: 0, remaining: 16 },
     existingLeaves: [],
     holidays: [],
+    now: new Date('2026-11-02T08:00:00.000Z'),
   });
   assert.strictEqual(fourDaysPaid.valid, false, 'Paid leave of 4 consecutive days must be invalid');
   assert.strictEqual(fourDaysPaid.errorCode, 'MAX_CONSECUTIVE_DAYS_EXCEEDED');
@@ -125,6 +126,7 @@ async function runLeavePolicyTests() {
     balance: { allocated: 18, used: 2, pending: 0, remaining: 16 },
     existingLeaves: [],
     holidays: [],
+    now: new Date('2026-11-02T08:00:00.000Z'),
   });
   assert.strictEqual(threeDaysPaid.valid, true, 'Paid leave of 3 consecutive days must be valid');
   assert.strictEqual(threeDaysPaid.computedDays, 3);
@@ -144,6 +146,7 @@ async function runLeavePolicyTests() {
     balance: { allocated: 18, used: 17, pending: 0, remaining: 1 }, // Only 1 day remaining
     existingLeaves: [],
     holidays: [],
+    now: new Date('2026-11-02T08:00:00.000Z'),
   });
   assert.strictEqual(insufficientPaid.valid, false, 'Insufficient balance must be rejected');
   assert.strictEqual(insufficientPaid.errorCode, 'INSUFFICIENT_LEAVE_BALANCE');
@@ -170,6 +173,7 @@ async function runLeavePolicyTests() {
     balance: null, // Zero / null balance
     existingLeaves: [],
     holidays: [],
+    now: new Date('2026-11-01T08:00:00.000Z'),
   });
   assert.strictEqual(sevenDaysLwp.valid, true, 'LWP of 7 consecutive days must be valid even on probation');
   assert.strictEqual(sevenDaysLwp.isLwp, true);
@@ -199,6 +203,7 @@ async function runLeavePolicyTests() {
     balance: null,
     existingLeaves,
     holidays: [],
+    now: new Date('2026-11-11T08:00:00.000Z'),
   });
   assert.strictEqual(overlappingReq.valid, false, 'Overlapping leave request must be invalid');
   assert.strictEqual(overlappingReq.errorCode, 'OVERLAPPING_LEAVE');
@@ -250,7 +255,9 @@ async function runLeavePolicyTests() {
     lwpRequest.id,
     'pending_hr',
     'admin-tester-id',
-    'department_manager',
+    'super_admin',
+    undefined,
+    'manager_approve',
     'Forwarded to HR'
   );
   assert.strictEqual(approvedByManager?.status, 'pending_hr');
@@ -261,7 +268,9 @@ async function runLeavePolicyTests() {
     lwpRequest.id,
     'approved',
     'admin-tester-id',
-    'hr',
+    'super_admin',
+    undefined,
+    'hr_approve',
     'Approved extended LWP'
   );
   assert.strictEqual(approvedByHr?.status, 'approved');

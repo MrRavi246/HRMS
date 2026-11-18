@@ -32,6 +32,7 @@ export type LeaveStepAction =
 export interface WorkflowActor {
   userId: string;
   employeeId?: string | null;
+  employeeCode?: string | null;
   name: string;
   role: string;
 }
@@ -254,10 +255,15 @@ export function transitionLeaveWorkflow(input: {
     }
 
     // A2. Substitute Decisions: substitute_approve or substitute_decline
+    const cleanActorEmpId = actor.employeeId?.replace(/^emp-cmk-|^emp-/, '') || '';
+    const cleanSubEmpId = request.substituteEmployeeId?.replace(/^emp-cmk-|^emp-/, '') || '';
+
     const isNamedSubstitute = Boolean(
-      actor.employeeId &&
-      request.substituteEmployeeId &&
-      actor.employeeId === request.substituteEmployeeId
+      (actor.employeeId && request.substituteEmployeeId && actor.employeeId === request.substituteEmployeeId) ||
+      (cleanActorEmpId && cleanSubEmpId && cleanActorEmpId === cleanSubEmpId) ||
+      (actor.employeeCode && request.substituteEmployeeId && actor.employeeCode === request.substituteEmployeeId) ||
+      (actor.userId && (request as any).substituteUserId && actor.userId === (request as any).substituteUserId) ||
+      (actor.userId && request.substituteEmployeeId && actor.userId === request.substituteEmployeeId)
     );
 
     if (!isNamedSubstitute && !isSuperAdmin) {

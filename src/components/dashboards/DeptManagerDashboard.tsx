@@ -21,7 +21,8 @@ import {
   ChevronRight,
   CalendarDays,
   UserCheck,
-  AlertCircle
+  AlertCircle,
+  FileText
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -70,6 +71,7 @@ export const DeptManagerDashboard: React.FC = () => {
     attendanceRecords: contextAttendance = [],
     employees: contextEmployees = [],
     expenseClaims: contextExpenses = [],
+    dailyActivityReports = [],
     approveLeaveRequest,
     openRejectLeaveModal,
     toggleTaskCompletion,
@@ -109,6 +111,32 @@ export const DeptManagerDashboard: React.FC = () => {
   const squadEmployees = useMemo(() => {
     return getEmployeesUnderManager(employeesList, currentUser);
   }, [employeesList, currentUser]);
+
+  // Squad DARs submitted today
+  const squadTodayDARs = useMemo(() => {
+    const squadEmpCodes = new Set<string>();
+    const squadEmpIds = new Set<string>();
+
+    squadEmployees.forEach((emp) => {
+      const isSelf = emp.id === currentUser.id || emp.employee_code === currentUser.employeeCode;
+      if (!isSelf) {
+        if (emp.id) squadEmpIds.add(String(emp.id).toLowerCase());
+        const code = emp.employee_code || (emp as any).employeeCode;
+        if (code) squadEmpCodes.add(String(code).toLowerCase());
+      }
+    });
+
+    return (dailyActivityReports || []).filter((r) => {
+      const rDate = typeof r.date === 'string' && r.date.includes('T') ? r.date.split('T')[0] : String(r.date || '');
+      if (rDate !== todayStr) return false;
+      if (r.status === 'draft') return false;
+
+      const rEmpId = String(r.employeeId || '').toLowerCase();
+      const rEmpCode = String(r.employeeCode || '').toLowerCase();
+
+      return squadEmpCodes.has(rEmpCode) || squadEmpIds.has(rEmpId);
+    });
+  }, [dailyActivityReports, squadEmployees, currentUser, todayStr]);
 
   // Squad Metrics dynamically calculated from backend snapshot and approved leaves
   const squadMetrics = useMemo(() => {
@@ -984,6 +1012,72 @@ export const DeptManagerDashboard: React.FC = () => {
                 className="text-xs font-medium text-slate-900 dark:text-white hover:underline cursor-pointer flex items-center gap-1"
               >
                 Review Claims <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+
+          {/* Squad Daily Activity Reports (DAR) */}
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                  <FileText className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Squad Activity Reports (DAR)</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Daily submissions from squad</p>
+                </div>
+              </div>
+              <span className="text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-200/60 dark:border-blue-800/40 font-mono">
+                {squadTodayDARs.length} / {squadEmployees.length} Filed
+              </span>
+            </div>
+
+            <div className="space-y-2 mb-3">
+              {squadTodayDARs.length > 0 ? (
+                squadTodayDARs.slice(0, 4).map((dar) => (
+                  <div
+                    key={dar.id}
+                    className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs"
+                  >
+                    <div className="min-w-0 pr-2">
+                      <p className="font-semibold text-slate-900 dark:text-white truncate">
+                        {dar.employeeName}
+                      </p>
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                        {dar.totalHoursWorked}h logged • {dar.summary || 'Daily activities filed'}
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider shrink-0 ${
+                        dar.status === 'approved'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                          : dar.status === 'reviewed'
+                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                          : dar.status === 'rejected'
+                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                          : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                      }`}
+                    >
+                      {dar.status}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div className="p-4 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50/60 dark:bg-zinc-800/30 rounded-lg">
+                  <FileText className="w-4 h-4 text-slate-400 mx-auto mb-1" />
+                  No squad DARs filed yet today. Staff have until 11:59 PM cutoff.
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400">
+              <span className="font-mono text-[11px]">{squadTodayDARs.length} reports logged today</span>
+              <button
+                onClick={() => setActiveTab('dar')}
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1 font-semibold"
+              >
+                Open DAR Hub <ArrowRight className="w-3 h-3" />
               </button>
             </div>
           </div>

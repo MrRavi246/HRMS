@@ -1380,6 +1380,30 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
     refreshDARs();
+
+    const socket = socketManager.getSocket();
+    const handleDARSubmitted = (data: any) => {
+      refreshDARs();
+      if (data?.employeeName) {
+        showToast(`Daily Activity Report submitted by ${data.employeeName}`);
+      }
+    };
+    const handleDARReviewed = () => {
+      refreshDARs();
+    };
+    const handleDARRejected = () => {
+      refreshDARs();
+    };
+
+    socket.on('dar:submitted', handleDARSubmitted);
+    socket.on('dar:reviewed', handleDARReviewed);
+    socket.on('dar:rejected', handleDARRejected);
+
+    return () => {
+      socket.off('dar:submitted', handleDARSubmitted);
+      socket.off('dar:reviewed', handleDARReviewed);
+      socket.off('dar:rejected', handleDARRejected);
+    };
   }, [isAuthenticated, currentUser?.id]);
 
   const submitDAR = async (

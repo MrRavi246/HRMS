@@ -50,9 +50,16 @@ export async function getAuthorizedEmployeeScope(user) {
     let teamEmployeeIds = [];
     const orConditions = [];
     if (selfEmployeeId) {
+        const cleanEmpId = selfEmployeeId.replace(/^emp-cmk-|^emp-/, '');
         orConditions.push({ reportingManagerId: selfEmployeeId });
-        orConditions.push({ reportingManagerId: selfEmployeeId.replace(/^emp-/, '') });
-        orConditions.push({ reportingManagerId: `emp-cmk-${selfEmployeeId.replace(/^emp-cmk-|^emp-/, '')}` });
+        orConditions.push({ reportingManagerId: cleanEmpId });
+        orConditions.push({ reportingManagerId: `emp-cmk-${cleanEmpId}` });
+        orConditions.push({ reportingManagerId: `emp-${cleanEmpId}` });
+    }
+    if (user.id) {
+        const cleanUserId = user.id.replace(/^usr-cmk-|^usr-/, '');
+        orConditions.push({ reportingManagerId: user.id });
+        orConditions.push({ reportingManagerId: cleanUserId });
     }
     if (selfEmployeeCode) {
         orConditions.push({ reportingManagerId: selfEmployeeCode });
@@ -65,7 +72,7 @@ export async function getAuthorizedEmployeeScope(user) {
         const reports = await prisma.employee.findMany({
             where: {
                 companyId,
-                status: { not: 'terminated' },
+                status: { notIn: ['terminated', 'resigned'] },
                 OR: orConditions,
             },
             select: { id: true },

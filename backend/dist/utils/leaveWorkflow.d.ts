@@ -5,6 +5,7 @@ export type LeaveStepAction = 'submitted' | 'approved' | 'rejected' | 'declined'
 export interface WorkflowActor {
     userId: string;
     employeeId?: string | null;
+    employeeCode?: string | null;
     name: string;
     role: string;
 }
