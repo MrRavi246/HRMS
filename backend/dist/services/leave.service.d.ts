@@ -75,6 +75,10 @@ export declare class LeaveService {
             name?: string;
         }>;
         monthBreakdown: Record<string, import("../utils/leaveValidator.js").MonthBreakdownItem>;
+        isAdvanceLeave?: boolean;
+        monthsAhead?: number;
+        projectedAccrual?: number;
+        effectiveRemaining?: number;
     }>;
     /**
      * Search and list substitute candidates eligible to cover for an applicant
@@ -101,6 +105,7 @@ export declare class LeaveService {
         endDate?: string;
         role?: 'applicant' | 'substitute' | 'approver';
         substituteEmployeeId?: string;
+        includeCoveringForEmpId?: string;
         page?: number | string;
         limit?: number | string;
         paginated?: boolean | string;

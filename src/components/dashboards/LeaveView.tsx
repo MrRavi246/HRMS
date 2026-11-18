@@ -158,6 +158,8 @@ export const LeaveView: React.FC = () => {
 
   // Check if current user is assigned as Reporting Manager
   const isReportingManager = useMemo(() => {
+    if ((pendingApprovalsData?.counts?.manager || 0) > 0) return true;
+
     const myName = (currentUser.name || '').toLowerCase().trim();
     const myCode = (currentUser.employeeCode || '').toLowerCase().trim();
     const myId = (currentUser.id || '').toLowerCase().trim();
@@ -192,7 +194,7 @@ export const LeaveView: React.FC = () => {
           matchesId(e.reportingManagerId) ||
           matchesId((e as any).reporting_manager_id))
     );
-  }, [employees, currentUser]);
+  }, [employees, currentUser, pendingApprovalsData]);
 
   const canManageLeaves = isElevated || isDeptManager || isReportingManager;
 
@@ -245,9 +247,16 @@ export const LeaveView: React.FC = () => {
   };
 
   // State controls for tab filters and search
-  const [scopeTab, setScopeTab] = useState<'everyone' | 'team' | 'my' | 'cover_requests' | 'approvals'>(() =>
-    activeRole === 'employee' ? 'my' : 'everyone'
-  );
+  const [scopeTab, setScopeTab] = useState<'everyone' | 'team' | 'my' | 'cover_requests' | 'approvals'>(() => {
+    try {
+      const requested = sessionStorage.getItem('leave_view_initial_tab');
+      if (requested && ['everyone', 'team', 'my', 'cover_requests', 'approvals'].includes(requested)) {
+        sessionStorage.removeItem('leave_view_initial_tab');
+        return requested as any;
+      }
+    } catch {}
+    return activeRole === 'employee' ? 'my' : 'everyone';
+  });
 
   const { data: pendingApprovalsData } = usePendingApprovalsQuery();
   const coverCount = pendingApprovalsData?.counts?.cover_requests || 0;
@@ -268,6 +277,15 @@ export const LeaveView: React.FC = () => {
   const [isReassignOverride, setIsReassignOverride] = useState(false);
 
   useEffect(() => {
+    try {
+      const requested = sessionStorage.getItem('leave_view_initial_tab');
+      if (requested && ['everyone', 'team', 'my', 'cover_requests', 'approvals'].includes(requested)) {
+        setScopeTab(requested as any);
+        sessionStorage.removeItem('leave_view_initial_tab');
+        return;
+      }
+    } catch {}
+
     if (activeRole === 'employee') {
       setScopeTab('my');
     } else {
@@ -842,6 +860,48 @@ export const LeaveView: React.FC = () => {
           </div>
         </div>
 
+        {/* Colleague Substitute Coverage Alert Banner */}
+        {coverCount > 0 && scopeTab !== 'cover_requests' && (
+          <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-950 dark:text-amber-100 animate-in fade-in duration-150">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <div className="text-xs">
+                <strong className="font-semibold text-amber-900 dark:text-amber-200">
+                  Colleague Coverage Pending ({coverCount}):
+                </strong>{' '}
+                A colleague has designated you as their substitute covering their duties while they are on leave.
+              </div>
+            </div>
+            <button
+              onClick={() => setScopeTab('cover_requests')}
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer shrink-0 shadow-xs self-start sm:self-auto"
+            >
+              Review Coverage Requests →
+            </button>
+          </div>
+        )}
+
+        {/* Manager Approvals Alert Banner */}
+        {pendingApprovalsCount > 0 && scopeTab !== 'approvals' && (
+          <div className="p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/90 dark:bg-indigo-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-indigo-950 dark:text-indigo-100 animate-in fade-in duration-150">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-2.5 w-2.5 rounded-full bg-indigo-600 animate-pulse shrink-0" />
+              <div className="text-xs">
+                <strong className="font-semibold text-indigo-900 dark:text-indigo-200">
+                  Team Approvals Awaiting Review ({pendingApprovalsCount}):
+                </strong>{' '}
+                Direct report leave requests are waiting for your manager authorization.
+              </div>
+            </div>
+            <button
+              onClick={() => setScopeTab('approvals')}
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer shrink-0 shadow-xs self-start sm:self-auto"
+            >
+              Review Team Approvals →
+            </button>
+          </div>
+        )}
+
         {/* Filter Controls Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
           {/* Left: Scope Tabs (Everyone | My team | My requests | Cover requests | Approvals) */}
@@ -1240,7 +1300,7 @@ export const LeaveView: React.FC = () => {
                           </button>
 
                           {/* Cover Request Actions (Substitute stage) */}
-                          {scopeTab === 'cover_requests' && req.status === 'pending_substitute' && (
+                          {(scopeTab === 'cover_requests' || isCovering) && req.status === 'pending_substitute' && (
                             <>
                               <button
                                 type="button"

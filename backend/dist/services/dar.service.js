@@ -5,17 +5,18 @@ export class DARService {
      * Helper to determine if a date's 24-hour submission window (until 11:59:59 PM) is active
      */
     static isSubmissionWindowOpen(targetDateStr) {
+        const cleanDateStr = typeof targetDateStr === 'string' ? targetDateStr.split('T')[0] : new Date(targetDateStr).toISOString().split('T')[0];
         const now = new Date();
         const todayStr = now.toISOString().split('T')[0];
-        const isToday = targetDateStr === todayStr;
+        const isToday = cleanDateStr === todayStr;
         // Cutoff time: 23:59:59.999 of targetDate
-        const [y, m, d] = targetDateStr.split('-').map(Number);
+        const [y, m, d] = cleanDateStr.split('-').map(Number);
         const cutoffDate = new Date(y, m - 1, d, 23, 59, 59, 999);
         const isOpen = now.getTime() <= cutoffDate.getTime();
         return {
             isOpen,
             isToday,
-            closesAt: `${targetDateStr} 23:59:59 PM`,
+            closesAt: `${cleanDateStr} 23:59:59 PM`,
         };
     }
     /**
@@ -35,8 +36,20 @@ export class DARService {
             if (!emp)
                 return null;
             if (emp.reportingManagerId) {
-                const mEmp = await prisma.employee.findUnique({
-                    where: { id: emp.reportingManagerId },
+                const cleanMgrId = emp.reportingManagerId.replace(/^emp-cmk-|^emp-/, '');
+                const mEmp = await prisma.employee.findFirst({
+                    where: {
+                        companyId,
+                        OR: [
+                            { id: emp.reportingManagerId },
+                            { id: cleanMgrId },
+                            { id: `emp-cmk-${cleanMgrId}` },
+                            { id: `emp-${cleanMgrId}` },
+                            { employeeCode: emp.reportingManagerId },
+                            { employeeCode: cleanMgrId },
+                            { userId: emp.reportingManagerId },
+                        ],
+                    },
                     select: { userId: true },
                 });
                 if (mEmp?.userId)
@@ -44,7 +57,14 @@ export class DARService {
             }
             if (emp.reportingManagerName) {
                 const mUser = await prisma.user.findFirst({
-                    where: { companyId, name: emp.reportingManagerName, status: 'active' },
+                    where: {
+                        companyId,
+                        OR: [
+                            { name: emp.reportingManagerName },
+                            { name: { contains: emp.reportingManagerName } },
+                        ],
+                        status: 'active',
+                    },
                     select: { id: true },
                 });
                 if (mUser)
@@ -55,7 +75,7 @@ export class DARService {
                     where: {
                         companyId,
                         department: emp.department,
-                        status: 'active',
+                        status: { notIn: ['terminated', 'resigned'] },
                         user: { role: { name: 'department_manager' }, status: 'active' },
                     },
                     select: { userId: true },
@@ -74,8 +94,10 @@ export class DARService {
      * Identity is strictly derived from the authenticated caller's employee profile.
      */
     static async submitDAR(companyId, employeeId, input) {
-        const targetDate = new Date(input.date);
-        const targetDateStr = input.date;
+        const rawDate = input.date;
+        const dateOnly = typeof rawDate === 'string' ? rawDate.split('T')[0] : new Date(rawDate).toISOString().split('T')[0];
+        const targetDate = new Date(`${dateOnly}T00:00:00.000Z`);
+        const targetDateStr = dateOnly;
         const windowInfo = this.isSubmissionWindowOpen(targetDateStr);
         let status;
         if (input.isDraft) {
@@ -351,10 +373,10 @@ export class DARService {
             select: { employeeId: true },
         });
         const submittedEmpIds = new Set(submittedReports.map((r) => r.employeeId));
-        // Fetch active employees
+        // Fetch active & probation employees
         const empWhere = {
             companyId,
-            status: 'active',
+            status: { notIn: ['terminated', 'resigned'] },
         };
         if (filters?.allowedEmployeeIds !== undefined && filters?.allowedEmployeeIds !== null) {
             empWhere.id = { in: filters.allowedEmployeeIds };
@@ -430,7 +452,7 @@ export class DARService {
             };
         }
         // Scoped query for Team or Company-wide
-        const empWhere = { companyId, status: 'active' };
+        const empWhere = { companyId, status: { notIn: ['terminated', 'resigned'] } };
         const darWhere = { companyId, date: targetDate };
         const leaveWhere = {
             companyId,
@@ -512,8 +534,8 @@ export class DARService {
         if (!dar) {
             throw new Error('DAR_NOT_FOUND');
         }
-        // Role-specific enforcement: Department managers cannot review their own DAR or non-team DARs
-        if (reviewerRole === 'department_manager') {
+        // Role-specific enforcement: Managers cannot review their own DAR or non-team DARs
+        if (reviewerRole !== 'super_admin' && reviewerRole !== 'hr_manager') {
             if (selfEmployeeId && dar.employeeId === selfEmployeeId) {
                 throw new Error('SELF_REVIEW_NOT_PERMITTED');
             }
@@ -573,8 +595,8 @@ export class DARService {
         if (!dar) {
             throw new Error('DAR_NOT_FOUND');
         }
-        // Role-specific enforcement: Department managers cannot reject their own DAR or non-team DARs
-        if (reviewerRole === 'department_manager') {
+        // Role-specific enforcement: Managers cannot reject their own DAR or non-team DARs
+        if (reviewerRole !== 'super_admin' && reviewerRole !== 'hr_manager') {
             if (selfEmployeeId && dar.employeeId === selfEmployeeId) {
                 throw new Error('SELF_REJECT_NOT_PERMITTED');
             }
@@ -628,7 +650,7 @@ export class DARService {
      * Send notification/reminder for pending DAR via Socket
      */
     static async sendReminder(companyId, employeeId, dateStr, senderName, callerRole, allowedEmployeeIds, selfEmployeeId) {
-        if (callerRole === 'department_manager') {
+        if (callerRole !== 'super_admin' && callerRole !== 'hr_manager') {
             if (selfEmployeeId && employeeId === selfEmployeeId) {
                 throw new Error('CANNOT_REMIND_SELF');
             }

@@ -122,6 +122,24 @@ class SocketManager {
           queryClient.invalidateQueries({ queryKey: ['job-applications'] });
         }
       });
+
+      /**
+       * Realtime Daily Activity Report (DAR) sync
+       */
+      this.socket.on('dar:submitted', () => {
+        queryClient.invalidateQueries({ queryKey: ['daily-activity-reports'] });
+        queryClient.invalidateQueries({ queryKey: ['dars'] });
+      });
+
+      this.socket.on('dar:reviewed', () => {
+        queryClient.invalidateQueries({ queryKey: ['daily-activity-reports'] });
+        queryClient.invalidateQueries({ queryKey: ['dars'] });
+      });
+
+      this.socket.on('dar:rejected', () => {
+        queryClient.invalidateQueries({ queryKey: ['daily-activity-reports'] });
+        queryClient.invalidateQueries({ queryKey: ['dars'] });
+      });
     }
     return this.socket;
   }

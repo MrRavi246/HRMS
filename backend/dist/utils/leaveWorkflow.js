@@ -156,9 +156,13 @@ export function transitionLeaveWorkflow(input) {
             };
         }
         // A2. Substitute Decisions: substitute_approve or substitute_decline
-        const isNamedSubstitute = Boolean(actor.employeeId &&
-            request.substituteEmployeeId &&
-            actor.employeeId === request.substituteEmployeeId);
+        const cleanActorEmpId = actor.employeeId?.replace(/^emp-cmk-|^emp-/, '') || '';
+        const cleanSubEmpId = request.substituteEmployeeId?.replace(/^emp-cmk-|^emp-/, '') || '';
+        const isNamedSubstitute = Boolean((actor.employeeId && request.substituteEmployeeId && actor.employeeId === request.substituteEmployeeId) ||
+            (cleanActorEmpId && cleanSubEmpId && cleanActorEmpId === cleanSubEmpId) ||
+            (actor.employeeCode && request.substituteEmployeeId && actor.employeeCode === request.substituteEmployeeId) ||
+            (actor.userId && request.substituteUserId && actor.userId === request.substituteUserId) ||
+            (actor.userId && request.substituteEmployeeId && actor.userId === request.substituteEmployeeId));
         if (!isNamedSubstitute && !isSuperAdmin) {
             return {
                 allowed: false,

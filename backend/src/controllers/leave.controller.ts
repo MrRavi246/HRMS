@@ -50,11 +50,16 @@ export class LeaveController {
       const { status, search, startDate, endDate, role, page, limit, paginated } = req.query as any;
 
       let substituteEmployeeId: string | undefined = undefined;
+      let includeCoveringForEmpId: string | undefined = undefined;
+
       if (role === 'substitute') {
         substituteEmployeeId = callerEmpId || 'none';
         employeeIds = undefined;
       } else if (role === 'applicant') {
         employeeIds = callerEmpId ? [callerEmpId] : ['none'];
+      } else if (!req.query.employeeId && callerEmpId && !scope.isCompanyWide) {
+        // When general request query without specific role, include colleague requests where caller is nominated substitute
+        includeCoveringForEmpId = callerEmpId;
       }
 
       const requests = await LeaveService.getRequests(companyId, employeeIds, {
@@ -64,6 +69,7 @@ export class LeaveController {
         endDate,
         role,
         substituteEmployeeId,
+        includeCoveringForEmpId,
         page,
         limit,
         paginated,

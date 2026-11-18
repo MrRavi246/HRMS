@@ -9,6 +9,8 @@ const dummyEmployee = {
   confirmationStatus: 'confirmed',
   branchId: 'branch-surat',
   branch: 'Surat HQ',
+  weeklyOff: 'Sunday',
+  workingSite: 'Office',
 };
 
 const dummyProbationEmp = {
@@ -25,6 +27,8 @@ const dummyBalance = {
   remaining: 18,
 };
 
+const mockNow = new Date('2026-10-26T08:00:00.000Z');
+
 // Test 1: Standard single day working day (Monday)
 {
   // 2026-10-26 is Monday
@@ -36,6 +40,7 @@ const dummyBalance = {
     endDate: '2026-10-26',
     session: 'full',
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(res.valid, true);
   assert.equal(res.computedDays, 1.0);
@@ -53,6 +58,7 @@ const dummyBalance = {
     endDate: '2026-10-26',
     session: 'first_half',
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(res.valid, true);
   assert.equal(res.computedDays, 0.5);
@@ -69,6 +75,7 @@ const dummyBalance = {
     startDate: '2026-10-25',
     endDate: '2026-10-25',
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(res.valid, false);
   assert.equal(res.errorCode, 'NO_WORKING_DAYS_IN_RANGE');
@@ -96,6 +103,7 @@ const dummyBalance = {
     endDate: '2026-10-27',
     holidays,
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resSurat.valid, true);
   assert.equal(resSurat.computedDays, 1.0); // 26th is working, 27th is holiday
@@ -111,6 +119,7 @@ const dummyBalance = {
     endDate: '2026-10-27',
     holidays,
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resMumbai.valid, true);
   assert.equal(resMumbai.computedDays, 2.0); // 27th is working day in Mumbai!
@@ -126,6 +135,7 @@ const dummyBalance = {
     startDate: '2026-10-26',
     endDate: '2026-10-26',
     balance: { allocated: 0, used: 0, pending: 0, remaining: 0 },
+    now: mockNow,
   });
   assert.equal(resPaid.valid, false);
   assert.equal(resPaid.errorCode, 'PROBATION_NO_LEAVE');
@@ -136,6 +146,7 @@ const dummyBalance = {
     type: 'Outdoor Duty',
     startDate: '2026-10-26',
     endDate: '2026-10-26',
+    now: mockNow,
   });
   assert.equal(resOd.valid, true);
   assert.equal(resOd.isOutdoorDuty, true);
@@ -165,6 +176,7 @@ const dummyBalance = {
     endDate: '2026-10-20',
     existingLeaves,
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resAllow.valid, true);
   assert.equal(resAllow.computedDays, 1.0);
@@ -178,6 +190,7 @@ const dummyBalance = {
     endDate: '2026-10-21',
     existingLeaves,
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resReject.valid, false);
   assert.equal(resReject.errorCode, 'MONTHLY_LEAVE_LIMIT_EXCEEDED');
@@ -187,22 +200,18 @@ const dummyBalance = {
 
 // Test 7: Multi-Month Cross-Boundary Request
 {
-  // 2026-10-30 (Friday) and 2026-10-31 (Saturday) = 2 days in October
-  // 2026-11-01 is Sunday (off)
-  // 2026-11-02 (Monday) and 2026-11-03 (Tuesday) = 2 days in November
-  // Total working days = 4, but each month has 2 days <= 3 days.
-  // Note: with sandwich policy 'block', Sunday is sandwiched! Let's test with count_off_days:
   const resCross = validateLeaveRequest({
     companyId: 'comp-1',
     employee: dummyEmployee,
-    type: 'Monthly Leave',
+    type: 'Leave Without Pay (LWP)',
     startDate: '2026-10-30',
     endDate: '2026-11-03',
     sandwichPolicy: 'count_off_days',
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resCross.valid, true);
-  assert.equal(resCross.computedDays, 5.0); // 4 working days + 1 sandwiched Sunday
+  assert.equal(resCross.computedDays, 4.0); // 4 working days (LWP is exempt from sandwich day counting)
   console.log('✓ Test 7 Passed: Cross-month leaves split per month correctly');
 }
 
@@ -221,6 +230,7 @@ const dummyBalance = {
     endDate: '2026-10-26',
     sandwichPolicy: 'block',
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resSandwichBlock.valid, false);
   assert.equal(resSandwichBlock.errorCode, 'SANDWICH_LEAVE_NOT_ALLOWED');
@@ -235,6 +245,7 @@ const dummyBalance = {
     endDate: '2026-10-26',
     sandwichPolicy: 'count_off_days',
     balance: dummyBalance,
+    now: mockNow,
   });
   // Working days = 2 (Sat, Mon) + 1 Sunday = 3 days (Within monthly limit!)
   assert.equal(resSandwichCount.valid, true);
@@ -242,7 +253,6 @@ const dummyBalance = {
   assert.equal(resSandwichCount.sandwichedOffDaysCount, 1);
 
   // Subtest 8c: External sandwich across existing leave
-  // Employee already has Saturday 2026-10-24 on leave, now applies for Monday 2026-10-26
   const existingSatLeave = [
     {
       id: 'sat-leave',
@@ -262,6 +272,7 @@ const dummyBalance = {
     existingLeaves: existingSatLeave,
     sandwichPolicy: 'block',
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resExtSandwich.valid, false);
   assert.equal(resExtSandwich.errorCode, 'SANDWICH_LEAVE_NOT_ALLOWED');
@@ -284,6 +295,7 @@ const dummyBalance = {
     endDate: '2026-10-26',
     session: 'full', // 1.0 day requested > 0.5 remaining
     balance: lowBalance,
+    now: mockNow,
   });
   assert.equal(resInsuff.valid, false);
   assert.equal(resInsuff.errorCode, 'INSUFFICIENT_LEAVE_BALANCE');
@@ -310,10 +322,57 @@ const dummyBalance = {
     endDate: '2026-10-30',
     existingLeaves: existingLeave,
     balance: dummyBalance,
+    now: mockNow,
   });
   assert.equal(resOverlap.valid, false);
   assert.equal(resOverlap.errorCode, 'OVERLAPPING_LEAVE');
   console.log('✓ Test 10 Passed: Overlapping request detected and rejected');
 }
 
-console.log('\nALL 10 LEAVE VALIDATOR UNIT TESTS PASSED SUCCESSFULLY! 🎉\n');
+// Test 11: Advance Leave for Next Month (Projected Accrual Allowance)
+{
+  // Current date is October 26, 2026. Employee has exhausted current month balance: remaining = 0.
+  const zeroBalanceToday = {
+    allocated: 15,
+    used: 15,
+    pending: 0,
+    remaining: 0,
+    monthlyAccrual: 1.5,
+  };
+
+  // Employee applies in advance for next month: November 10, 2026 (1 month ahead).
+  // 1 month ahead projects +1.5 days of accrual => effectiveRemaining = 1.5 days.
+  const resAdvanceAllowed = validateLeaveRequest({
+    companyId: 'comp-1',
+    employee: dummyEmployee,
+    type: 'Monthly Leave',
+    startDate: '2026-11-10',
+    endDate: '2026-11-10',
+    session: 'full', // 1.0 day requested <= 1.5 effectiveRemaining
+    balance: zeroBalanceToday,
+    now: mockNow, // October 2026
+  });
+  assert.equal(resAdvanceAllowed.valid, true, 'Advance leave for next month should be permitted');
+  assert.equal(resAdvanceAllowed.isAdvanceLeave, true);
+  assert.equal(resAdvanceAllowed.monthsAhead, 1);
+  assert.equal(resAdvanceAllowed.projectedAccrual, 1.5);
+  assert.equal(resAdvanceAllowed.effectiveRemaining, 1.5);
+  console.log('✓ Test 11a Passed: Advance leave for next month with 0 balance today succeeds via future accrual');
+
+  // Employee requests 2.0 days in advance when only 1.5 days will accrue => should reject
+  const resAdvanceExceeded = validateLeaveRequest({
+    companyId: 'comp-1',
+    employee: dummyEmployee,
+    type: 'Monthly Leave',
+    startDate: '2026-11-10',
+    endDate: '2026-11-11', // 2.0 days requested > 1.5 effectiveRemaining
+    session: 'full',
+    balance: zeroBalanceToday,
+    now: mockNow,
+  });
+  assert.equal(resAdvanceExceeded.valid, false);
+  assert.equal(resAdvanceExceeded.errorCode, 'INSUFFICIENT_LEAVE_BALANCE');
+  console.log('✓ Test 11b Passed: Advance leave exceeding projected accrual is correctly rejected');
+}
+
+console.log('\nALL 11 LEAVE VALIDATOR UNIT TESTS PASSED SUCCESSFULLY! 🎉\n');

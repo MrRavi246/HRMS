@@ -357,6 +357,10 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
   // Direct reports pending review (if user is reporting manager)
   const directReportsPendingLeaves = useMemo(() => {
+    if (pendingApprovalsData?.manager && Array.isArray(pendingApprovalsData.manager)) {
+      return pendingApprovalsData.manager;
+    }
+
     const myName = (currentUser.name || '').toLowerCase().trim();
     const myCode = currentUser.employeeCode;
     const myId = currentUser.id?.replace('usr-', '');
@@ -384,7 +388,53 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
       }
       return false;
     });
-  }, [effectiveLeaves, currentUser]);
+  }, [pendingApprovalsData, effectiveLeaves, currentUser]);
+
+  // Today's DARs submitted by direct reports (if user is reporting manager)
+  const directReportsSubmittedDARs = useMemo(() => {
+    const myId = (currentUser?.id || '').replace(/^usr-cmk-|^usr-/, '');
+    const myCode = currentUser?.employeeCode || '';
+    const myName = (currentUser?.name || '').toLowerCase().trim();
+
+    // Direct reports employees
+    const directReportEmpCodes = new Set<string>();
+    const directReportEmpIds = new Set<string>();
+
+    (employees || []).forEach((emp) => {
+      const mgrId = emp.reportingManagerId || (emp as any).reporting_manager_id;
+      const mgrName = (emp.reporting_manager || (emp as any).reportingManagerName || '').toLowerCase().trim();
+      const isDirectReport =
+        (mgrId && (mgrId === myId || mgrId === myCode || mgrId === currentUser?.id || mgrId === `emp-cmk-${myCode}`)) ||
+        (mgrName && myName && (mgrName === myName || mgrName.includes(myName)));
+
+      if (isDirectReport) {
+        if (emp.id) directReportEmpIds.add(String(emp.id).toLowerCase());
+        const code = emp.employee_code || (emp as any).employeeCode;
+        if (code) directReportEmpCodes.add(String(code).toLowerCase());
+      }
+    });
+
+    if (directReportEmpCodes.size === 0 && directReportEmpIds.size === 0) return [];
+
+    return (dailyActivityReports || []).filter((r) => {
+      const rDate = typeof r.date === 'string' && r.date.includes('T') ? r.date.split('T')[0] : String(r.date || '');
+      if (rDate !== todayStr) return false;
+      if (r.status === 'draft') return false;
+
+      const rEmpId = String(r.employeeId || '').toLowerCase();
+      const rEmpCode = String(r.employeeCode || '').toLowerCase();
+
+      // Ensure it is not self
+      if (
+        (myId && (rEmpId === myId.toLowerCase() || rEmpCode === myId.toLowerCase())) ||
+        (myCode && rEmpCode === myCode.toLowerCase())
+      ) {
+        return false;
+      }
+
+      return directReportEmpCodes.has(rEmpCode) || directReportEmpIds.has(rEmpId);
+    });
+  }, [dailyActivityReports, employees, currentUser, todayStr]);
 
   // Dynamic colleagues list
   const teamMembers = useMemo(() => {
@@ -667,7 +717,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           </div>
           <div className="space-y-0.5">
             <div className="font-bold text-amber-950 dark:text-amber-200 flex items-center gap-2">
-              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0) + (punchState === 'pending_punch_out' ? 1 : 0)} things need your attention</span>
+              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0) + (directReportsSubmittedDARs.length > 0 ? 1 : 0) + (punchState === 'pending_punch_out' ? 1 : 0)} things need your attention</span>
             </div>
             <div className="text-amber-800/90 dark:text-amber-300/80 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
               {punchState === 'pending_punch_out' && (
@@ -691,6 +741,18 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </span>
               )}
 
+              {directReportsSubmittedDARs.length > 0 && (
+                <>
+                  <span>·</span>
+                  <button
+                    onClick={() => setActiveTab('dar')}
+                    className="font-bold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    {directReportsSubmittedDARs.length} team member{directReportsSubmittedDARs.length > 1 ? 's' : ''} submitted Daily Activity Report
+                  </button>
+                </>
+              )}
+
               {hasKycMissing && (
                 <>
                   <span>·</span>
@@ -701,9 +763,17 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               {directReportsPendingLeaves.length > 0 && (
                 <>
                   <span>·</span>
-                  <span className="font-bold text-rose-700 dark:text-rose-400">
+                  <button
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem('leave_view_initial_tab', 'approvals');
+                      } catch {}
+                      setActiveTab('leaves');
+                    }}
+                    className="font-bold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer"
+                  >
                     {directReportsPendingLeaves.length} team leave request{directReportsPendingLeaves.length > 1 ? 's' : ''} awaiting your review
-                  </span>
+                  </button>
                 </>
               )}
 
@@ -711,7 +781,12 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 <>
                   <span>·</span>
                   <button
-                    onClick={() => setActiveTab('leaves')}
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem('leave_view_initial_tab', 'cover_requests');
+                      } catch {}
+                      setActiveTab('leaves');
+                    }}
                     className="font-bold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
                   >
                     {pendingCoverCount} colleague coverage request{pendingCoverCount > 1 ? 's' : ''} awaiting response
@@ -723,6 +798,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+          {directReportsSubmittedDARs.length > 0 && (
+            <button
+              onClick={() => setActiveTab('dar')}
+              className="px-3 py-1.5 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer text-xs"
+            >
+              Review Team DARs ({directReportsSubmittedDARs.length})
+            </button>
+          )}
           {!myTodayDAR && (
             <button
               onClick={() => setActiveTab('dar')}

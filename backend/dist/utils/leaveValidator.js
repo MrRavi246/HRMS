@@ -358,8 +358,25 @@ export function validateLeaveRequest(input) {
         }
     }
     // 9. Balance Sufficiency Check (Outdoor Duty and LWP do not consume paid leave balance)
+    // For advance leaves in upcoming months, account for projected future monthly accrual (1.5 days/month)
     if (!isOutdoorDuty && !isLwp && balance) {
-        if (computedDays > balance.remaining) {
+        const startY = parseInt(startDate.substring(0, 4), 10);
+        const startM = parseInt(startDate.substring(5, 7), 10);
+        const todayY = parseInt(todayISTStr.substring(0, 4), 10);
+        const todayM = parseInt(todayISTStr.substring(5, 7), 10);
+        const monthsAhead = Math.max(0, (startY - todayY) * 12 + (startM - todayM));
+        const accrualRate = input.monthlyAccrual ?? balance.monthlyAccrual ?? 1.5;
+        const projectedAccrual = monthsAhead > 0 ? Math.round(monthsAhead * accrualRate * 10) / 10 : 0;
+        const effectiveRemaining = Math.round((balance.remaining + projectedAccrual) * 10) / 10;
+        defaultResult.isAdvanceLeave = monthsAhead > 0;
+        defaultResult.monthsAhead = monthsAhead;
+        defaultResult.projectedAccrual = projectedAccrual;
+        defaultResult.effectiveRemaining = effectiveRemaining;
+        if (computedDays > effectiveRemaining) {
+            const monthLabel = startDate.substring(0, 7);
+            const advanceNote = monthsAhead > 0
+                ? ` (including projected future accrual of +${projectedAccrual}d for ${monthsAhead} month(s) ahead)`
+                : '';
             return {
                 ...defaultResult,
                 valid: false,
@@ -369,12 +386,17 @@ export function validateLeaveRequest(input) {
                 workingDates,
                 offDates,
                 monthBreakdown,
+                isAdvanceLeave: monthsAhead > 0,
+                monthsAhead,
+                projectedAccrual,
+                effectiveRemaining,
                 errorCode: 'INSUFFICIENT_LEAVE_BALANCE',
-                errorMessage: `Insufficient leave balance. You are requesting ${computedDays} day(s), but only have ${balance.remaining} day(s) remaining.`,
+                errorMessage: `Insufficient leave balance for ${monthLabel}. You are requesting ${computedDays} day(s), but only have ${effectiveRemaining} day(s) available${advanceNote}.`,
             };
         }
     }
     return {
+        ...defaultResult,
         valid: true,
         isOutdoorDuty,
         isLwp,

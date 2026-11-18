@@ -34,6 +34,7 @@ export interface BalanceValidationInfo {
     used: number;
     pending: number;
     remaining: number;
+    monthlyAccrual?: number;
 }
 export interface ValidateLeaveInput {
     companyId: string;
@@ -46,6 +47,7 @@ export interface ValidateLeaveInput {
     existingLeaves?: LeaveRequestRecord[];
     holidays?: HolidayRecord[];
     balance?: BalanceValidationInfo | null;
+    monthlyAccrual?: number;
     sandwichPolicy?: 'block' | 'count_off_days';
     excludeRequestId?: string;
     acceptedCoverages?: Array<{
@@ -80,6 +82,10 @@ export interface ValidateLeaveResult {
         name?: string;
     }>;
     monthBreakdown: Record<string, MonthBreakdownItem>;
+    isAdvanceLeave?: boolean;
+    monthsAhead?: number;
+    projectedAccrual?: number;
+    effectiveRemaining?: number;
 }
 /**
  * Format a Date or date string to 'YYYY-MM-DD'
