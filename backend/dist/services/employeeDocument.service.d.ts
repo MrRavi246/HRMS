@@ -232,6 +232,7 @@ export declare class EmployeeDocumentService {
                 reportingManagerName: string | null;
                 joiningDate: Date;
                 shiftId: string | null;
+                alwaysPresent: boolean;
                 allowMobilePunch: boolean;
                 panNumber: string | null;
                 aadharNumber: string | null;

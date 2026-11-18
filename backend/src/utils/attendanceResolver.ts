@@ -264,9 +264,21 @@ export function isAlwaysPresentEmployee(emp?: {
   employeeCode?: string | null;
   code?: string | null;
   id?: string | null;
+  alwaysPresent?: boolean | number | null;
+  isAlwaysPresent?: boolean | number | null;
   [key: string]: any;
 } | null): boolean {
   if (!emp) return false;
+
+  // Direct boolean flag check (from database or client)
+  if (
+    emp.alwaysPresent === true ||
+    emp.alwaysPresent === 1 ||
+    emp.isAlwaysPresent === true ||
+    emp.isAlwaysPresent === 1
+  ) {
+    return true;
+  }
 
   // Direct ID check
   const rawId = String(emp.id || '').trim().toLowerCase();

@@ -2,7 +2,7 @@ import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
-import { isDirectorOrCeo, resolveEmployeeShift, parseTimeToMinutes, LATE_GRACE_MINUTES } from '../utils/attendanceResolver.js';
+import { isAlwaysPresentEmployee, isDirectorOrCeo, resolveEmployeeShift, parseTimeToMinutes, LATE_GRACE_MINUTES, ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 export const REPORT_CATALOG = [
     // --- Category 1: Employee Reports (8) ---
@@ -1893,6 +1893,8 @@ export class ReportsService {
                 where.employee = {
                     ...(where.employee || {}),
                     status: { notIn: ['terminated', 'resigned'] },
+                    employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+                    alwaysPresent: false,
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
@@ -1900,7 +1902,7 @@ export class ReportsService {
                     orderBy: [{ employeeId: 'asc' }, { date: 'asc' }],
                 });
                 const filteredAtts = atts.filter((a) => {
-                    if (isDirectorOrCeo(a.employee) || isWeeklyOffForEmployee(a.date, a.employee))
+                    if (isAlwaysPresentEmployee(a.employee) || isDirectorOrCeo(a.employee) || isWeeklyOffForEmployee(a.date, a.employee))
                         return false;
                     const hasPunch = Boolean(a.punchIn && a.punchIn.trim() !== '' && a.punchIn !== '—' && a.punchIn !== '--:--');
                     if (hasPunch)

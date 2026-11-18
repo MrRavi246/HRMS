@@ -1,7 +1,7 @@
 import { BackendEmployee } from '../services/api';
 import { getExtendedEmployeeDetails } from './employeeExtendedData';
 import { getISTDateString } from './istDate';
-import { getActiveEmployees, isEmployeeActive } from './employeeScoping';
+import { getActiveEmployees, isEmployeeActive, isAlwaysPresentEmployee } from './employeeScoping';
 
 export interface DailyEmployeeStatusItem {
   employee: BackendEmployee;
@@ -198,7 +198,15 @@ export function calculateDailyWorkforceMetrics(
 
     const isEmpWeeklyOff = isEmployeeOffDay(emp);
 
-    if (hasRealPunchIn) {
+    const isAlways = isAlwaysPresentEmployee(emp);
+
+    if (isAlways) {
+      status = 'present';
+      punchIn = (log?.punchIn && log.punchIn !== '--:--' && log.punchIn !== '—') ? log.punchIn : '09:30 AM';
+      punchOut = (log?.punchOut && log.punchOut !== '--:--' && log.punchOut !== '—') ? log.punchOut : '06:30 PM';
+      workingHours = (log?.workingHours && log.workingHours !== '0 hrs') ? log.workingHours : '9.0 hrs';
+      location = (log?.location && !log.location.includes('Auto Marked Absent') && !log.location.includes('Unpunched')) ? log.location : 'Corporate HQ';
+    } else if (hasRealPunchIn) {
       // Employee has a REAL punch row
       punchIn = log.punchIn;
       punchOut = log.punchOut && log.punchOut !== '--:--' ? log.punchOut : null;

@@ -916,6 +916,9 @@ export class EmployeeService {
       esicApplicable?: boolean;
       esicType?: 'percentage' | 'amount';
       esicValue?: number;
+      employerEsicApplicable?: boolean;
+      employerEsicType?: 'percentage' | 'amount';
+      employerEsicValue?: number;
       advanceBonusApplicable?: boolean;
       advanceBonusAmount?: number;
       ptApplicable?: boolean;
@@ -1016,6 +1019,9 @@ export class EmployeeService {
         esicApplicable: data.esicApplicable ?? false,
         esicType: data.esicType || 'percentage',
         esicValue: data.esicValue ?? 0.75,
+        employerEsicApplicable: data.employerEsicApplicable !== undefined ? data.employerEsicApplicable : (existing?.employerEsicApplicable ?? false),
+        employerEsicType: data.employerEsicType || existing?.employerEsicType || 'percentage',
+        employerEsicValue: data.employerEsicValue !== undefined ? data.employerEsicValue : (existing?.employerEsicValue ?? 3.25),
         advanceBonusApplicable: data.advanceBonusApplicable ?? false,
         advanceBonusAmount: data.advanceBonusAmount ?? 0,
         ptApplicable: data.ptApplicable ?? true,
@@ -1050,6 +1056,9 @@ export class EmployeeService {
         ...(data.esicApplicable !== undefined ? { esicApplicable: data.esicApplicable } : {}),
         ...(data.esicType !== undefined ? { esicType: data.esicType } : {}),
         ...(data.esicValue !== undefined ? { esicValue: data.esicValue } : {}),
+        ...(data.employerEsicApplicable !== undefined ? { employerEsicApplicable: data.employerEsicApplicable } : {}),
+        ...(data.employerEsicType !== undefined ? { employerEsicType: data.employerEsicType } : {}),
+        ...(data.employerEsicValue !== undefined ? { employerEsicValue: data.employerEsicValue } : {}),
         ...(data.advanceBonusApplicable !== undefined ? { advanceBonusApplicable: data.advanceBonusApplicable } : {}),
         ...(data.advanceBonusAmount !== undefined ? { advanceBonusAmount: data.advanceBonusAmount } : {}),
         ...(data.ptApplicable !== undefined ? { ptApplicable: data.ptApplicable } : {}),
@@ -1094,8 +1103,26 @@ export class EmployeeService {
       ? (structure.pfType === 'amount' ? Math.round(structure.pfValue || 0) : (basic >= 25000 ? 3000 : Math.round(basic * ((structure.pfValue || 12) / 100))))
       : 0;
     const employeePtCut = structure.ptApplicable ? (structure.ptAmount || 200) : 0;
-    const slipEsicCut = structure.esicApplicable ? Math.round(gross * 0.0075) : 0;
-    const totalDedsNoLop = employeePfCut + employerPfMonthly + slipEsicCut + employeePtCut + diwaliMonthly + (data.tdsMonthly || 0) + (data.otherDeductions || 0);
+
+    let slipEsicCut = 0;
+    if (structure.esicApplicable) {
+      if (structure.esicType === 'amount') {
+        slipEsicCut = Math.round(structure.esicValue || 0);
+      } else {
+        slipEsicCut = Math.round(gross * ((structure.esicValue || 0.75) / 100));
+      }
+    }
+
+    let employerEsicMonthly = 0;
+    if (structure.employerEsicApplicable) {
+      if (structure.employerEsicType === 'amount') {
+        employerEsicMonthly = Math.round(structure.employerEsicValue || 0);
+      } else {
+        employerEsicMonthly = Math.round(gross * ((structure.employerEsicValue || 3.25) / 100));
+      }
+    }
+
+    const totalDedsNoLop = employeePfCut + employerPfMonthly + slipEsicCut + employerEsicMonthly + employeePtCut + diwaliMonthly + (data.tdsMonthly || 0) + (data.otherDeductions || 0);
     const netSalNoLop = Math.max(0, gross - totalDedsNoLop);
 
     // 1. Forward propagation via SalaryRevision:
@@ -1174,7 +1201,7 @@ export class EmployeeService {
           pt: employeePtCut,
           bonusMonthly: diwaliMonthly,
           bonusAnnual: diwaliMonthly * 12,
-          employerEsic: slipEsicCut,
+          employerEsic: employerEsicMonthly,
           employeeEsic: slipEsicCut,
           totalDeductions: totalDedsNoLop,
           netSalary: netSalNoLop,
@@ -1193,7 +1220,7 @@ export class EmployeeService {
           pt: employeePtCut,
           bonusMonthly: diwaliMonthly,
           bonusAnnual: diwaliMonthly * 12,
-          employerEsic: slipEsicCut,
+          employerEsic: employerEsicMonthly,
           employeeEsic: slipEsicCut,
           totalDeductions: totalDedsNoLop,
           netSalary: netSalNoLop,
@@ -1221,7 +1248,7 @@ export class EmployeeService {
           pt: employeePtCut,
           bonusMonthly: diwaliMonthly,
           bonusAnnual: diwaliMonthly * 12,
-          employerEsic: slipEsicCut,
+          employerEsic: employerEsicMonthly,
           employeeEsic: slipEsicCut,
           totalDeductions: totalDedsNoLop,
           netSalary: netSalNoLop,
@@ -1260,7 +1287,7 @@ export class EmployeeService {
         const slipTds = data.tdsMonthly || activeSlip.tds || 0;
         const slipOther = data.otherDeductions !== undefined ? data.otherDeductions : (structure.otherDeductions || 0);
         const slipLoan = activeSlip.loanEmi || 0;
-        const fixedDeds = slipPf + employerPfMonthly + slipEsic + slipPt + slipDiwali + slipTds + slipOther + slipLoan;
+        const fixedDeds = slipPf + employerPfMonthly + slipEsic + employerEsicMonthly + slipPt + slipDiwali + slipTds + slipOther + slipLoan;
         const totalDeds = fixedDeds + lopDeduction;
         const netSal = Math.max(0, gross - totalDeds);
 
@@ -1276,6 +1303,7 @@ export class EmployeeService {
             pf: slipPf,
             employerPf: employerPfMonthly,
             esic: slipEsic,
+            employerEsic: employerEsicMonthly,
             pt: slipPt,
             diwaliBonusDeduction: slipDiwali,
             tds: slipTds,

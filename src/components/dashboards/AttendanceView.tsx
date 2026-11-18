@@ -665,20 +665,23 @@ export const AttendanceView: React.FC = () => {
 
       const q = debouncedSearch.toLowerCase().trim();
       const matchesSearch = !q || name.includes(q) || code.includes(q);
+      const isAlways = isAlwaysPresentEmployee(log.employee || log);
       const matchesStatus =
         filterStatus === "all"
           ? true
-          : filterStatus === "pending_punch_out"
-            ? log.punchState === "pending_punch_out"
-            : filterStatus === "missed_punch_out"
-              ? Boolean(log.missedPunchOut || log.punchState === "missed_punch_out")
-              : filterStatus === "pending_regularization"
-                ? Boolean(log.regularizationStatus === "pending" || log.regularizationStatus === "PENDING")
-                : filterStatus === "remaining_punch"
-                  ? log.status === "not_punched" || log.status === "unpunched" || !log.punchIn || log.punchIn === "--:--"
-                  : filterStatus === "absent"
-                    ? log.status === "absent" || log.status === "not_punched" || log.status === "unpunched" || !log.punchIn || log.punchIn === "--:--"
-                    : status === filterStatus;
+          : isAlways
+            ? filterStatus === "present"
+            : filterStatus === "pending_punch_out"
+              ? log.punchState === "pending_punch_out"
+              : filterStatus === "missed_punch_out"
+                ? Boolean(log.missedPunchOut || log.punchState === "missed_punch_out")
+                : filterStatus === "pending_regularization"
+                  ? Boolean(log.regularizationStatus === "pending" || log.regularizationStatus === "PENDING")
+                  : filterStatus === "remaining_punch"
+                    ? log.status === "not_punched" || log.status === "unpunched" || !log.punchIn || log.punchIn === "--:--"
+                    : filterStatus === "absent"
+                      ? log.status === "absent" || log.status === "not_punched" || log.status === "unpunched" || !log.punchIn || log.punchIn === "--:--"
+                      : status === filterStatus;
       const matchesDept = filterDept === "all" || dept === filterDept;
       const matchesSource =
         filterSource === "all" || resolvedSource === filterSource;
@@ -760,6 +763,20 @@ export const AttendanceView: React.FC = () => {
           title="No data"
         >
           -
+        </span>
+      );
+    }
+
+    if (isAlwaysPresentEmployee(emp)) {
+      const pIn = cell.punchIn && cell.punchIn !== '--:--' && cell.punchIn !== '—' ? cell.punchIn : '09:30 AM';
+      const pOut = cell.punchOut && cell.punchOut !== '--:--' && cell.punchOut !== '—' ? cell.punchOut : '06:30 PM';
+      return (
+        <span
+          title={`Day ${cell.day}: Always Present (Executive Leadership) (${pIn} - ${pOut})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          P
         </span>
       );
     }
@@ -2225,7 +2242,7 @@ export const AttendanceView: React.FC = () => {
                                 </p>
                               )}
                             </div>
-                          ) : log.missedPunchOut || log.punchState === "missed_punch_out" ? (
+                          ) : (!isAlwaysPresentEmployee(log.employee || log) && (log.missedPunchOut || log.punchState === "missed_punch_out")) ? (
                             <div className="space-y-0.5">
                               <span
                                 className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700"
@@ -2241,7 +2258,7 @@ export const AttendanceView: React.FC = () => {
                           ) : (
                             <Badge
                               variant={
-                                log.status === "present"
+                                isAlwaysPresentEmployee(log.employee || log) || log.status === "present"
                                   ? "success"
                                   : log.status === "late"
                                     ? "warning"
@@ -2251,7 +2268,7 @@ export const AttendanceView: React.FC = () => {
                               }
                               dot
                             >
-                              {(log.status || "present").toUpperCase()}
+                              {isAlwaysPresentEmployee(log.employee || log) ? "PRESENT" : (log.status || "present").toUpperCase()}
                             </Badge>
                           )}
                           {log.regularizationStatus && log.regularizationStatus !== "none" && (
@@ -2712,7 +2729,7 @@ export const AttendanceView: React.FC = () => {
                         <td className="py-3 px-3">
                           <Badge
                             variant={
-                              log.status === "present"
+                              isAlwaysPresentEmployee(log.employee || log) || log.status === "present"
                                 ? "success"
                                 : log.status === "late"
                                   ? "warning"
@@ -2720,7 +2737,7 @@ export const AttendanceView: React.FC = () => {
                             }
                             dot
                           >
-                            {(log.status || "present").toUpperCase()}
+                            {isAlwaysPresentEmployee(log.employee || log) ? "PRESENT" : (log.status || "present").toUpperCase()}
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-right">

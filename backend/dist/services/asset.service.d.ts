@@ -59,6 +59,7 @@ export declare class AssetService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;
             aadharNumber: string | null;
@@ -135,6 +136,7 @@ export declare class AssetService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;
             aadharNumber: string | null;

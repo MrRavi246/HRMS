@@ -449,10 +449,19 @@ export class SalaryStructureMonthService {
     }
 
     // Calculate new structure using pure calculator
+    const struct = employee.salaryStructure;
     const calculated = calculateCtcStructure({
       monthlyCtc: data.monthlyCtc,
       basicDa: data.basicDa,
       bonusAnnual: data.bonusAnnual,
+      esicApplicable: struct?.esicApplicable,
+      esicType: struct?.esicType as any,
+      esicValue: struct?.esicValue,
+      employerEsicApplicable: struct?.employerEsicApplicable,
+      employerEsicType: struct?.employerEsicType as any,
+      employerEsicValue: struct?.employerEsicValue,
+      advanceBonusApplicable: struct?.advanceBonusApplicable,
+      advanceBonusAmount: struct?.advanceBonusAmount,
     });
 
     const monthStart = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0, 0));
@@ -649,7 +658,7 @@ export class SalaryStructureMonthService {
         const unpaidDays = slip.unpaidDays || 0;
         const perDayWage = calculated.grossSalary / workingDays;
         const lopDeduction = Math.round(unpaidDays * perDayWage);
-        const fixedDeds = calculated.pfEmployee + calculated.pfEmployer + (slip.esic || 0) + (calculated.employerEsic || 0) + calculated.pt + calculated.bonusMonthly + (slip.tds || 0) + (slip.loanEmi || 0);
+        const fixedDeds = calculated.pfEmployee + calculated.pfEmployer + calculated.employeeEsic + calculated.employerEsic + calculated.pt + calculated.bonusMonthly + (slip.tds || 0) + (slip.loanEmi || 0);
         const totalDeds = fixedDeds + lopDeduction;
         const netSal = Math.max(0, calculated.grossSalary - totalDeds);
 
@@ -662,6 +671,7 @@ export class SalaryStructureMonthService {
             totalEarnings: calculated.grossSalary,
             pf: calculated.pfEmployee,
             employerPf: calculated.pfEmployer,
+            esic: calculated.employeeEsic,
             employerEsic: calculated.employerEsic,
             pt: calculated.pt,
             diwaliBonusDeduction: calculated.bonusMonthly,
@@ -789,9 +799,14 @@ export class SalaryStructureMonthService {
       const oldBasic = s.basicSalary || 0;
       const oldPf = s.pfApplicable ? (s.pfType === 'amount' ? s.pfValue : (oldBasic >= 25000 ? 3000 : Math.round(oldBasic * 0.12))) : 0;
       const oldPt = s.ptApplicable ? (s.ptAmount || 200) : 0;
-      const oldEsic = s.esicApplicable || oldGross <= 21000 ? Math.round(oldGross * 0.0075) : 0;
+      const oldEsic = s.esicApplicable
+        ? (s.esicType === 'amount' ? (s.esicValue || 0) : Math.round(oldGross * ((s.esicValue ?? 0.75) / 100)))
+        : (oldGross <= 21000 ? Math.round(oldGross * 0.0075) : 0);
+      const oldEmployerEsic = s.employerEsicApplicable
+        ? (s.employerEsicType === 'amount' ? (s.employerEsicValue || 0) : Math.round(oldGross * ((s.employerEsicValue ?? 3.25) / 100)))
+        : 0;
       const oldDiwali = s.diwaliBonusApplicable !== false ? (s.diwaliBonusMonthlyDeduction || Math.round(oldBasic * 0.0833)) : 0;
-      const oldNet = Math.round(oldGross - (oldPf + oldPt + oldEsic + oldDiwali));
+      const oldNet = Math.round(oldGross - (oldPf + oldPt + oldEsic + oldEmployerEsic + oldDiwali));
 
       const bonusAnnual = emp.bonusRecords?.[0]?.totalAmount || (s.diwaliBonusMonthlyDeduction ? s.diwaliBonusMonthlyDeduction * 12 : 0);
 
@@ -799,6 +814,13 @@ export class SalaryStructureMonthService {
         monthlyCtc,
         bonusAnnual,
         esicApplicable: s.esicApplicable,
+        esicType: s.esicType as any,
+        esicValue: s.esicValue,
+        employerEsicApplicable: s.employerEsicApplicable,
+        employerEsicType: s.employerEsicType as any,
+        employerEsicValue: s.employerEsicValue,
+        advanceBonusApplicable: s.advanceBonusApplicable,
+        advanceBonusAmount: s.advanceBonusAmount,
       });
 
       const grossDiff = computed.grossSalary - oldGross;
@@ -827,7 +849,10 @@ export class SalaryStructureMonthService {
         pfEmployer: computed.pfEmployer,
         pt: computed.pt,
         bonusMonthly: computed.bonusMonthly,
+        employerEsic: computed.employerEsic,
+        employeeEsic: computed.employeeEsic,
         employerContribution: computed.employerContribution,
+        totalDeductions: computed.totalDeductions,
       });
     }
 
@@ -874,8 +899,10 @@ export class SalaryStructureMonthService {
               pt: row.pt,
               bonusAnnual: row.bonusMonthly * 12,
               bonusMonthly: row.bonusMonthly,
+              employerEsic: row.employerEsic,
+              employeeEsic: row.employeeEsic,
               employerContribution: row.employerContribution,
-              totalDeductions: row.pfEmployee + row.pt,
+              totalDeductions: row.totalDeductions,
               netSalary: row.newNet,
               source: 'revision',
               reason: `Batch recalculation for ${monthName} ${year}`,
@@ -892,8 +919,10 @@ export class SalaryStructureMonthService {
               pt: row.pt,
               bonusAnnual: row.bonusMonthly * 12,
               bonusMonthly: row.bonusMonthly,
+              employerEsic: row.employerEsic,
+              employeeEsic: row.employeeEsic,
               employerContribution: row.employerContribution,
-              totalDeductions: row.pfEmployee + row.pt,
+              totalDeductions: row.totalDeductions,
               netSalary: row.newNet,
               source: 'revision',
               reason: `Batch recalculation for ${monthName} ${year}`,

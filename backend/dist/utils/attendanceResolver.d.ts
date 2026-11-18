@@ -74,6 +74,8 @@ export declare function isAlwaysPresentEmployee(emp?: {
     employeeCode?: string | null;
     code?: string | null;
     id?: string | null;
+    alwaysPresent?: boolean | number | null;
+    isAlwaysPresent?: boolean | number | null;
     [key: string]: any;
 } | null): boolean;
 /**

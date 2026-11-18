@@ -14,6 +14,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { DailyWorkforcePayrollMetrics, DailyEmployeeStatusItem } from '../../utils/dashboardPayrollMetrics';
+import { isAlwaysPresentEmployee } from '../../utils/employeeScoping';
 import { getISTDateString } from '../../utils/istDate';
 import { BackendEmployee } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
@@ -61,7 +62,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
   }, [metrics.breakdown]);
 
   const absentCounts = useMemo(() => {
-    const list = metrics.absentList || [];
+    const list = (metrics.absentList || []).filter((i) => !isAlwaysPresentEmployee(i.employee));
     const remaining = list.filter((i) => i.status === 'not_punched' || i.subStatus === 'remaining_punch').length;
     const absent = list.filter((i) => i.status === 'absent' || i.subStatus === 'absent').length;
     return {
@@ -78,7 +79,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
       case 'on_leave':
         return metrics.onLeaveList || [];
       case 'absent': {
-        const fullAbsentList = metrics.absentList || [];
+        const fullAbsentList = (metrics.absentList || []).filter((i) => !isAlwaysPresentEmployee(i.employee));
         if (absentSubFilter === 'remaining') {
           return fullAbsentList.filter((i) => i.status === 'not_punched' || i.subStatus === 'remaining_punch');
         }

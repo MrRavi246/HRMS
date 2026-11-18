@@ -231,6 +231,13 @@ const ALWAYS_PRESENT_EMPLOYEE_IDS = new Set([
 export function isAlwaysPresentEmployee(emp) {
     if (!emp)
         return false;
+    // Direct boolean flag check (from database or client)
+    if (emp.alwaysPresent === true ||
+        emp.alwaysPresent === 1 ||
+        emp.isAlwaysPresent === true ||
+        emp.isAlwaysPresent === 1) {
+        return true;
+    }
     // Direct ID check
     const rawId = String(emp.id || '').trim().toLowerCase();
     if (rawId && ALWAYS_PRESENT_EMPLOYEE_IDS.has(rawId)) {

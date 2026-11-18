@@ -143,6 +143,14 @@ export const ALWAYS_PRESENT_IDS = new Set([
 
 export const isAlwaysPresentEmployee = (emp?: any): boolean => {
   if (!emp) return false;
+  if (
+    emp.alwaysPresent === true ||
+    emp.alwaysPresent === 1 ||
+    emp.isAlwaysPresent === true ||
+    emp.isAlwaysPresent === 1
+  ) {
+    return true;
+  }
   const rawId = String(emp.id || '').trim().toLowerCase();
   if (rawId && ALWAYS_PRESENT_IDS.has(rawId)) return true;
   const code = String(emp.employeeCode || emp.employee_code || emp.code || '').trim().toUpperCase();
