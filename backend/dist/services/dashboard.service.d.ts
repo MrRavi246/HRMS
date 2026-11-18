@@ -536,9 +536,28 @@ export declare class DashboardService {
         };
         approvals: {
             pendingLeaves: number;
+            pendingPermissions: number;
             pendingDar: number;
             pendingExpenses: number;
             pendingExpensesAmount: number;
+        };
+        permissions: {
+            pendingCount: number;
+            latestRequests: {
+                id: string;
+                employeeId: string;
+                employeeName: string;
+                employeeCode: string;
+                department: string;
+                avatar: string | null;
+                type: string;
+                date: string;
+                durationMinutes: number;
+                expectedTime: string | null;
+                reason: string;
+                status: string;
+                createdAt: string | null;
+            }[];
         };
         dar: {
             pendingReview: number;
@@ -644,6 +663,12 @@ export declare class DashboardService {
         }[];
         leaves: {
             pending: number;
+        };
+        teamApprovals: {
+            isReportingManager: boolean;
+            directReportCount: number;
+            pendingLeaves: number;
+            pendingPermissions: number;
         };
         payslip: {
             month: string;

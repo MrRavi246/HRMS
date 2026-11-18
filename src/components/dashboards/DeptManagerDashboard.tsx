@@ -38,6 +38,8 @@ import {
   useLeaveRequestsQuery,
   useTasksQuery,
   useExpenseClaimsQuery,
+  useAttendancePermissionsQuery,
+  useUpdatePermissionStatusMutation,
 } from '../../hooks/useHRMSQueries';
 import { getEmployeesUnderManager, normalizeDeptName } from '../../utils/employeeScoping';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
@@ -106,6 +108,15 @@ export const DeptManagerDashboard: React.FC = () => {
 
   const [squadSearch, setSquadSearch] = useState('');
   const [squadFilter, setSquadFilter] = useState<'all' | 'present' | 'remote' | 'late' | 'leave' | 'absent'>('all');
+
+  const { data: dbPermissions = [], refetch: refetchPermissions } = useAttendancePermissionsQuery({
+    scope: 'team',
+    status: 'pending',
+  });
+  const updatePermissionMutation = useUpdatePermissionStatusMutation();
+  const [approvalQueueTab, setApprovalQueueTab] = useState<'leaves' | 'permissions'>('leaves');
+  const [rejectingPermId, setRejectingPermId] = useState<string | null>(null);
+  const [permissionRejectReason, setPermissionRejectReason] = useState('');
 
   // Dynamic Squad Team Members under this Department Manager
   const squadEmployees = useMemo(() => {
@@ -271,6 +282,52 @@ export const DeptManagerDashboard: React.FC = () => {
     return matchesEmp || matchesDept;
   });
 
+  // Dynamic Pending Squad Permissions (Late Coming / Early Going)
+  const pendingSquadPermissions = useMemo(() => {
+    const backendPerms = (managerData as any)?.permissions?.latestRequests;
+    const source = (dbPermissions && dbPermissions.length > 0) ? dbPermissions : (backendPerms || []);
+    return (source || []).filter((p: any) => {
+      const isPending = p.status === 'pending_manager' || p.status === 'pending';
+      return isPending;
+    });
+  }, [dbPermissions, managerData]);
+
+  const handleApprovePermission = async (id: string) => {
+    try {
+      await updatePermissionMutation.mutateAsync({
+        id,
+        status: 'pending_hr',
+        action: 'manager_approve',
+        remarks: 'Approved by Reporting Manager',
+      });
+      showToast('Shift permission approved & forwarded to HR');
+      refetchPermissions();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to approve permission');
+    }
+  };
+
+  const handleRejectPermission = async (id: string) => {
+    if (!permissionRejectReason.trim()) {
+      showToast('Please enter a rejection reason');
+      return;
+    }
+    try {
+      await updatePermissionMutation.mutateAsync({
+        id,
+        status: 'rejected',
+        action: 'reject',
+        rejectionReason: permissionRejectReason.trim(),
+      });
+      showToast('Shift permission rejected');
+      setRejectingPermId(null);
+      setPermissionRejectReason('');
+      refetchPermissions();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to reject permission');
+    }
+  };
+
   // Dynamic Sprint Tasks for Squad (Strictly Department Scoped)
   const squadTasks = tasksList.filter((t: any) => {
     const matchesAssignee = squadEmployees.some(
@@ -433,12 +490,20 @@ export const DeptManagerDashboard: React.FC = () => {
           </div>
           <div className="mt-3">
             <div className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
-              {pendingSquadLeaves.length}
+              {pendingSquadLeaves.length + pendingSquadPermissions.length}
             </div>
             <div className="flex items-center justify-between mt-1">
-              <span className="text-[11px] text-slate-500 dark:text-zinc-400">Leave applications</span>
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                {pendingSquadLeaves.length} Leaves • {pendingSquadPermissions.length} Shift Perms
+              </span>
               <button
-                onClick={() => setActiveTab('leaves')}
+                onClick={() => {
+                  if (pendingSquadLeaves.length === 0 && pendingSquadPermissions.length > 0) {
+                    setApprovalQueueTab('permissions');
+                  } else {
+                    setActiveTab('leaves');
+                  }
+                }}
                 className="text-[11px] font-medium text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
               >
                 Review queue →
@@ -919,7 +984,7 @@ export const DeptManagerDashboard: React.FC = () => {
 
         {/* Right: Squad Approvals & Expense Claims (Col 5) */}
         <div className="lg:col-span-5 space-y-5">
-          {/* Pending Squad Leave Approvals */}
+          {/* Pending Squad Approvals (Leaves & Shift Permissions) */}
           <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs">
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
@@ -928,52 +993,198 @@ export const DeptManagerDashboard: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Squad Approval Queue</h3>
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Direct reports requiring leave approval</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Direct reports requiring manager approval</p>
                 </div>
               </div>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-mono border border-amber-200/50 dark:border-amber-800/40">
-                {pendingSquadLeaves.length} Pending
+                {pendingSquadLeaves.length + pendingSquadPermissions.length} Pending
               </span>
             </div>
 
-            <div className="space-y-2">
-              {pendingSquadLeaves.length > 0 ? (
-                pendingSquadLeaves.map((l: any) => (
-                  <div
-                    key={l.id}
-                    className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{l.employeeName}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
-                        {l.type} • {l.days}d • "{l.reason}"
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => approveLeaveRequest(l.id)}
-                        className="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer transition-colors"
-                        title="Approve"
-                      >
-                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                      </button>
-                      <button
-                        onClick={() => openRejectLeaveModal(l)}
-                        className="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center justify-center cursor-pointer transition-colors"
-                        title="Reject with remarks"
-                      >
-                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="p-4 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50/60 dark:bg-zinc-800/30 rounded-lg">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto mb-1" />
-                  No pending squad leave requests.
-                </div>
-              )}
+            {/* Segmented Queue Switcher */}
+            <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-zinc-800/70 rounded-lg mb-3 text-xs">
+              <button
+                type="button"
+                onClick={() => setApprovalQueueTab('leaves')}
+                className={`flex-1 py-1 px-2.5 rounded-md font-medium transition-all text-center cursor-pointer ${
+                  approvalQueueTab === 'leaves'
+                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                Leaves ({pendingSquadLeaves.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setApprovalQueueTab('permissions')}
+                className={`flex-1 py-1 px-2.5 rounded-md font-medium transition-all text-center cursor-pointer flex items-center justify-center gap-1.5 ${
+                  approvalQueueTab === 'permissions'
+                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>Shift Perms</span>
+                {pendingSquadPermissions.length > 0 && (
+                  <span className="w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {pendingSquadPermissions.length}
+                  </span>
+                )}
+              </button>
             </div>
+
+            {/* Leaves Queue Tab */}
+            {approvalQueueTab === 'leaves' && (
+              <div className="space-y-2">
+                {pendingSquadLeaves.length > 0 ? (
+                  pendingSquadLeaves.map((l: any) => (
+                    <div
+                      key={l.id}
+                      className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{l.employeeName}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                          {l.type} • {l.days}d • "{l.reason}"
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => approveLeaveRequest(l.id)}
+                          className="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer transition-colors"
+                          title="Approve"
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
+                        <button
+                          onClick={() => openRejectLeaveModal(l)}
+                          className="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center justify-center cursor-pointer transition-colors"
+                          title="Reject with remarks"
+                        >
+                          <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-4 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50/60 dark:bg-zinc-800/30 rounded-lg">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto mb-1" />
+                    No pending squad leave requests.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Shift Permissions Queue Tab */}
+            {approvalQueueTab === 'permissions' && (
+              <div className="space-y-2">
+                {pendingSquadPermissions.length > 0 ? (
+                  pendingSquadPermissions.map((p: any) => {
+                    const isLate = p.type === 'late_coming';
+                    const applicantName = p.employee?.user?.name || p.employeeName || p.employeeId;
+                    const dateFormatted = p.date ? new Date(p.date).toLocaleDateString('en-GB') : '';
+                    const isRejecting = rejectingPermId === p.id;
+
+                    return (
+                      <div
+                        key={p.id}
+                        className="p-3 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                {applicantName}
+                              </span>
+                              <span
+                                className={`text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
+                                  isLate
+                                    ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                                    : 'bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                                }`}
+                              >
+                                <Clock className="w-2.5 h-2.5" />
+                                {isLate ? 'Late Coming (+1h)' : 'Early Going (-1h)'}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                              {dateFormatted} {p.expectedTime ? `• Expected: ${p.expectedTime}` : ''}
+                            </p>
+                            <p className="text-[11px] text-slate-600 dark:text-zinc-300 italic mt-0.5">
+                              "{p.reason}"
+                            </p>
+                          </div>
+                          {!isRejecting && (
+                            <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                              <button
+                                type="button"
+                                onClick={() => handleApprovePermission(p.id)}
+                                disabled={updatePermissionMutation.isPending}
+                                className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-50"
+                                title="Approve & Send to HR"
+                              >
+                                <Check className="w-3 h-3 stroke-[2.5]" />
+                                <span>Approve</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRejectingPermId(p.id);
+                                  setPermissionRejectReason('');
+                                }}
+                                disabled={updatePermissionMutation.isPending}
+                                className="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-50"
+                                title="Reject with reason"
+                              >
+                                <X className="w-3 h-3 stroke-[2.5]" />
+                                <span>Reject</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {isRejecting && (
+                          <div className="p-2 rounded-lg bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 space-y-2">
+                            <input
+                              type="text"
+                              value={permissionRejectReason}
+                              onChange={(e) => setPermissionRejectReason(e.target.value)}
+                              placeholder="Reason for declining this permission..."
+                              className="w-full text-xs px-2.5 py-1.5 rounded-md border border-rose-200 dark:border-rose-800 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-rose-500"
+                              autoFocus
+                            />
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRejectingPermId(null);
+                                  setPermissionRejectReason('');
+                                }}
+                                className="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-800"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRejectPermission(p.id)}
+                                disabled={updatePermissionMutation.isPending || !permissionRejectReason.trim()}
+                                className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-50"
+                              >
+                                Confirm Decline
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="p-4 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50/60 dark:bg-zinc-800/30 rounded-lg">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto mb-1" />
+                    No pending squad shift permission requests.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Squad Expense Claims */}

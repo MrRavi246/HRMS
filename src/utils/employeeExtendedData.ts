@@ -73,6 +73,10 @@ export interface ExtendedEmployeeDetails {
   pfType?: string;
   pfValue?: number;
   esicDeduction: number;
+  employerEsicApplicable?: boolean;
+  employerEsicType?: string;
+  employerEsicValue?: number;
+  employerEsicContribution: number;
   ptDeduction: number;
   diwaliBonusSavings: number;
   diwaliBonusDeduction?: number;
@@ -221,6 +225,11 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   let employerPfValue = basicSalary >= 25000 ? 3250 : 13.0;
   let employerPfContribution = basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13);
 
+  let employerEsicApplicable = false;
+  let employerEsicType = 'percentage';
+  let employerEsicValue = 3.25;
+  let employerEsicContribution = 0;
+
   let gratuityApplicable = false;
   let gratuityType = 'percentage';
   let gratuityValue = 4.81;
@@ -269,6 +278,19 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       employerPfContribution = 0;
     }
 
+    employerEsicApplicable = struct.employerEsicApplicable ?? false;
+    employerEsicType = struct.employerEsicType || 'percentage';
+    employerEsicValue = struct.employerEsicValue ?? 3.25;
+    if (employerEsicApplicable) {
+      if (employerEsicType === 'amount') {
+        employerEsicContribution = Math.round(employerEsicValue || 0);
+      } else {
+        employerEsicContribution = Math.round(grossSalary * ((employerEsicValue || 3.25) / 100));
+      }
+    } else {
+      employerEsicContribution = 0;
+    }
+
     gratuityApplicable = struct.gratuityApplicable ?? false;
     gratuityType = struct.gratuityType || 'percentage';
     gratuityValue = struct.gratuityValue ?? 4.81;
@@ -297,11 +319,12 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     annualCtc = grossSalary * 12;
   }
 
-  // Both Employee PF and Employer PF are cut from gross salary alongside other deductions
+  // Statutory deductions cut from gross salary alongside other deductions
   const totalDeductions =
     pfDeduction +
     (employerPfApplicable ? employerPfContribution : 0) +
     esicDeduction +
+    (employerEsicApplicable ? employerEsicContribution : 0) +
     ptDeduction +
     diwaliBonusSavings +
     Number(struct?.tdsMonthly || 0) +
@@ -427,6 +450,10 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     pfType,
     pfValue,
     esicDeduction,
+    employerEsicApplicable,
+    employerEsicType,
+    employerEsicValue,
+    employerEsicContribution,
     ptDeduction,
     diwaliBonusSavings,
     diwaliBonusDeduction: diwaliBonusSavings,

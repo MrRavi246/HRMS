@@ -8,6 +8,9 @@ export interface CtcCalculationInput {
   esicApplicable?: boolean; // Force ESIC even if gross > 21,000
   esicType?: 'percentage' | 'amount'; // 'percentage' or 'amount'
   esicValue?: number; // Percentage (e.g. 0.75) or fixed monthly amount (e.g. 500)
+  employerEsicApplicable?: boolean; // Cut Employer side ESIC from employee side in deduction
+  employerEsicType?: 'percentage' | 'amount'; // 'percentage' or 'amount'
+  employerEsicValue?: number; // Percentage (e.g. 3.25) or fixed monthly amount (e.g. 683)
   advanceBonusApplicable?: boolean;
   advanceBonusAmount?: number;
 }
@@ -56,9 +59,12 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
     basicDa,
     bonusAnnual = 0,
     ctcBasicPercent = 60,
-    esicApplicable = false,
+    esicApplicable,
     esicType = 'percentage',
     esicValue,
+    employerEsicApplicable,
+    employerEsicType = 'percentage',
+    employerEsicValue,
     advanceBonusApplicable = false,
     advanceBonusAmount = 0,
   } = input;
@@ -97,19 +103,34 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   const P = PayrollConfigService.calculatePF(B, true);
   const E = PayrollConfigService.calculateEmployerPF(B, true);
 
-  // ESIC rule (amount-wise or percentage-wise)
+  // ESIC rules (Employee & Employer side contributions)
   const isEsicEligible = esicApplicable || (esicApplicable === undefined && G <= 21000);
-  let employerEsic = 0;
   let employeeEsic = 0;
-
   if (isEsicEligible) {
     if (esicType === 'amount') {
       employeeEsic = Math.round(esicValue !== undefined && esicValue !== null ? esicValue : 0);
-      employerEsic = Math.round(employeeEsic * (3.25 / 0.75));
     } else {
       const pct = esicValue !== undefined && esicValue !== null ? esicValue : 0.75;
       employeeEsic = Math.round(G * (pct / 100));
-      employerEsic = Math.round(G * 0.0325);
+    }
+  }
+
+  // Employer ESIC option: cut from employee side in deduction
+  const isEmployerEsicEligible = employerEsicApplicable !== undefined
+    ? Boolean(employerEsicApplicable)
+    : isEsicEligible;
+
+  let employerEsic = 0;
+  if (isEmployerEsicEligible) {
+    if (employerEsicType === 'amount') {
+      employerEsic = Math.round(
+        employerEsicValue !== undefined && employerEsicValue !== null
+          ? employerEsicValue
+          : (employeeEsic > 0 ? employeeEsic * (3.25 / 0.75) : 0)
+      );
+    } else {
+      const erPct = employerEsicValue !== undefined && employerEsicValue !== null ? employerEsicValue : 3.25;
+      employerEsic = Math.round(G * (erPct / 100));
     }
   }
 

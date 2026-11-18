@@ -196,6 +196,9 @@ export class SalaryStructureMonthService {
           esicApplicable: baseStructure.esicApplicable,
           esicType: baseStructure.esicType as any,
           esicValue: baseStructure.esicValue,
+          employerEsicApplicable: baseStructure.employerEsicApplicable,
+          employerEsicType: baseStructure.employerEsicType as any,
+          employerEsicValue: baseStructure.employerEsicValue,
           advanceBonusApplicable: baseStructure.advanceBonusApplicable,
           advanceBonusAmount: baseStructure.advanceBonusAmount,
         });
@@ -360,6 +363,9 @@ export class SalaryStructureMonthService {
           esicApplicable: base.esicApplicable,
           esicType: base.esicType as any,
           esicValue: base.esicValue,
+          employerEsicApplicable: base.employerEsicApplicable,
+          employerEsicType: base.employerEsicType as any,
+          employerEsicValue: base.employerEsicValue,
           advanceBonusApplicable: base.advanceBonusApplicable,
           advanceBonusAmount: base.advanceBonusAmount,
         });
@@ -643,7 +649,7 @@ export class SalaryStructureMonthService {
         const unpaidDays = slip.unpaidDays || 0;
         const perDayWage = calculated.grossSalary / workingDays;
         const lopDeduction = Math.round(unpaidDays * perDayWage);
-        const fixedDeds = calculated.pfEmployee + calculated.pfEmployer + (slip.esic || 0) + calculated.pt + calculated.bonusMonthly + (slip.tds || 0) + (slip.loanEmi || 0);
+        const fixedDeds = calculated.pfEmployee + calculated.pfEmployer + (slip.esic || 0) + (calculated.employerEsic || 0) + calculated.pt + calculated.bonusMonthly + (slip.tds || 0) + (slip.loanEmi || 0);
         const totalDeds = fixedDeds + lopDeduction;
         const netSal = Math.max(0, calculated.grossSalary - totalDeds);
 
@@ -656,6 +662,7 @@ export class SalaryStructureMonthService {
             totalEarnings: calculated.grossSalary,
             pf: calculated.pfEmployee,
             employerPf: calculated.pfEmployer,
+            employerEsic: calculated.employerEsic,
             pt: calculated.pt,
             diwaliBonusDeduction: calculated.bonusMonthly,
             lopDeduction,

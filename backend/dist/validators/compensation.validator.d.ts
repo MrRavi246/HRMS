@@ -16,6 +16,9 @@ export declare const updateCompensationSchema: z.ZodObject<{
     esicApplicable: z.ZodOptional<z.ZodBoolean>;
     esicType: z.ZodOptional<z.ZodEnum<["percentage", "amount"]>>;
     esicValue: z.ZodOptional<z.ZodNumber>;
+    employerEsicApplicable: z.ZodOptional<z.ZodBoolean>;
+    employerEsicType: z.ZodOptional<z.ZodEnum<["percentage", "amount"]>>;
+    employerEsicValue: z.ZodOptional<z.ZodNumber>;
     advanceBonusApplicable: z.ZodOptional<z.ZodBoolean>;
     advanceBonusAmount: z.ZodOptional<z.ZodNumber>;
     ptApplicable: z.ZodOptional<z.ZodBoolean>;
@@ -40,6 +43,9 @@ export declare const updateCompensationSchema: z.ZodObject<{
     esicApplicable?: boolean | undefined;
     esicType?: "amount" | "percentage" | undefined;
     esicValue?: number | undefined;
+    employerEsicApplicable?: boolean | undefined;
+    employerEsicType?: "amount" | "percentage" | undefined;
+    employerEsicValue?: number | undefined;
     advanceBonusApplicable?: boolean | undefined;
     advanceBonusAmount?: number | undefined;
     hra?: number | undefined;
@@ -75,6 +81,9 @@ export declare const updateCompensationSchema: z.ZodObject<{
     esicApplicable?: boolean | undefined;
     esicType?: "amount" | "percentage" | undefined;
     esicValue?: number | undefined;
+    employerEsicApplicable?: boolean | undefined;
+    employerEsicType?: "amount" | "percentage" | undefined;
+    employerEsicValue?: number | undefined;
     advanceBonusApplicable?: boolean | undefined;
     advanceBonusAmount?: number | undefined;
     hra?: number | undefined;

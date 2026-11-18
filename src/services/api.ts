@@ -995,6 +995,11 @@ export const payrollService = {
     bonusAnnual?: number;
     ctcBasicPercent?: number;
     esicApplicable?: boolean;
+    esicType?: 'percentage' | 'amount';
+    esicValue?: number;
+    employerEsicApplicable?: boolean;
+    employerEsicType?: 'percentage' | 'amount';
+    employerEsicValue?: number;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/payroll/structure/preview', payload);
     return response.data;
@@ -2656,6 +2661,8 @@ export const attendancePermissionService = {
     year?: number;
     status?: string;
     type?: string;
+    scope?: string;
+    subordinates?: boolean;
   }): Promise<AttendancePermissionItem[]> {
     const response = await api.get<ApiResponse<AttendancePermissionItem[]>>('/attendance-permissions', { params });
     return response.data.data;

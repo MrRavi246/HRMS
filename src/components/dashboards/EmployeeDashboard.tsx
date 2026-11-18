@@ -62,7 +62,12 @@ import { Separator } from '../ui/separator';
 import { Progress } from '../ui/progress';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import { normalizeDeptName } from '../../utils/employeeScoping';
-import { usePendingApprovalsQuery } from '../../hooks/useHRMSQueries';
+import {
+  usePendingApprovalsQuery,
+  usePermissionBalanceQuery,
+  useAttendancePermissionsQuery,
+  useUpdatePermissionStatusMutation,
+} from '../../hooks/useHRMSQueries';
 import {
   attendanceService,
   leaveService,
@@ -77,7 +82,6 @@ import { AttendanceRecord, EmployeeMasterData, ExpenseClaim } from '../../types/
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { ExpenseProofModal } from '../modals/ExpenseProofModal';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
-import { usePermissionBalanceQuery } from '../../hooks/useHRMSQueries';
 
 interface EmployeeDashboardProps {
   initialTab?: string;
@@ -127,6 +131,58 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
   // Live Early Going & Late Coming Permission Balance
   const { data: permissionBalance } = usePermissionBalanceQuery();
+
+  // Team shift permissions (if this employee is a reporting manager)
+  const { data: teamPermissions = [], refetch: refetchTeamPermissions } = useAttendancePermissionsQuery({
+    scope: 'team',
+    status: 'pending',
+  });
+  const updatePermissionMutation = useUpdatePermissionStatusMutation();
+  const [showTeamPermissionsModal, setShowTeamPermissionsModal] = useState(false);
+  const [rejectingTeamPermId, setRejectingTeamPermId] = useState<string | null>(null);
+  const [teamPermRejectReason, setTeamPermRejectReason] = useState('');
+
+  const directReportsPendingPermissions = useMemo(() => {
+    return (teamPermissions || []).filter((p: any) => {
+      return p.status === 'pending_manager' || p.status === 'pending';
+    });
+  }, [teamPermissions]);
+
+  const handleApproveTeamPermission = async (id: string) => {
+    try {
+      await updatePermissionMutation.mutateAsync({
+        id,
+        status: 'pending_hr',
+        action: 'manager_approve',
+        remarks: 'Approved by Reporting Manager',
+      });
+      showToast('Shift permission approved and forwarded to HR!');
+      refetchTeamPermissions();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to approve permission');
+    }
+  };
+
+  const handleRejectTeamPermission = async (id: string) => {
+    if (!teamPermRejectReason.trim()) {
+      showToast('Please enter a rejection reason');
+      return;
+    }
+    try {
+      await updatePermissionMutation.mutateAsync({
+        id,
+        status: 'rejected',
+        action: 'reject',
+        rejectionReason: teamPermRejectReason.trim(),
+      });
+      showToast('Shift permission declined');
+      setRejectingTeamPermId(null);
+      setTeamPermRejectReason('');
+      refetchTeamPermissions();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to reject permission');
+    }
+  };
   const [showFullDirectoryModal, setShowFullDirectoryModal] = useState(false);
   const [dirSearch, setDirSearch] = useState('');
 
@@ -717,7 +773,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           </div>
           <div className="space-y-0.5">
             <div className="font-bold text-amber-950 dark:text-amber-200 flex items-center gap-2">
-              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0) + (directReportsSubmittedDARs.length > 0 ? 1 : 0) + (punchState === 'pending_punch_out' ? 1 : 0)} things need your attention</span>
+              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0) + (directReportsPendingPermissions.length > 0 ? 1 : 0) + (directReportsSubmittedDARs.length > 0 ? 1 : 0) + (punchState === 'pending_punch_out' ? 1 : 0)} things need your attention</span>
             </div>
             <div className="text-amber-800/90 dark:text-amber-300/80 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
               {punchState === 'pending_punch_out' && (
@@ -777,6 +833,19 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </>
               )}
 
+              {directReportsPendingPermissions.length > 0 && (
+                <>
+                  <span>·</span>
+                  <button
+                    onClick={() => setShowTeamPermissionsModal(true)}
+                    className="font-bold text-amber-900 dark:text-amber-200 hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <Clock className="w-3 h-3 inline" />
+                    {directReportsPendingPermissions.length} team shift permission{directReportsPendingPermissions.length > 1 ? 's' : ''} (Late Coming / Early Going) awaiting review
+                  </button>
+                </>
+              )}
+
               {pendingCoverCount > 0 && (
                 <>
                   <span>·</span>
@@ -798,6 +867,15 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+          {directReportsPendingPermissions.length > 0 && (
+            <button
+              onClick={() => setShowTeamPermissionsModal(true)}
+              className="px-3 py-1.5 rounded-xl font-bold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer text-xs flex items-center gap-1.5"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              Review Permissions ({directReportsPendingPermissions.length})
+            </button>
+          )}
           {directReportsSubmittedDARs.length > 0 && (
             <button
               onClick={() => setActiveTab('dar')}
@@ -2056,6 +2134,150 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                     <span className="text-[11px] font-mono text-slate-500">{emp.branch || 'Head Office'}</span>
                   </div>
                 ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Direct Report Shift Permissions Modal */}
+      {showTeamPermissionsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Team Shift Permission Requests
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                    Review and authorize 1-hr late coming / early going permissions from your direct reports
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTeamPermissionsModal(false)}
+                className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto space-y-3 flex-1 pr-1">
+              {directReportsPendingPermissions.length > 0 ? (
+                directReportsPendingPermissions.map((p: any) => {
+                  const isLate = p.type === 'late_coming';
+                  const applicantName = p.employee?.user?.name || p.employeeName || p.employeeId;
+                  const dateFormatted = p.date ? new Date(p.date).toLocaleDateString('en-GB') : '';
+                  const isRejecting = rejectingTeamPermId === p.id;
+
+                  return (
+                    <div
+                      key={p.id}
+                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/80 dark:border-zinc-800 space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-slate-900 dark:text-white">
+                              {applicantName}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
+                                isLate
+                                  ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                                  : 'bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+                              }`}
+                            >
+                              <Clock className="w-2.5 h-2.5" />
+                              {isLate ? 'Late Coming (+1h)' : 'Early Going (-1h)'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">
+                            Date: <span className="font-medium text-slate-700 dark:text-zinc-300">{dateFormatted}</span>
+                            {p.expectedTime && <> • Expected: <span className="font-medium text-slate-700 dark:text-zinc-300">{p.expectedTime}</span></>}
+                            {p.durationMinutes && <> • Duration: <span className="font-medium text-slate-700 dark:text-zinc-300">{p.durationMinutes} min</span></>}
+                          </p>
+                          <p className="text-xs text-slate-700 dark:text-zinc-200 italic mt-1 bg-white/70 dark:bg-zinc-900/60 p-2 rounded-lg border border-slate-100 dark:border-zinc-800">
+                            "{p.reason}"
+                          </p>
+                        </div>
+                        {!isRejecting && (
+                          <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleApproveTeamPermission(p.id)}
+                              disabled={updatePermissionMutation.isPending}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors shadow-2xs disabled:opacity-50"
+                              title="Approve & Send to HR"
+                            >
+                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Approve</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRejectingTeamPermId(p.id);
+                                setTeamPermRejectReason('');
+                              }}
+                              disabled={updatePermissionMutation.isPending}
+                              className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+                              title="Reject with reason"
+                            >
+                              <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {isRejecting && (
+                        <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 space-y-2">
+                          <label className="text-[11px] font-bold text-rose-800 dark:text-rose-300">
+                            Rejection Reason (Required)
+                          </label>
+                          <input
+                            type="text"
+                            value={teamPermRejectReason}
+                            onChange={(e) => setTeamPermRejectReason(e.target.value)}
+                            placeholder="State reason for declining this request..."
+                            className="w-full text-xs px-3 py-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-rose-500"
+                            autoFocus
+                          />
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRejectingTeamPermId(null);
+                                setTeamPermRejectReason('');
+                              }}
+                              className="px-3 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-800"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRejectTeamPermission(p.id)}
+                              disabled={updatePermissionMutation.isPending || !teamPermRejectReason.trim()}
+                              className="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+                            >
+                              Confirm Rejection
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50/60 dark:bg-zinc-800/30 rounded-xl">
+                  <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto mb-2" />
+                  No pending shift permissions from your team.
+                </div>
+              )}
             </div>
           </div>
         </div>

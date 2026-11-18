@@ -15,6 +15,7 @@ export interface EmployeeSalaryBreakdown {
   earnedGross: number;
   pfDeduction: number;
   esicDeduction: number;
+  employerEsicDeduction?: number;
   ptDeduction: number;
   tdsMonthly: number;
   diwaliBonusDeduction: number;
@@ -266,6 +267,7 @@ export function calculateEmployeeAttendanceSalary(
   let pfDeduction = ext.pfDeduction;
   let employerPfDeduction = ext.employerPfContribution;
   let esicDeduction = ext.esicDeduction;
+  let employerEsicDeduction = ext.employerEsicContribution;
   let ptDeduction = ext.ptDeduction;
   let diwaliBonusDeduction = ext.diwaliBonusSavings;
   let tdsMonthly = (employee as any)?.salaryStructure?.tdsMonthly || 0;
@@ -275,12 +277,14 @@ export function calculateEmployeeAttendanceSalary(
     if (typeof (apiStats.salary as any).employerPfDeduction === 'number') employerPfDeduction = (apiStats.salary as any).employerPfDeduction;
     if (typeof (apiStats.salary as any).employerPf === 'number') employerPfDeduction = (apiStats.salary as any).employerPf;
     if (typeof apiStats.salary.esicDeduction === 'number') esicDeduction = apiStats.salary.esicDeduction;
+    if (typeof (apiStats.salary as any).employerEsicDeduction === 'number') employerEsicDeduction = (apiStats.salary as any).employerEsicDeduction;
+    if (typeof (apiStats.salary as any).employerEsic === 'number') employerEsicDeduction = (apiStats.salary as any).employerEsic;
     if (typeof apiStats.salary.ptDeduction === 'number') ptDeduction = apiStats.salary.ptDeduction;
     if (typeof apiStats.salary.diwaliBonusDeduction === 'number') diwaliBonusDeduction = apiStats.salary.diwaliBonusDeduction;
     if (typeof apiStats.salary.tdsMonthly === 'number') tdsMonthly = apiStats.salary.tdsMonthly;
   }
 
-  const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
+  const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + employerEsicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
   const netSalary = Math.max(0, earnedGross - totalDeductions);
 
   // 11. Live Accrual: Earned so far to date (Day 1 to daysElapsed)
@@ -329,6 +333,7 @@ export function calculateEmployeeAttendanceSalary(
       earnedGross,
       pfDeduction,
       esicDeduction,
+      employerEsicDeduction,
       ptDeduction,
       tdsMonthly,
       diwaliBonusDeduction,

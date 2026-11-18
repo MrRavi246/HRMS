@@ -87,7 +87,7 @@ function runTests() {
       calculateCtcStructure({ monthlyCtc: 20000, basicDa: 25000 });
     } catch (err: any) {
       threw = true;
-      assertEqual(err.message, 'Basic+DA exceeds gross', 'Test 5 error message');
+      assertEqual(err.message, 'Basic+DA and Advance Bonus together exceed gross salary', 'Test 5 error message');
     }
     assertEqual(threw, true, 'Test 5 threw error');
     console.log('✓ Test 5 Passed: B > G properly throws "Basic+DA exceeds gross"');
@@ -101,7 +101,31 @@ function runTests() {
     console.log('✓ Test 6 Passed: Default basicDa auto-computes to 60% of CTC');
   }
 
-  console.log('\nAll 6 calculateCtcStructure unit tests passed successfully!\n');
+  // Test 7: Employer ESIC cut from employee side in deduction
+  {
+    const res = calculateCtcStructure({
+      monthlyCtc: 30000,
+      basicDa: 18000,
+      esicApplicable: true,
+      employerEsicApplicable: true,
+    });
+    // G = 30000, B = 18000
+    // P = 18000 * 0.12 = 2160
+    // E = 18000 * 0.13 = 2340
+    // PT = 200
+    // employeeEsic = 30000 * 0.0075 = 225
+    // employerEsic = 30000 * 0.0325 = 975
+    // totalDeductions = 2160 + 2340 + 200 + 225 + 975 = 5900
+    // netSalary = 30000 - 5900 = 24100
+    assertEqual(res.employeeEsic, 225, 'Test 7 employeeEsic');
+    assertEqual(res.employerEsic, 975, 'Test 7 employerEsic');
+    assertEqual(res.totalDeductions, 5900, 'Test 7 totalDeductions');
+    assertEqual(res.netSalary, 24100, 'Test 7 netSalary');
+    assertEqual(res.identityCheck, true, 'Test 7 identityCheck');
+    console.log('✓ Test 7 Passed: Employer ESIC 3.25% (975) cut from employee in deductions, Net 24100');
+  }
+
+  console.log('\nAll calculateCtcStructure unit tests passed successfully!\n');
 }
 
 runTests();

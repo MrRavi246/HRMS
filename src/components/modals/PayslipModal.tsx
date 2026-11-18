@@ -112,6 +112,9 @@ export const PayslipModal: React.FC = () => {
   if (payslip.esic && payslip.esic > 0) {
     deductionsList.push({ name: 'ESIC', amount: payslip.esic });
   }
+  if (payslip.employerEsic && payslip.employerEsic > 0) {
+    deductionsList.push({ name: 'EMPLOYER ESIC', amount: payslip.employerEsic });
+  }
   if (payslip.tds && payslip.tds > 0) {
     deductionsList.push({ name: 'TDS', amount: payslip.tds });
   }

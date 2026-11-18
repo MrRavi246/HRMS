@@ -91,10 +91,60 @@ export class AttendancePermissionController {
             const companyId = req.user.companyId;
             const userRole = req.user?.role;
             const isElevated = userRole === 'super_admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+            const isTeamScope = req.query.scope === 'team' || req.query.subordinates === 'true';
             let employeeIdFilter = req.query.employeeId;
-            // If regular employee, force filter to their own record
-            if (!isElevated) {
-                const myEmpId = await AttendancePermissionController.resolveEmployeeId(req);
+            let employeeIdsFilter;
+            const myEmpId = await AttendancePermissionController.resolveEmployeeId(req);
+            if (isTeamScope) {
+                if (!myEmpId) {
+                    return sendSuccess(res, [], 'No permission records found');
+                }
+                const cleanEmpId = myEmpId.replace(/^emp-cmk-|^emp-/, '');
+                const mgrEmp = await prisma.employee.findFirst({
+                    where: {
+                        companyId,
+                        OR: [
+                            { id: myEmpId },
+                            { employeeCode: myEmpId },
+                            { id: `emp-cmk-${cleanEmpId}` },
+                        ],
+                    },
+                    include: { user: { select: { name: true } } },
+                });
+                const orConditions = [
+                    { reportingManagerId: myEmpId },
+                    { reportingManagerId: cleanEmpId },
+                    { reportingManagerId: `emp-cmk-${cleanEmpId}` },
+                    { reportingManagerId: `emp-${cleanEmpId}` },
+                ];
+                if (mgrEmp?.employeeCode) {
+                    orConditions.push({ reportingManagerId: mgrEmp.employeeCode });
+                }
+                if (mgrEmp?.user?.name) {
+                    orConditions.push({ reportingManagerName: mgrEmp.user.name });
+                    orConditions.push({ reportingManagerName: { contains: mgrEmp.user.name } });
+                }
+                if (req.user?.name && (!mgrEmp?.user?.name || req.user.name !== mgrEmp.user.name)) {
+                    orConditions.push({ reportingManagerName: req.user.name });
+                    orConditions.push({ reportingManagerName: { contains: req.user.name } });
+                }
+                if (req.user?.employee?.employeeCode && req.user.employee.employeeCode !== mgrEmp?.employeeCode) {
+                    orConditions.push({ reportingManagerId: req.user.employee.employeeCode });
+                }
+                const directReports = await prisma.employee.findMany({
+                    where: {
+                        companyId,
+                        status: { notIn: ['terminated', 'resigned'] },
+                        OR: orConditions,
+                    },
+                    select: { id: true },
+                });
+                employeeIdsFilter = directReports.map((d) => d.id);
+                if (employeeIdsFilter.length === 0) {
+                    return sendSuccess(res, [], 'No direct report permissions found');
+                }
+            }
+            else if (!isElevated) {
                 if (!myEmpId) {
                     return sendSuccess(res, [], 'No permission records found');
                 }
@@ -102,6 +152,7 @@ export class AttendancePermissionController {
             }
             const filters = {
                 employeeId: employeeIdFilter,
+                employeeIds: employeeIdsFilter,
                 month: req.query.month ? Number(req.query.month) : undefined,
                 year: req.query.year ? Number(req.query.year) : undefined,
                 status: req.query.status,

@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
+import { NotificationService } from './notification.service.js';
 import { getLeaveApproversFor } from '../utils/leaveApprovers.js';
 
 export const MAX_EARLY_GOING_PER_MONTH = 2; // 2 permissions per month, up to 1 hr each
@@ -242,6 +243,12 @@ export class AttendancePermissionService {
       },
     }).catch(() => {});
 
+    // Notify Reporting Managers / Approvers
+    const approverUserIds = approvers.allManagerUserIds;
+    if (approverUserIds && approverUserIds.length > 0) {
+      NotificationService.notifyPermissionApplied(companyId, permission, applicantName, approverUserIds).catch(() => {});
+    }
+
     return permission;
   }
 
@@ -252,6 +259,7 @@ export class AttendancePermissionService {
     companyId: string,
     filters: {
       employeeId?: string;
+      employeeIds?: string[];
       month?: number;
       year?: number;
       status?: string;
@@ -260,7 +268,9 @@ export class AttendancePermissionService {
   ) {
     const where: any = { companyId };
 
-    if (filters.employeeId) {
+    if (filters.employeeIds && filters.employeeIds.length > 0) {
+      where.employeeId = { in: filters.employeeIds };
+    } else if (filters.employeeId) {
       where.employeeId = filters.employeeId;
     }
 
