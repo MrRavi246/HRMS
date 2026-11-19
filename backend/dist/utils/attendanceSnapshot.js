@@ -103,8 +103,23 @@ export function buildAttendanceSnapshotData(input) {
                 continue;
             }
         }
-        // Exclude always-present leadership directors from operational muster counts
+        // Always-present leadership personnel: record as Present in todayAllEmployees, exclude from floor muster counts
         if (isAlwaysPresentEmployee(emp)) {
+            const realPunch = todayPunchMap.get(emp.id) || null;
+            todayAllEmployees.push({
+                code: emp.employeeCode,
+                name: emp.user?.name || emp.name || emp.employeeCode,
+                department: emp.department || 'General',
+                branch: emp.branchRel?.name || emp.branch || 'Head Office',
+                shift: 'General Shift (09:30 AM - 06:30 PM)',
+                shiftStart: '09:30 AM',
+                shiftEnd: '06:30 PM',
+                status: 'present',
+                punchIn: realPunch?.punchIn && realPunch.punchIn !== '--:--' && realPunch.punchIn !== '—' ? realPunch.punchIn : '09:30 AM',
+                punchOut: realPunch?.punchOut && realPunch.punchOut !== '--:--' && realPunch.punchOut !== '—' ? realPunch.punchOut : '06:30 PM',
+                lateMinutes: 0,
+                sourceLocation: realPunch?.location || 'Corporate HQ',
+            });
             continue;
         }
         expected++;

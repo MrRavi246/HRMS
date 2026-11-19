@@ -195,6 +195,7 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   shift: 'shift',
   shiftId: 'shiftId',
   status: 'status',
+  alwaysPresent: 'alwaysPresent',
   allowMobilePunch: 'allowMobilePunch',
   panNumber: 'panNumber',
   aadharNumber: 'aadharNumber',

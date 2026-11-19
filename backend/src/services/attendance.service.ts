@@ -281,6 +281,13 @@ export class AttendanceService {
 
     if (filters?.status && filters.status !== 'all') {
       where.status = filters.status;
+      if (filters.status === 'absent') {
+        where.employee = {
+          ...(where.employee || {}),
+          employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
+          alwaysPresent: false,
+        };
+      }
     }
 
     if (filters?.regularizationStatus && filters.regularizationStatus !== 'all') {
@@ -404,7 +411,7 @@ export class AttendanceService {
       let isLeaveDay = false;
 
       const isAlwaysPresent = isAlwaysPresentEmployee(r.employee);
-      if (isAlwaysPresent && (!effectiveStatus || effectiveStatus === 'absent' || effectiveStatus === 'not_punched')) {
+      if (isAlwaysPresent) {
         effectiveStatus = 'present';
       }
 
@@ -490,17 +497,17 @@ export class AttendanceService {
       return {
         id: r.id,
         date: dStr,
-        punchIn: isOutdoorDuty && (!r.punchIn || r.punchIn === '--:--')
+        punchIn: isOutdoorDuty && (!r.punchIn || r.punchIn === '--:--' || r.punchIn === '—')
           ? '09:30 AM'
-          : isAlwaysPresent && (!r.punchIn || r.punchIn === '--:--')
+          : isAlwaysPresent && (!r.punchIn || r.punchIn === '--:--' || r.punchIn === '—')
           ? '09:30 AM'
           : (r.punchIn || '--:--'),
         lunchOut: r.lunchOut || null,
         lunchIn: r.lunchIn || null,
         lunchMinutes: r.lunchMinutes || null,
-        punchOut: isOutdoorDuty && (!r.punchOut || r.punchOut === '--:--')
+        punchOut: isOutdoorDuty && (!r.punchOut || r.punchOut === '--:--' || r.punchOut === '—')
           ? '06:00 PM'
-          : isAlwaysPresent && (!r.punchOut || r.punchOut === '--:--')
+          : isAlwaysPresent && (!r.punchOut || r.punchOut === '--:--' || r.punchOut === '—')
           ? '06:30 PM'
           : (r.punchOut || '--:--'),
         workingHours: isOutdoorDuty && (!r.workingHours || r.workingHours === '0 hrs')
@@ -509,10 +516,10 @@ export class AttendanceService {
           ? '9.0 hrs'
           : r.punchOut ? (r.workingHours || durationStr) : (r.workingHours || '0 hrs'),
         overtime: overtimeStr,
-        status: effectiveStatus,
+        status: isAlwaysPresent ? 'present' : effectiveStatus,
         location: isOutdoorDuty && !r.location
           ? 'Gone for Outdoor Duty'
-          : isAlwaysPresent && !r.location
+          : isAlwaysPresent && (!r.location || r.location.includes('Auto Marked Absent') || r.location.includes('Unpunched'))
           ? 'Corporate HQ'
           : r.location,
         geofenceValid: r.geofenceValid,
@@ -559,6 +566,14 @@ export class AttendanceService {
     });
 
     let finalLogs = mappedLogs;
+    if (filters?.status && filters.status !== 'all') {
+      finalLogs = finalLogs.filter((item) => {
+        if (filters.status === 'absent' && isAlwaysPresentEmployee(item)) {
+          return false;
+        }
+        return item.status === filters.status;
+      });
+    }
     if (filters?.source && filters.source !== 'all') {
       const targetSource = filters.source.toLowerCase();
       finalLogs = mappedLogs.filter((item) => item.source === targetSource);
@@ -1703,6 +1718,8 @@ export class AttendanceService {
         where: { id: employeeId },
         select: {
           id: true,
+          employeeCode: true,
+          alwaysPresent: true,
           shift: true,
           shiftId: true,
           branch: true,
@@ -1782,13 +1799,15 @@ export class AttendanceService {
       ? `${resolvedShift.inTime} - ${resolvedShift.outTime}`
       : '09:30 AM - 06:30 PM';
 
+    const isAlwaysPresent = isAlwaysPresentEmployee(employee);
+
     return {
-      isCheckedIn: !!record && !record.punchOut,
+      isCheckedIn: isAlwaysPresent ? true : (!!record && !record.punchOut),
       isOnBreak,
-      punchIn: record?.punchIn || null,
-      punchOut: record?.punchOut || null,
-      workingHours: record?.workingHours || '0 hrs',
-      status: record?.status || 'not_punched',
+      punchIn: record?.punchIn || (isAlwaysPresent ? '09:30 AM' : null),
+      punchOut: record?.punchOut || (isAlwaysPresent ? '06:30 PM' : null),
+      workingHours: (record?.workingHours && record.workingHours !== '0 hrs') ? record.workingHours : (isAlwaysPresent ? '9.0 hrs' : '0 hrs'),
+      status: isAlwaysPresent ? 'present' : (record?.status || 'not_punched'),
       shift: employee?.shift || `General Shift (${shiftTimingStr})`,
       shiftName: resolvedShift.name,
       shiftTiming: shiftTimingStr,
@@ -1940,15 +1959,24 @@ export class AttendanceService {
       }
     }
 
-    const workingHoursThisMonth = Math.round((totalWorkingMinutes / 60) * 10) / 10;
-    const totalWorkingDays = daysPresent + lateDays + (halfDays * 0.5);
+    const isAlwaysPresent = isAlwaysPresentEmployee(employee);
+    if (isAlwaysPresent) {
+      absentDays = 0;
+      halfDays = 0;
+      daysPresent = daysElapsed;
+    }
+
+    const workingHoursThisMonth = isAlwaysPresent && totalWorkingMinutes === 0
+      ? daysElapsed * 9
+      : Math.round((totalWorkingMinutes / 60) * 10) / 10;
+    const totalWorkingDays = isAlwaysPresent ? daysElapsed : daysPresent + lateDays + (halfDays * 0.5);
 
     // Off days comprise paid weekly offs and approved leaves
     const offDays = weeklyOffDays + leaveDays;
 
     // Unpaid days account for both full absences and half-days
-    const unpaidDays = absentDays + (halfDays * 0.5);
-    const payableDays = Math.max(0, Math.min(totalMonthDays, totalMonthDays - unpaidDays));
+    const unpaidDays = isAlwaysPresent ? 0 : (absentDays + (halfDays * 0.5));
+    const payableDays = isAlwaysPresent ? totalMonthDays : Math.max(0, Math.min(totalMonthDays, totalMonthDays - unpaidDays));
 
     const pendingRegularizations = await prisma.attendance.count({
       where: {
@@ -2299,7 +2327,20 @@ export class AttendanceService {
             now: normalizedTarget,
           });
 
-          if (resolved.status === 'outdoor_duty') {
+          if (isAlwaysPresentEmployee(emp) || resolved.status === 'present') {
+            recordsToCreate.push({
+              companyId: cid,
+              employeeId: emp.id,
+              date: normalizedTarget,
+              punchIn: resolved.punchIn || '09:30 AM',
+              punchOut: resolved.punchOut || '06:30 PM',
+              workingHours: resolved.workingHours || '9.0 hrs',
+              status: 'present',
+              location: resolved.location || 'Corporate HQ',
+              geofenceValid: true,
+              regularizationStatus: 'none',
+            });
+          } else if (resolved.status === 'outdoor_duty') {
             recordsToCreate.push({
               companyId: cid,
               employeeId: emp.id,
@@ -2368,6 +2409,22 @@ export class AttendanceService {
               location: 'Unpunched (Auto Marked Absent)',
               geofenceValid: false,
               regularizationStatus: 'none',
+            });
+          }
+        } else if (isAlwaysPresentEmployee(emp)) {
+          // Leadership/Executive personnel: guarantee always marked present, never missed punch out or absent
+          if (existing.status === 'absent' || (existing as any).missedPunchOut || !existing.punchOut) {
+            await prisma.attendance.update({
+              where: { id: existing.id },
+              data: {
+                status: 'present',
+                punchIn: existing.punchIn && existing.punchIn !== '--:--' && existing.punchIn !== '—' ? existing.punchIn : '09:30 AM',
+                punchOut: existing.punchOut && existing.punchOut !== '--:--' && existing.punchOut !== '—' ? existing.punchOut : '06:30 PM',
+                workingHours: existing.workingHours && existing.workingHours !== '0 hrs' ? existing.workingHours : '9.0 hrs',
+                location: existing.location && !existing.location.includes('Auto Marked Absent') && !existing.location.includes('Unpunched') ? existing.location : 'Corporate HQ',
+                missedPunchOut: false,
+                missedPunchOutAt: null,
+              },
             });
           }
         } else if (existing.punchIn && !existing.punchOut) {

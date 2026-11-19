@@ -173,6 +173,7 @@ model Employee {
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
   shiftId             String?
   status              String         @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  alwaysPresent       Boolean        @default(false)
   allowMobilePunch    Boolean        @default(false)
   panNumber           String?        @db.VarChar(30)
   aadharNumber        String?        @db.VarChar(30)

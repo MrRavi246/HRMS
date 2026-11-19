@@ -152,19 +152,47 @@ export class PayrollController {
         return sendError(res, 'Monthly CTC must be greater than 0', 400);
       }
 
+      let resolvedEsicApplicable = esicApplicable !== undefined ? !!esicApplicable : undefined;
+      let resolvedEsicType = esicType;
+      let resolvedEsicValue = esicValue !== undefined ? Number(esicValue) : undefined;
+      let resolvedEmployerEsicApplicable = employerEsicApplicable !== undefined ? !!employerEsicApplicable : undefined;
+      let resolvedEmployerEsicType = employerEsicType;
+      let resolvedEmployerEsicValue = employerEsicValue !== undefined ? Number(employerEsicValue) : undefined;
+      let resolvedAdvanceBonusApplicable = advanceBonusApplicable !== undefined ? !!advanceBonusApplicable : undefined;
+      let resolvedAdvanceBonusAmount = advanceBonusAmount !== undefined ? Number(advanceBonusAmount) : undefined;
+
+      // If employeeId is passed and some statutory/ESIC fields are omitted, inherit from employee's salaryStructure
+      if (req.body.employeeId) {
+        const emp = await prisma.employee.findUnique({
+          where: { id: req.body.employeeId },
+          include: { salaryStructure: true },
+        });
+        if (emp?.salaryStructure) {
+          const s = emp.salaryStructure;
+          if (resolvedEsicApplicable === undefined && s.esicApplicable !== null) resolvedEsicApplicable = s.esicApplicable;
+          if (resolvedEsicType === undefined && s.esicType) resolvedEsicType = s.esicType as any;
+          if (resolvedEsicValue === undefined && s.esicValue !== null) resolvedEsicValue = s.esicValue;
+          if (resolvedEmployerEsicApplicable === undefined && s.employerEsicApplicable !== null) resolvedEmployerEsicApplicable = s.employerEsicApplicable;
+          if (resolvedEmployerEsicType === undefined && s.employerEsicType) resolvedEmployerEsicType = s.employerEsicType as any;
+          if (resolvedEmployerEsicValue === undefined && s.employerEsicValue !== null) resolvedEmployerEsicValue = s.employerEsicValue;
+          if (resolvedAdvanceBonusApplicable === undefined && s.advanceBonusApplicable !== null) resolvedAdvanceBonusApplicable = s.advanceBonusApplicable;
+          if (resolvedAdvanceBonusAmount === undefined && s.advanceBonusAmount !== null) resolvedAdvanceBonusAmount = s.advanceBonusAmount;
+        }
+      }
+
       const preview = calculateCtcStructure({
         monthlyCtc: Number(monthlyCtc),
         basicDa: basicDa !== undefined ? Number(basicDa) : undefined,
         bonusAnnual: bonusAnnual !== undefined ? Number(bonusAnnual) : 0,
         ctcBasicPercent: ctcBasicPercent !== undefined ? Number(ctcBasicPercent) : 60,
-        esicApplicable: !!esicApplicable,
-        esicType: esicType as any,
-        esicValue: esicValue !== undefined ? Number(esicValue) : undefined,
-        employerEsicApplicable: employerEsicApplicable !== undefined ? !!employerEsicApplicable : undefined,
-        employerEsicType: employerEsicType as any,
-        employerEsicValue: employerEsicValue !== undefined ? Number(employerEsicValue) : undefined,
-        advanceBonusApplicable: !!advanceBonusApplicable,
-        advanceBonusAmount: advanceBonusAmount !== undefined ? Number(advanceBonusAmount) : 0,
+        esicApplicable: resolvedEsicApplicable,
+        esicType: resolvedEsicType as any,
+        esicValue: resolvedEsicValue,
+        employerEsicApplicable: resolvedEmployerEsicApplicable,
+        employerEsicType: resolvedEmployerEsicType as any,
+        employerEsicValue: resolvedEmployerEsicValue,
+        advanceBonusApplicable: !!resolvedAdvanceBonusApplicable,
+        advanceBonusAmount: resolvedAdvanceBonusAmount !== undefined ? Number(resolvedAdvanceBonusAmount) : 0,
       });
 
       return sendSuccess(res, preview, 'CTC structure calculated successfully');

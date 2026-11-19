@@ -990,6 +990,7 @@ export const payrollService = {
   },
 
   async previewStructure(payload: {
+    employeeId?: string;
     monthlyCtc: number;
     basicDa?: number;
     bonusAnnual?: number;
@@ -1000,6 +1001,8 @@ export const payrollService = {
     employerEsicApplicable?: boolean;
     employerEsicType?: 'percentage' | 'amount';
     employerEsicValue?: number;
+    advanceBonusApplicable?: boolean;
+    advanceBonusAmount?: number;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/payroll/structure/preview', payload);
     return response.data;

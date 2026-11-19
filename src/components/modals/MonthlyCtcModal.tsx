@@ -80,12 +80,22 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
     setIsLoadingPreview(true);
     setPreviewError(null);
 
+    const struct = employee?.salaryStructure;
     payrollService
       .previewStructure({
+        employeeId: employee?.id,
         monthlyCtc: Number(monthlyCtc),
         basicDa: isCustomBasic && typeof basicDa === 'number' && basicDa > 0 ? Number(basicDa) : undefined,
         bonusAnnual: Number(bonusAnnual) || 0,
         ctcBasicPercent: 60,
+        esicApplicable: struct?.esicApplicable,
+        esicType: struct?.esicType,
+        esicValue: struct?.esicValue,
+        employerEsicApplicable: struct?.employerEsicApplicable,
+        employerEsicType: struct?.employerEsicType,
+        employerEsicValue: struct?.employerEsicValue,
+        advanceBonusApplicable: struct?.advanceBonusApplicable,
+        advanceBonusAmount: struct?.advanceBonusAmount,
       })
       .then((res) => {
         if (!isMounted) return;
@@ -108,7 +118,7 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, monthlyCtc, basicDa, bonusAnnual, isCustomBasic]);
+  }, [isOpen, monthlyCtc, basicDa, bonusAnnual, isCustomBasic, employee]);
 
   const handleSave = async () => {
     if (!reason.trim()) {
@@ -406,6 +416,22 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
                       ₹{preview.pfEmployee.toLocaleString('en-IN')}
                     </td>
                   </tr>
+                  {preview.employeeEsic > 0 && (
+                    <tr>
+                      <td className="py-1.5 px-4 text-slate-600 dark:text-slate-300">ESIC (Employee)</td>
+                      <td className="py-1.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">
+                        ₹{preview.employeeEsic.toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  )}
+                  {preview.employerEsic > 0 && (
+                    <tr>
+                      <td className="py-1.5 px-4 text-slate-600 dark:text-slate-300">ESIC (Employer Cut)</td>
+                      <td className="py-1.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">
+                        ₹{preview.employerEsic.toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  )}
                   <tr>
                     <td className="py-1.5 px-4 text-slate-600 dark:text-slate-300">PT (Professional Tax)</td>
                     <td className="py-1.5 px-4 text-right tabular-nums text-rose-600 dark:text-rose-400">
@@ -430,6 +456,14 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
                       ₹{preview.pfEmployer.toLocaleString('en-IN')}
                     </td>
                   </tr>
+                  {preview.employerEsic > 0 && (
+                    <tr>
+                      <td className="py-1.5 px-4 text-slate-600 dark:text-slate-300">ESIC Employer</td>
+                      <td className="py-1.5 px-4 text-right tabular-nums">
+                        ₹{preview.employerEsic.toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  )}
                   <tr>
                     <td className="py-1.5 px-4 text-slate-600 dark:text-slate-300">Bonus (Annually)</td>
                     <td className="py-1.5 px-4 text-right tabular-nums">
@@ -464,11 +498,11 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
                 <span>Salary Bifurcation (Identity Verification)</span>
                 {preview.identityCheck && (
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" /> Exact Match (Net + PF + PT + Bonus = CTC)
+                    <CheckCircle className="w-3 h-3" /> Exact Match (Net + PF + PT + Bonus + ESIC = CTC)
                   </span>
                 )}
               </h5>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] text-center">
+              <div className={`grid grid-cols-2 ${(preview.employeeEsic + preview.employerEsic) > 0 ? 'sm:grid-cols-6' : 'sm:grid-cols-5'} gap-2 text-[11px] text-center`}>
                 <div className="p-2 bg-white dark:bg-[var(--surface-1)] rounded border border-slate-200 dark:border-[var(--color-border)]">
                   <div className="text-slate-400">Net Salary</div>
                   <div className="font-bold text-slate-900 dark:text-white">₹{preview.netSalary.toLocaleString('en-IN')}</div>
@@ -481,6 +515,12 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
                   <div className="text-slate-400">PT</div>
                   <div className="font-bold text-slate-900 dark:text-white">₹{preview.pt.toLocaleString('en-IN')}</div>
                 </div>
+                {(preview.employeeEsic + preview.employerEsic) > 0 && (
+                  <div className="p-2 bg-white dark:bg-[var(--surface-1)] rounded border border-slate-200 dark:border-[var(--color-border)]">
+                    <div className="text-slate-400">ESIC (Total)</div>
+                    <div className="font-bold text-slate-900 dark:text-white">₹{(preview.employeeEsic + preview.employerEsic).toLocaleString('en-IN')}</div>
+                  </div>
+                )}
                 <div className="p-2 bg-white dark:bg-[var(--surface-1)] rounded border border-slate-200 dark:border-[var(--color-border)]">
                   <div className="text-slate-400">Bonus (Mo)</div>
                   <div className="font-bold text-slate-900 dark:text-white">₹{preview.bonusMonthly.toLocaleString('en-IN')}</div>

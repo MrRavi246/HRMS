@@ -80,6 +80,7 @@ export interface PayrollRecordItem extends PayslipItem {
   lopDeduction: number;
   totalDeductions: number;
   employerPf: number;
+  employerEsic: number;
   esic: number;
   employeeCode: string;
   employeeName: string;
@@ -126,8 +127,19 @@ function isAlwaysPresentEmp(emp?: {
   employee_code?: string | null;
   employeeCode?: string | null;
   id?: string | null;
+  alwaysPresent?: boolean | number | null;
+  isAlwaysPresent?: boolean | number | null;
+  [key: string]: any;
 } | null): boolean {
   if (!emp) return false;
+  if (
+    emp.alwaysPresent === true ||
+    emp.alwaysPresent === 1 ||
+    emp.isAlwaysPresent === true ||
+    emp.isAlwaysPresent === 1
+  ) {
+    return true;
+  }
   const rawCode = String(emp.employeeCode || emp.employee_code || '').trim().toUpperCase();
   const stripped = rawCode.replace(/^(?:EMP|DIR)[-_]?/i, '').trim();
   if (ALWAYS_PRESENT_CODES.has(rawCode) || ALWAYS_PRESENT_CODES.has(stripped)) return true;
@@ -593,7 +605,8 @@ export const PayrollView: React.FC = () => {
         }
 
         const slipPf = Number(existingSlip.pf || 0);
-        const slipEsic = Number(existingSlip.esic || 0);
+        const slipEsic = Number(existingSlip.esic || 0) || ext.esicDeduction || 0;
+        const slipEmployerEsic = Number((existingSlip as any).employerEsic || 0) || ext.employerEsicContribution || 0;
         const slipPt = Number(existingSlip.pt || 200);
         const slipTds = Number(existingSlip.tds || 0);
         const slipLoanEmi = Number(existingSlip.loanEmi || 0);
@@ -605,8 +618,8 @@ export const PayrollView: React.FC = () => {
             ? Math.round(unpaidDays * perDayWage)
             : Number(existingSlip.lopDeduction || 0));
 
-        // In company model, employer PF is cut from gross alongside employee deductions
-        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
+        // In company model, employer PF and employer ESIC are cut from gross alongside employee deductions
+        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
         const totalDeductions = fixedDeductions + slipLop;
         const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -646,6 +659,7 @@ export const PayrollView: React.FC = () => {
           pf: slipPf,
           employerPf: slipEmployerPf,
           esic: slipEsic,
+          employerEsic: slipEmployerEsic,
           pt: slipPt,
           tds: slipTds,
           loanEmi: slipLoanEmi,
@@ -727,6 +741,7 @@ export const PayrollView: React.FC = () => {
       const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * perDayWage);
       const pf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(basicSalary * 0.12);
       const esic = ext.esicDeduction || 0;
+      const employerEsic = ext.employerEsicContribution || 0;
       const pt = ext.ptDeduction !== undefined ? ext.ptDeduction : 200;
       const diwaliBonusDeduction = ext.diwaliBonusSavings !== undefined
         ? ext.diwaliBonusSavings
@@ -734,8 +749,8 @@ export const PayrollView: React.FC = () => {
       const loanEmi = Number(existingSlip?.loanEmi || 0);
       const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
 
-      // Both Employee PF and Employer PF are cut from gross salary alongside other deductions
-      const fixedDeductions = pf + employerPf + esic + pt + diwaliBonusDeduction + loanEmi + tds;
+      // Both Employee PF and Employer PF/ESIC are cut from gross salary alongside other deductions
+      const fixedDeductions = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -762,6 +777,7 @@ export const PayrollView: React.FC = () => {
         pf,
         employerPf,
         esic,
+        employerEsic,
         pt,
         tds,
         loanEmi,
@@ -1926,8 +1942,14 @@ export const PayrollView: React.FC = () => {
                                         )}
                                         {p.esic > 0 && (
                                           <div className="flex justify-between py-0.5">
-                                            <span className="text-slate-500 dark:text-slate-400">ESIC (0.75%):</span>
+                                            <span className="text-slate-500 dark:text-slate-400">ESIC (EE):</span>
                                             <span className="font-mono text-rose-600 dark:text-rose-400 font-medium">₹{p.esic.toLocaleString('en-IN')}</span>
+                                          </div>
+                                        )}
+                                        {p.employerEsic > 0 && (
+                                          <div className="flex justify-between py-0.5">
+                                            <span className="text-slate-500 dark:text-slate-400">Employer ESIC (ER Cut):</span>
+                                            <span className="font-mono text-amber-700 dark:text-amber-400 font-medium">₹{p.employerEsic.toLocaleString('en-IN')}</span>
                                           </div>
                                         )}
                                         <div className="flex justify-between py-0.5">
@@ -2421,6 +2443,11 @@ export const PayrollView: React.FC = () => {
                             {p.esic > 0 && (
                               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 tabular-nums">
                                 ESIC: ₹{p.esic}
+                              </span>
+                            )}
+                            {p.employerEsic > 0 && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 tabular-nums" title="Employer ESIC Cut from Employee">
+                                ER ESIC: ₹{p.employerEsic}
                               </span>
                             )}
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">

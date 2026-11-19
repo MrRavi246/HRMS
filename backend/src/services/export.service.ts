@@ -492,10 +492,27 @@ export class ExportService {
 
     const grossOrCtc = params.grossSalary || params.monthlyCtc;
     if (grossOrCtc && grossOrCtc > 0) {
+      let struct: any = null;
+      if (params.employeeId) {
+        const emp = await prisma.employee.findUnique({
+          where: { id: params.employeeId },
+          include: { user: { select: { name: true } }, salaryStructure: true },
+        });
+        if (emp?.user?.name) name = emp.user.name;
+        struct = emp?.salaryStructure;
+      }
       computed = calculateCtcStructure({
         monthlyCtc: grossOrCtc,
         basicDa: params.basicDa,
         bonusAnnual: params.bonusAnnual,
+        esicApplicable: struct?.esicApplicable,
+        esicType: struct?.esicType as any,
+        esicValue: struct?.esicValue,
+        employerEsicApplicable: struct?.employerEsicApplicable,
+        employerEsicType: struct?.employerEsicType as any,
+        employerEsicValue: struct?.employerEsicValue,
+        advanceBonusApplicable: struct?.advanceBonusApplicable,
+        advanceBonusAmount: struct?.advanceBonusAmount,
       });
     } else if (params.employeeId) {
       const emp = await prisma.employee.findUnique({
@@ -509,6 +526,42 @@ export class ExportService {
       throw new Error('Either monthlyCtc or employeeId is required to export CTC structure');
     }
 
+    const employeeEsic = computed.employeeEsic || 0;
+    const employerEsic = computed.employerEsic || 0;
+    const esicTotal = computed.bifurcation?.esicTotal ?? (employeeEsic + employerEsic);
+
+    const deductionRows: any[][] = [
+      ['PF', computed.pfEmployee],
+      ['PT', computed.pt],
+    ];
+    if (employeeEsic > 0) {
+      deductionRows.push(['ESIC (Employee)', employeeEsic]);
+    }
+    if (employerEsic > 0) {
+      deductionRows.push(['ESIC (Employer Cut)', employerEsic]);
+    }
+
+    const employerRows: any[][] = [
+      ['PF Employer', computed.pfEmployer],
+    ];
+    if (employerEsic > 0) {
+      employerRows.push(['ESIC Employer', employerEsic]);
+    }
+    employerRows.push(['Bonus (Annually)', computed.bonusAnnual]);
+
+    const bifurcationRows: any[][] = [
+      ['Net Salary', computed.bifurcation?.netSalary ?? computed.netSalary],
+      ['PF (Employee + Employer)', computed.bifurcation?.pfTotal ?? (computed.pfEmployee + computed.pfEmployer)],
+      ['PT', computed.bifurcation?.pt ?? computed.pt],
+    ];
+    if (esicTotal > 0) {
+      bifurcationRows.push(['ESIC (Employee + Employer)', esicTotal]);
+    }
+    bifurcationRows.push(
+      ['Bonus (Annual)', computed.bifurcation?.bonusAnnual ?? computed.bonusAnnual],
+      ['Total CTC', computed.bifurcation?.monthlyCtc ?? computed.monthlyCtc]
+    );
+
     const data: any[][] = [
       ['CMK Electro Power Pvt. Ltd'],
       ['CTC Salary Structure'],
@@ -519,23 +572,18 @@ export class ExportService {
       ['Particulars', 'Amount'],
       ['Basic + DA', computed.basicDa],
       ['HRA', computed.hra],
+      ...(computed.advanceBonus > 0 ? [['Advance Bonus', computed.advanceBonus]] : []),
       ['Total Gross', computed.grossSalary],
-      ['PF', computed.pfEmployee],
-      ['PT', computed.pt],
+      ...deductionRows,
       ['Total Deduction', computed.totalDeductions],
       ['Net Salary', computed.netSalary],
-      ['PF Employer', computed.pfEmployer],
-      ['Bonus (Annually)', computed.bonusAnnual],
+      ...employerRows,
       ['Total Employer Contribution', computed.employerContribution],
       ['CTC (Monthly)', computed.monthlyCtc],
       ['CTC (Yearly)', computed.yearlyCtc],
       [],
       ['Salary Bifurcation', 'Amount'],
-      ['Net Salary', computed.bifurcation?.netSalary ?? computed.netSalary],
-      ['PF (Employee + Employer)', computed.bifurcation?.pfTotal ?? (computed.pfEmployee + computed.pfEmployer)],
-      ['PT', computed.bifurcation?.pt ?? computed.pt],
-      ['Bonus (Annual)', computed.bifurcation?.bonusAnnual ?? computed.bonusAnnual],
-      ['Total CTC', computed.bifurcation?.monthlyCtc ?? computed.monthlyCtc],
+      ...bifurcationRows,
     ];
 
     const ws = xlsx.utils.aoa_to_sheet(data);

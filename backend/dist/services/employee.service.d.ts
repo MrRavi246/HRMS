@@ -777,6 +777,7 @@ export declare class EmployeeService {
         workingSiteId: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        alwaysPresent: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
         uanNumber: string | null;
@@ -817,6 +818,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
@@ -870,6 +872,9 @@ export declare class EmployeeService {
         esicApplicable?: boolean;
         esicType?: 'percentage' | 'amount';
         esicValue?: number;
+        employerEsicApplicable?: boolean;
+        employerEsicType?: 'percentage' | 'amount';
+        employerEsicValue?: number;
         advanceBonusApplicable?: boolean;
         advanceBonusAmount?: number;
         ptApplicable?: boolean;
@@ -955,6 +960,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
@@ -1057,6 +1063,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
@@ -1105,6 +1112,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;

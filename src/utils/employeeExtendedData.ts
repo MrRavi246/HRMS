@@ -263,6 +263,19 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     ptAmount = struct.ptAmount !== undefined ? struct.ptAmount : 200;
     ptDeduction = ptApplicable ? ptAmount : 0;
 
+    esicApplicable = struct.esicApplicable ?? (grossSalary <= 21000);
+    const structEsicType = struct.esicType || 'percentage';
+    const structEsicValue = struct.esicValue !== undefined ? struct.esicValue : 0.75;
+    if (esicApplicable) {
+      if (structEsicType === 'amount') {
+        esicDeduction = Math.round(structEsicValue || 0);
+      } else {
+        esicDeduction = Math.round(grossSalary * ((structEsicValue || 0.75) / 100));
+      }
+    } else {
+      esicDeduction = 0;
+    }
+
     employerPfApplicable = struct.employerPfApplicable ?? true;
     employerPfType = struct.employerPfType || (basicSalary >= 25000 ? 'amount' : 'percentage');
     employerPfValue = struct.employerPfValue ?? (basicSalary >= 25000 ? 3250 : 13.0);

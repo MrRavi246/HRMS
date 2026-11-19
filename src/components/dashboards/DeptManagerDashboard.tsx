@@ -41,7 +41,7 @@ import {
   useAttendancePermissionsQuery,
   useUpdatePermissionStatusMutation,
 } from '../../hooks/useHRMSQueries';
-import { getEmployeesUnderManager, normalizeDeptName } from '../../utils/employeeScoping';
+import { getEmployeesUnderManager, normalizeDeptName, isAlwaysPresentEmployee } from '../../utils/employeeScoping';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { useISTDate } from '../../utils/istDate';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
@@ -174,7 +174,11 @@ export const DeptManagerDashboard: React.FC = () => {
       let checkIn = '--:--';
       let statusKey: 'present' | 'remote' | 'late' | 'leave' | 'absent' = 'absent';
 
-      if (bItem) {
+      if (isAlwaysPresentEmployee(member)) {
+        status = 'In Office';
+        checkIn = (bItem && bItem.punchIn && bItem.punchIn !== '--:--' && bItem.punchIn !== '—') ? bItem.punchIn : '09:30 AM';
+        statusKey = 'present';
+      } else if (bItem) {
         const isOD =
           Boolean((bItem.location || '').toLowerCase().includes('outdoor') ||
           (bItem.leaveReason || '').toLowerCase().includes('outdoor duty'));
