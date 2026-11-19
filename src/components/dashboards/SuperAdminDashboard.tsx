@@ -276,6 +276,8 @@ export const SuperAdminDashboard: React.FC = () => {
   const lateEmployeesCount = dailyWorkforceMetrics.lateEmployees;
   const onLeaveEmployeesCount = dailyWorkforceMetrics.onLeaveEmployees;
   const absentEmployeesCount = dailyWorkforceMetrics.absentEmployees;
+  const remainingPunchEmployeesCount = dailyWorkforceMetrics.remainingPunchEmployees ?? 0;
+  const absentAndUnpunchedCount = dailyWorkforceMetrics.absentAndRemainingCount ?? (absentEmployeesCount + remainingPunchEmployeesCount);
   const targetPct = totalEmployeesCount > 0 ? Math.round((presentEmployeesCount / totalEmployeesCount) * 100) : 0;
 
   // Donut chart stroke math — PROD / SALES / DISP / OTHER split derived live from
@@ -472,7 +474,7 @@ export const SuperAdminDashboard: React.FC = () => {
     },
     {
       title: 'OVERTIME & SHIFT FLAGS',
-      value: `${lateEmployeesCount} Late • ${absentEmployeesCount} Unpunched`,
+      value: `${lateEmployeesCount} Late • ${remainingPunchEmployeesCount || absentAndUnpunchedCount} Unpunched`,
       change: '6 Branches Biometric Online',
       icon: Clock,
       trend: 'up',
@@ -695,7 +697,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
                 <div className="mt-2">
                   <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
-                    {dailyWorkforceMetrics.absentAndRemainingCount ?? absentEmployeesCount}
+                    {absentAndUnpunchedCount}
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
                     unmarked staff
@@ -703,10 +705,10 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px]">
                   <span className="font-bold text-rose-600 dark:text-rose-400">
-                    {absentEmployeesCount} Absent • {dailyWorkforceMetrics.remainingPunchEmployees ?? 0} Remaining
+                    {absentEmployeesCount} Absent • {remainingPunchEmployeesCount} Remaining
                   </span>
                   <span className="text-slate-400">
-                    {(((dailyWorkforceMetrics.absentAndRemainingCount ?? absentEmployeesCount) / (totalEmployeesCount || 1)) * 100).toFixed(1)}%
+                    {((absentAndUnpunchedCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}%
                   </span>
                 </div>
               </div>
@@ -745,7 +747,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(presentEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Present: ${presentEmployeesCount}`} />
                 <div className="h-full bg-amber-500 transition-all" style={{ width: `${(lateEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Late: ${lateEmployeesCount}`} />
                 <div className="h-full bg-sky-500 transition-all" style={{ width: `${(onLeaveEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`On Leave: ${onLeaveEmployeesCount}`} />
-                <div className="h-full bg-rose-500 transition-all" style={{ width: `${(absentEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Absent: ${absentEmployeesCount}`} />
+                <div className="h-full bg-rose-500 transition-all" style={{ width: `${(absentAndUnpunchedCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Absent / Unpunched: ${absentAndUnpunchedCount}`} />
               </div>
               <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400 pt-0.5">
                 <div className="flex items-center gap-4 flex-wrap">
@@ -763,7 +765,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('absent')}>
                     <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    Absent: <strong className="text-slate-700 dark:text-zinc-200">{absentEmployeesCount}</strong>
+                    Absent / Unpunched: <strong className="text-slate-700 dark:text-zinc-200">{absentAndUnpunchedCount}</strong>
                   </span>
                 </div>
                 <span className="font-semibold text-slate-700 dark:text-zinc-300">
