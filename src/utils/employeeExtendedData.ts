@@ -263,7 +263,9 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     ptAmount = struct.ptAmount !== undefined ? struct.ptAmount : 200;
     ptDeduction = ptApplicable ? ptAmount : 0;
 
-    esicApplicable = struct.esicApplicable ?? (grossSalary <= 21000);
+    // By statutory rule in India, ESIC applies to all employees earning Gross <= 21,000;
+    // For Gross > 21,000, it applies whenever configured as true on salaryStructure.
+    esicApplicable = grossSalary <= 21000 || Boolean(struct.esicApplicable);
     const structEsicType = struct.esicType || 'percentage';
     const structEsicValue = struct.esicValue !== undefined ? struct.esicValue : 0.75;
     if (esicApplicable) {

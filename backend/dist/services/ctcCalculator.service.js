@@ -31,8 +31,10 @@ export function calculateCtcStructure(input) {
     // PF Employer E: Basic >= 25,000: 3,250; else 13% of Basic
     const P = PayrollConfigService.calculatePF(B, true);
     const E = PayrollConfigService.calculateEmployerPF(B, true);
-    // ESIC rules (Employee & Employer side contributions)
-    const isEsicEligible = esicApplicable || (esicApplicable === undefined && G <= 21000);
+    // ESIC rules (Employee & Employer side contributions cut from Gross Salary)
+    // Under statutory rules in India, ESIC is mandatory for Gross <= 21,000;
+    // For Gross > 21,000, it is applicable whenever esicApplicable is configured.
+    const isEsicEligible = Boolean(esicApplicable) || G <= 21000;
     let employeeEsic = 0;
     if (isEsicEligible) {
         if (esicType === 'amount') {

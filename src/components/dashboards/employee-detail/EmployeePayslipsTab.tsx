@@ -45,6 +45,7 @@ export interface PayslipItem {
   pf: number;
   employerPf: number;
   esic: number;
+  employerEsic?: number;
   pt: number;
   tds: number;
   loanEmi: number;
@@ -94,12 +95,26 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
           pf: Number(p.pf || details.pfDeduction),
           employerPf: Number(p.employerPf || details.employerPfContribution),
           esic: Number(p.esic || details.esicDeduction || 0),
+          employerEsic: Number((p as any).employerEsic || details.employerEsicContribution || 0),
           pt: Number(p.pt || details.ptDeduction),
           tds: Number(p.tds || 0),
           loanEmi: Number(p.loanEmi || 0),
           diwaliBonusDeduction: Number(p.diwaliBonusDeduction || details.diwaliBonusSavings || 0),
           lopDeduction: Number(p.lopDeduction || 0),
-          totalDeductions: Number(p.totalDeductions || (Number(p.pf || 0) + Number(p.pt || 0) + Number(p.tds || 0))),
+          totalDeductions: Number(
+            p.totalDeductions ||
+            (
+              Number(p.pf || details.pfDeduction || 0) +
+              Number(p.employerPf || details.employerPfContribution || 0) +
+              Number(p.esic || details.esicDeduction || 0) +
+              Number((p as any).employerEsic || details.employerEsicContribution || 0) +
+              Number(p.pt || details.ptDeduction || 0) +
+              Number(p.tds || 0) +
+              Number(p.loanEmi || 0) +
+              Number(p.diwaliBonusDeduction || details.diwaliBonusSavings || 0) +
+              Number(p.lopDeduction || 0)
+            )
+          ),
           netSalary: Number(p.netSalary || details.netSalary),
           workingDays: Number(p.workingDays || 30),
           unpaidDays: Number(p.unpaidDays || 0),
@@ -148,9 +163,11 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
     const special = d.specialAllowance || Math.max(0, gross - basic - hra);
     const pf = d.pfDeduction || 1800;
     const empPf = d.employerPfContribution || 1800;
+    const esic = d.esicDeduction || 0;
+    const erEsic = d.employerEsicContribution || 0;
     const pt = d.ptDeduction || 200;
     const diwali = d.diwaliBonusSavings || Math.round(basic * 0.0833);
-    const totalDeductions = pf + pt + diwali;
+    const totalDeductions = pf + empPf + esic + erEsic + pt + diwali;
     const net = d.netSalary || Math.max(0, gross - totalDeductions);
 
     for (let y = currYear; y >= startYear; y--) {
@@ -173,7 +190,8 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
           totalEarnings: gross,
           pf,
           employerPf: empPf,
-          esic: 0,
+          esic,
+          employerEsic: erEsic,
           pt,
           tds: 0,
           loanEmi: 0,
@@ -281,6 +299,8 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
       'HRA (INR)',
       'Employee PF (INR)',
       'Employer PF (INR)',
+      'ESIC (Employee) (INR)',
+      'Employer ESIC (INR)',
       'Professional Tax (INR)',
       'TDS (INR)',
       'Festive Bonus Fund (INR)',
@@ -299,6 +319,8 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
       p.hra,
       p.pf,
       p.employerPf,
+      p.esic || 0,
+      p.employerEsic || 0,
       p.pt,
       p.tds,
       p.diwaliBonusDeduction,
@@ -500,6 +522,7 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
                   <th className="py-3 px-3.5">Duty Basis</th>
                   <th className="py-3 px-3.5">Gross Wages</th>
                   <th className="py-3 px-3.5">Employee PF</th>
+                  <th className="py-3 px-3.5">ESIC</th>
                   <th className="py-3 px-3.5">PT & Taxes</th>
                   <th className="py-3 px-3.5">Festive Fund</th>
                   <th className="py-3 px-3.5">Total Cuts</th>
@@ -547,6 +570,24 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
                       {/* Employee PF */}
                       <td className="py-3 px-3.5 font-mono text-slate-700 dark:text-slate-300">
                         ₹{slip.pf.toLocaleString('en-IN')}
+                      </td>
+
+                      {/* ESIC */}
+                      <td className="py-3 px-3.5 font-mono text-slate-700 dark:text-slate-300">
+                        {slip.esic > 0 || (slip.employerEsic || 0) > 0 ? (
+                          <div>
+                            <span className="text-rose-600 dark:text-rose-400 font-medium">
+                              -₹{(slip.esic + (slip.employerEsic || 0)).toLocaleString('en-IN')}
+                            </span>
+                            {(slip.employerEsic || 0) > 0 && (
+                              <span className="text-[9px] text-slate-400 block font-normal">
+                                (EE: ₹{slip.esic} + ER: ₹{slip.employerEsic})
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">₹0</span>
+                        )}
                       </td>
 
                       {/* PT & Taxes */}

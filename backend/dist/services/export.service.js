@@ -121,7 +121,9 @@ export class ExportService {
             'Special Allowance',
             'Gross Salary',
             'PF (Employee)',
+            'Employer PF (ER Cut)',
             'ESIC (Employee)',
+            'Employer ESIC (ER Cut)',
             'Professional Tax',
             'TDS',
             'Loan EMI Recovery',
@@ -148,7 +150,9 @@ export class ExportService {
                 p.specialAllowance,
                 p.grossSalary,
                 p.pf,
+                p.employerPf || 0,
                 p.esic,
+                p.employerEsic || 0,
                 p.pt,
                 p.tds,
                 p.loanEmi,
@@ -210,7 +214,7 @@ export class ExportService {
             }
             const advanceBonus = s?.advanceBonusApplicable ? (s?.advanceBonusAmount || 0) : 0;
             let esic = 0;
-            if (s?.esicApplicable || (s?.esicApplicable === undefined && gross <= 21000)) {
+            if (Boolean(s?.esicApplicable) || gross <= 21000) {
                 if (s?.esicType === 'amount') {
                     esic = Math.round(s.esicValue || 0);
                 }
@@ -218,10 +222,19 @@ export class ExportService {
                     esic = Math.round(gross * ((s?.esicValue !== undefined && s?.esicValue !== null ? s.esicValue : 0.75) / 100));
                 }
             }
+            let employerEsic = 0;
+            if (s?.employerEsicApplicable) {
+                if (s?.employerEsicType === 'amount') {
+                    employerEsic = Math.round(s.employerEsicValue || 0);
+                }
+                else {
+                    employerEsic = Math.round(gross * ((s?.employerEsicValue !== undefined && s?.employerEsicValue !== null ? s.employerEsicValue : 3.25) / 100));
+                }
+            }
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);
-            const totalDed = pf + esic + pt + tds + diwali;
+            const totalDed = pf + employerPf + esic + employerEsic + pt + tds + diwali;
             const net = Math.max(0, gross - totalDed);
             return [
                 idx + 1,
@@ -238,7 +251,9 @@ export class ExportService {
                 special,
                 gross,
                 pf,
+                employerPf,
                 esic,
+                employerEsic,
                 pt,
                 tds,
                 0,
