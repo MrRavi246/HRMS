@@ -2028,7 +2028,7 @@ export class AttendanceService {
       }
     }
 
-    const esicDeduction = PayrollConfigService.calculateESIC(earnedGross, struct?.esicApplicable);
+    const esicDeduction = PayrollConfigService.calculateESIC(earnedGross, basicSalary, struct?.esicApplicable);
     const ptDeduction = PayrollConfigService.calculatePT(earnedGross, struct?.ptApplicable);
     const tdsMonthly = struct?.tdsMonthly || 0;
 

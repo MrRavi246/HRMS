@@ -103,9 +103,9 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   const P = PayrollConfigService.calculatePF(B, true);
   const E = PayrollConfigService.calculateEmployerPF(B, true);
 
-  // ESIC rules (Employee & Employer side contributions cut from Gross Salary)
-  // Under statutory rules in India, ESIC is mandatory for Gross <= 21,000;
-  // For Gross > 21,000, it is applicable whenever esicApplicable is configured.
+  // ESIC rules (Employee & Employer side contributions cut from Basic Salary)
+  // Under statutory rules in India, ESIC eligibility is based on Gross <= 21,000 (or if explicitly enabled).
+  // The rate is computed and cut directly from Basic Salary (B).
   const isEsicEligible = Boolean(esicApplicable) || G <= 21000;
   let employeeEsic = 0;
   if (isEsicEligible) {
@@ -113,11 +113,11 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
       employeeEsic = Math.round(esicValue !== undefined && esicValue !== null ? esicValue : 0);
     } else {
       const pct = esicValue !== undefined && esicValue !== null ? esicValue : 0.75;
-      employeeEsic = Math.round(G * (pct / 100));
+      employeeEsic = Math.round(B * (pct / 100));
     }
   }
 
-  // Employer ESIC option: cut from employee side in deduction
+  // Employer ESIC option: cut from employee side in deduction (computed from Basic Salary B)
   const isEmployerEsicEligible = employerEsicApplicable !== undefined
     ? Boolean(employerEsicApplicable)
     : isEsicEligible;
@@ -132,7 +132,7 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
       );
     } else {
       const erPct = employerEsicValue !== undefined && employerEsicValue !== null ? employerEsicValue : 3.25;
-      employerEsic = Math.round(G * (erPct / 100));
+      employerEsic = Math.round(B * (erPct / 100));
     }
   }
 

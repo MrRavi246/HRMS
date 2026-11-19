@@ -1109,7 +1109,7 @@ export class EmployeeService {
       if (structure.esicType === 'amount') {
         slipEsicCut = Math.round(structure.esicValue || 0);
       } else {
-        slipEsicCut = Math.round(gross * ((structure.esicValue || 0.75) / 100));
+        slipEsicCut = Math.round(basic * ((structure.esicValue || 0.75) / 100));
       }
     }
 
@@ -1118,7 +1118,7 @@ export class EmployeeService {
       if (structure.employerEsicType === 'amount') {
         employerEsicMonthly = Math.round(structure.employerEsicValue || 0);
       } else {
-        employerEsicMonthly = Math.round(gross * ((structure.employerEsicValue || 3.25) / 100));
+        employerEsicMonthly = Math.round(basic * ((structure.employerEsicValue || 3.25) / 100));
       }
     }
 

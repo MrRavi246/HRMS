@@ -227,7 +227,7 @@ export class ExportService {
         if (s?.esicType === 'amount') {
           esic = Math.round(s.esicValue || 0);
         } else {
-          esic = Math.round(gross * ((s?.esicValue !== undefined && s?.esicValue !== null ? s.esicValue : 0.75) / 100));
+          esic = Math.round(basic * ((s?.esicValue !== undefined && s?.esicValue !== null ? s.esicValue : 0.75) / 100));
         }
       }
       let employerEsic = 0;
@@ -235,7 +235,7 @@ export class ExportService {
         if (s?.employerEsicType === 'amount') {
           employerEsic = Math.round(s.employerEsicValue || 0);
         } else {
-          employerEsic = Math.round(gross * ((s?.employerEsicValue !== undefined && s?.employerEsicValue !== null ? s.employerEsicValue : 3.25) / 100));
+          employerEsic = Math.round(basic * ((s?.employerEsicValue !== undefined && s?.employerEsicValue !== null ? s.employerEsicValue : 3.25) / 100));
         }
       }
       const pt = 200;
@@ -384,7 +384,7 @@ export class ExportService {
           employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
         }
       }
-      const esic = gross <= 21000 ? Math.round(gross * 0.0075) : 0;
+      const esic = gross <= 21000 ? Math.round(basic * 0.0075) : 0;
       const pt = 200;
       const tds = s?.tdsMonthly || 0;
       const diwali = Math.round(basic * 0.0833);

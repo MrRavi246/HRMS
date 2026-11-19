@@ -985,7 +985,7 @@ export class EmployeeService {
                 slipEsicCut = Math.round(structure.esicValue || 0);
             }
             else {
-                slipEsicCut = Math.round(gross * ((structure.esicValue || 0.75) / 100));
+                slipEsicCut = Math.round(basic * ((structure.esicValue || 0.75) / 100));
             }
         }
         let employerEsicMonthly = 0;
@@ -994,7 +994,7 @@ export class EmployeeService {
                 employerEsicMonthly = Math.round(structure.employerEsicValue || 0);
             }
             else {
-                employerEsicMonthly = Math.round(gross * ((structure.employerEsicValue || 3.25) / 100));
+                employerEsicMonthly = Math.round(basic * ((structure.employerEsicValue || 3.25) / 100));
             }
         }
         const totalDedsNoLop = employeePfCut + employerPfMonthly + slipEsicCut + employerEsicMonthly + employeePtCut + diwaliMonthly + (data.tdsMonthly || 0) + (data.otherDeductions || 0);

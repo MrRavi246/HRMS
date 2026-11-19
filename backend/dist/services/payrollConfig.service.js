@@ -70,15 +70,16 @@ export class PayrollConfigService {
         return Math.round(basicSalary * this.config.pfEmployerRate);
     }
     /**
-     * Calculate ESIC with statutory wage ceiling eligibility
+     * Calculate ESIC with statutory wage ceiling eligibility (cut from Basic Salary)
      */
-    static calculateESIC(grossSalary, isApplicable = false) {
+    static calculateESIC(grossSalary, basicSalary, isApplicable = false) {
         // ESIC is mandatory if gross <= ₹21,000, or if explicitly enabled by employer
         const eligible = isApplicable || grossSalary <= this.config.esicGrossWageCeiling;
         if (!eligible) {
             return 0;
         }
-        return Math.round(grossSalary * this.config.esicEmployeeRate);
+        const basis = basicSalary !== undefined && basicSalary > 0 ? basicSalary : grossSalary;
+        return Math.round(basis * this.config.esicEmployeeRate);
     }
     /**
      * Calculate Professional Tax (PT)

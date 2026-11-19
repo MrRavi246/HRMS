@@ -502,13 +502,13 @@ export const EditCompensationModal: React.FC = () => {
   const calculatedESIC = esicApplicable
     ? esicType === 'amount'
       ? Math.max(0, Math.round(esicValue))
-      : Math.round(grossSalary * (esicValue / 100))
+      : Math.round(basicSalary * (esicValue / 100))
     : 0;
 
   const calculatedEmployerESIC = employerEsicApplicable
     ? employerEsicType === 'amount'
       ? Math.max(0, Math.round(employerEsicValue))
-      : Math.round(grossSalary * (employerEsicValue / 100))
+      : Math.round(basicSalary * (employerEsicValue / 100))
     : 0;
 
   const calculatedPT = ptApplicable ? Math.round(ptAmount) : 0;
@@ -1712,7 +1712,7 @@ export const EditCompensationModal: React.FC = () => {
 
                         <div>
                           <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                            {esicType === 'amount' ? 'Fixed ESIC Amount (₹/mo)' : 'ESIC Rate (% of Gross)'}
+                            {esicType === 'amount' ? 'Fixed ESIC Amount (₹/mo)' : 'ESIC Rate (% of Basic)'}
                           </label>
                           <div className="relative">
                             <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
@@ -2197,7 +2197,7 @@ export const EditCompensationModal: React.FC = () => {
 
                         <div>
                           <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                            {employerEsicType === 'amount' ? 'Employer ESIC Amount (₹/mo)' : 'Employer ESIC Rate (% of Gross)'}
+                            {employerEsicType === 'amount' ? 'Employer ESIC Amount (₹/mo)' : 'Employer ESIC Rate (% of Basic)'}
                           </label>
                           <div className="relative">
                             <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
