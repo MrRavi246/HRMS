@@ -47,9 +47,9 @@ export declare class PayrollConfigService {
      */
     static calculateEmployerPF(basicSalary: number, isApplicable?: boolean): number;
     /**
-     * Calculate ESIC with statutory wage ceiling eligibility
+     * Calculate ESIC with statutory wage ceiling eligibility (cut from Basic Salary)
      */
-    static calculateESIC(grossSalary: number, isApplicable?: boolean): number;
+    static calculateESIC(grossSalary: number, basicSalary?: number, isApplicable?: boolean): number;
     /**
      * Calculate Professional Tax (PT)
      */

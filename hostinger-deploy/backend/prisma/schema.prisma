@@ -31,6 +31,7 @@ model Company {
   leaveAccrualLogs LeaveAccrualLog[]
   leaveAdjustments LeaveAdjustment[]
   bulkLeaveUploads BulkLeaveUpload[]
+  leaveApprovalSteps LeaveApprovalStep[]
   payslips    Payslip[]
   jobs        JobOpening[]
   candidates  Candidate[]
@@ -42,12 +43,16 @@ model Company {
   projects    Project[]
   salaryStructures SalaryStructure[]
   salaryRevisions  SalaryRevision[]
+  salaryStructureMonths SalaryStructureMonth[]
   bulkCtcUploads   BulkCtcUpload[]
+  bulkAttendanceUploads BulkAttendanceUpload[]
   ctcChangeHistory CtcChangeHistory[]
   branches    Branch[]
   workingSites WorkingSite[]
   designations Designation[]
   documents   Document[]
+  documentTypes DocumentType[]
+  employeeDocuments EmployeeDocument[]
   lifecycleEvents EmployeeLifecycleEvent[]
   shifts      Shift[]
   holidays    Holiday[]
@@ -71,6 +76,8 @@ model Company {
   interviewFeedbacks   InterviewFeedback[]
   generatedLetters     GeneratedLetter[]
   letterSequences      LetterSequence[]
+  reportSchedules      ReportSchedule[]
+  reportRunLogs        ReportRunLog[]
 
   @@map("companies")
 }
@@ -113,6 +120,8 @@ model User {
   notifications Notification[]
   pushDevices   PushDevice[]
   notificationPreference NotificationPreference?
+  uploadedDocuments EmployeeDocument[] @relation("DocUploader")
+  verifiedDocuments EmployeeDocument[] @relation("DocVerifier")
 
   @@index([companyId])
   @@index([roleId])
@@ -154,13 +163,17 @@ model Employee {
   branch              String         @default("Bengaluru Tech Park (HQ)") @db.VarChar(100)
   workingSite         String         @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
   workingSiteId       String?
-  reportingManagerId  String?
-  reportingManagerName String?       @db.VarChar(100)
+  weeklyOff           String         @default("Wednesday") @db.VarChar(50) // 'Wednesday' for Plant, 'Sunday' for Office
+  reportingManagerId   String?
+  reportingManagerName String?        @db.VarChar(100)
+  reportingManager     Employee?      @relation("DirectReports", fields: [reportingManagerId], references: [id], onDelete: SetNull)
+  directReports        Employee[]     @relation("DirectReports")
   joiningDate         DateTime       @default(now())
   phone               String?        @db.VarChar(30)
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
   shiftId             String?
   status              String         @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  alwaysPresent       Boolean        @default(false)
   allowMobilePunch    Boolean        @default(false)
   panNumber           String?        @db.VarChar(30)
   aadharNumber        String?        @db.VarChar(30)
@@ -189,7 +202,8 @@ model Employee {
   designationRel      Designation?   @relation(fields: [designationId], references: [id], onDelete: SetNull)
   shiftRel            Shift?         @relation(fields: [shiftId], references: [id], onDelete: SetNull)
   attendances         Attendance[]
-  leaveRequests       LeaveRequest[]
+  leaveRequests       LeaveRequest[] @relation("ApplicantLeaves")
+  substituteCoverages LeaveRequest[] @relation("SubstituteCoverages")
   leaveBalances       LeaveBalance[]
   leaveAccrualLogs    LeaveAccrualLog[]
   leaveAdjustments    LeaveAdjustment[]
@@ -200,8 +214,10 @@ model Employee {
   loans               Loan[]
   salaryStructure     SalaryStructure?
   salaryRevisions     SalaryRevision[]
+  salaryStructureMonths SalaryStructureMonth[]
   ctcChangeHistory    CtcChangeHistory[]
   documents           Document[]
+  employeeDocuments   EmployeeDocument[]
   lifecycleEvents     EmployeeLifecycleEvent[]
   master              EmployeeMaster?
   dailyActivityReports DailyActivityReport[]
@@ -222,6 +238,12 @@ model Employee {
   @@index([department])
   @@index([status])
   @@index([companyId, status])
+  @@index([companyId, department])
+  @@index([companyId, branchId])
+  @@index([companyId, employeeCode])
+  @@index([companyId, joiningDate])
+  @@index([reportingManagerId])
+  @@index([companyId, reportingManagerId])
   @@map("employees")
 }
 
@@ -246,6 +268,12 @@ model Attendance {
   missedPunchOut        Boolean   @default(false)
   missedPunchOutAt      DateTime? // UTC timestamp when the flag was set
   approvedById          String?   @db.VarChar(100) // HR who resolved the missed punch-out
+  // Manual Attendance Protection & Origin Tracking
+  isManualOverride      Boolean   @default(false)
+  manualModifiedAt      DateTime?
+  manualModifiedById    String?   @db.VarChar(100)
+  manualRemarks         String?   @db.Text
+  source                String    @default("system") @db.VarChar(50) // system, manual, bulk_import, biometric, mobile, kiosk
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
@@ -256,30 +284,44 @@ model Attendance {
   @@index([companyId])
   @@index([date])
   @@index([status])
+  @@index([companyId, date])
   @@index([companyId, date, status])
+  @@index([employeeId, date, status])
   @@index([companyId, missedPunchOut, date])
   @@map("attendances")
 }
 
 model AttendancePermission {
-  id              String    @id @default(uuid())
-  companyId       String
-  employeeId      String
-  type            String    @db.VarChar(30) // 'late_coming' | 'early_going'
-  date            DateTime  @db.Date
-  durationMinutes Int       @default(60) // up to 60 minutes (1 hr)
-  expectedTime    String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
-  shiftTiming     String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
-  reason          String    @db.Text
-  status          String    @default("pending") @db.VarChar(30) // 'pending' | 'approved' | 'rejected'
-  approvedById    String?   @db.VarChar(100)
-  approvedAt      DateTime?
-  rejectionReason String?   @db.Text
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                    String    @id @default(uuid())
+  companyId             String
+  employeeId            String
+  type                  String    @db.VarChar(30) // 'late_coming' | 'early_going'
+  date                  DateTime  @db.Date
+  durationMinutes       Int       @default(60) // up to 60 minutes (1 hr)
+  expectedTime          String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
+  shiftTiming           String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
+  reason                String    @db.Text
+  status                String    @default("pending_manager") @db.VarChar(30) // 'pending_manager' | 'pending_hr' | 'approved' | 'rejected'
+  currentStage          String?   @db.VarChar(30)
+  approvedById          String?   @db.VarChar(100)
+  approvedByName        String?   @db.VarChar(100)
+  approvedAt            DateTime?
+  managerApprovalStatus String?   @db.VarChar(30)
+  managerApprovedById   String?   @db.VarChar(100)
+  managerApprovedByName String?   @db.VarChar(100)
+  managerApprovedAt     DateTime?
+  hrApprovalStatus      String?   @db.VarChar(30)
+  hrApprovedById        String?   @db.VarChar(100)
+  hrApprovedByName      String?   @db.VarChar(100)
+  hrApprovedAt          DateTime?
+  rejectedStage         String?   @db.VarChar(30)
+  rejectedByName        String?   @db.VarChar(100)
+  rejectionReason       String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee              Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([companyId])
   @@index([employeeId, date])
@@ -312,35 +354,73 @@ model LeaveBalance {
 }
 
 model LeaveRequest {
-  id                    String    @id @default(uuid())
-  companyId             String
-  employeeId            String
-  type                  String    @db.VarChar(50)
-  startDate             DateTime  @db.Date
-  endDate               DateTime  @db.Date
-  days                  Float     @default(1.0)
-  session               String?   @db.VarChar(20) // full, first_half, second_half
-  reason                String    @db.Text
-  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected, cancelled
-  appliedOn             DateTime  @default(now())
-  managerApprovalStatus String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
-  managerApprovedAt     DateTime?
-  managerApprovedById   String?   @db.VarChar(100)
-  hrApprovalStatus      String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
-  hrApprovedAt          DateTime?
-  hrApprovedById        String?   @db.VarChar(100)
-  approvedById          String?   @db.VarChar(100)
-  rejectionReason       String?   @db.Text
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  id                        String    @id @default(uuid())
+  companyId                 String
+  employeeId                String
+  substituteEmployeeId      String?
+  type                      String    @db.VarChar(50)
+  startDate                 DateTime  @db.Date
+  endDate                   DateTime  @db.Date
+  days                      Float     @default(1.0)
+  session                   String?   @db.VarChar(20) // full, first_half, second_half
+  reason                    String    @db.Text
+  status                    String    @default("pending_manager") @db.VarChar(50) // pending_substitute, substitute_declined, pending_manager, pending_hr, approved, rejected, cancelled
+  substituteApprovalStatus  String    @default("not_required") @db.VarChar(50) // not_required, pending, approved, rejected
+  substituteRequestedAt     DateTime?
+  substituteRespondedAt     DateTime?
+  substituteRemarks         String?   @db.Text
+  handoverNotes             String?   @db.Text
+  currentStage              String?   @db.VarChar(30) // substitute, manager, hr, completed, rejected, cancelled
+  rejectedStage             String?   @db.VarChar(30)
+  appliedOn                 DateTime  @default(now())
+  managerApprovalStatus     String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
+  managerApprovedAt         DateTime?
+  managerApprovedById       String?   @db.VarChar(100)
+  hrApprovalStatus          String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
+  hrApprovedAt              DateTime?
+  hrApprovedById            String?   @db.VarChar(100)
+  approvedById              String?   @db.VarChar(100)
+  rejectionReason           String?   @db.Text
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
 
-  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee              Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company                   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee                  Employee  @relation("ApplicantLeaves", fields: [employeeId], references: [id], onDelete: Cascade)
+  substituteEmployee        Employee? @relation("SubstituteCoverages", fields: [substituteEmployeeId], references: [id], onDelete: SetNull)
+  approvalSteps             LeaveApprovalStep[]
 
   @@index([companyId])
   @@index([employeeId])
   @@index([status])
+  @@index([substituteEmployeeId])
+  @@index([companyId, substituteEmployeeId, status])
+  @@index([companyId, status, appliedOn])
+  @@index([companyId, startDate, endDate])
+  @@index([employeeId, status])
   @@map("leave_requests")
+}
+
+model LeaveApprovalStep {
+  id               String       @id @default(uuid())
+  companyId        String
+  leaveRequestId   String
+  stage            String       @db.VarChar(30) // applied, substitute, manager, hr, override
+  action           String       @db.VarChar(50) // submitted, approved, rejected, declined, reassigned, bypassed, cancelled, reminded
+  actorUserId      String?      @db.VarChar(191)
+  actorEmployeeId  String?      @db.VarChar(191)
+  actorName        String       @db.VarChar(100) // SNAPSHOT
+  actorRole        String       @db.VarChar(50)  // SNAPSHOT
+  remarks          String?      @db.Text
+  fromStatus       String?      @db.VarChar(50)
+  toStatus         String?      @db.VarChar(50)
+  createdAt        DateTime     @default(now())
+
+  company          Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  leaveRequest     LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+
+  @@index([leaveRequestId])
+  @@index([companyId, actorUserId, createdAt])
+  @@map("leave_approval_steps")
 }
 
 model LeaveAccrualLog {
@@ -433,6 +513,7 @@ model Payslip {
   hra                   Float           @default(0)
   conveyance            Float           @default(0)
   specialAllowance      Float           @default(0)
+  advanceBonus          Float           @default(0)
   overtimePay           Float           @default(0)
   diwaliBonusPayout     Float           @default(0)
   totalEarnings         Float           @default(0)
@@ -443,10 +524,14 @@ model Payslip {
   tds                   Float           @default(0)
   loanEmi               Float           @default(0)
   diwaliBonusDeduction  Float           @default(0) // Cut from monthly salary for Diwali bonus savings fund
+  bonusProvision        Float           @default(0) // Monthly bonus provision out of CTC
+  employerEsic          Float           @default(0)
   lopDeduction          Float           @default(0)
   gratuity              Float           @default(0) // Monthly gratuity provision / accrual
   totalDeductions       Float           @default(0)
   netSalary             Float           @default(0)
+  monthlyCtc            Float?
+  periodKey             String?         @db.VarChar(7)
   workingDays           Int             @default(30)
   unpaidDays            Int             @default(0)
   remarks               String?         @db.Text
@@ -461,7 +546,12 @@ model Payslip {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([status])
+  @@index([companyId, status])
   @@index([companyId, month, year])
+  @@index([companyId, year, month, status])
+  @@index([companyId, periodKey])
+  @@index([employeeId, year])
   @@map("payslips")
 }
 
@@ -469,8 +559,8 @@ model SalaryStructure {
   id                          String    @id @default(uuid())
   companyId                   String
   employeeId                  String    @unique
-  ctc                         Float     @default(0)
-  grossSalary                 Float     @default(0)
+  ctc                         Float     @default(0) // @deprecated Annual CTC is now grossSalary * 12; monthly CTC is grossSalary. Column maintained for legacy compatibility.
+  grossSalary                 Float     @default(0) // Monthly Gross Salary (source of truth for compensation & CTC)
   basicSalary                 Float     @default(0)
   hra                         Float     @default(0)
   conveyance                  Float     @default(0)
@@ -482,9 +572,18 @@ model SalaryStructure {
   employerPfType              String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   employerPfValue             Float     @default(12.0) // 12% or fixed monthly amount e.g. 1800
   esicApplicable              Boolean   @default(false)
+  esicType                    String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  esicValue                   Float     @default(0.75) // 0.75% of gross or fixed monthly amount
+  employerEsicApplicable      Boolean   @default(false)
+  employerEsicType            String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  employerEsicValue           Float     @default(3.25) // 3.25% of gross or fixed monthly amount
+  advanceBonusApplicable      Boolean   @default(false)
+  advanceBonusAmount          Float     @default(0)
   ptApplicable                Boolean   @default(true)
   ptAmount                    Float     @default(200) // Default ₹200 / month
   tdsMonthly                  Float     @default(0)
+  otherDeductions             Float     @default(0)
+  otherDeductionsRemarks      String?   @db.VarChar(255)
   gratuityApplicable          Boolean   @default(false)
   gratuityType                String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   gratuityValue               Float     @default(4.81) // 4.81% of basic (standard 15/26 days per year) or fixed monthly amount
@@ -535,6 +634,42 @@ model SalaryRevision {
   @@map("salary_revisions")
 }
 
+model SalaryStructureMonth {
+  id                   String    @id @default(uuid())
+  companyId            String
+  employeeId           String
+  periodKey            String    @db.VarChar(7) // 'YYYY-MM'
+  monthlyCtc           Float     @default(0) // Monthly CTC (now always equals grossSalary)
+  yearlyCtc            Float     @default(0) // @deprecated Annual CTC is grossSalary * 12. Maintained for legacy compatibility.
+  basicDa              Float     @default(0)
+  hra                  Float     @default(0)
+  advanceBonus         Float     @default(0)
+  grossSalary          Float     @default(0)
+  pfEmployee           Float     @default(0)
+  pfEmployer           Float     @default(0)
+  pt                   Float     @default(0)
+  bonusAnnual          Float     @default(0)
+  bonusMonthly         Float     @default(0)
+  employerEsic         Float     @default(0)
+  employeeEsic         Float     @default(0)
+  employerContribution Float     @default(0)
+  totalDeductions      Float     @default(0)
+  netSalary            Float     @default(0)
+  source               String    @default("monthly_override") @db.VarChar(50) // monthly_override, revision, bulk_upload, base
+  reason               String?   @db.Text
+  createdById          String?   @db.VarChar(100)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  company              Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee             Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, periodKey])
+  @@index([companyId, periodKey])
+  @@index([employeeId])
+  @@map("salary_structure_months")
+}
+
 model BulkCtcUpload {
   id               String             @id @default(uuid())
   companyId        String
@@ -560,6 +695,35 @@ model BulkCtcUpload {
   @@index([companyId])
   @@index([token])
   @@map("bulk_ctc_uploads")
+}
+
+model BulkAttendanceUpload {
+  id               String    @id @default(uuid())
+  companyId        String
+  token            String    @unique @db.VarChar(100)
+  uploadedById     String?   @db.VarChar(100)
+  fileName         String    @db.VarChar(255)
+  status           String    @default("scanned") @db.VarChar(30) // scanned, applied, expired, failed
+  rowsInFile       Int       @default(0)
+  validCount       Int       @default(0)
+  newCount         Int       @default(0)
+  updateCount      Int       @default(0)
+  unchangedCount   Int       @default(0)
+  conflictCount    Int       @default(0)
+  missingEmpCount  Int       @default(0)
+  errorCount       Int       @default(0)
+  payloadJson      String?   @db.LongText
+  expiresAt        DateTime
+  appliedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  company          Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([token])
+  @@index([status])
+  @@map("bulk_attendance_uploads")
 }
 
 model CtcChangeHistory {
@@ -604,7 +768,7 @@ model Loan {
   updatedAt     DateTime        @updatedAt
 
   company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee      Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee      Employee?       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   repayments    LoanRepayment[]
 
   @@index([companyId])
@@ -682,7 +846,7 @@ model Candidate {
   parseConfidence      Float?
   parseNotes           String?             @db.Text
   needsReview          Boolean             @default(false)
-  source               String              @default("manual") @db.VarChar(30)
+  source               String              @default("manual") @db.VarChar(50)
   createdById          String?
   employeeId           String?
   matchScore           Int                 @default(85)
@@ -883,6 +1047,9 @@ model ExpenseClaim {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([companyId, status])
+  @@index([companyId, date])
+  @@index([employeeId, status])
   @@map("expense_claims")
 }
 
@@ -943,6 +1110,9 @@ model Task {
   @@index([status])
   @@index([isDeleted])
   @@index([projectId])
+  @@index([companyId, status, priority])
+  @@index([companyId, isDeleted, status])
+  @@index([assignedToId, isDeleted, status])
   @@map("tasks")
 }
 
@@ -1021,21 +1191,35 @@ model Subtask {
 }
 
 model AuditLog {
-  id        String   @id @default(uuid())
-  companyId String
-  userId    String?
-  event     String   @db.VarChar(100)
-  ipAddress String?  @db.VarChar(50)
-  userAgent String?  @db.Text
-  payload   Json?
-  createdAt DateTime @default(now())
+  id               String    @id @default(uuid())
+  companyId        String
+  userId           String?
+  event            String    @db.VarChar(100)
+  category         String    @default("system") @db.VarChar(50) // auth, employee, attendance, bulk_attendance, leave, payroll, expense, asset, admin, reports, system
+  action           String    @default("action") @db.VarChar(50) // create, update, delete, approve, reject, login, logout, scan, apply, export, download, override, settle, assign, return, cancel
+  targetType       String?   @db.VarChar(50) // employee, attendance, leave, payroll, expense, asset, branch, user, setting, report, role
+  targetId         String?   @db.VarChar(100)
+  targetName       String?   @db.VarChar(150)
+  summary          String?   @db.VarChar(255)
+  result           String    @default("success") @db.VarChar(30) // success, failed, denied, partial
+  source           String    @default("ui") @db.VarChar(50) // ui, api, cron, background, system
+  actorRole        String?   @db.VarChar(50)
+  ipAddress        String?   @db.VarChar(50)
+  userAgent        String?   @db.Text
+  payload          Json?
+  createdAt        DateTime  @default(now())
 
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  company          Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([companyId])
   @@index([userId])
   @@index([event])
+  @@index([companyId, category])
+  @@index([companyId, action])
+  @@index([companyId, result])
+  @@index([companyId, createdAt])
+  @@index([targetId])
   @@map("audit_logs")
 }
 
@@ -1125,6 +1309,7 @@ model Branch {
   geofenceLng    Float?
   geofenceRadius Int        @default(250) // in meters
   status         String     @default("active") @db.VarChar(50)
+  weeklyOff      String     @default("Sunday") @db.VarChar(50) // Sunday, Wednesday, etc.
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
@@ -1205,6 +1390,71 @@ model Document {
   @@index([employeeId])
   @@index([category])
   @@map("documents")
+}
+
+model DocumentType {
+  id                String             @id @default(uuid())
+  companyId         String?            @db.VarChar(191)
+  name              String             @db.VarChar(100)
+  code              String             @unique @db.VarChar(50)
+  description       String?            @db.Text
+  isMandatory       Boolean            @default(false)
+  hasExpiryDate     Boolean            @default(false)
+  hasDocumentNumber Boolean            @default(false)
+  allowedFormats    String             @default("pdf,jpg,jpeg,png") @db.VarChar(100)
+  isActive          Boolean            @default(true)
+  sortOrder         Int                @default(0)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  company           Company?           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeDocuments EmployeeDocument[]
+
+  @@index([companyId])
+  @@index([code])
+  @@index([isActive])
+  @@map("document_types")
+}
+
+model EmployeeDocument {
+  id              String        @id @default(uuid())
+  companyId       String        @db.VarChar(191)
+  employeeId      String        @db.VarChar(191)
+  documentTypeId  String        @db.VarChar(191)
+  title           String        @db.VarChar(200)
+  documentNumber  String?       @db.VarChar(100)
+  issueDate       DateTime?     @db.Date
+  expiryDate      DateTime?     @db.Date
+  fileName        String        @db.VarChar(255)
+  originalName    String        @db.VarChar(255)
+  mimeType        String        @db.VarChar(100)
+  sizeBytes       Int           @default(0)
+  storagePath     String        @db.Text
+  uploadedById    String?       @db.VarChar(100)
+  uploadedByRole  String        @default("EMPLOYEE") @db.VarChar(20) // EMPLOYEE | HR
+  status          String        @default("PENDING") @db.VarChar(30) // PENDING | VERIFIED | REJECTED
+  rejectionReason String?       @db.Text
+  verifiedById    String?       @db.VarChar(100)
+  verifiedAt      DateTime?
+  version         Int           @default(1)
+  isDeleted       Boolean       @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  company         Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  documentType    DocumentType  @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+  uploadedBy      User?         @relation("DocUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  verifiedBy      User?         @relation("DocVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([documentTypeId])
+  @@index([status])
+  @@index([expiryDate])
+  @@index([isDeleted])
+  @@map("employee_documents")
 }
 
 model EmployeeLifecycleEvent {
@@ -1416,6 +1666,8 @@ model Holiday {
   @@index([companyId])
   @@index([branchId])
   @@index([date])
+  @@index([companyId, date])
+  @@index([companyId, year])
   @@map("holidays")
 }
 
@@ -1449,6 +1701,7 @@ model DailyActivityReport {
   @@index([date])
   @@index([status])
   @@index([companyId, date])
+  @@index([companyId, date, status])
   @@map("daily_activity_reports")
 }
 
@@ -1741,5 +1994,72 @@ model BonusRecord {
   @@index([year])
   @@map("bonus_records")
 }
+
+model AppVersion {
+  id                      String   @id @default(uuid())
+  platform                String   @unique @db.VarChar(50)
+  latestVersion           String   @db.VarChar(50)
+  minimumSupportedVersion String   @db.VarChar(50)
+  forceUpdate             Boolean  @default(true)
+  updateUrl               String   @db.VarChar(500)
+  title                   String   @db.VarChar(191)
+  message                 String   @db.Text
+  isActive                Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([platform])
+  @@index([isActive])
+  @@map("app_versions")
+}
+
+model ReportSchedule {
+  id              String    @id @default(uuid())
+  companyId       String
+  reportType      String    @default("daily_attendance") @db.VarChar(50)
+  enabled         Boolean   @default(false)
+  sendTime        String    @default("10:30") @db.VarChar(5) // Format: "HH:mm" in 24h
+  timezone        String    @default("Asia/Kolkata") @db.VarChar(50)
+  toEmails        Json      // Array of email strings, max 20
+  ccEmails        Json?     // Array of email strings
+  mode            String    @default("today_snapshot_plus_previous_final") @db.VarChar(50)
+  sendOnHolidays  Boolean   @default(true)
+  updatedById     String?   @db.VarChar(191)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, reportType])
+  @@map("report_schedules")
+}
+
+model ReportRunLog {
+  id              String    @id @default(uuid())
+  companyId       String
+  reportType      String    @default("daily_attendance") @db.VarChar(50)
+  reportDate      DateTime  @db.Date
+  scheduledFor    DateTime
+  status          String    @default("sending") @db.VarChar(30) // 'sending' | 'sent' | 'failed' | 'skipped'
+  attempts        Int       @default(1)
+  recipients      Json      // Array of delivered email strings
+  messageId       String?   @db.VarChar(255)
+  attachmentName  String?   @db.VarChar(255)
+  summaryJson     Json?     // Compact snapshot counts for quick UI inspection
+  error           String?   @db.Text
+  startedAt       DateTime  @default(now())
+  sentAt          DateTime?
+  triggeredBy     String    @default("cron_http") @db.VarChar(30) // 'cron_http' | 'timer' | 'manual' | 'test'
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, reportType, reportDate])
+  @@index([companyId, reportType, createdAt])
+  @@map("report_run_logs")
+}
+
+
 
 

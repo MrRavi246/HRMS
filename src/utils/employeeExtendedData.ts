@@ -212,7 +212,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     ? raw.pfDeduction
     : (pfApplicable ? (basicSalary >= 25000 ? 3000 : Math.round(basicSalary * 0.12)) : 0);
   let esicApplicable = raw.esicDeduction !== undefined ? raw.esicDeduction > 0 : (grossSalary <= 21000);
-  let esicDeduction = raw.esicDeduction !== undefined ? raw.esicDeduction : (esicApplicable ? Math.round(grossSalary * 0.0075) : 0);
+  let esicDeduction = raw.esicDeduction !== undefined ? raw.esicDeduction : (esicApplicable ? Math.round(basicSalary * 0.0075) : 0);
   let ptApplicable = raw.ptDeduction !== undefined ? raw.ptDeduction > 0 : (grossSalary >= 12000);
   let ptAmount = 200;
   let ptDeduction = raw.ptDeduction !== undefined ? raw.ptDeduction : (ptApplicable ? 200 : 0);
@@ -272,7 +272,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       if (structEsicType === 'amount') {
         esicDeduction = Math.round(structEsicValue || 0);
       } else {
-        esicDeduction = Math.round(grossSalary * ((structEsicValue || 0.75) / 100));
+        esicDeduction = Math.round(basicSalary * ((structEsicValue || 0.75) / 100));
       }
     } else {
       esicDeduction = 0;
@@ -300,7 +300,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       if (employerEsicType === 'amount') {
         employerEsicContribution = Math.round(employerEsicValue || 0);
       } else {
-        employerEsicContribution = Math.round(grossSalary * ((employerEsicValue || 3.25) / 100));
+        employerEsicContribution = Math.round(basicSalary * ((employerEsicValue || 3.25) / 100));
       }
     } else {
       employerEsicContribution = 0;
