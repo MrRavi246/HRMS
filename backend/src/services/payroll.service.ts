@@ -625,7 +625,7 @@ export class PayrollService {
         // Active Loan & Advance EMI Deductions (capped at available disposable earnings)
         let loanEmi = 0;
         const empActiveLoans = loansByEmp.get(emp.id) || [];
-        const statutoryDeductionsTotal = pf + esic + pt + tds + totalLopDeduction;
+        const statutoryDeductionsTotal = pf + esic + employerEsic + pt + tds + totalLopDeduction;
         let remainingDisposable = Math.max(0, totalEarnings - statutoryDeductionsTotal);
         const plannedLoanDeductions: Array<{ loan: any; emi: number }> = [];
 

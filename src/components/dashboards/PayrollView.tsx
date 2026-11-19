@@ -562,7 +562,9 @@ export const PayrollView: React.FC = () => {
         !existingSlip ||
         (existingSlip.status !== 'paid' && (
           Math.abs(ext.grossSalary - Number(existingSlip.grossSalary || 0)) > 1 ||
-          Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1
+          Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1 ||
+          Math.abs((ext.esicDeduction || 0) - Number(existingSlip.esic || 0)) > 1 ||
+          Math.abs((ext.employerEsicContribution || 0) - Number((existingSlip as any).employerEsic || 0)) > 1
         ))
       );
 
@@ -1688,6 +1690,8 @@ export const PayrollView: React.FC = () => {
                                 <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-medium">
                                   PF: ₹{p.pf}
                                   {p.employerPf > 0 ? ` + ER: ₹${p.employerPf}` : ''}
+                                  {p.esic > 0 ? ` • ESIC: ₹${p.esic}` : ''}
+                                  {p.employerEsic > 0 ? ` • ER ESIC: ₹${p.employerEsic}` : ''}
                                   {p.loanEmi > 0 ? ` • Ln: ₹${p.loanEmi}` : ''}
                                 </span>
                               </div>

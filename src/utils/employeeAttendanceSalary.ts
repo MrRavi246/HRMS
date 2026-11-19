@@ -277,6 +277,7 @@ export function calculateEmployeeAttendanceSalary(
     if (typeof (apiStats.salary as any).employerPfDeduction === 'number') employerPfDeduction = (apiStats.salary as any).employerPfDeduction;
     if (typeof (apiStats.salary as any).employerPf === 'number') employerPfDeduction = (apiStats.salary as any).employerPf;
     if (typeof apiStats.salary.esicDeduction === 'number') esicDeduction = apiStats.salary.esicDeduction;
+    if (typeof (apiStats.salary as any).esic === 'number') esicDeduction = (apiStats.salary as any).esic;
     if (typeof (apiStats.salary as any).employerEsicDeduction === 'number') employerEsicDeduction = (apiStats.salary as any).employerEsicDeduction;
     if (typeof (apiStats.salary as any).employerEsic === 'number') employerEsicDeduction = (apiStats.salary as any).employerEsic;
     if (typeof apiStats.salary.ptDeduction === 'number') ptDeduction = apiStats.salary.ptDeduction;

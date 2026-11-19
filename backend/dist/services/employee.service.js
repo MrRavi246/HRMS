@@ -895,7 +895,7 @@ export class EmployeeService {
                 employerPfApplicable: empPfApp,
                 employerPfType: empPfType,
                 employerPfValue: empPfVal,
-                esicApplicable: data.esicApplicable ?? false,
+                esicApplicable: data.esicApplicable !== undefined ? data.esicApplicable : (gross <= 21000),
                 esicType: data.esicType || 'percentage',
                 esicValue: data.esicValue ?? 0.75,
                 employerEsicApplicable: data.employerEsicApplicable !== undefined ? data.employerEsicApplicable : (existing?.employerEsicApplicable ?? false),

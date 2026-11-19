@@ -130,10 +130,21 @@ export class SalaryStructureMonthService {
             const monthlyCtc = rev.basicSalary > 0 && rev.hra >= 0
                 ? (rev.basicSalary + rev.hra + rev.otherAllowance)
                 : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
+            const baseStructure = await prisma.salaryStructure.findUnique({
+                where: { employeeId },
+            });
             const computed = calculateCtcStructure({
                 monthlyCtc,
                 basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
-                bonusAnnual: rev.bonus ? rev.bonus * 12 : 0,
+                bonusAnnual: rev.bonus ? rev.bonus * 12 : (baseStructure?.diwaliBonusMonthlyDeduction ? baseStructure.diwaliBonusMonthlyDeduction * 12 : 0),
+                esicApplicable: baseStructure?.esicApplicable,
+                esicType: baseStructure?.esicType,
+                esicValue: baseStructure?.esicValue,
+                employerEsicApplicable: baseStructure?.employerEsicApplicable,
+                employerEsicType: baseStructure?.employerEsicType,
+                employerEsicValue: baseStructure?.employerEsicValue,
+                advanceBonusApplicable: baseStructure?.advanceBonusApplicable,
+                advanceBonusAmount: baseStructure?.advanceBonusAmount,
             });
             return {
                 ...computed,
@@ -266,8 +277,20 @@ export class SalaryStructureMonthService {
                 revByEmp.set(rev.employeeId, rev);
             }
         }
+        // Batch query base salary structures for all missing employees to obtain ESIC & allowance options
+        const baseStructures = await prisma.salaryStructure.findMany({
+            where: {
+                companyId,
+                employeeId: { in: missingEmpIds },
+            },
+        });
+        const baseByEmp = new Map();
+        for (const b of baseStructures) {
+            baseByEmp.set(b.employeeId, b);
+        }
         for (const empId of missingEmpIds) {
             const rev = revByEmp.get(empId);
+            const base = baseByEmp.get(empId);
             if (rev && (rev.ctc > 0 || rev.basicSalary > 0)) {
                 const monthlyCtc = rev.basicSalary > 0 && rev.hra >= 0
                     ? (rev.basicSalary + rev.hra + rev.otherAllowance)
@@ -275,7 +298,15 @@ export class SalaryStructureMonthService {
                 const computed = calculateCtcStructure({
                     monthlyCtc,
                     basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
-                    bonusAnnual: rev.bonus ? rev.bonus * 12 : 0,
+                    bonusAnnual: rev.bonus ? rev.bonus * 12 : (base?.diwaliBonusMonthlyDeduction ? base.diwaliBonusMonthlyDeduction * 12 : 0),
+                    esicApplicable: base?.esicApplicable,
+                    esicType: base?.esicType,
+                    esicValue: base?.esicValue,
+                    employerEsicApplicable: base?.employerEsicApplicable,
+                    employerEsicType: base?.employerEsicType,
+                    employerEsicValue: base?.employerEsicValue,
+                    advanceBonusApplicable: base?.advanceBonusApplicable,
+                    advanceBonusAmount: base?.advanceBonusAmount,
                 });
                 result.set(empId, {
                     ...computed,
@@ -291,14 +322,9 @@ export class SalaryStructureMonthService {
         const stillMissing = employeeIds.filter((id) => !result.has(id));
         if (stillMissing.length === 0)
             return result;
-        // Batch query base salary structures
-        const baseStructures = await prisma.salaryStructure.findMany({
-            where: {
-                companyId,
-                employeeId: { in: stillMissing },
-            },
-        });
         for (const base of baseStructures) {
+            if (!stillMissing.includes(base.employeeId))
+                continue;
             const monthlyCtc = base.grossSalary > 0
                 ? base.grossSalary
                 : (base.ctc > 80000 ? Math.round(base.ctc / 12) : base.ctc);
