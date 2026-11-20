@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Users,
   Calendar,
@@ -141,6 +142,7 @@ const BRANCHES = [
 
 export const ReportsView: React.FC = () => {
   const { showToast } = useHRMS();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [catalog, setCatalog] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -196,7 +198,8 @@ export const ReportsView: React.FC = () => {
       setIsLoadingCatalog(true);
       const res = await reportsService.getCatalog();
       if (res.success && res.data) {
-        setCatalog(res.data.reports || []);
+        const reportsList = res.data.reports || [];
+        setCatalog(reportsList);
         setCategories(res.data.categories || []);
         const catalogData = res.data as any;
         if (Array.isArray(catalogData.departments) && catalogData.departments.length > 0) {
@@ -204,6 +207,12 @@ export const ReportsView: React.FC = () => {
         }
         if (Array.isArray(catalogData.branches) && catalogData.branches.length > 0) {
           setBranchOptions(catalogData.branches);
+        }
+
+        const urlKey = searchParams.get('key') || searchParams.get('report');
+        if (urlKey && reportsList.some((r: any) => r.key === urlKey)) {
+          setActiveReportKey(urlKey);
+          loadReportData(urlKey, filters);
         }
       }
     } catch (err: any) {
@@ -234,12 +243,14 @@ export const ReportsView: React.FC = () => {
 
   const handleOpenReport = (reportKey: string) => {
     setActiveReportKey(reportKey);
+    setSearchParams({ key: reportKey });
     setReportError(null);
     loadReportData(reportKey);
   };
 
   const handleBackToCatalog = () => {
     setActiveReportKey(null);
+    setSearchParams({});
     setActiveReportData(null);
     setReportError(null);
     setTableSearch('');

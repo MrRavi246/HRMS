@@ -4,6 +4,7 @@ import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
 import { isAlwaysPresentEmployee, isDirectorOrCeo, resolveEmployeeShift, parseTimeToMinutes, LATE_GRACE_MINUTES, ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
+import { calculateCtcStructure } from './ctcCalculator.service.js';
 export const REPORT_CATALOG = [
     // --- Category 1: Employee Reports (8) ---
     {
@@ -393,19 +394,34 @@ export const REPORT_CATALOG = [
         key: 'monthly-payroll',
         title: 'Monthly Payroll Report',
         category: 'payroll',
-        description: 'High-level financial disbursement statement of earnings, statutory withholdings, and net payout.',
+        description: 'Comprehensive monthly payroll statement displaying complete CTC salary structure components, earnings, statutory deductions, and net payout.',
         icon: 'CreditCard',
         columns: [
             { key: 'employeeCode', label: 'Emp Code' },
             { key: 'name', label: 'Employee Name' },
+            { key: 'department', label: 'Department' },
+            { key: 'branch', label: 'Branch' },
             { key: 'month', label: 'Cycle' },
+            { key: 'monthlyCtc', label: 'Monthly CTC', type: 'currency' },
+            { key: 'basicSalary', label: 'Basic Pay', type: 'currency' },
+            { key: 'hra', label: 'HRA', type: 'currency' },
+            { key: 'advanceBonus', label: 'Advance Bonus', type: 'currency' },
+            { key: 'specialAllowance', label: 'Special Allowance', type: 'currency' },
             { key: 'grossSalary', label: 'Gross Salary', type: 'currency' },
-            { key: 'totalEarnings', label: 'Total Earnings', type: 'currency' },
+            { key: 'pf', label: 'PF (Employee)', type: 'currency' },
+            { key: 'employerPf', label: 'PF (Employer)', type: 'currency' },
+            { key: 'esic', label: 'ESIC (Employee)', type: 'currency' },
+            { key: 'employerEsic', label: 'ESIC (Employer)', type: 'currency' },
+            { key: 'pt', label: 'Prof Tax (PT)', type: 'currency' },
+            { key: 'tds', label: 'TDS (Tax)', type: 'currency' },
+            { key: 'bonusMonthly', label: 'Monthly Bonus', type: 'currency' },
+            { key: 'loanEmi', label: 'Loan EMI', type: 'currency' },
+            { key: 'lopDeduction', label: 'LOP Cut', type: 'currency' },
             { key: 'totalDeductions', label: 'Total Deductions', type: 'currency' },
             { key: 'netSalary', label: 'Net Take-Home', type: 'currency' },
             { key: 'status', label: 'Payment Status', type: 'badge' },
         ],
-        filters: ['monthYear', 'department'],
+        filters: ['monthYear', 'department', 'branch'],
     },
     {
         key: 'salary-register',
@@ -548,6 +564,34 @@ export const REPORT_CATALOG = [
             { key: 'paidOn', label: 'Disbursement Date' },
         ],
         filters: ['monthYear', 'department', 'status'],
+    },
+    {
+        key: 'department-wise-salary',
+        title: 'Department Wise Salary',
+        category: 'payroll',
+        description: 'Consolidated department-level salary breakdown showing total employee headcount, net salary paid, and average net pay.',
+        icon: 'Briefcase',
+        columns: [
+            { key: 'department', label: 'Department Name' },
+            { key: 'employeeCount', label: 'No. of Employees', type: 'number' },
+            { key: 'netSalaryPaid', label: 'Net Salary Paid', type: 'currency' },
+            { key: 'avgNetSalary', label: 'Avg Net Salary', type: 'currency' },
+        ],
+        filters: ['monthYear', 'branch'],
+    },
+    {
+        key: 'branch-wise-salary',
+        title: 'Branch Wise Salary',
+        category: 'payroll',
+        description: 'Consolidated branch and location salary breakdown showing total employee headcount, net salary paid, and average net pay.',
+        icon: 'Building2',
+        columns: [
+            { key: 'branch', label: 'Branch Name' },
+            { key: 'employeeCount', label: 'No. of Employees', type: 'number' },
+            { key: 'netSalaryPaid', label: 'Net Salary Paid', type: 'currency' },
+            { key: 'avgNetSalary', label: 'Avg Net Salary', type: 'currency' },
+        ],
+        filters: ['monthYear', 'department'],
     },
     // --- Category 5: Expense Reports (6) ---
     {
@@ -2323,10 +2367,12 @@ export class ReportsService {
                     year,
                     month: { contains: monthName },
                 };
-                if (dept || filters.search) {
+                if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
                     where.employee = {};
                     if (dept)
                         where.employee.department = dept;
+                    if (filters.branch && filters.branch !== 'all')
+                        where.employee.branch = filters.branch;
                     if (filters.search && filters.search.trim()) {
                         const q = filters.search.trim();
                         where.employee.OR = [
@@ -2341,26 +2387,161 @@ export class ReportsService {
                 };
                 const payslips = await prisma.payslip.findMany({
                     where,
-                    include: { employee: { include: { user: true, lifecycleEvents: true } } },
+                    include: { employee: { include: { user: true, lifecycleEvents: true, salaryStructure: true } } },
                     orderBy: { employee: { employeeCode: 'asc' } },
                 });
                 const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
-                rows = validPayslips.map((p) => ({
-                    employeeCode: p.employee.employeeCode,
-                    name: p.employee.user?.name || p.employee.employeeCode,
-                    month: p.month,
-                    grossSalary: p.grossSalary,
-                    totalEarnings: p.totalEarnings || p.grossSalary,
-                    totalDeductions: p.totalDeductions,
-                    netSalary: p.netSalary,
-                    status: p.status,
-                }));
+                if (validPayslips.length > 0) {
+                    rows = validPayslips.map((p) => {
+                        const emp = p.employee;
+                        const ss = emp?.salaryStructure;
+                        const monthlyCtc = p.monthlyCtc || p.grossSalary || ss?.grossSalary || 0;
+                        const basicSalary = p.basicSalary || 0;
+                        const hra = p.hra || 0;
+                        const advanceBonus = p.advanceBonus || 0;
+                        const specialAllowance = (p.specialAllowance || 0) + (p.conveyance || 0);
+                        const grossSalary = p.grossSalary || (basicSalary + hra + advanceBonus + specialAllowance);
+                        const pf = p.pf || 0;
+                        const employerPf = p.employerPf || (pf > 0 ? (basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13)) : 0);
+                        const esic = p.esic || 0;
+                        const employerEsic = p.employerEsic || 0;
+                        const pt = p.pt || 0;
+                        const tds = p.tds || 0;
+                        const bonusMonthly = p.bonusProvision || p.diwaliBonusDeduction || 0;
+                        const loanEmi = p.loanEmi || 0;
+                        const lopDeduction = p.lopDeduction || 0;
+                        const totalDeductions = p.totalDeductions || (pf + employerPf + esic + employerEsic + pt + tds + bonusMonthly + loanEmi + lopDeduction);
+                        const netSalary = p.netSalary;
+                        return {
+                            employeeCode: emp?.employeeCode || '—',
+                            name: emp?.user?.name || emp?.employeeCode || '—',
+                            department: emp?.department || '—',
+                            branch: emp?.branch || '—',
+                            month: p.month,
+                            monthlyCtc,
+                            basicSalary,
+                            hra,
+                            advanceBonus,
+                            specialAllowance,
+                            grossSalary,
+                            pf,
+                            employerPf,
+                            esic,
+                            employerEsic,
+                            pt,
+                            tds,
+                            bonusMonthly,
+                            loanEmi,
+                            lopDeduction,
+                            totalDeductions,
+                            netSalary,
+                            status: p.status,
+                        };
+                    });
+                }
+                else {
+                    // Fallback: If no payslips exist yet for the selected month, compute from active employees and their salary structure
+                    const activeEmployees = await prisma.employee.findMany({
+                        where: {
+                            companyId,
+                            status: { notIn: ['terminated', 'resigned'] },
+                            ...(dept ? { department: dept } : {}),
+                            ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
+                        },
+                        include: { user: true, salaryStructure: true },
+                        orderBy: { employeeCode: 'asc' },
+                    });
+                    rows = activeEmployees.map((emp) => {
+                        const ss = emp.salaryStructure;
+                        let monthlyCtc = ss?.grossSalary || 0;
+                        let basicSalary = ss?.basicSalary || 0;
+                        let hra = ss?.hra || 0;
+                        let advanceBonus = ss?.advanceBonusAmount || 0;
+                        let specialAllowance = (ss?.specialAllowance || 0) + (ss?.conveyance || 0);
+                        let grossSalary = ss?.grossSalary || 0;
+                        let pf = 0;
+                        let employerPf = 0;
+                        let esic = 0;
+                        let employerEsic = 0;
+                        let pt = ss?.ptApplicable ? (ss.ptAmount || 200) : 0;
+                        let tds = ss?.tdsMonthly || 0;
+                        let bonusMonthly = ss?.diwaliBonusMonthlyDeduction || 0;
+                        let loanEmi = 0;
+                        let lopDeduction = 0;
+                        let totalDeductions = 0;
+                        let netSalary = 0;
+                        if (ss?.grossSalary) {
+                            try {
+                                const calc = calculateCtcStructure({
+                                    monthlyCtc: ss.grossSalary,
+                                    basicDa: ss.basicSalary,
+                                    bonusAnnual: (ss.diwaliBonusMonthlyDeduction || 0) * 12,
+                                    esicApplicable: ss.esicApplicable,
+                                    esicType: ss.esicType,
+                                    esicValue: ss.esicValue,
+                                    employerEsicApplicable: ss.employerEsicApplicable,
+                                    employerEsicType: ss.employerEsicType,
+                                    employerEsicValue: ss.employerEsicValue,
+                                    advanceBonusApplicable: ss.advanceBonusApplicable,
+                                    advanceBonusAmount: ss.advanceBonusAmount,
+                                });
+                                monthlyCtc = calc.monthlyCtc;
+                                basicSalary = calc.basicDa;
+                                hra = calc.hra;
+                                advanceBonus = calc.advanceBonus;
+                                grossSalary = calc.grossSalary;
+                                pf = calc.pfEmployee;
+                                employerPf = calc.pfEmployer;
+                                esic = calc.employeeEsic;
+                                employerEsic = calc.employerEsic;
+                                pt = calc.pt;
+                                bonusMonthly = calc.bonusMonthly;
+                                totalDeductions = calc.totalDeductions;
+                                netSalary = calc.netSalary;
+                            }
+                            catch {
+                                pf = ss.pfApplicable ? Math.round(basicSalary * 0.12) : 0;
+                                employerPf = ss.employerPfApplicable ? Math.round(basicSalary * 0.13) : 0;
+                                totalDeductions = pf + employerPf + pt + tds + bonusMonthly;
+                                netSalary = grossSalary - totalDeductions;
+                            }
+                        }
+                        return {
+                            employeeCode: emp.employeeCode,
+                            name: emp.user?.name || emp.employeeCode,
+                            department: emp.department || '—',
+                            branch: emp.branch || '—',
+                            month: `${monthName} ${year}`,
+                            monthlyCtc,
+                            basicSalary,
+                            hra,
+                            advanceBonus,
+                            specialAllowance,
+                            grossSalary,
+                            pf,
+                            employerPf,
+                            esic,
+                            employerEsic,
+                            pt,
+                            tds,
+                            bonusMonthly,
+                            loanEmi,
+                            lopDeduction,
+                            totalDeductions,
+                            netSalary,
+                            status: 'projected',
+                        };
+                    });
+                }
                 summary = {
                     cycle: `${monthName} ${year}`,
-                    totalDisbursed: rows.reduce((s, r) => s + r.netSalary, 0),
-                    totalGross: rows.reduce((s, r) => s + r.grossSalary, 0),
-                    totalDeductions: rows.reduce((s, r) => s + r.totalDeductions, 0),
                     staffCount: rows.length,
+                    totalMonthlyCtc: rows.reduce((s, r) => s + (r.monthlyCtc || 0), 0),
+                    totalBasic: rows.reduce((s, r) => s + (r.basicSalary || 0), 0),
+                    totalGross: rows.reduce((s, r) => s + (r.grossSalary || 0), 0),
+                    totalPf: rows.reduce((s, r) => s + (r.pf || 0) + (r.employerPf || 0), 0),
+                    totalDeductions: rows.reduce((s, r) => s + (r.totalDeductions || 0), 0),
+                    totalDisbursed: rows.reduce((s, r) => s + (r.netSalary || 0), 0),
                 };
                 break;
             }
@@ -2752,6 +2933,254 @@ export class ReportsService {
                     totalPayslips: rows.length,
                     totalDisbursed: rows.reduce((s, r) => s + r.netSalary, 0),
                     neftReady: rows.filter((r) => r.status === 'paid').length,
+                };
+                break;
+            }
+            case 'department-wise-salary': {
+                const deptFilter = resolveDepartmentFilter(userRole, userDept, filters.department);
+                const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+                const where = {
+                    companyId,
+                    year,
+                    month: { contains: monthName },
+                };
+                if (deptFilter || (filters.branch && filters.branch !== 'all') || filters.search) {
+                    where.employee = {};
+                    if (deptFilter)
+                        where.employee.department = deptFilter;
+                    if (filters.branch && filters.branch !== 'all')
+                        where.employee.branch = filters.branch;
+                    if (filters.search && filters.search.trim()) {
+                        const q = filters.search.trim();
+                        where.employee.OR = [
+                            { employeeCode: { contains: q } },
+                            { user: { name: { contains: q } } },
+                            { department: { contains: q } },
+                        ];
+                    }
+                }
+                where.employee = {
+                    ...(where.employee || {}),
+                    status: { notIn: ['terminated', 'resigned'] },
+                };
+                const [depts, payslips] = await Promise.all([
+                    prisma.department.findMany({
+                        where: { companyId, status: 'active', ...(deptFilter ? { name: deptFilter } : {}) },
+                        select: { name: true },
+                        orderBy: { name: 'asc' },
+                    }),
+                    prisma.payslip.findMany({
+                        where,
+                        include: { employee: { select: { id: true, employeeCode: true, department: true, branch: true, user: true, lifecycleEvents: true, joiningDate: true, status: true } } },
+                    }),
+                ]);
+                const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+                const dMap = new Map();
+                for (const d of depts) {
+                    dMap.set(d.name, { employeeIds: new Set(), netSalaryPaid: 0 });
+                }
+                if (validPayslips.length > 0) {
+                    for (const p of validPayslips) {
+                        const dName = p.employee?.department || 'GENERAL';
+                        if (!dMap.has(dName)) {
+                            dMap.set(dName, { employeeIds: new Set(), netSalaryPaid: 0 });
+                        }
+                        const item = dMap.get(dName);
+                        item.employeeIds.add(p.employeeId);
+                        item.netSalaryPaid += p.netSalary;
+                    }
+                }
+                else {
+                    // Fallback: If no payslips exist yet for the selected month, compute from active employees and their salary structure
+                    const activeEmployees = await prisma.employee.findMany({
+                        where: {
+                            companyId,
+                            status: { notIn: ['terminated', 'resigned'] },
+                            ...(deptFilter ? { department: deptFilter } : {}),
+                            ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
+                        },
+                        include: { salaryStructure: true, user: true },
+                    });
+                    for (const emp of activeEmployees) {
+                        const dName = emp.department || 'GENERAL';
+                        if (!dMap.has(dName)) {
+                            dMap.set(dName, { employeeIds: new Set(), netSalaryPaid: 0 });
+                        }
+                        const item = dMap.get(dName);
+                        item.employeeIds.add(emp.id);
+                        if (emp.salaryStructure?.grossSalary) {
+                            try {
+                                const res = calculateCtcStructure({
+                                    monthlyCtc: emp.salaryStructure.grossSalary,
+                                    basicDa: emp.salaryStructure.basicSalary,
+                                    esicApplicable: emp.salaryStructure.esicApplicable,
+                                    esicType: emp.salaryStructure.esicType,
+                                    esicValue: emp.salaryStructure.esicValue,
+                                    employerEsicApplicable: emp.salaryStructure.employerEsicApplicable,
+                                    employerEsicType: emp.salaryStructure.employerEsicType,
+                                    employerEsicValue: emp.salaryStructure.employerEsicValue,
+                                    advanceBonusApplicable: emp.salaryStructure.advanceBonusApplicable,
+                                    advanceBonusAmount: emp.salaryStructure.advanceBonusAmount,
+                                });
+                                item.netSalaryPaid += res.netSalary;
+                            }
+                            catch {
+                                item.netSalaryPaid += Math.round(emp.salaryStructure.grossSalary * 0.85);
+                            }
+                        }
+                    }
+                }
+                rows = Array.from(dMap.entries())
+                    .filter(([deptName, item]) => {
+                    if (filters.search && filters.search.trim()) {
+                        return deptName.toLowerCase().includes(filters.search.trim().toLowerCase());
+                    }
+                    if (filters.branch && filters.branch !== 'all') {
+                        return item.employeeIds.size > 0;
+                    }
+                    return true;
+                })
+                    .map(([department, item]) => {
+                    const count = item.employeeIds.size;
+                    const net = Math.round(item.netSalaryPaid);
+                    const avg = count > 0 ? Math.round(net / count) : 0;
+                    return {
+                        department,
+                        employeeCount: count,
+                        netSalaryPaid: net,
+                        avgNetSalary: avg,
+                    };
+                });
+                rows.sort((a, b) => b.netSalaryPaid - a.netSalaryPaid);
+                summary = {
+                    cycle: `${monthName} ${year}`,
+                    totalDepartments: rows.filter((r) => r.employeeCount > 0).length,
+                    totalEmployees: rows.reduce((s, r) => s + r.employeeCount, 0),
+                    totalNetSalaryPaid: rows.reduce((s, r) => s + r.netSalaryPaid, 0),
+                };
+                break;
+            }
+            case 'branch-wise-salary': {
+                const deptFilter = resolveDepartmentFilter(userRole, userDept, filters.department);
+                const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+                const where = {
+                    companyId,
+                    year,
+                    month: { contains: monthName },
+                };
+                if (deptFilter || (filters.branch && filters.branch !== 'all') || filters.search) {
+                    where.employee = {};
+                    if (deptFilter)
+                        where.employee.department = deptFilter;
+                    if (filters.branch && filters.branch !== 'all')
+                        where.employee.branch = filters.branch;
+                    if (filters.search && filters.search.trim()) {
+                        const q = filters.search.trim();
+                        where.employee.OR = [
+                            { employeeCode: { contains: q } },
+                            { user: { name: { contains: q } } },
+                            { branch: { contains: q } },
+                        ];
+                    }
+                }
+                where.employee = {
+                    ...(where.employee || {}),
+                    status: { notIn: ['terminated', 'resigned'] },
+                };
+                const [branches, payslips] = await Promise.all([
+                    prisma.branch.findMany({
+                        where: { companyId, status: 'active', ...(filters.branch && filters.branch !== 'all' ? { name: filters.branch } : {}) },
+                        select: { name: true },
+                        orderBy: { name: 'asc' },
+                    }),
+                    prisma.payslip.findMany({
+                        where,
+                        include: { employee: { select: { id: true, employeeCode: true, department: true, branch: true, user: true, lifecycleEvents: true, joiningDate: true, status: true } } },
+                    }),
+                ]);
+                const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+                const bMap = new Map();
+                for (const b of branches) {
+                    bMap.set(b.name, { employeeIds: new Set(), netSalaryPaid: 0 });
+                }
+                if (validPayslips.length > 0) {
+                    for (const p of validPayslips) {
+                        const bName = p.employee?.branch || 'Head Office';
+                        if (!bMap.has(bName)) {
+                            bMap.set(bName, { employeeIds: new Set(), netSalaryPaid: 0 });
+                        }
+                        const item = bMap.get(bName);
+                        item.employeeIds.add(p.employeeId);
+                        item.netSalaryPaid += p.netSalary;
+                    }
+                }
+                else {
+                    // Fallback: If no payslips exist yet for the selected month, compute from active employees and their salary structure
+                    const activeEmployees = await prisma.employee.findMany({
+                        where: {
+                            companyId,
+                            status: { notIn: ['terminated', 'resigned'] },
+                            ...(deptFilter ? { department: deptFilter } : {}),
+                            ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
+                        },
+                        include: { salaryStructure: true, user: true },
+                    });
+                    for (const emp of activeEmployees) {
+                        const bName = emp.branch || 'Head Office';
+                        if (!bMap.has(bName)) {
+                            bMap.set(bName, { employeeIds: new Set(), netSalaryPaid: 0 });
+                        }
+                        const item = bMap.get(bName);
+                        item.employeeIds.add(emp.id);
+                        if (emp.salaryStructure?.grossSalary) {
+                            try {
+                                const res = calculateCtcStructure({
+                                    monthlyCtc: emp.salaryStructure.grossSalary,
+                                    basicDa: emp.salaryStructure.basicSalary,
+                                    esicApplicable: emp.salaryStructure.esicApplicable,
+                                    esicType: emp.salaryStructure.esicType,
+                                    esicValue: emp.salaryStructure.esicValue,
+                                    employerEsicApplicable: emp.salaryStructure.employerEsicApplicable,
+                                    employerEsicType: emp.salaryStructure.employerEsicType,
+                                    employerEsicValue: emp.salaryStructure.employerEsicValue,
+                                    advanceBonusApplicable: emp.salaryStructure.advanceBonusApplicable,
+                                    advanceBonusAmount: emp.salaryStructure.advanceBonusAmount,
+                                });
+                                item.netSalaryPaid += res.netSalary;
+                            }
+                            catch {
+                                item.netSalaryPaid += Math.round(emp.salaryStructure.grossSalary * 0.85);
+                            }
+                        }
+                    }
+                }
+                rows = Array.from(bMap.entries())
+                    .filter(([branchName, item]) => {
+                    if (filters.search && filters.search.trim()) {
+                        return branchName.toLowerCase().includes(filters.search.trim().toLowerCase());
+                    }
+                    if (deptFilter && deptFilter !== 'all') {
+                        return item.employeeIds.size > 0;
+                    }
+                    return true;
+                })
+                    .map(([branch, item]) => {
+                    const count = item.employeeIds.size;
+                    const net = Math.round(item.netSalaryPaid);
+                    const avg = count > 0 ? Math.round(net / count) : 0;
+                    return {
+                        branch,
+                        employeeCount: count,
+                        netSalaryPaid: net,
+                        avgNetSalary: avg,
+                    };
+                });
+                rows.sort((a, b) => b.netSalaryPaid - a.netSalaryPaid);
+                summary = {
+                    cycle: `${monthName} ${year}`,
+                    totalBranches: rows.filter((r) => r.employeeCount > 0).length,
+                    totalEmployees: rows.reduce((s, r) => s + r.employeeCount, 0),
+                    totalNetSalaryPaid: rows.reduce((s, r) => s + r.netSalaryPaid, 0),
                 };
                 break;
             }

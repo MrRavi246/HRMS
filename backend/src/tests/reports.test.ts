@@ -32,8 +32,8 @@ function test(description: string, fn: () => void | Promise<void>) {
 
 async function runReportTests() {
   // Test 1: Verify catalog count and category distribution
-  await test('1. Report Catalog: Contains all 42 reports with correct category breakdown', () => {
-    assert.strictEqual(REPORT_CATALOG.length, 42, 'Must contain exactly 42 reports from user images');
+  await test('1. Report Catalog: Contains all 44 reports with correct category breakdown', () => {
+    assert.strictEqual(REPORT_CATALOG.length, 44, 'Must contain 44 reports including department and branch wise salary');
 
     const counts: Record<string, number> = {};
     for (const r of REPORT_CATALOG) {
@@ -43,13 +43,13 @@ async function runReportTests() {
     assert.strictEqual(counts.employee, 8, 'Must have 8 Employee reports');
     assert.strictEqual(counts.attendance, 9, 'Must have 9 Attendance reports');
     assert.strictEqual(counts.leave, 5, 'Must have 5 Leave reports');
-    assert.strictEqual(counts.payroll, 9, 'Must have 9 Payroll reports');
+    assert.strictEqual(counts.payroll, 11, 'Must have 11 Payroll reports');
     assert.strictEqual(counts.expense, 6, 'Must have 6 Expense reports');
     assert.strictEqual(counts.asset, 5, 'Must have 5 Asset reports');
   });
 
-  // Test 2: Test generateReport for all 42 reports
-  await test('2. All 42 Reports: Generate valid dataset, columns, and summary metrics', async () => {
+  // Test 2: Test generateReport for all 44 reports
+  await test('2. All 44 Reports: Generate valid dataset, columns, and summary metrics', async () => {
     const companyId = 'comp-cmk-01';
 
     for (const report of REPORT_CATALOG) {
