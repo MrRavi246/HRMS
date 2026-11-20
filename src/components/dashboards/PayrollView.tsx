@@ -27,6 +27,7 @@ import {
   Sliders,
   Calculator,
   Building2,
+  Briefcase,
   Clock,
   AlertCircle,
   ArrowUpRight,
@@ -1034,6 +1035,26 @@ export const PayrollView: React.FC = () => {
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Employer PF</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/reports?key=department-wise-salary')}
+                className="px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer"
+                title="Open Department Wise Salary Report"
+              >
+                <Briefcase className="w-3.5 h-3.5" />
+                <span>Dept Salary</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/reports?key=branch-wise-salary')}
+                className="px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                title="Open Branch Wise Salary Report"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Branch Salary</span>
               </button>
             </>
           )}
