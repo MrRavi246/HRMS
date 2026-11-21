@@ -962,7 +962,13 @@ export class EmployeeService {
     const basic = data.basicSalary !== undefined ? data.basicSalary : (existing?.basicSalary ?? Math.round(gross * 0.6));
     const hra = data.hra !== undefined ? data.hra : (existing?.hra ?? Math.round(gross * 0.4));
     const conveyance = data.conveyance !== undefined ? data.conveyance : (existing?.conveyance ?? 0);
-    const special = data.specialAllowance !== undefined ? data.specialAllowance : (existing?.specialAllowance ?? Math.max(0, gross - (basic + hra + conveyance)));
+    const advBonus = data.advanceBonusApplicable !== undefined
+      ? (data.advanceBonusApplicable ? (data.advanceBonusAmount || 0) : 0)
+      : (existing?.advanceBonusApplicable ? (existing?.advanceBonusAmount || 0) : 0);
+    let special = data.specialAllowance !== undefined ? data.specialAllowance : (existing?.specialAllowance ?? Math.max(0, gross - (basic + hra + conveyance + advBonus)));
+    if (basic + hra + conveyance + advBonus + special > gross) {
+      special = Math.max(0, gross - (basic + hra + conveyance + advBonus));
+    }
 
     // Calculate monthly Employer PF contribution
     const empPfApp = data.employerPfApplicable !== undefined ? data.employerPfApplicable : (existing?.employerPfApplicable ?? true);
@@ -1258,18 +1264,17 @@ export class EmployeeService {
       console.warn('Could not upsert salaryStructureMonth:', monthStructErr);
     }
 
-    // 3. Synchronize existing un-disbursed payslips (status !== 'paid') for this employee from target month forward
+    // 3. Synchronize existing payslips for this employee from target month forward
     try {
-      const unPaidSlips = await prisma.payslip.findMany({
+      const targetSlips = await prisma.payslip.findMany({
         where: {
           companyId,
           employeeId: emp.id,
-          status: { not: 'paid' },
           year: { gte: year },
         },
       });
 
-      for (const activeSlip of unPaidSlips) {
+      for (const activeSlip of targetSlips) {
         // If slip is before the effective month in the same year, skip it
         const slipNorm = SalaryStructureMonthService.normalizePeriod(activeSlip.periodKey || activeSlip.month, activeSlip.year);
         if (slipNorm.year < year || (slipNorm.year === year && slipNorm.monthIdx < monthIdx)) {
@@ -1284,7 +1289,7 @@ export class EmployeeService {
         const slipEsic = slipEsicCut;
         const slipPt = employeePtCut;
         const slipDiwali = diwaliMonthly;
-        const slipTds = data.tdsMonthly || activeSlip.tds || 0;
+        const slipTds = data.tdsMonthly !== undefined ? data.tdsMonthly : (activeSlip.tds || 0);
         const slipOther = data.otherDeductions !== undefined ? data.otherDeductions : (structure.otherDeductions || 0);
         const slipLoan = activeSlip.loanEmi || 0;
         const fixedDeds = slipPf + employerPfMonthly + slipEsic + employerEsicMonthly + slipPt + slipDiwali + slipTds + slipOther + slipLoan;
@@ -1298,6 +1303,7 @@ export class EmployeeService {
             basicSalary: basic,
             hra,
             conveyance,
+            advanceBonus: advBonus,
             specialAllowance: special,
             totalEarnings: gross,
             pf: slipPf,

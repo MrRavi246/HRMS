@@ -902,7 +902,7 @@ export const AdminDashboard: React.FC = () => {
                             <Key className="w-3.5 h-3.5" />
                           </button>
 
-                          {/* TopCrane Mobile Check-In Toggle */}
+                          {/* CMK Mobile Check-In Toggle */}
                           <button
                             type="button"
                             onClick={async () => {
@@ -914,8 +914,8 @@ export const AdminDashboard: React.FC = () => {
                                 await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
                                 showToast(
                                   newStatus
-                                    ? `TopCrane mobile check-in authorized for ${emp.name}`
-                                    : `TopCrane mobile check-in revoked for ${emp.name}`
+                                    ? `CMK mobile check-in authorized for ${emp.name}`
+                                    : `CMK mobile check-in revoked for ${emp.name}`
                                 );
                                 fetchEmployees();
                               } catch (err: any) {
@@ -930,8 +930,8 @@ export const AdminDashboard: React.FC = () => {
                             }`}
                             title={
                               emp.allowMobilePunch
-                                ? `TopCrane mobile check-in is ACTIVE for ${emp.name}. Click to lock.`
-                                : `TopCrane mobile check-in is LOCKED for ${emp.name}. Click to authorize.`
+                                ? `CMK mobile check-in is ACTIVE for ${emp.name}. Click to lock.`
+                                : `CMK mobile check-in is LOCKED for ${emp.name}. Click to authorize.`
                             }
                           >
                             <Smartphone className="w-3.5 h-3.5" />
@@ -1148,8 +1148,8 @@ export const AdminDashboard: React.FC = () => {
                                     await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
                                     showToast(
                                       newStatus
-                                        ? `TopCrane mobile check-in authorized for ${emp.name}`
-                                        : `TopCrane mobile check-in revoked for ${emp.name}`
+                                        ? `CMK mobile check-in authorized for ${emp.name}`
+                                        : `CMK mobile check-in revoked for ${emp.name}`
                                     );
                                     fetchEmployees();
                                   } catch (err: any) {

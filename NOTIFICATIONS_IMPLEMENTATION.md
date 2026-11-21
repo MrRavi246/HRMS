@@ -1,6 +1,6 @@
 # CMK HRMS — Production Notification & App Release Update System
 
-This document outlines the complete architectural design, database migration, API specification, creative catalog, local notification engine, and Google Play Store update mechanism implemented across the **CMK HRMS Web Platform** and **TopCrane Mobile Application**.
+This document outlines the complete architectural design, database migration, API specification, creative catalog, local notification engine, and Google Play Store update mechanism implemented across the **CMK HRMS Web Platform** and **CMK Mobile Application**.
 
 ---
 
@@ -34,7 +34,7 @@ This document outlines the complete architectural design, database migration, AP
 
 ---
 
-### Mobile App (`/Users/ravi/Desktop/Clients/Apps/hrms-mobile/topcrane`)
+### Mobile App (`/Users/ravi/Desktop/Clients/Apps/hrms-mobile/cmk`)
 * **Core Packages & Configuration**:
   - Installed `expo-notifications` and `expo-application`.
   - `app.json`: Configured `expo-notifications` config plugin with custom sound channels and assets (`water.wav`, `ping.wav`, `success.wav`), brand color (`#1E3A8A`), and EAS project ID (`014cde62-52e4-4f6a-b4d0-db6ffd9f9c88`).
@@ -79,7 +79,7 @@ flowchart TD
     subgraph ClientDelivery [Delivery Channels]
         WEB[Web Dashboard\nHeader Bell + Toasts + Browser API]
         FCM[Google Firebase / Apple APNs]
-        APP[TopCrane Mobile App]
+        APP[CMK Mobile App]
     end
 
     subgraph LocalEngine [Mobile Local Scheduler]

@@ -878,7 +878,7 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
                   <div className="flex items-center gap-1.5">
                     <Smartphone className="w-4 h-4 text-lime-600 dark:text-lime-400" />
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      TopCrane Mobile Punch
+                      CMK Mobile Punch
                     </span>
                   </div>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">

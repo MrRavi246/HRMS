@@ -224,7 +224,7 @@ export const ENGAGEMENT_MESSAGES: EngagementMessage[] = [
     id: 'eod_04',
     category: 'end_of_day',
     title: 'Punch-Out Reminder ⏱️',
-    body: 'Done for the day, {firstName}? Don’t forget to punch out on TopCrane before heading home!',
+    body: 'Done for the day, {firstName}? Don’t forget to punch out on CMK before heading home!',
   },
 ];
 

@@ -447,7 +447,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     }
   };
 
-  // Toggle TopCrane Mobile Punch permission
+  // Toggle CMK Mobile Punch permission
   const [updatingMobilePunch, setUpdatingMobilePunch] = useState(false);
 
   const handleToggleMobilePunch = async () => {
@@ -476,8 +476,8 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       if (refreshEmployees) refreshEmployees();
       showToast(
         newStatus
-          ? `Granted TopCrane Mobile Punch permission for ${employee.name}`
-          : `Revoked TopCrane Mobile Punch permission for ${employee.name}`
+          ? `Granted CMK Mobile Punch permission for ${employee.name}`
+          : `Revoked CMK Mobile Punch permission for ${employee.name}`
       );
     } catch (err: any) {
       showToast(err.response?.data?.message || err.message || 'Failed to update mobile punch permission');
@@ -2737,7 +2737,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               )}
             </div>
 
-            {/* 10. TopCrane Mobile Punch */}
+            {/* 10. CMK Mobile Punch */}
             <div className={`p-3.5 rounded-2xl border shadow-2xs flex flex-col justify-between transition-all ${
               employee.allowMobilePunch
                 ? 'bg-[#F4F9EB] dark:bg-[var(--surface-2)] border-[#D5EFA0] dark:border-[var(--color-border)]'
@@ -2745,7 +2745,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             }`}>
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-secondaryText text-[11px] block">TopCrane Mobile Punch</span>
+                  <span className="text-secondaryText text-[11px] block">CMK Mobile Punch</span>
                   <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ${
                     employee.allowMobilePunch
                       ? 'bg-[#ECFCCB] text-[#3F6212] dark:bg-emerald-950/40 dark:text-emerald-400'
@@ -2758,12 +2758,12 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   <Smartphone className={`w-4 h-4 shrink-0 ${
                     employee.allowMobilePunch ? 'text-[#4d7c0f] dark:text-emerald-400' : 'text-slate-400'
                   }`} />
-                  <span>{employee.allowMobilePunch ? 'Allowed on TopCrane' : 'Mobile Punch Disabled'}</span>
+                  <span>{employee.allowMobilePunch ? 'Allowed on CMK' : 'Mobile Punch Disabled'}</span>
                 </strong>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                   {employee.allowMobilePunch
-                    ? 'Employee can clock in/out from the TopCrane mobile app.'
-                    : 'TopCrane mobile check-in is restricted and rejected on server.'}
+                    ? 'Employee can clock in/out from the CMK mobile app.'
+                    : 'CMK mobile check-in is restricted and rejected on server.'}
                 </p>
               </div>
               {canManage && (

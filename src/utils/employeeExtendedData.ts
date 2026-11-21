@@ -69,6 +69,8 @@ export interface ExtendedEmployeeDetails {
   hra: number;
   conveyance: number;
   specialAllowance: number;
+  advanceBonus?: number;
+  advanceBonusApplicable?: boolean;
   pfDeduction: number;
   pfType?: string;
   pfValue?: number;
@@ -201,6 +203,8 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   let basicSalary = raw.basicSalary !== undefined ? raw.basicSalary : Math.round(grossSalary * 0.6);
   let hra = raw.hra !== undefined ? raw.hra : Math.round(grossSalary * 0.4);
   let conveyance = 0;
+  let advanceBonusApplicable = false;
+  let advanceBonus = 0;
   let specialAllowance = raw.specialAllowance !== undefined ? raw.specialAllowance : 0;
   let annualCtc = raw.annualCtc || grossSalary * 12;
 
@@ -242,7 +246,14 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     basicSalary = struct.basicSalary || Math.round(grossSalary * 0.6);
     hra = struct.hra || Math.round(grossSalary * 0.4);
     conveyance = struct.conveyance ?? 0;
+    advanceBonusApplicable = struct.advanceBonusApplicable ?? false;
+    advanceBonus = advanceBonusApplicable ? Number(struct.advanceBonusAmount || 0) : 0;
     specialAllowance = struct.specialAllowance ?? 0;
+
+    // Component balance: ensure components don't exceed gross
+    if (basicSalary + hra + conveyance + advanceBonus + specialAllowance > grossSalary) {
+      specialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
+    }
 
     pfApplicable = struct.pfApplicable ?? true;
     pfType = struct.pfType || (basicSalary >= 25000 ? 'amount' : 'percentage');
@@ -460,6 +471,8 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     basicSalary,
     hra,
     conveyance,
+    advanceBonus,
+    advanceBonusApplicable,
     specialAllowance,
     pfDeduction,
     pfType,

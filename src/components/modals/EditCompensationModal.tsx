@@ -381,21 +381,26 @@ export const EditCompensationModal: React.FC = () => {
       setSpecialAllowance(0);
       return;
     }
+    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
     if (breakdownMode === 'percentage') {
       const b = Math.round(newGross * (basicPercent / 100));
       const h = Math.round(newGross * (hraPercent / 100));
-      const s = Math.max(0, newGross - b - h);
+      const s = Math.max(0, newGross - b - h - advanceBonus);
       setBasicSalary(b);
       setHra(h);
       setSpecialAllowance(s);
+      setSpecialAllowancePercent(newGross > 0 ? Number(((s / newGross) * 100).toFixed(1)) : 0);
     } else {
-      // Recompute percentages based on current manual amounts against new gross
-      const bPct = Number(((basicSalary / newGross) * 100).toFixed(1));
-      const hPct = Number(((hra / newGross) * 100).toFixed(1));
-      const sPct = Number(((specialAllowance / newGross) * 100).toFixed(1));
-      setBasicPercent(bPct);
-      setHraPercent(hPct);
-      setSpecialAllowancePercent(sPct);
+      // In manual mode: keep basic & hra, auto-balance special allowance to maintain 100% integrity
+      const b = Math.min(newGross, basicSalary);
+      const h = Math.min(Math.max(0, newGross - b), hra);
+      const s = Math.max(0, newGross - b - h - advanceBonus);
+      setBasicSalary(b);
+      setHra(h);
+      setSpecialAllowance(s);
+      setBasicPercent(Number(((b / newGross) * 100).toFixed(1)));
+      setHraPercent(Number(((h / newGross) * 100).toFixed(1)));
+      setSpecialAllowancePercent(Number(((s / newGross) * 100).toFixed(1)));
     }
   };
 
@@ -414,6 +419,10 @@ export const EditCompensationModal: React.FC = () => {
     setBasicSalary(b);
     const pct = grossSalary > 0 ? Number(((b / grossSalary) * 100).toFixed(1)) : 0;
     setBasicPercent(pct);
+    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+    const s = Math.max(0, grossSalary - b - hra - advanceBonus);
+    setSpecialAllowance(s);
+    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handleManualHraChange = (val: number) => {
@@ -421,6 +430,10 @@ export const EditCompensationModal: React.FC = () => {
     setHra(h);
     const pct = grossSalary > 0 ? Number(((h / grossSalary) * 100).toFixed(1)) : 0;
     setHraPercent(pct);
+    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+    const s = Math.max(0, grossSalary - basicSalary - h - advanceBonus);
+    setSpecialAllowance(s);
+    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handleManualSpecialAllowanceChange = (val: number) => {
@@ -436,6 +449,10 @@ export const EditCompensationModal: React.FC = () => {
     setBasicPercent(pct);
     const amt = Math.round(grossSalary * (pct / 100));
     setBasicSalary(amt);
+    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+    const s = Math.max(0, grossSalary - amt - hra - advanceBonus);
+    setSpecialAllowance(s);
+    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handlePercentageHraChange = (pctVal: number) => {
@@ -443,6 +460,10 @@ export const EditCompensationModal: React.FC = () => {
     setHraPercent(pct);
     const amt = Math.round(grossSalary * (pct / 100));
     setHra(amt);
+    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+    const s = Math.max(0, grossSalary - basicSalary - amt - advanceBonus);
+    setSpecialAllowance(s);
+    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handlePercentageSpecialAllowanceChange = (pctVal: number) => {
@@ -572,6 +593,9 @@ export const EditCompensationModal: React.FC = () => {
     if (!emp) return;
 
     try {
+      const advBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
+      const balancedSpecialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advBonus);
+
       const currentValues: any = {
         ctc: annualCtc,
         monthlyCtc,
@@ -579,9 +603,9 @@ export const EditCompensationModal: React.FC = () => {
         basicSalary,
         hra,
         conveyance,
-        specialAllowance,
+        specialAllowance: balancedSpecialAllowance,
         advanceBonusApplicable,
-        advanceBonusAmount: advanceBonusApplicable ? advanceBonusAmount : 0,
+        advanceBonusAmount: advBonus,
         pfApplicable,
         pfType,
         pfValue,
@@ -663,6 +687,8 @@ export const EditCompensationModal: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['payroll'] });
       queryClient.invalidateQueries({ queryKey: ['payslips'] });
       queryClient.refetchQueries({ queryKey: ['employees'] });
+      queryClient.refetchQueries({ queryKey: ['payroll'] });
+      queryClient.refetchQueries({ queryKey: ['payslips'] });
 
       setModalState((prev) => ({ ...prev, editCompensation: null }));
     } catch (err: any) {

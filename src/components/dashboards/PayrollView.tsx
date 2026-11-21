@@ -561,12 +561,16 @@ export const PayrollView: React.FC = () => {
       // Check if employee compensation has been revised
       const hasCompensationRevised = ext.grossSalary > 0 && (
         !existingSlip ||
-        (existingSlip.status !== 'paid' && (
-          Math.abs(ext.grossSalary - Number(existingSlip.grossSalary || 0)) > 1 ||
-          Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1 ||
-          Math.abs((ext.esicDeduction || 0) - Number(existingSlip.esic || 0)) > 1 ||
-          Math.abs((ext.employerEsicContribution || 0) - Number((existingSlip as any).employerEsic || 0)) > 1
-        ))
+        Math.abs(ext.grossSalary - Number(existingSlip.grossSalary || 0)) > 1 ||
+        Math.abs(ext.basicSalary - Number(existingSlip.basicSalary || 0)) > 1 ||
+        Math.abs(ext.hra - Number(existingSlip.hra || 0)) > 1 ||
+        Math.abs((ext.advanceBonus || 0) - Number((existingSlip as any).advanceBonus || 0)) > 1 ||
+        Math.abs(ext.specialAllowance - Number(existingSlip.specialAllowance || 0)) > 1 ||
+        Math.abs((ext.esicDeduction || 0) - Number(existingSlip.esic || 0)) > 1 ||
+        Math.abs((ext.employerEsicContribution || 0) - Number((existingSlip as any).employerEsic || 0)) > 1 ||
+        Math.abs((ext.pfDeduction || 0) - Number(existingSlip.pf || 0)) > 1 ||
+        Math.abs((ext.employerPfContribution || 0) - Number(existingSlip.employerPf || 0)) > 1 ||
+        Math.abs((ext.ptDeduction || 0) - Number(existingSlip.pt || 0)) > 1
       );
 
       if (existingSlip && !hasCompensationRevised) {
@@ -610,10 +614,12 @@ export const PayrollView: React.FC = () => {
         const slipPf = Number(existingSlip.pf || 0);
         const slipEsic = Number(existingSlip.esic || 0) || ext.esicDeduction || 0;
         const slipEmployerEsic = Number((existingSlip as any).employerEsic || 0) || ext.employerEsicContribution || 0;
-        const slipPt = Number(existingSlip.pt || 200);
+        const slipPt = Number(existingSlip.pt !== undefined && existingSlip.pt !== null ? existingSlip.pt : (ext.ptDeduction ?? 200));
         const slipTds = Number(existingSlip.tds || 0);
         const slipLoanEmi = Number(existingSlip.loanEmi || 0);
-        const slipDiwali = Number(existingSlip.diwaliBonusDeduction || 2499);
+        const slipDiwali = existingSlip.diwaliBonusDeduction !== undefined && existingSlip.diwaliBonusDeduction !== null
+          ? Number(existingSlip.diwaliBonusDeduction)
+          : (ext.diwaliBonusSavings || 0);
         const perDayWage = grossSalary / workingDays;
         const slipLop = isAlwaysPresent
           ? 0
@@ -621,8 +627,8 @@ export const PayrollView: React.FC = () => {
             ? Math.round(unpaidDays * perDayWage)
             : Number(existingSlip.lopDeduction || 0));
 
-        // In company model, employer ESIC is cut alongside employee deductions (Employer PF is employer contribution)
-        const fixedDeductions = slipPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
+        // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + TDS + Loan EMI + Diwali Bonus
+        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
         const totalDeductions = fixedDeductions + slipLop;
         const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -637,6 +643,20 @@ export const PayrollView: React.FC = () => {
             : 'paid'
         ) as 'paid' | 'processed' | 'pending';
 
+        const slipBasic = Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6);
+        const slipHra = Number(existingSlip.hra) || Math.round(grossSalary * 0.25);
+        const slipConveyance = Number(existingSlip.conveyance) || 0;
+        const slipAdvBonus = Number(existingSlip.advanceBonus || ext.advanceBonus || 0);
+        let slipSpecial = Number(existingSlip.specialAllowance);
+        if (
+          slipSpecial === undefined ||
+          slipSpecial === null ||
+          isNaN(slipSpecial) ||
+          (slipBasic + slipHra + slipConveyance + slipAdvBonus + slipSpecial !== grossSalary)
+        ) {
+          slipSpecial = Math.max(0, grossSalary - slipBasic - slipHra - slipConveyance - slipAdvBonus);
+        }
+
         return {
           id: String(existingSlip.id || `slip-${emp.id}-${cycleMonth}-${cycleYear}`),
           employeeId: existingSlip.employeeId || emp.id,
@@ -647,18 +667,11 @@ export const PayrollView: React.FC = () => {
           avatar: emp.avatar,
           annualCtc,
           grossSalary,
-          basicSalary: Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6),
-          hra: Number(existingSlip.hra) || Math.round(grossSalary * 0.25),
-          conveyance: Number(existingSlip.conveyance) || Math.round(grossSalary * 0.05),
-          specialAllowance:
-            Number(existingSlip.specialAllowance) ||
-            Math.max(
-              0,
-              grossSalary -
-                (Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6)) -
-                (Number(existingSlip.hra) || Math.round(grossSalary * 0.25)) -
-                (Number(existingSlip.conveyance) || Math.round(grossSalary * 0.05))
-            ),
+          basicSalary: slipBasic,
+          hra: slipHra,
+          conveyance: slipConveyance,
+          advanceBonus: slipAdvBonus,
+          specialAllowance: slipSpecial,
           pf: slipPf,
           employerPf: slipEmployerPf,
           esic: slipEsic,
@@ -735,10 +748,14 @@ export const PayrollView: React.FC = () => {
       const basicSalary = ext.basicSalary !== undefined ? ext.basicSalary : Math.round(grossSalary * 0.6);
       const hra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.25);
       const conveyance = ext.conveyance !== undefined ? ext.conveyance : 0;
-      const specialAllowance = ext.specialAllowance !== undefined ? ext.specialAllowance : Math.max(
+      const advanceBonus = ext.advanceBonus !== undefined ? ext.advanceBonus : 0;
+      let specialAllowance = ext.specialAllowance !== undefined ? ext.specialAllowance : Math.max(
         0,
-        grossSalary - basicSalary - hra - conveyance
+        grossSalary - basicSalary - hra - conveyance - advanceBonus
       );
+      if (basicSalary + hra + conveyance + advanceBonus + specialAllowance !== grossSalary) {
+        specialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
+      }
 
       const perDayWage = grossSalary / workingDays;
       const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * perDayWage);
@@ -752,8 +769,8 @@ export const PayrollView: React.FC = () => {
       const loanEmi = Number(existingSlip?.loanEmi || 0);
       const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
 
-      // Deductions from gross salary (Employer PF is employer contribution, not deducted from net pay)
-      const fixedDeductions = pf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds;
+      // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + Diwali Bonus + TDS + Loan EMI
+      const fixedDeductions = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -776,6 +793,7 @@ export const PayrollView: React.FC = () => {
         basicSalary,
         hra,
         conveyance,
+        advanceBonus,
         specialAllowance,
         pf,
         employerPf,
@@ -838,7 +856,7 @@ export const PayrollView: React.FC = () => {
       (acc, p) => {
         acc.gross += Number(p.grossSalary) || 0;
         acc.basic += Number(p.basicSalary) || 0;
-        acc.allowances += (Number(p.hra) || 0) + (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
+        acc.allowances += (Number(p.hra) || 0) + (Number(p.conveyance) || 0) + (Number(p.advanceBonus) || 0) + (Number(p.specialAllowance) || 0);
         acc.deductions += Number(p.totalDeductions) || 0;
         acc.net += Number(p.netSalary) || 0;
         acc.netTillToday += Number(p.netSalaryTillToday ?? p.netSalary) || 0;
@@ -1583,6 +1601,7 @@ export const PayrollView: React.FC = () => {
                       const allowancesSum =
                         (Number(p.hra) || 0) +
                         (Number(p.conveyance) || 0) +
+                        (Number(p.advanceBonus) || 0) +
                         (Number(p.specialAllowance) || 0);
 
                       return (
@@ -1698,7 +1717,7 @@ export const PayrollView: React.FC = () => {
                             </td>
 
                             <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
-                              <span title={`HRA: ₹${p.hra} • Conv: ₹${p.conveyance} • Spl: ₹${p.specialAllowance}`}>
+                              <span title={`HRA: ₹${p.hra} • Conv: ₹${p.conveyance}${p.advanceBonus ? ` • Adv Bonus: ₹${p.advanceBonus}` : ''} • Spl: ₹${p.specialAllowance}`}>
                                 ₹{allowancesSum.toLocaleString('en-IN')}
                               </span>
                             </td>
@@ -1863,6 +1882,12 @@ export const PayrollView: React.FC = () => {
                                           <span className="text-slate-500 dark:text-slate-400">Conveyance Allowance:</span>
                                           <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.conveyance.toLocaleString('en-IN')}</span>
                                         </div>
+                                        {Number(p.advanceBonus || 0) > 0 && (
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                            <span className="text-slate-500 dark:text-slate-400">Advance Bonus:</span>
+                                            <span className="font-mono font-medium text-amber-700 dark:text-amber-400">₹{Number(p.advanceBonus).toLocaleString('en-IN')}</span>
+                                          </div>
+                                        )}
                                         <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
                                           <span className="text-slate-500 dark:text-slate-400">Special Allowance:</span>
                                           <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.specialAllowance.toLocaleString('en-IN')}</span>
@@ -2070,6 +2095,7 @@ export const PayrollView: React.FC = () => {
                   const allowancesSum =
                     (Number(p.hra) || 0) +
                     (Number(p.conveyance) || 0) +
+                    (Number(p.advanceBonus) || 0) +
                     (Number(p.specialAllowance) || 0);
 
                   return (
@@ -2388,7 +2414,7 @@ export const PayrollView: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                   {paginatedPayslips.map((p) => {
-                    const allowancesSum = (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
+                    const allowancesSum = (Number(p.conveyance) || 0) + (Number(p.advanceBonus) || 0) + (Number(p.specialAllowance) || 0);
                     const erPf = Number(p.employerPf) || 0;
                     const monthlyCtc = Number(p.grossSalary) || Math.round(Number(p.annualCtc) / 12);
 
@@ -2455,7 +2481,7 @@ export const PayrollView: React.FC = () => {
                         </td>
 
                         <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
-                          <span title={`Conveyance: ₹${p.conveyance} • Special: ₹${p.specialAllowance}`}>
+                          <span title={`Conveyance: ₹${p.conveyance}${p.advanceBonus ? ` • Adv Bonus: ₹${p.advanceBonus}` : ''} • Special: ₹${p.specialAllowance}`}>
                             ₹{allowancesSum.toLocaleString('en-IN')}
                           </span>
                         </td>
