@@ -6,6 +6,7 @@ import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
+import { NotificationService } from './notification.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import { resolveDayStatus,
@@ -1453,6 +1454,8 @@ export class AttendanceService {
       where: { id: recordId },
       data: updateData,
     });
+
+    NotificationService.markEntityResolved(companyId, 'attendance', recordId).catch(() => {});
 
     if (existing.missedPunchOut) {
       try {

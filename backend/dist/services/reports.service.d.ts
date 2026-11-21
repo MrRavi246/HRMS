@@ -71,6 +71,11 @@ export declare class ReportsService {
         branches: string[];
     }>;
     /**
+     * Helper function to compute prospective compensation and deductions for an employee
+     * Used as fallback for payroll reports when payslips are not yet generated.
+     */
+    private static computeProspectiveCompensation;
+    /**
      * Generates dynamic real data for any of the 42 reports
      */
     static generateReport(companyId: string, reportKey: string, filters?: ReportFilterParams, userRole?: string, userDept?: string, scope?: AuthorizedScope): Promise<{

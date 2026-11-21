@@ -340,6 +340,7 @@ export class AttendancePermissionService {
                         permissionDate: permission.date,
                     },
                 }).catch(() => { });
+                NotificationService.markEntityResolved(companyId, 'permission', permissionId).catch(() => { });
                 return updated;
             }
             // Manager Approval -> advances to pending_hr
@@ -354,6 +355,7 @@ export class AttendancePermissionService {
                     managerApprovedAt: new Date(),
                 },
             });
+            NotificationService.markEntityResolved(companyId, 'permission', permissionId, actor.userId).catch(() => { });
             // Audit Log with Approver Name
             await AuditService.record({
                 companyId,
@@ -431,6 +433,7 @@ export class AttendancePermissionService {
                         permissionDate: permission.date,
                     },
                 }).catch(() => { });
+                NotificationService.markEntityResolved(companyId, 'permission', permissionId).catch(() => { });
                 return updated;
             }
             // Final HR Approval
@@ -448,6 +451,7 @@ export class AttendancePermissionService {
                     approvedAt: new Date(),
                 },
             });
+            NotificationService.markEntityResolved(companyId, 'permission', permissionId).catch(() => { });
             // Sync with attendance record if present
             try {
                 const att = await prisma.attendance.findUnique({

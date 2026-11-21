@@ -621,8 +621,8 @@ export const PayrollView: React.FC = () => {
             ? Math.round(unpaidDays * perDayWage)
             : Number(existingSlip.lopDeduction || 0));
 
-        // In company model, employer PF and employer ESIC are cut from gross alongside employee deductions
-        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
+        // In company model, employer ESIC is cut alongside employee deductions (Employer PF is employer contribution)
+        const fixedDeductions = slipPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
         const totalDeductions = fixedDeductions + slipLop;
         const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -752,8 +752,8 @@ export const PayrollView: React.FC = () => {
       const loanEmi = Number(existingSlip?.loanEmi || 0);
       const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
 
-      // Both Employee PF and Employer PF/ESIC are cut from gross salary alongside other deductions
-      const fixedDeductions = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds;
+      // Deductions from gross salary (Employer PF is employer contribution, not deducted from net pay)
+      const fixedDeductions = pf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, grossSalary - totalDeductions);
 

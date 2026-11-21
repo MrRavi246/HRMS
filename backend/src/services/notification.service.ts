@@ -507,6 +507,11 @@ export class NotificationService {
         });
       }
 
+      // If finalized (approved, rejected, cancelled), mark any pending notifications for this leave as read
+      if (['approved', 'rejected', 'cancelled'].includes(newStatus)) {
+        this.markEntityResolved(companyId, 'leave', leave.id).catch(() => {});
+      }
+
       // Notify the applicant
       await this.createForUsers(companyId, [applicantEmp.userId], {
         type: `leave_${newStatus}`,
@@ -667,12 +672,38 @@ export class NotificationService {
   // ==================== Query & Status Management ====================
 
   /**
-   * Fetch live pending HR approvals (punch regularization, expenses, shift permissions)
+   * Mark all notifications for an entity as resolved/read when an approval/rejection occurs
+   */
+  static async markEntityResolved(companyId: string, entityType: string, entityId: string, specificUserId?: string) {
+    try {
+      const where: any = {
+        companyId,
+        entityType,
+        entityId,
+        isRead: false,
+      };
+      if (specificUserId) {
+        where.userId = specificUserId;
+      }
+      await prisma.notification.updateMany({
+        where,
+        data: {
+          isRead: true,
+          readAt: new Date(),
+        },
+      });
+    } catch (err: any) {
+      console.warn('[NotificationService] markEntityResolved error:', err?.message);
+    }
+  }
+
+  /**
+   * Fetch live pending HR approvals (punch regularization, expenses, shift permissions, leave requests)
    * so they appear directly in notifications and remain until HR resolves them.
    */
   static async getPendingApprovalsForHR(companyId: string) {
     try {
-      const [pendingRegularizations, pendingExpenses, pendingPermissions] = await Promise.all([
+      const [pendingRegularizations, pendingExpenses, pendingPermissions, pendingLeaves] = await Promise.all([
         prisma.attendance.findMany({
           where: { companyId, regularizationStatus: 'pending' },
           include: { employee: { include: { user: true } } },
@@ -691,12 +722,32 @@ export class NotificationService {
           orderBy: { date: 'desc' },
           take: 30,
         }).catch(() => []),
+        prisma.leaveRequest.findMany({
+          where: { companyId, status: { in: ['pending', 'pending_hr'] } },
+          include: { employee: { include: { user: true } } },
+          orderBy: { startDate: 'desc' },
+          take: 30,
+        }).catch(() => []),
       ]);
 
       const approvalNotifs: any[] = [];
 
       for (const reg of pendingRegularizations) {
         const dStr = reg.date ? new Date(reg.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '';
+        const meta = {
+          category: 'punch_regularization',
+          approvalId: reg.id,
+          employeeId: reg.employeeId,
+          employeeName: reg.employee?.user?.name,
+          employeeCode: reg.employee?.employeeCode,
+          date: dStr,
+          punchIn: reg.punchIn,
+          punchOut: reg.punchOut,
+          reason: reg.regularizationReason,
+          route: '/tasks',
+          tab: 'approvals',
+          subCategory: 'punch',
+        };
         approvalNotifs.push({
           id: `pending-reg-${reg.id}`,
           companyId,
@@ -708,24 +759,26 @@ export class NotificationService {
           entityId: reg.id,
           isRead: false,
           createdAt: reg.updatedAt || reg.createdAt,
-          metadata: {
-            category: 'punch_regularization',
-            approvalId: reg.id,
-            employeeId: reg.employeeId,
-            employeeName: reg.employee?.user?.name,
-            employeeCode: reg.employee?.employeeCode,
-            date: dStr,
-            punchIn: reg.punchIn,
-            punchOut: reg.punchOut,
-            reason: reg.regularizationReason,
-            route: '/tasks',
-            tab: 'approvals',
-            subCategory: 'punch',
-          },
+          metadata: meta,
+          data: meta,
         });
       }
 
       for (const exp of pendingExpenses) {
+        const meta = {
+          category: 'expense_claim',
+          approvalId: exp.id,
+          employeeId: exp.employeeId,
+          employeeName: exp.employee?.user?.name,
+          employeeCode: exp.employee?.employeeCode,
+          amount: exp.amount,
+          expenseCategory: exp.category,
+          date: exp.date,
+          proofUrl: (exp as any).receiptUrl || (exp as any).proofUrl,
+          route: '/tasks',
+          tab: 'approvals',
+          subCategory: 'expenses',
+        };
         approvalNotifs.push({
           id: `pending-exp-${exp.id}`,
           companyId,
@@ -737,25 +790,28 @@ export class NotificationService {
           entityId: exp.id,
           isRead: false,
           createdAt: exp.createdAt,
-          metadata: {
-            category: 'expense_claim',
-            approvalId: exp.id,
-            employeeId: exp.employeeId,
-            employeeName: exp.employee?.user?.name,
-            employeeCode: exp.employee?.employeeCode,
-            amount: exp.amount,
-            expenseCategory: exp.category,
-            date: exp.date,
-            proofUrl: (exp as any).receiptUrl || (exp as any).proofUrl,
-            route: '/tasks',
-            tab: 'approvals',
-            subCategory: 'expenses',
-          },
+          metadata: meta,
+          data: meta,
         });
       }
 
       for (const perm of pendingPermissions) {
         const dStr = perm.date ? new Date(perm.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '';
+        const meta = {
+          category: 'shift_permission',
+          approvalId: perm.id,
+          permissionId: perm.id,
+          employeeId: perm.employeeId,
+          employeeName: perm.employee?.user?.name,
+          employeeCode: perm.employee?.employeeCode,
+          permissionType: perm.type,
+          date: dStr,
+          reason: perm.reason,
+          durationMinutes: perm.durationMinutes,
+          route: '/tasks',
+          tab: 'approvals',
+          subCategory: 'permissions',
+        };
         approvalNotifs.push({
           id: `pending-perm-${perm.id}`,
           companyId,
@@ -767,20 +823,44 @@ export class NotificationService {
           entityId: perm.id,
           isRead: false,
           createdAt: perm.createdAt,
-          metadata: {
-            category: 'shift_permission',
-            approvalId: perm.id,
-            employeeId: perm.employeeId,
-            employeeName: perm.employee?.user?.name,
-            employeeCode: perm.employee?.employeeCode,
-            permissionType: perm.type,
-            date: dStr,
-            reason: perm.reason,
-            durationMinutes: perm.durationMinutes,
-            route: '/tasks',
-            tab: 'approvals',
-            subCategory: 'permissions',
-          },
+          metadata: meta,
+          data: meta,
+        });
+      }
+
+      for (const leave of pendingLeaves) {
+        const applicantName = leave.employee?.user?.name || leave.employee?.employeeCode || 'Employee';
+        const sStr = leave.startDate ? new Date(leave.startDate).toLocaleDateString('en-GB') : '';
+        const eStr = leave.endDate ? new Date(leave.endDate).toLocaleDateString('en-GB') : '';
+        const meta = {
+          category: 'leave_request',
+          approvalId: leave.id,
+          leaveId: leave.id,
+          employeeId: leave.employeeId,
+          employeeName: applicantName,
+          employeeCode: leave.employee?.employeeCode,
+          leaveType: leave.type,
+          startDate: sStr,
+          endDate: eStr,
+          days: leave.days,
+          reason: leave.reason,
+          route: '/leaves',
+          tab: 'approvals',
+          subCategory: 'leaves',
+        };
+        approvalNotifs.push({
+          id: `pending-leave-${leave.id}`,
+          companyId,
+          userId: 'hr',
+          type: 'pending_approval_leave',
+          title: 'Leave Request Pending',
+          body: `${applicantName} requested ${leave.days || 1} day(s) ${leave.type?.toUpperCase()} from ${sStr} to ${eStr}`,
+          entityType: 'leave',
+          entityId: leave.id,
+          isRead: false,
+          createdAt: leave.createdAt,
+          metadata: meta,
+          data: meta,
         });
       }
 
@@ -992,8 +1072,44 @@ export class NotificationService {
       prisma.notification.count({ where }),
     ]);
 
+    // Build set of entity IDs already present in live pendingApprovals
+    const pendingEntityIds = new Set(pendingApprovals.map((p) => p.entityId).filter(Boolean));
+
+    // Deduplicate and filter out stale/already-resolved approval alerts
+    const filteredNotifications: any[] = [];
+    const staleApprovalNotifIds: string[] = [];
+
+    for (const notif of notifications) {
+      // 1. Skip duplicate DB notification if already displayed in live pendingApprovals
+      if (notif.entityId && pendingEntityIds.has(notif.entityId)) {
+        continue;
+      }
+      // 2. If it is an approval notification ('pending_approval_' or 'leave_applied' / 'leave_pending_hr')
+      // but its entityId is not in pendingApprovals, the request has already been finalized or resolved.
+      // Auto-mark it as read in DB so it doesn't linger in unread queue.
+      const isApprovalType =
+        notif.type?.startsWith('pending_approval_') ||
+        notif.type === 'leave_applied' ||
+        notif.type === 'leave_pending_hr';
+
+      if (isApprovalType && notif.entityId && !pendingEntityIds.has(notif.entityId)) {
+        staleApprovalNotifIds.push(notif.id);
+        if (opts.unreadOnly) continue;
+        filteredNotifications.push({ ...notif, isRead: true });
+        continue;
+      }
+      filteredNotifications.push(notif);
+    }
+
+    if (staleApprovalNotifIds.length > 0) {
+      prisma.notification.updateMany({
+        where: { id: { in: staleApprovalNotifIds } },
+        data: { isRead: true, readAt: new Date() },
+      }).catch(() => {});
+    }
+
     // On the first page, prepend live pending approval alerts so HR sees them immediately until resolved
-    const combinedNotifications = page === 1 ? [...pendingApprovals, ...notifications] : notifications;
+    const combinedNotifications = page === 1 ? [...pendingApprovals, ...filteredNotifications] : filteredNotifications;
     const grandTotal = total + pendingApprovals.length;
 
     return {
@@ -1008,19 +1124,44 @@ export class NotificationService {
   static async getUnreadCount(companyId: string, userId: string, role?: string): Promise<number> {
     const isElevated = ['hr_manager', 'super_admin', 'admin'].includes(role || '');
     let pendingCount = 0;
+    let pendingApprovals: any[] = [];
     if (isElevated) {
-      const pendingApprovals = await NotificationService.getPendingApprovalsForHR(companyId);
-      pendingCount = pendingApprovals.length;
+      pendingApprovals = await NotificationService.getPendingApprovalsForHR(companyId);
     } else {
-      const pendingApprovals = await NotificationService.getPendingApprovalsForManager(companyId, userId);
-      pendingCount = pendingApprovals.length;
+      pendingApprovals = await NotificationService.getPendingApprovalsForManager(companyId, userId);
     }
-    const dbCount = await prisma.notification.count({ where: { companyId, userId, isRead: false } });
+    pendingCount = pendingApprovals.length;
+    const pendingEntityIds = pendingApprovals.map((p) => p.entityId).filter(Boolean);
+
+    const whereNot: any[] = [];
+    if (pendingEntityIds.length > 0) {
+      whereNot.push({ entityId: { in: pendingEntityIds } });
+      whereNot.push({ type: { startsWith: 'pending_approval_' }, entityId: { notIn: pendingEntityIds } });
+    } else {
+      whereNot.push({ type: { startsWith: 'pending_approval_' } });
+    }
+
+    const dbCount = await prisma.notification.count({
+      where: {
+        companyId,
+        userId,
+        isRead: false,
+        ...(whereNot.length > 0 ? { NOT: whereNot } : {}),
+      },
+    });
     return dbCount + pendingCount;
   }
 
   static async markRead(companyId: string, userId: string, id: string) {
     const now = new Date();
+    if (id.startsWith('pending-')) {
+      const entityId = id.replace(/^pending-(reg|exp|perm|leave)-/, '');
+      await prisma.notification.updateMany({
+        where: { companyId, entityId, isRead: false },
+        data: { isRead: true, readAt: now },
+      });
+      return { id, isRead: true, readAt: now };
+    }
     await prisma.notification.updateMany({
       where: { id, companyId, userId },
       data: { isRead: true, readAt: now },
@@ -1038,6 +1179,13 @@ export class NotificationService {
   }
 
   static async deleteNotification(companyId: string, userId: string, id: string) {
+    if (id.startsWith('pending-')) {
+      const entityId = id.replace(/^pending-(reg|exp|perm|leave)-/, '');
+      await prisma.notification.deleteMany({
+        where: { companyId, entityId },
+      });
+      return { id, deleted: true };
+    }
     await prisma.notification.deleteMany({
       where: { id, companyId, userId },
     });
