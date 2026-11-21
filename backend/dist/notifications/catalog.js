@@ -200,7 +200,7 @@ export const ENGAGEMENT_MESSAGES = [
         id: 'eod_04',
         category: 'end_of_day',
         title: 'Punch-Out Reminder ⏱️',
-        body: 'Done for the day, {firstName}? Don’t forget to punch out on TopCrane before heading home!',
+        body: 'Done for the day, {firstName}? Don’t forget to punch out on CMK before heading home!',
     },
 ];
 export const LEAVE_TEMPLATES = {

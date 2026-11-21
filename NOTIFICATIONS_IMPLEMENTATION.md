@@ -294,11 +294,11 @@ Push notifications on Android require a standalone Dev Client or Release APK (Ex
 ### Step 1: Firebase Console Setup
 1. Go to [Firebase Console](https://console.firebase.google.com/) and select or create the project.
 2. Go to **Project Settings** > **General** > **Your apps** > Add Android app with package name `com.cmk.hrms`.
-3. Download `google-services.json` and place it in the mobile app root: `topcrane/google-services.json`.
+3. Download `google-services.json` and place it in the mobile app root: `cmk/google-services.json`.
 4. Go to **Project Settings** > **Service accounts** > **Generate new private key** to download the FCM JSON service account key.
 
 ### Step 2: Upload FCM Credentials to EAS
-1. In `topcrane`, ensure `eas-cli` is installed:
+1. In `cmk`, ensure `eas-cli` is installed:
    ```bash
    npm install -g eas-cli
    eas login
@@ -310,7 +310,7 @@ Push notifications on Android require a standalone Dev Client or Release APK (Ex
    Select **Push Notifications: Manage your FCM Credentials** and upload the Firebase Service Account JSON file.
 
 ### Step 3: EAS Project Configuration (`app.json`)
-The EAS project ID is configured in `topcrane/app.json`:
+The EAS project ID is configured in `cmk/app.json`:
 ```json
 {
   "expo": {
@@ -349,7 +349,7 @@ Install the generated `.apk` on your test Android device.
 ## 7. How to Test Each Feature
 
 ### Test 1: Unit Testing Scheduler Algorithms
-From `topcrane`, run:
+From `cmk`, run:
 ```bash
 npm test
 ```
@@ -394,7 +394,7 @@ To test the version update prompt:
    ```sql
    UPDATE app_release_configs SET latestVersion = '2.0.0', message = 'New features available!' WHERE platform = 'android';
    ```
-2. Open TopCrane mobile app.
+2. Open CMK mobile app.
 3. The **"Update Available ✨"** dismissible modal will appear.
 4. Now test mandatory blocking update:
    ```sql
@@ -410,7 +410,7 @@ To test the version update prompt:
 1. **Expo Go Limitations**:
    - Push notifications cannot be received inside the generic Expo Go client on Android SDK 53+. Testing remote push notifications requires a development build (`eas build --profile development --platform android`).
 2. **Audio File Customization**:
-   - The workspace includes generated 44.1kHz mono PCM WAV files in `topcrane/assets/sounds/` (`water.wav`, `ping.wav`, `success.wav`). You may replace them with branded audio clips as long as they are kept under 5 seconds in duration.
+   - The workspace includes generated 44.1kHz mono PCM WAV files in `cmk/assets/sounds/` (`water.wav`, `ping.wav`, `success.wav`). You may replace them with branded audio clips as long as they are kept under 5 seconds in duration.
 3. **Google Play In-App Updates**:
    - Standard Google Play In-App Updates (`sp-react-native-in-app-updates`) require native Google Play Core libraries bundled via native code. The current implementation uses the store link modal (`Linking.openURL`), which works reliably across all build profiles without native crashing risks.
 4. **Offline Local Scheduling**:

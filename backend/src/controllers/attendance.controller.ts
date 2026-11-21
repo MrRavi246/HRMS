@@ -164,10 +164,8 @@ export class AttendanceController {
           req.body.isMobile === true ||
           req.headers['x-client-platform'] === 'mobile' ||
           String(req.headers['user-agent'] || '').toLowerCase().includes('cmk') ||
-          String(req.headers['user-agent'] || '').toLowerCase().includes('topcrane') ||
           String(req.headers['user-agent'] || '').toLowerCase().includes('expo') ||
-          String(req.headers['x-app-source'] || '').toLowerCase() === 'cmk' ||
-          String(req.headers['x-app-source'] || '').toLowerCase() === 'topcrane');
+          String(req.headers['x-app-source'] || '').toLowerCase() === 'cmk');
 
       if (!isKiosk && !isProxyPunch) {
         const empCheck = await prisma.employee.findUnique({

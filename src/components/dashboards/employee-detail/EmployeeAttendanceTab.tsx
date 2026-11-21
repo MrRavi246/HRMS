@@ -123,7 +123,7 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
           overtimeHours: r.overtimeHours || r.overtime || 0,
           isLate: Boolean(r.isLate || (r.lateMinutes && r.lateMinutes > 0)),
           lateMinutes: r.lateMinutes || 0,
-          source: r.source || r.punchMethod || ((r.location?.includes('CMK') || r.location?.includes('TopCrane') || r.location?.includes('Mobile App')) ? 'mobile' : 'biometric'),
+          source: r.source || r.punchMethod || ((r.location?.includes('CMK') || r.location?.includes('Mobile App')) ? 'mobile' : 'biometric'),
           location: r.location || (r.punchSource === 'mobile' ? 'Mobile App GPS' : 'Office Biometric Device'),
           regularizationStatus: r.regularizationStatus || null,
           remarks: r.remarks || null,

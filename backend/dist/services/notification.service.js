@@ -121,10 +121,10 @@ export class NotificationService {
                     entityType: options.entityType,
                     entityId: options.entityId,
                     url: options.entityType === 'leave'
-                        ? 'topcrane://leaves'
+                        ? 'cmk://leaves'
                         : options.entityType === 'attendance'
-                            ? 'topcrane://attendance'
-                            : 'topcrane://notifications',
+                            ? 'cmk://attendance'
+                            : 'cmk://notifications',
                     ...options.data,
                 },
                 channelId: options.channelId || CHANNELS.leave,
