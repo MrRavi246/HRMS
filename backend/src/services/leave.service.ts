@@ -1473,6 +1473,10 @@ export class LeaveService {
       rejectionReason || remarks
     ).catch(() => {});
 
+    if (['approved', 'rejected', 'cancelled'].includes(updated.status)) {
+      NotificationService.markEntityResolved(companyId, 'leave', updated.id).catch(() => {});
+    }
+
     return {
       ...updated,
       stage: workflowResult.currentStage,

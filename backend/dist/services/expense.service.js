@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
+import { NotificationService } from './notification.service.js';
 export class ExpenseService {
     static async getClaims(companyId, employeeId, filters) {
         const where = { companyId };
@@ -118,6 +119,7 @@ export class ExpenseService {
             where: { id: claimId },
             data: { status },
         });
+        NotificationService.markEntityResolved(companyId, 'expense', claimId).catch(() => { });
         await AuditService.record({
             companyId,
             actor: actorUser,

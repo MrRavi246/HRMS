@@ -428,6 +428,8 @@ export class AttendancePermissionService {
           },
         }).catch(() => {});
 
+        NotificationService.markEntityResolved(companyId, 'permission', permissionId).catch(() => {});
+
         return updated;
       }
 
@@ -443,6 +445,8 @@ export class AttendancePermissionService {
           managerApprovedAt: new Date(),
         },
       });
+
+      NotificationService.markEntityResolved(companyId, 'permission', permissionId, actor.userId).catch(() => {});
 
       // Audit Log with Approver Name
       await AuditService.record({
@@ -528,6 +532,8 @@ export class AttendancePermissionService {
           },
         }).catch(() => {});
 
+        NotificationService.markEntityResolved(companyId, 'permission', permissionId).catch(() => {});
+
         return updated;
       }
 
@@ -546,6 +552,8 @@ export class AttendancePermissionService {
           approvedAt: new Date(),
         },
       });
+
+      NotificationService.markEntityResolved(companyId, 'permission', permissionId).catch(() => {});
 
       // Sync with attendance record if present
       try {

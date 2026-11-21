@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import { useTheme } from '../../context/ThemeContext';
-import { notificationService, resolveAvatarUrl, getEffectiveAvatar, attendanceService, expenseService, attendancePermissionService } from '../../services/api';
+import { notificationService, resolveAvatarUrl, getEffectiveAvatar, attendanceService, expenseService, attendancePermissionService, leaveService } from '../../services/api';
 import { socketManager } from '../../services/socket';
 import { NotificationItem } from '../../types/hrms';
 import {
@@ -30,6 +30,7 @@ import {
   IdCard,
   Trash2,
   Receipt,
+  Calendar,
   ExternalLink,
   X,
 } from 'lucide-react';
@@ -199,6 +200,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     socket?.on('attendance_regularized', loadNotifications);
     socket?.on('attendance_regularization_updated', loadNotifications);
     socket?.on('attendance_updated', loadNotifications);
+    socket?.on('leave_status_changed', loadNotifications);
+    socket?.on('leave:status_change', loadNotifications);
+    socket?.on('permission_updated', loadNotifications);
+    socket?.on('expense_updated', loadNotifications);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') loadNotifications();
@@ -210,6 +215,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       socket?.off('attendance_regularized', loadNotifications);
       socket?.off('attendance_regularization_updated', loadNotifications);
       socket?.off('attendance_updated', loadNotifications);
+      socket?.off('leave_status_changed', loadNotifications);
+      socket?.off('leave:status_change', loadNotifications);
+      socket?.off('permission_updated', loadNotifications);
+      socket?.off('expense_updated', loadNotifications);
       window.removeEventListener('focus', loadNotifications);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
@@ -238,45 +247,151 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
   const handleApprovePendingNotif = async (e: React.MouseEvent, n: NotificationItem) => {
     e.stopPropagation();
+
+    const targetEntityId =
+      (n as any).metadata?.approvalId ||
+      (n as any).data?.approvalId ||
+      (n as any).metadata?.leaveId ||
+      (n as any).data?.leaveId ||
+      (n as any).entityId ||
+      (n.id.startsWith('pending-') ? n.id.replace(/^pending-(reg|exp|perm|leave)-/, '') : undefined);
+
+    // Optimistic UI removal: remove from notifications immediately so it doesn't linger
+    setNotifications((prev) =>
+      prev.filter((item) => {
+        if (item.id === n.id) return false;
+        const itemEntityId =
+          (item as any).metadata?.approvalId ||
+          (item as any).data?.approvalId ||
+          (item as any).entityId ||
+          (item as any).metadata?.leaveId ||
+          (item as any).data?.leaveId;
+        if (targetEntityId && itemEntityId && itemEntityId === targetEntityId) return false;
+        return true;
+      })
+    );
+    setUnreadCount((c) => Math.max(0, c - 1));
+
+    // If persistent DB notification, mark read in DB
+    if (!n.id.startsWith('pending-')) {
+      notificationService.markRead(n.id).catch(() => {});
+    }
+
     try {
-      if (n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg-')) {
-        const regId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-reg-', '');
+      const isPunch = n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg-') || (n as any).entityType === 'attendance';
+      const isExpense = n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp-') || (n as any).entityType === 'expense';
+      const isPermission = n.type === 'pending_approval_permission' || n.id.startsWith('pending-perm-') || (n as any).entityType === 'permission';
+      const isLeave = n.type === 'pending_approval_leave' || n.id.startsWith('pending-leave-') || n.type === 'leave_applied' || n.type === 'leave_pending_hr' || (n as any).entityType === 'leave';
+
+      if (isPunch) {
+        const regId = targetEntityId || n.id.replace('pending-reg-', '');
         await attendanceService.updateRegularization(regId, 'approved');
         showToast('Punch regularization approved');
-      } else if (n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp-')) {
-        const expId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-exp-', '');
+      } else if (isExpense) {
+        const expId = targetEntityId || n.id.replace('pending-exp-', '');
         await expenseService.updateStatus(expId, 'approved');
         showToast('Expense claim approved');
-      } else if (n.type === 'pending_approval_permission' || n.id.startsWith('pending-perm-')) {
-        const permId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-perm-', '');
-        await attendancePermissionService.updateStatus(permId, 'approved');
-        showToast('Shift permission approved');
+      } else if (isPermission) {
+        const permId = targetEntityId || n.id.replace('pending-perm-', '');
+        try {
+          await attendancePermissionService.updateStatus(permId, 'approved');
+          showToast('Shift permission approved');
+        } catch (permErr: any) {
+          if (permErr?.message?.includes('WAITING_FOR_MANAGER') || permErr?.message?.includes('already finalized')) {
+            showToast(permErr.message);
+          } else {
+            throw permErr;
+          }
+        }
+      } else if (isLeave) {
+        const leaveId = targetEntityId || n.id.replace('pending-leave-', '');
+        await leaveService.updateStatus(leaveId, 'approved', undefined, 'approved');
+        showToast('Leave request approved');
       }
+
       await loadNotifications();
     } catch (err: any) {
+      if (err?.message?.includes('already finalized') || err?.message?.includes('already actioned') || err?.message?.includes('already approved')) {
+        showToast('Item was already approved');
+        return;
+      }
       showToast(err?.message || 'Failed to approve item');
+      await loadNotifications();
     }
   };
 
   const handleRejectPendingNotif = async (e: React.MouseEvent, n: NotificationItem) => {
     e.stopPropagation();
+
+    const targetEntityId =
+      (n as any).metadata?.approvalId ||
+      (n as any).data?.approvalId ||
+      (n as any).metadata?.leaveId ||
+      (n as any).data?.leaveId ||
+      (n as any).entityId ||
+      (n.id.startsWith('pending-') ? n.id.replace(/^pending-(reg|exp|perm|leave)-/, '') : undefined);
+
+    // Optimistic UI removal: remove from notifications immediately so it doesn't linger
+    setNotifications((prev) =>
+      prev.filter((item) => {
+        if (item.id === n.id) return false;
+        const itemEntityId =
+          (item as any).metadata?.approvalId ||
+          (item as any).data?.approvalId ||
+          (item as any).entityId ||
+          (item as any).metadata?.leaveId ||
+          (item as any).data?.leaveId;
+        if (targetEntityId && itemEntityId && itemEntityId === targetEntityId) return false;
+        return true;
+      })
+    );
+    setUnreadCount((c) => Math.max(0, c - 1));
+
+    // If persistent DB notification, mark read in DB
+    if (!n.id.startsWith('pending-')) {
+      notificationService.markRead(n.id).catch(() => {});
+    }
+
     try {
-      if (n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg-')) {
-        const regId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-reg-', '');
+      const isPunch = n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg-') || (n as any).entityType === 'attendance';
+      const isExpense = n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp-') || (n as any).entityType === 'expense';
+      const isPermission = n.type === 'pending_approval_permission' || n.id.startsWith('pending-perm-') || (n as any).entityType === 'permission';
+      const isLeave = n.type === 'pending_approval_leave' || n.id.startsWith('pending-leave-') || n.type === 'leave_applied' || n.type === 'leave_pending_hr' || (n as any).entityType === 'leave';
+
+      if (isPunch) {
+        const regId = targetEntityId || n.id.replace('pending-reg-', '');
         await attendanceService.updateRegularization(regId, 'rejected');
         showToast('Punch regularization rejected');
-      } else if (n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp-')) {
-        const expId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-exp-', '');
+      } else if (isExpense) {
+        const expId = targetEntityId || n.id.replace('pending-exp-', '');
         await expenseService.updateStatus(expId, 'rejected');
         showToast('Expense claim rejected');
-      } else if (n.type === 'pending_approval_permission' || n.id.startsWith('pending-perm-')) {
-        const permId = (n as any).metadata?.approvalId || (n as any).entityId || n.id.replace('pending-perm-', '');
-        await attendancePermissionService.updateStatus(permId, 'rejected', 'Declined by HR');
-        showToast('Shift permission rejected');
+      } else if (isPermission) {
+        const permId = targetEntityId || n.id.replace('pending-perm-', '');
+        try {
+          await attendancePermissionService.updateStatus(permId, 'rejected', 'Declined from notification drawer');
+          showToast('Shift permission rejected');
+        } catch (permErr: any) {
+          if (permErr?.message?.includes('already finalized')) {
+            showToast(permErr.message);
+          } else {
+            throw permErr;
+          }
+        }
+      } else if (isLeave) {
+        const leaveId = targetEntityId || n.id.replace('pending-leave-', '');
+        await leaveService.updateStatus(leaveId, 'rejected', 'Declined from notification drawer', 'reject');
+        showToast('Leave request rejected');
       }
+
       await loadNotifications();
     } catch (err: any) {
+      if (err?.message?.includes('already finalized') || err?.message?.includes('already actioned') || err?.message?.includes('already rejected')) {
+        showToast('Item was already rejected');
+        return;
+      }
       showToast(err?.message || 'Failed to reject item');
+      await loadNotifications();
     }
   };
 
@@ -291,8 +406,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       }
     }
 
-    // Pending approval deep-link to Tasks -> HR Approvals tab
+    // Pending approval deep-link
     if (n.type?.startsWith('pending_approval_') || n.id.startsWith('pending-')) {
+      if (n.type === 'pending_approval_leave' || n.id.startsWith('pending-leave-') || (n as any).entityType === 'leave') {
+        setActiveTab('leaves');
+        setShowNotifications(false);
+        return;
+      }
       setActiveTab('tasks');
       const cat =
         (n as any).metadata?.subCategory ||
@@ -914,8 +1034,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                     const isPendingApproval = Boolean(n.type?.startsWith('pending_approval_') || n.id?.startsWith('pending-'));
 
                     if (isPendingApproval) {
-                      const isPunch = n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg');
-                      const isExpense = n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp');
+                      const isPunch = n.type === 'pending_approval_punch' || n.id.startsWith('pending-reg') || (n as any).entityType === 'attendance';
+                      const isExpense = n.type === 'pending_approval_expense' || n.id.startsWith('pending-exp') || (n as any).entityType === 'expense';
+                      const isLeave = n.type === 'pending_approval_leave' || n.id.startsWith('pending-leave') || n.type === 'leave_applied' || n.type === 'leave_pending_hr' || (n as any).entityType === 'leave';
 
                       return (
                         <div
@@ -931,6 +1052,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                                     ? 'bg-amber-200/90 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200'
                                     : isExpense
                                     ? 'bg-purple-200/90 dark:bg-purple-900/60 text-purple-900 dark:text-purple-200'
+                                    : isLeave
+                                    ? 'bg-teal-200/90 dark:bg-teal-900/60 text-teal-900 dark:text-teal-200'
                                     : 'bg-blue-200/90 dark:bg-blue-900/60 text-blue-900 dark:text-blue-200'
                                 }`}
                               >
@@ -944,6 +1067,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                                     <Receipt className="w-2.5 h-2.5" />
                                     <span>Expense Claim</span>
                                   </>
+                                ) : isLeave ? (
+                                  <>
+                                    <Calendar className="w-2.5 h-2.5" />
+                                    <span>Leave Request</span>
+                                  </>
                                 ) : (
                                   <>
                                     <ShieldAlert className="w-2.5 h-2.5" />
@@ -955,9 +1083,19 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                                 • Pending Review
                               </span>
                             </div>
-                            <span className="text-[9px] text-slate-400 dark:text-zinc-500 tabular-nums shrink-0">
-                              {formatNotifTime(n.createdAt)}
-                            </span>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <span className="text-[9px] text-slate-400 dark:text-zinc-500 tabular-nums">
+                                {formatNotifTime(n.createdAt)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => handleDeleteNotif(e, n.id)}
+                                className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-500 rounded transition-opacity"
+                                title="Dismiss notification"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
 
                           <div>
@@ -973,7 +1111,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
                           <div className="flex items-center justify-between pt-1.5 border-t border-amber-200/60 dark:border-amber-800/40 gap-2">
                             <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 group-hover:underline flex items-center gap-0.5">
-                              <span>Open in Tasks</span>
+                              <span>{isLeave ? 'Open in Leaves' : 'Open in Tasks'}</span>
                               <ExternalLink className="w-2.5 h-2.5" />
                             </span>
                             <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>

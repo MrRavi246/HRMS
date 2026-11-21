@@ -240,8 +240,8 @@ export class ExportService {
       }
       const pt = 200;
       const tds = s?.tdsMonthly || 0;
-      const diwali = Math.round(basic * 0.0833);
-      const totalDed = pf + employerPf + esic + employerEsic + pt + tds + diwali;
+      const diwali = s?.diwaliBonusMonthlyDeduction !== undefined && s?.diwaliBonusMonthlyDeduction !== null ? s.diwaliBonusMonthlyDeduction : Math.round(basic * 0.0833);
+      const totalDed = pf + esic + employerEsic + pt + tds + diwali;
       const net = Math.max(0, gross - totalDed);
 
       return [

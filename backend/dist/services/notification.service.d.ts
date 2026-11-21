@@ -85,7 +85,11 @@ export declare class NotificationService {
      */
     static notifyPunch(companyId: string, attendanceRecord: any, type: 'in' | 'out', timeStr: string, shiftName?: string): Promise<void>;
     /**
-     * Fetch live pending HR approvals (punch regularization, expenses, shift permissions)
+     * Mark all notifications for an entity as resolved/read when an approval/rejection occurs
+     */
+    static markEntityResolved(companyId: string, entityType: string, entityId: string, specificUserId?: string): Promise<void>;
+    /**
+     * Fetch live pending HR approvals (punch regularization, expenses, shift permissions, leave requests)
      * so they appear directly in notifications and remain until HR resolves them.
      */
     static getPendingApprovalsForHR(companyId: string): Promise<any[]>;

@@ -1231,6 +1231,9 @@ export class LeaveService {
             substituteUserId: existing.substituteEmployee?.user?.id,
         });
         NotificationService.notifyLeaveStatusChange(companyId, updated, updated.status, actor.name, rejectionReason || remarks).catch(() => { });
+        if (['approved', 'rejected', 'cancelled'].includes(updated.status)) {
+            NotificationService.markEntityResolved(companyId, 'leave', updated.id).catch(() => { });
+        }
         return {
             ...updated,
             stage: workflowResult.currentStage,
