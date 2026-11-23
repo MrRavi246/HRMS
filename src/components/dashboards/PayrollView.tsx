@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHRMS } from '../../context/HRMSContext';
 import {
@@ -252,16 +252,20 @@ export const PayrollView: React.FC = () => {
     }
   };
 
+  const prevEditCompensationRef = useRef(modalState.editCompensation);
+
   useEffect(() => {
     loadPayrollData();
   }, []);
 
   useEffect(() => {
-    if (!modalState.editCompensation) {
+    // Only reload when modal was open and is now closed
+    if (prevEditCompensationRef.current && !modalState.editCompensation) {
       loadPayrollData();
       queryClient.invalidateQueries({ queryKey: ['employees'] });
       queryClient.refetchQueries({ queryKey: ['employees'] });
     }
+    prevEditCompensationRef.current = modalState.editCompensation;
   }, [modalState.editCompensation]);
 
   const getCycleParts = () => {
