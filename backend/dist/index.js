@@ -32,6 +32,12 @@ app.use(helmet({
     contentSecurityPolicy: false, // Allow client development & cross-origin embeddings
     crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
+// Disable QUIC / HTTP/3 advertising to prevent browser ERR_QUIC_PROTOCOL_ERROR
+// Forces browsers to use stable, reliable HTTP/2 and HTTP/1.1 over TCP
+app.use((_req, res, next) => {
+    res.setHeader('Alt-Svc', 'clear');
+    next();
+});
 // Dynamic CORS Configuration (supports comma-separated origins e.g. "https://cmkhr.com,https://www.cmkhr.com")
 const envOrigins = (env.CORS_ORIGIN || '')
     .split(',')

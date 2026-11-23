@@ -41,7 +41,7 @@ The crash is **not** caused by runaway CPU, RAM exhaustion, or infinite loops. I
 ========================================================================================
 
  [ React Web Browser ]             [ Expo / React Native Kiosk ]     [ Mobile Employee App ]
-   https://cmkhr.com                  Dedicated Android/iOS Tablet        Topcrane ESS App
+   https://cmkhr.com                  Dedicated Android/iOS Tablet        CMK ESS App
    (Vite SPA, Tailwind)               (Expo 57, Camera, Socket)           (React Native)
            │                                      │                               │
            │                                      │                               │

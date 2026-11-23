@@ -2842,7 +2842,7 @@ export const AttendanceView: React.FC = () => {
                   : mobilePunchDate}
               </p>
               <p className="text-xs text-slate-400 dark:text-slate-500 font-normal">
-                Mobile punches from the Topcrane app will appear here with
+                Mobile punches from the CMK app will appear here with
                 selfie and GPS data
               </p>
             </div>
@@ -3628,7 +3628,7 @@ export const AttendanceView: React.FC = () => {
                       .includes("mobile") ? (
                     <>
                       <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                      <span>Topcrane Mobile Client</span>
+                      <span>CMK Mobile Client</span>
                     </>
                   ) : (
                     <>

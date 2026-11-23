@@ -19,7 +19,15 @@ Options -Indexes
   RewriteRule ^ - [L]
 </IfModule>
 
-# 3. Phusion Passenger Node.js Configuration (for Hostinger cPanel / CloudLinux Passenger)
+# 3. Prevent ERR_QUIC_PROTOCOL_ERROR by disabling HTTP/3 QUIC advertising
+<IfModule mod_headers.c>
+  Header always unset Alt-Svc
+  Header unset Alt-Svc
+  Header always set Alt-Svc "clear"
+  Header set Alt-Svc "clear"
+</IfModule>
+
+# 4. Phusion Passenger Node.js Configuration (for Hostinger cPanel / CloudLinux Passenger)
 <IfModule mod_passenger.c>
   PassengerAppRoot "."
   PassengerBaseURI "/"

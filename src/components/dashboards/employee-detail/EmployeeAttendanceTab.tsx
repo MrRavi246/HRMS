@@ -123,7 +123,7 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
           overtimeHours: r.overtimeHours || r.overtime || 0,
           isLate: Boolean(r.isLate || (r.lateMinutes && r.lateMinutes > 0)),
           lateMinutes: r.lateMinutes || 0,
-          source: r.source || r.punchMethod || (r.location?.includes('TopCrane') ? 'mobile' : 'biometric'),
+          source: r.source || r.punchMethod || ((r.location?.includes('CMK') || r.location?.includes('Mobile App')) ? 'mobile' : 'biometric'),
           location: r.location || (r.punchSource === 'mobile' ? 'Mobile App GPS' : 'Office Biometric Device'),
           regularizationStatus: r.regularizationStatus || null,
           remarks: r.remarks || null,
@@ -433,7 +433,7 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
             >
               <option value="all">All Punch Devices</option>
               <option value="biometric">Office Biometric Only</option>
-              <option value="mobile">TopCrane Mobile GPS Only</option>
+              <option value="mobile">CMK Mobile GPS Only</option>
             </select>
           </div>
 
@@ -484,7 +484,7 @@ export const EmployeeAttendanceTab: React.FC<EmployeeAttendanceTabProps> = ({
               Official Attendance Log Register ({filteredRecords.length} Records)
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Verified attendance records from biometric machines & TopCrane mobile punches since employee joined ({details.joiningDate})
+              Verified attendance records from biometric machines & CMK mobile punches since employee joined ({details.joiningDate})
             </p>
           </div>
           <Badge variant="brand" dot>

@@ -124,8 +124,8 @@ export const MobilePunchAccessModal: React.FC<MobilePunchAccessModalProps> = ({
       await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
       showToast(
         newStatus
-          ? `TopCrane mobile check-in authorized for ${emp.name}`
-          : `TopCrane mobile check-in revoked for ${emp.name}`
+          ? `CMK mobile check-in authorized for ${emp.name}`
+          : `CMK mobile check-in revoked for ${emp.name}`
       );
       onUpdated?.();
     } catch (err: any) {
@@ -148,7 +148,7 @@ export const MobilePunchAccessModal: React.FC<MobilePunchAccessModalProps> = ({
         </div>
       }
       title="Mobile Punch Access Control"
-      description="Authorize or revoke TopCrane mobile app check-in access for employees across all departments and roles."
+      description="Authorize or revoke CMK mobile app check-in access for employees across all departments and roles."
     >
       <div className="space-y-4">
         {/* Summary Card */}
