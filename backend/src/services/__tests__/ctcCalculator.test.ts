@@ -61,23 +61,39 @@ function runTests() {
     console.log('✓ Test 3 Passed: Basic < 25000 -> PF 12% (2160) & Employer PF 13% (2340), Net 25300');
   }
 
-  // Test 4: gross < 12000 (no PT)
+  // Test 4: gross < 12000 (no PT), default ESIC applies when gross <= 21000 and unspecified
   {
     const res = calculateCtcStructure({ monthlyCtc: 10000, basicDa: 6000, bonusAnnual: 0 });
     // B = 6000
     // P = 6000 * 0.12 = 720
     // E = 6000 * 0.13 = 780
-    // G = 10000 <= 21000 -> ESIC applies
-    // employerEsic = round(10000 * 0.0325) = 325
-    // employeeEsic = round(10000 * 0.0075) = 75
-    // totalDeductions = 720 + 780 + 325 + 75 = 1900
-    // netSalary = 10000 - 1900 = 8100
+    // G = 10000 <= 21000 -> default ESIC applies (cut from Basic 6000)
+    // employerEsic = round(6000 * 0.0325) = 195
+    // employeeEsic = round(6000 * 0.0075) = 45
+    // totalDeductions = 720 + 780 + 195 + 45 = 1740
+    // netSalary = 10000 - 1740 = 8260
     // PT = G < 12000 ? 0
     assertEqual(res.grossSalary, 10000, 'Test 4 grossSalary');
     assertEqual(res.pt, 0, 'Test 4 PT is 0 for gross < 12000');
-    assertEqual(res.netSalary, 8100, 'Test 4 netSalary');
+    assertEqual(res.employeeEsic, 45, 'Test 4 employeeEsic');
+    assertEqual(res.employerEsic, 195, 'Test 4 employerEsic');
+    assertEqual(res.netSalary, 8260, 'Test 4 netSalary');
     assertEqual(res.identityCheck, true, 'Test 4 identityCheck');
-    console.log('✓ Test 4 Passed: Gross < 12000 -> PT = 0, Net 8100');
+    console.log('✓ Test 4 Passed: Gross < 12000 -> PT = 0, Net 8260');
+  }
+
+  // Test 4B: gross < 21000 with explicitly UNCHECKED esicApplicable = false -> NO ESIC deducted!
+  {
+    const res = calculateCtcStructure({ monthlyCtc: 10000, basicDa: 6000, bonusAnnual: 0, esicApplicable: false });
+    // B = 6000
+    // P = 6000 * 0.12 = 720
+    // E = 6000 * 0.13 = 780
+    // esicApplicable is FALSE -> ESIC = 0 even though Gross <= 21000!
+    assertEqual(res.employeeEsic, 0, 'Test 4B employeeEsic must be 0 when unchecked');
+    assertEqual(res.employerEsic, 0, 'Test 4B employerEsic must be 0 when unchecked');
+    assertEqual(res.netSalary, 8500, 'Test 4B netSalary without ESIC = 8500');
+    assertEqual(res.identityCheck, true, 'Test 4B identityCheck');
+    console.log('✓ Test 4B Passed: Explicit esicApplicable = false -> ESIC = 0, Net 8500');
   }
 
   // Test 5: B > G error
@@ -101,7 +117,7 @@ function runTests() {
     console.log('✓ Test 6 Passed: Default basicDa auto-computes to 60% of CTC');
   }
 
-  // Test 7: Employer ESIC cut from employee side in deduction
+  // Test 7: Employer ESIC cut from employee side in deduction (cut from Basic Salary)
   {
     const res = calculateCtcStructure({
       monthlyCtc: 30000,
@@ -113,16 +129,16 @@ function runTests() {
     // P = 18000 * 0.12 = 2160
     // E = 18000 * 0.13 = 2340
     // PT = 200
-    // employeeEsic = 30000 * 0.0075 = 225
-    // employerEsic = 30000 * 0.0325 = 975
-    // totalDeductions = 2160 + 2340 + 200 + 225 + 975 = 5900
-    // netSalary = 30000 - 5900 = 24100
-    assertEqual(res.employeeEsic, 225, 'Test 7 employeeEsic');
-    assertEqual(res.employerEsic, 975, 'Test 7 employerEsic');
-    assertEqual(res.totalDeductions, 5900, 'Test 7 totalDeductions');
-    assertEqual(res.netSalary, 24100, 'Test 7 netSalary');
+    // employeeEsic = 18000 * 0.0075 = 135
+    // employerEsic = 18000 * 0.0325 = 585
+    // totalDeductions = 2160 + 2340 + 200 + 135 + 585 = 5420
+    // netSalary = 30000 - 5420 = 24580
+    assertEqual(res.employeeEsic, 135, 'Test 7 employeeEsic');
+    assertEqual(res.employerEsic, 585, 'Test 7 employerEsic');
+    assertEqual(res.totalDeductions, 5420, 'Test 7 totalDeductions');
+    assertEqual(res.netSalary, 24580, 'Test 7 netSalary');
     assertEqual(res.identityCheck, true, 'Test 7 identityCheck');
-    console.log('✓ Test 7 Passed: Employer ESIC 3.25% (975) cut from employee in deductions, Net 24100');
+    console.log('✓ Test 7 Passed: Employer ESIC 3.25% (585) & Employee ESIC (135) cut from employee in deductions, Net 24580');
   }
 
   console.log('\nAll calculateCtcStructure unit tests passed successfully!\n');

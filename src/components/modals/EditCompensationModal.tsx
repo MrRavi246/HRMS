@@ -263,8 +263,10 @@ export const EditCompensationModal: React.FC = () => {
         setAdvanceBonusApplicable(advBonusApp);
         setAdvanceBonusAmount(advBonusAmt);
 
-        // ESIC (Employee)
-        const isEsicApp = gross <= 21000 || Boolean(struct?.esicApplicable);
+        // ESIC (Employee) - respect explicit setting; default to gross <= 21000 only if undefined/null
+        const isEsicApp = struct?.esicApplicable !== undefined && struct?.esicApplicable !== null
+          ? Boolean(struct.esicApplicable)
+          : gross <= 21000;
         const esicT = (struct?.esicType as any) || 'percentage';
         const esicV = struct?.esicValue !== undefined ? Number(struct.esicValue) : 0.75;
         setEsicApplicable(isEsicApp);

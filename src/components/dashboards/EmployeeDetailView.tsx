@@ -2282,7 +2282,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                       ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
                       : 'text-slate-500 bg-slate-100 border-slate-200'
                   }`}>
-                    {details.esicApplicable ? 'APPLICABLE' : 'EXEMPT (>₹21K)'}
+                    {details.esicApplicable ? 'APPLICABLE' : 'NOT APPLICABLE'}
                   </span>
                 </div>
 
