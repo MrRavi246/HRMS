@@ -339,7 +339,7 @@ export class EmployeeService {
       throw new Error('EMPLOYEE_NOT_FOUND');
     }
 
-    const isElevated = caller?.role === 'super_admin' || caller?.role === 'hr_manager';
+    const isElevated = caller?.role === 'super_admin' || caller?.role === 'hr_manager' || caller?.role === 'admin';
     const isSelf = caller?.employeeId === emp.id;
 
     // Field-level masking: regular employees viewing a colleague should not see confidential financial or balance data
@@ -1022,10 +1022,16 @@ export class EmployeeService {
         employerPfApplicable: empPfApp,
         employerPfType: empPfType,
         employerPfValue: empPfVal,
-        esicApplicable: data.esicApplicable !== undefined ? data.esicApplicable : (gross <= 21000),
-        esicType: data.esicType || 'percentage',
-        esicValue: data.esicValue ?? 0.75,
-        employerEsicApplicable: data.employerEsicApplicable !== undefined ? data.employerEsicApplicable : (existing?.employerEsicApplicable ?? false),
+        esicApplicable: data.esicApplicable !== undefined
+          ? Boolean(data.esicApplicable)
+          : (existing?.esicApplicable !== undefined ? Boolean(existing.esicApplicable) : false),
+        esicType: data.esicType || existing?.esicType || 'percentage',
+        esicValue: data.esicValue !== undefined ? data.esicValue : (existing?.esicValue ?? 0.75),
+        employerEsicApplicable: (data.esicApplicable === false)
+          ? false
+          : (data.employerEsicApplicable !== undefined
+              ? Boolean(data.employerEsicApplicable)
+              : (existing?.employerEsicApplicable ?? false)),
         employerEsicType: data.employerEsicType || existing?.employerEsicType || 'percentage',
         employerEsicValue: data.employerEsicValue !== undefined ? data.employerEsicValue : (existing?.employerEsicValue ?? 3.25),
         advanceBonusApplicable: data.advanceBonusApplicable ?? false,
@@ -1059,10 +1065,12 @@ export class EmployeeService {
         ...(data.employerPfApplicable !== undefined ? { employerPfApplicable: data.employerPfApplicable } : {}),
         ...(data.employerPfType !== undefined ? { employerPfType: data.employerPfType } : {}),
         ...(data.employerPfValue !== undefined ? { employerPfValue: data.employerPfValue } : {}),
-        ...(data.esicApplicable !== undefined ? { esicApplicable: data.esicApplicable } : {}),
+        ...(data.esicApplicable !== undefined ? { esicApplicable: Boolean(data.esicApplicable) } : {}),
         ...(data.esicType !== undefined ? { esicType: data.esicType } : {}),
         ...(data.esicValue !== undefined ? { esicValue: data.esicValue } : {}),
-        ...(data.employerEsicApplicable !== undefined ? { employerEsicApplicable: data.employerEsicApplicable } : {}),
+        ...(data.esicApplicable === false
+          ? { employerEsicApplicable: false }
+          : (data.employerEsicApplicable !== undefined ? { employerEsicApplicable: Boolean(data.employerEsicApplicable) } : {})),
         ...(data.employerEsicType !== undefined ? { employerEsicType: data.employerEsicType } : {}),
         ...(data.employerEsicValue !== undefined ? { employerEsicValue: data.employerEsicValue } : {}),
         ...(data.advanceBonusApplicable !== undefined ? { advanceBonusApplicable: data.advanceBonusApplicable } : {}),
@@ -1120,7 +1128,7 @@ export class EmployeeService {
     }
 
     let employerEsicMonthly = 0;
-    if (structure.employerEsicApplicable) {
+    if (structure.esicApplicable && structure.employerEsicApplicable) {
       if (structure.employerEsicType === 'amount') {
         employerEsicMonthly = Math.round(structure.employerEsicValue || 0);
       } else {

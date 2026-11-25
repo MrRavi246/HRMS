@@ -119,8 +119,10 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
   const canManage =
     activeRole === 'super_admin' ||
     activeRole === 'hr_manager' ||
+    activeRole === 'admin' ||
     currentUser.role === 'super_admin' ||
-    currentUser.role === 'hr_manager';
+    currentUser.role === 'hr_manager' ||
+    currentUser.role === 'admin';
 
   // Active employee resolution with authorization fallback
   const allEmployees = contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;

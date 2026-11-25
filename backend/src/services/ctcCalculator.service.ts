@@ -120,9 +120,10 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   }
 
   // Employer ESIC option: cut from employee side in deduction (computed from Basic Salary B)
-  const isEmployerEsicEligible = employerEsicApplicable !== undefined && employerEsicApplicable !== null
+  // Only eligible if ESIC as a whole is eligible, and employerEsicApplicable is not explicitly false
+  const isEmployerEsicEligible = isEsicEligible && (employerEsicApplicable !== undefined && employerEsicApplicable !== null
     ? Boolean(employerEsicApplicable)
-    : isEsicEligible;
+    : isEsicEligible);
 
   let employerEsic = 0;
   if (isEmployerEsicEligible) {

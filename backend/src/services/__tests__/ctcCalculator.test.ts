@@ -96,6 +96,15 @@ function runTests() {
     console.log('✓ Test 4B Passed: Explicit esicApplicable = false -> ESIC = 0, Net 8500');
   }
 
+  // Test 4C: gross <= 21000 with esicApplicable = false even if employerEsicApplicable was true
+  {
+    const res = calculateCtcStructure({ monthlyCtc: 18000, basicDa: 10800, bonusAnnual: 0, esicApplicable: false, employerEsicApplicable: true });
+    assertEqual(res.employeeEsic, 0, 'Test 4C employeeEsic must be 0 when ESIC is off');
+    assertEqual(res.employerEsic, 0, 'Test 4C employerEsic must be 0 when ESIC is off even if employerEsic was true');
+    assertEqual(res.identityCheck, true, 'Test 4C identityCheck');
+    console.log('✓ Test 4C Passed: esicApplicable = false overrides employerEsicApplicable');
+  }
+
   // Test 5: B > G error
   {
     let threw = false;

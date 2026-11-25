@@ -225,7 +225,7 @@ export class ExportService {
       let esic = 0;
       const isEsicApp = s?.esicApplicable !== undefined && s?.esicApplicable !== null
         ? Boolean(s.esicApplicable)
-        : gross <= 21000;
+        : false;
       if (isEsicApp) {
         if (s?.esicType === 'amount') {
           esic = Math.round(s.esicValue || 0);
@@ -234,7 +234,7 @@ export class ExportService {
         }
       }
       let employerEsic = 0;
-      if (s?.employerEsicApplicable) {
+      if (isEsicApp && s?.employerEsicApplicable) {
         if (s?.employerEsicType === 'amount') {
           employerEsic = Math.round(s.employerEsicValue || 0);
         } else {
@@ -389,7 +389,7 @@ export class ExportService {
       }
       const isEsicApp = s?.esicApplicable !== undefined && s?.esicApplicable !== null
         ? Boolean(s.esicApplicable)
-        : gross <= 21000;
+        : false;
       const esic = isEsicApp ? Math.round(basic * 0.0075) : 0;
       const pt = 200;
       const tds = s?.tdsMonthly || 0;

@@ -200,6 +200,8 @@ export declare class EmployeeMasterService {
             role: string;
         };
         master: {
+            marriageDate: string | null;
+            marriageAnniversaryDate: string | null;
             avatar: any;
             facePhotoUrl: string | null;
             createdAt: Date;
@@ -225,7 +227,6 @@ export declare class EmployeeMasterService {
             age: number | null;
             bloodGroup: string | null;
             maritalStatus: string | null;
-            marriageDate: Date | null;
             nationality: string | null;
             personalMobile: string | null;
             personalEmail: string | null;
@@ -312,6 +313,8 @@ export declare class EmployeeMasterService {
         employeeId?: string;
         userId?: string;
     }): Promise<{
+        marriageDate: string | null;
+        marriageAnniversaryDate: string | null;
         avatar: any;
         createdAt: Date;
         id: string;
@@ -336,7 +339,6 @@ export declare class EmployeeMasterService {
         age: number | null;
         bloodGroup: string | null;
         maritalStatus: string | null;
-        marriageDate: Date | null;
         nationality: string | null;
         personalMobile: string | null;
         personalEmail: string | null;

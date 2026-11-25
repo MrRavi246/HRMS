@@ -828,11 +828,11 @@ export class SalaryStructureMonthService {
       const oldPt = s.ptApplicable ? (s.ptAmount || 200) : 0;
       const isEsicApp = s.esicApplicable !== undefined && s.esicApplicable !== null
         ? Boolean(s.esicApplicable)
-        : oldGross <= 21000;
+        : false;
       const oldEsic = isEsicApp
         ? (s.esicType === 'amount' ? (s.esicValue || 0) : Math.round(oldBasic * ((s.esicValue ?? 0.75) / 100)))
         : 0;
-      const oldEmployerEsic = s.employerEsicApplicable
+      const oldEmployerEsic = (isEsicApp && s.employerEsicApplicable)
         ? (s.employerEsicType === 'amount' ? (s.employerEsicValue || 0) : Math.round(oldBasic * ((s.employerEsicValue ?? 3.25) / 100)))
         : 0;
       const oldDiwali = s.diwaliBonusApplicable !== false ? (s.diwaliBonusMonthlyDeduction || Math.round(oldBasic * 0.0833)) : 0;
