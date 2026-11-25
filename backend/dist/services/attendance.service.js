@@ -11,6 +11,7 @@ import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weekly
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import { resolveDayStatus, computeAttendanceSnapshot, isHolidayForEmployee, isDirectorOrCeo, isAlwaysPresentEmployee, ALWAYS_PRESENT_CODES_ARRAY, LATE_GRACE_MINUTES, } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 export class AttendanceService {
     /**
      * Safely parse regularizationReason which may contain JSON metadata for multi-punch / breaks
@@ -444,7 +445,7 @@ export class AttendanceService {
                 designation: r.employee.designation || 'Staff Member',
                 branch: r.employee.branch || 'Head Office',
                 shift: r.employee.shift || 'General Shift (09:30 AM - 06:30 PM)',
-                avatar: r.employee.user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+                avatar: sanitizeAvatarUrl(r.employee.user.avatar, r.employeeId, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'),
                 isLeaveDay,
                 isOutdoorDuty,
                 leaveType,
@@ -907,7 +908,7 @@ export class AttendanceService {
                 designation: emp.designation,
                 branch: emp.branch,
                 shift: emp.shift,
-                avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+                avatar: sanitizeAvatarUrl(emp.user.avatar, emp.id, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'),
                 stats: {
                     present: presentCount,
                     late: lateCount,
@@ -2348,7 +2349,7 @@ export class AttendanceService {
                 shiftEnd: shiftEndLabel,
                 missedPunchOutAt: r.missedPunchOutAt || null,
                 regularizationStatus: r.regularizationStatus,
-                avatar: r.employee.user.avatar || null,
+                avatar: sanitizeAvatarUrl(r.employee.user.avatar, r.employeeId),
             };
         });
     }

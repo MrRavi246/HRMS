@@ -26,8 +26,13 @@ class SocketManager {
                 methods: ['GET', 'POST'],
             },
             transports: ['websocket', 'polling'],
-            pingTimeout: 30000,
-            pingInterval: 25000,
+            // Keep heartbeats frequent enough to prevent CDN/proxy idle disconnects (30s-60s)
+            pingTimeout: 25000,
+            pingInterval: 15000,
+            connectTimeout: 20000,
+            perMessageDeflate: false,
+            httpCompression: false,
+            maxHttpBufferSize: 1e6,
         });
         // Authentication Middleware
         this.io.use((socket, next) => {

@@ -8,6 +8,7 @@ import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 
 export interface GeneratePayrollParams {
   month?: string; // e.g. "September" or "September 2026"
@@ -937,7 +938,7 @@ export class PayrollService {
       employeeCode: p.employee.employeeCode,
       department: p.employee.department,
       designation: p.employee.designation,
-      avatar: p.employee.user.avatar,
+      avatar: sanitizeAvatarUrl(p.employee.user.avatar, p.employeeId),
       month: p.month,
       year: p.year,
       grossSalary: p.grossSalary,
@@ -1225,7 +1226,7 @@ export class PayrollService {
         employeeCode: emp.employeeCode,
         department: emp.department,
         designation: emp.designation,
-        avatar: emp.user.avatar,
+        avatar: sanitizeAvatarUrl(emp.user.avatar, emp.id),
         monthlyDeduction,
         monthsDeductedCount: emp.payslips.length || (bonusRec ? 12 : 1),
         totalAccumulatedBonusFund: totalAccumulated,

@@ -10,6 +10,7 @@ import { NotificationService } from './notification.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 export function isManualPhoto(avatar) {
     if (!avatar)
         return false;
@@ -692,7 +693,7 @@ export class EmployeeService {
             employee_code: updated.employeeCode,
             name: updated.user.name,
             email: updated.user.email,
-            avatar: updated.user.avatar,
+            avatar: sanitizeAvatarUrl(updated.user.avatar, updated.id),
             role: updated.user.role.name,
             allowMobilePunch: Boolean(updated.allowMobilePunch),
             reporting_manager: updated.reportingManagerName || 'Executive Team',

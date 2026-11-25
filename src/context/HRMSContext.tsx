@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { TAB_ROUTES, PATH_TO_TAB } from "../routes/AppRouter";
 import { socketManager } from "../services/socket";
@@ -2428,12 +2428,18 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [isCheckedIn]);
 
-  const showToast = (msg: string) => {
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
+      toastTimerRef.current = null;
     }, 4000);
-  };
+  }, []);
 
   const setActiveRole = (role: Role) => {
     if (role === 'employee') {
@@ -3692,6 +3698,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           if (err?.response?.status === 401) {
             localStorage.removeItem("hrms_auth_token");
             localStorage.removeItem("hrms_user_data");
+            socketManager.disconnect();
             setIsAuthenticated(false);
           }
         });
@@ -3700,6 +3707,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     const handleSessionExpired = () => {
+      socketManager.disconnect();
       setIsAuthenticated(false);
     };
     window.addEventListener("hrms:session-expired", handleSessionExpired);
@@ -3913,6 +3921,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         updateAdminRole(mappedRole);
         setIsAuthenticated(true);
         localStorage.setItem("hrms_user_data", JSON.stringify(userObj));
+        socketManager.authenticate(
+          res.data?.token || localStorage.getItem("hrms_auth_token") || "",
+        );
         showToast(`Welcome back, ${u.name}! Signed in successfully.`);
         return res;
       }
@@ -3990,6 +4001,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       // Clear per-user cached data so the next account on this browser never
       // inherits the previous user's tasks/projects.
       localStorage.removeItem("cmk_hrms_tasks");
+      socketManager.disconnect();
       setTasks([]);
       setProjects([]);
       setIsAuthenticated(false);

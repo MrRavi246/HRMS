@@ -138,8 +138,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
   const { isDark, setThemeMode } = useTheme();
 
+  const showToastRef = React.useRef(showToast);
+  showToastRef.current = showToast;
+  const lastNotifFetchRef = React.useRef<number>(0);
+
   // ==================== In-app notifications ====================
-  const loadNotifications = React.useCallback(async () => {
+  const loadNotifications = React.useCallback(async (force: boolean = false) => {
+    const token = localStorage.getItem('hrms_auth_token');
+    if (!token) return;
+    const now = Date.now();
+    if (!force && now - lastNotifFetchRef.current < 8000) return;
+    lastNotifFetchRef.current = now;
     try {
       const res = await notificationService.list({ limit: 20 });
       if (res?.data) {
@@ -170,14 +179,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
   };
 
   useEffect(() => {
-    loadNotifications();
+    loadNotifications(true);
     const socket = socketManager.getSocket();
     const onNew = (notif: NotificationItem) => {
       setNotifications((prev) => [notif, ...prev.filter((n) => n.id !== notif.id)].slice(0, 30));
       setUnreadCount((c) => c + 1);
 
       // In-app toast feedback
-      showToast(`${notif.title}${notif.body ? ': ' + notif.body : ''}`);
+      showToastRef.current(`${notif.title}${notif.body ? ': ' + notif.body : ''}`);
 
       // Background tab browser notification (only when tab is not focused/visible)
       if (
@@ -196,33 +205,34 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         }
       }
     };
+    const handleReload = () => loadNotifications(false);
     socket?.on('notification:new', onNew);
-    socket?.on('attendance_regularized', loadNotifications);
-    socket?.on('attendance_regularization_updated', loadNotifications);
-    socket?.on('attendance_updated', loadNotifications);
-    socket?.on('leave_status_changed', loadNotifications);
-    socket?.on('leave:status_change', loadNotifications);
-    socket?.on('permission_updated', loadNotifications);
-    socket?.on('expense_updated', loadNotifications);
+    socket?.on('attendance_regularized', handleReload);
+    socket?.on('attendance_regularization_updated', handleReload);
+    socket?.on('attendance_updated', handleReload);
+    socket?.on('leave_status_changed', handleReload);
+    socket?.on('leave:status_change', handleReload);
+    socket?.on('permission_updated', handleReload);
+    socket?.on('expense_updated', handleReload);
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') loadNotifications();
+      if (document.visibilityState === 'visible') loadNotifications(false);
     };
-    window.addEventListener('focus', loadNotifications);
+    window.addEventListener('focus', handleReload);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       socket?.off('notification:new', onNew);
-      socket?.off('attendance_regularized', loadNotifications);
-      socket?.off('attendance_regularization_updated', loadNotifications);
-      socket?.off('attendance_updated', loadNotifications);
-      socket?.off('leave_status_changed', loadNotifications);
-      socket?.off('leave:status_change', loadNotifications);
-      socket?.off('permission_updated', loadNotifications);
-      socket?.off('expense_updated', loadNotifications);
-      window.removeEventListener('focus', loadNotifications);
+      socket?.off('attendance_regularized', handleReload);
+      socket?.off('attendance_regularization_updated', handleReload);
+      socket?.off('attendance_updated', handleReload);
+      socket?.off('leave_status_changed', handleReload);
+      socket?.off('leave:status_change', handleReload);
+      socket?.off('permission_updated', handleReload);
+      socket?.off('expense_updated', handleReload);
+      window.removeEventListener('focus', handleReload);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [loadNotifications, showToast]);
+  }, [loadNotifications]);
 
   const handleMarkAllRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
@@ -309,14 +319,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         showToast('Leave request approved');
       }
 
-      await loadNotifications();
+      await loadNotifications(true);
     } catch (err: any) {
       if (err?.message?.includes('already finalized') || err?.message?.includes('already actioned') || err?.message?.includes('already approved')) {
         showToast('Item was already approved');
         return;
       }
       showToast(err?.message || 'Failed to approve item');
-      await loadNotifications();
+      await loadNotifications(true);
     }
   };
 
@@ -384,14 +394,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         showToast('Leave request rejected');
       }
 
-      await loadNotifications();
+      await loadNotifications(true);
     } catch (err: any) {
       if (err?.message?.includes('already finalized') || err?.message?.includes('already actioned') || err?.message?.includes('already rejected')) {
         showToast('Item was already rejected');
         return;
       }
       showToast(err?.message || 'Failed to reject item');
-      await loadNotifications();
+      await loadNotifications(true);
     }
   };
 

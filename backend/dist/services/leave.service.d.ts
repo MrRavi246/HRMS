@@ -114,7 +114,7 @@ export declare class LeaveService {
         employeeId: string;
         rawEmployeeId: string;
         employeeName: string;
-        avatar: string;
+        avatar: string | null;
         phone: string | null;
         department: string;
         reportingManager: string;
@@ -156,7 +156,7 @@ export declare class LeaveService {
             employeeId: string;
             rawEmployeeId: string;
             employeeName: string;
-            avatar: string;
+            avatar: string | null;
             phone: string | null;
             department: string;
             reportingManager: string;
@@ -198,7 +198,7 @@ export declare class LeaveService {
             employeeId: string;
             rawEmployeeId: string;
             employeeName: string;
-            avatar: string;
+            avatar: string | null;
             phone: string | null;
             department: string;
             reportingManager: string;
@@ -383,7 +383,7 @@ export declare class LeaveService {
             id: any;
             employeeId: any;
             employeeName: any;
-            avatar: any;
+            avatar: string | null;
             department: any;
             type: any;
             startDate: any;
@@ -401,7 +401,7 @@ export declare class LeaveService {
             id: any;
             employeeId: any;
             employeeName: any;
-            avatar: any;
+            avatar: string | null;
             department: any;
             type: any;
             startDate: any;
@@ -419,7 +419,7 @@ export declare class LeaveService {
             id: any;
             employeeId: any;
             employeeName: any;
-            avatar: any;
+            avatar: string | null;
             department: any;
             type: any;
             startDate: any;

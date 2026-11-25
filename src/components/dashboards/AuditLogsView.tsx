@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { auditService } from '../../services/api';
 import { SectionLoader } from '../common/Loader';
@@ -128,6 +128,8 @@ const RESULT_OPTIONS = [
 
 export const AuditLogsView: React.FC = () => {
   const { showToast, activeRole } = useHRMS();
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   // State
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
@@ -245,7 +247,7 @@ export const AuditLogsView: React.FC = () => {
         }
       } catch (err) {
         console.error('Failed to load system audit logs:', err);
-        showToast('Failed to load system audit logs.');
+        showToastRef.current('Failed to load system audit logs.');
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -260,7 +262,6 @@ export const AuditLogsView: React.FC = () => {
       endDate,
       currentPage,
       itemsPerPage,
-      showToast,
     ]
   );
 

@@ -408,7 +408,7 @@ export declare class AdminService {
         employee_code: string;
         name: string;
         email: string;
-        avatar: string;
+        avatar: string | null;
         department: string;
         designation: string;
         branch: string;
