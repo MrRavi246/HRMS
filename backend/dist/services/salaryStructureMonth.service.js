@@ -717,10 +717,13 @@ export class SalaryStructureMonthService {
             const oldBasic = s.basicSalary || 0;
             const oldPf = s.pfApplicable ? (s.pfType === 'amount' ? s.pfValue : (oldBasic >= 25000 ? 3000 : Math.round(oldBasic * 0.12))) : 0;
             const oldPt = s.ptApplicable ? (s.ptAmount || 200) : 0;
-            const oldEsic = s.esicApplicable
+            const isEsicApp = s.esicApplicable !== undefined && s.esicApplicable !== null
+                ? Boolean(s.esicApplicable)
+                : false;
+            const oldEsic = isEsicApp
                 ? (s.esicType === 'amount' ? (s.esicValue || 0) : Math.round(oldBasic * ((s.esicValue ?? 0.75) / 100)))
-                : (oldGross <= 21000 ? Math.round(oldBasic * 0.0075) : 0);
-            const oldEmployerEsic = s.employerEsicApplicable
+                : 0;
+            const oldEmployerEsic = (isEsicApp && s.employerEsicApplicable)
                 ? (s.employerEsicType === 'amount' ? (s.employerEsicValue || 0) : Math.round(oldBasic * ((s.employerEsicValue ?? 3.25) / 100)))
                 : 0;
             const oldDiwali = s.diwaliBonusApplicable !== false ? (s.diwaliBonusMonthlyDeduction || Math.round(oldBasic * 0.0833)) : 0;

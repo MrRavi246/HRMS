@@ -94,8 +94,10 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
           totalEarnings: Number(p.totalEarnings || p.grossSalary || details.grossSalary),
           pf: Number(p.pf || details.pfDeduction),
           employerPf: Number(p.employerPf || details.employerPfContribution),
-          esic: Number(p.esic || details.esicDeduction || 0),
-          employerEsic: Number((p as any).employerEsic || details.employerEsicContribution || 0),
+          esic: p.esic !== undefined && p.esic !== null ? Number(p.esic) : Number(details.esicDeduction || 0),
+          employerEsic: (p as any).employerEsic !== undefined && (p as any).employerEsic !== null
+            ? Number((p as any).employerEsic)
+            : Number(details.employerEsicContribution || 0),
           pt: Number(p.pt || details.ptDeduction),
           tds: Number(p.tds || 0),
           loanEmi: Number(p.loanEmi || 0),
@@ -106,8 +108,10 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
             (
               Number(p.pf || details.pfDeduction || 0) +
               Number(p.employerPf || details.employerPfContribution || 0) +
-              Number(p.esic || details.esicDeduction || 0) +
-              Number((p as any).employerEsic || details.employerEsicContribution || 0) +
+              (p.esic !== undefined && p.esic !== null ? Number(p.esic) : Number(details.esicDeduction || 0)) +
+              ((p as any).employerEsic !== undefined && (p as any).employerEsic !== null
+                ? Number((p as any).employerEsic)
+                : Number(details.employerEsicContribution || 0)) +
               Number(p.pt || details.ptDeduction || 0) +
               Number(p.tds || 0) +
               Number(p.loanEmi || 0) +

@@ -1027,7 +1027,10 @@ export class ReportsService {
     }
 
     let esic = 0;
-    if (Boolean(ss?.esicApplicable) || grossSalary <= 21000) {
+    const isEsicApp = ss?.esicApplicable !== undefined && ss?.esicApplicable !== null
+      ? Boolean(ss.esicApplicable)
+      : false;
+    if (isEsicApp) {
       if (ss?.esicType === 'amount') {
         esic = Math.round(ss.esicValue || 0);
       } else {
@@ -1036,7 +1039,7 @@ export class ReportsService {
     }
 
     let employerEsic = 0;
-    if (ss?.employerEsicApplicable) {
+    if (isEsicApp && ss?.employerEsicApplicable) {
       if (ss?.employerEsicType === 'amount') {
         employerEsic = Math.round(ss.employerEsicValue || 0);
       } else {

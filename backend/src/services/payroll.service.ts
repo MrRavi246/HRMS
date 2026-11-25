@@ -79,7 +79,7 @@ export class PayrollService {
       employerPfApplicable: true,
       employerPfType: basicSalary >= 25000 ? 'amount' : 'percentage',
       employerPfValue: basicSalary >= 25000 ? 3250 : 13.0,
-      esicApplicable: gross <= 21000,
+      esicApplicable: false,
       esicType: 'percentage',
       esicValue: 0.75,
       employerEsicApplicable: false,

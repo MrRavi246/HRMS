@@ -99,9 +99,11 @@ export class PayrollConfigService {
   /**
    * Calculate ESIC with statutory wage ceiling eligibility (cut from Basic Salary)
    */
-  static calculateESIC(grossSalary: number, basicSalary?: number, isApplicable = false): number {
-    // ESIC is mandatory if gross <= ₹21,000, or if explicitly enabled by employer
-    const eligible = isApplicable || grossSalary <= this.config.esicGrossWageCeiling;
+  static calculateESIC(grossSalary: number, basicSalary?: number, isApplicable?: boolean): number {
+    // When explicitly configured, respect the setting. Never auto-enable ESIC if off or unspecified.
+    const eligible = isApplicable !== undefined && isApplicable !== null
+      ? Boolean(isApplicable)
+      : false;
     if (!eligible) {
       return 0;
     }

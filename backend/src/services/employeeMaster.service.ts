@@ -30,7 +30,7 @@ export class EmployeeMasterService {
     check(Boolean(master.bloodGroup), 3, 'Blood Group (Section 1)');
     check(Boolean(master.maritalStatus), 3, 'Marital Status (Section 1)');
     if (master.maritalStatus === 'Married') {
-      check(Boolean(master.marriageDate), 2, 'Marriage Date (Section 1)');
+      check(Boolean(master.marriageDate || (master as any).marriageAnniversaryDate), 2, 'Marriage Date (Section 1)');
     }
     check(Boolean(master.personalMobile), 4, 'Personal Mobile (Section 1)');
     check(Boolean(master.personalEmail), 3, 'Personal Email (Section 1)');
@@ -173,6 +173,8 @@ export class EmployeeMasterService {
       },
       master: {
         ...master,
+        marriageDate: master.marriageDate ? master.marriageDate.toISOString() : null,
+        marriageAnniversaryDate: master.marriageDate ? master.marriageDate.toISOString() : null,
         avatar: resolvedAvatar,
         facePhotoUrl
       }
@@ -215,6 +217,14 @@ export class EmployeeMasterService {
     // Separate privileged fields if regular employee is editing
     const updateData: any = {};
 
+    // Alias normalization for marriage date / marriage anniversary date
+    if (payload.marriageAnniversaryDate !== undefined && payload.marriageDate === undefined) {
+      payload.marriageDate = payload.marriageAnniversaryDate;
+    }
+    if (payload.marriageDate !== undefined && payload.marriageAnniversaryDate === undefined) {
+      payload.marriageAnniversaryDate = payload.marriageDate;
+    }
+
     // Fields anyone (self or elevated) can edit
     const editableFields = [
       'avatar',
@@ -232,7 +242,14 @@ export class EmployeeMasterService {
     for (const f of editableFields) {
       if (payload[f] !== undefined) {
         if (f === 'dateOfBirth' || f === 'passportExpiryDate' || f === 'marriageDate') {
-          updateData[f] = payload[f] ? new Date(payload[f]) : null;
+          if (payload[f] && typeof payload[f] === 'string') {
+            const parsed = new Date(payload[f]);
+            updateData[f] = isNaN(parsed.getTime()) ? null : parsed;
+          } else if (payload[f] instanceof Date) {
+            updateData[f] = payload[f];
+          } else {
+            updateData[f] = null;
+          }
         } else {
           updateData[f] = payload[f];
         }
@@ -274,6 +291,17 @@ export class EmployeeMasterService {
       const diff = Date.now() - new Date(updateData.dateOfBirth).getTime();
       const ageDate = new Date(diff);
       updateData.age = Math.abs(ageDate.getUTCFullYear() - 1970);
+    }
+
+    // Automatically sync permanent address if isPermanentSameAsCurrent is enabled
+    if (updateData.isPermanentSameAsCurrent) {
+      updateData.permanentAddressLine1 = updateData.currentAddressLine1 !== undefined ? updateData.currentAddressLine1 : master.currentAddressLine1;
+      updateData.permanentAddressLine2 = updateData.currentAddressLine2 !== undefined ? updateData.currentAddressLine2 : master.currentAddressLine2;
+      updateData.permanentCity = updateData.currentCity !== undefined ? updateData.currentCity : master.currentCity;
+      updateData.permanentState = updateData.currentState !== undefined ? updateData.currentState : master.currentState;
+      updateData.permanentDistrict = updateData.currentDistrict !== undefined ? updateData.currentDistrict : master.currentDistrict;
+      updateData.permanentPincode = updateData.currentPincode !== undefined ? updateData.currentPincode : master.currentPincode;
+      updateData.permanentCountry = updateData.currentCountry !== undefined ? updateData.currentCountry : master.currentCountry;
     }
 
     // Elevated-only fields (official employment, hierarchy & HR verification)
@@ -391,6 +419,8 @@ export class EmployeeMasterService {
 
     return {
       ...updatedMaster,
+      marriageDate: updatedMaster.marriageDate ? updatedMaster.marriageDate.toISOString() : null,
+      marriageAnniversaryDate: updatedMaster.marriageDate ? updatedMaster.marriageDate.toISOString() : null,
       avatar: finalAvatar || (updatedMaster as any).avatar || emp.user.avatar || null
     };
   }

@@ -291,20 +291,4 @@ export const CHANNEL_CONFIGS = [
     sound: 'success.wav',
     vibrate: true,
   },
-  {
-    id: CHANNELS.water,
-    name: 'Water Reminders',
-    description: 'Gentle hydration alerts throughout your working shift',
-    importance: 'DEFAULT', // Maps to AndroidImportance.DEFAULT / 3
-    sound: 'water.wav',
-    vibrate: false,
-  },
-  {
-    id: CHANNELS.engagement,
-    name: 'Team Engagement',
-    description: 'Daily motivation, wellness tips, eye-rest breaks, and kudos',
-    importance: 'DEFAULT', // Maps to AndroidImportance.DEFAULT / 3
-    sound: 'ping.wav',
-    vibrate: false,
-  },
 ];

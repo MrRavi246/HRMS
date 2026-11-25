@@ -214,7 +214,10 @@ export class ExportService {
             }
             const advanceBonus = s?.advanceBonusApplicable ? (s?.advanceBonusAmount || 0) : 0;
             let esic = 0;
-            if (Boolean(s?.esicApplicable) || gross <= 21000) {
+            const isEsicApp = s?.esicApplicable !== undefined && s?.esicApplicable !== null
+                ? Boolean(s.esicApplicable)
+                : false;
+            if (isEsicApp) {
                 if (s?.esicType === 'amount') {
                     esic = Math.round(s.esicValue || 0);
                 }
@@ -223,7 +226,7 @@ export class ExportService {
                 }
             }
             let employerEsic = 0;
-            if (s?.employerEsicApplicable) {
+            if (isEsicApp && s?.employerEsicApplicable) {
                 if (s?.employerEsicType === 'amount') {
                     employerEsic = Math.round(s.employerEsicValue || 0);
                 }
@@ -369,7 +372,10 @@ export class ExportService {
                     employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
                 }
             }
-            const esic = gross <= 21000 ? Math.round(basic * 0.0075) : 0;
+            const isEsicApp = s?.esicApplicable !== undefined && s?.esicApplicable !== null
+                ? Boolean(s.esicApplicable)
+                : false;
+            const esic = isEsicApp ? Math.round(basic * 0.0075) : 0;
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);

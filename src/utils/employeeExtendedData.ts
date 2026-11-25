@@ -215,7 +215,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   let pfDeduction = raw.pfDeduction !== undefined
     ? raw.pfDeduction
     : (pfApplicable ? (basicSalary >= 25000 ? 3000 : Math.round(basicSalary * 0.12)) : 0);
-  let esicApplicable = raw.esicDeduction !== undefined ? raw.esicDeduction > 0 : (grossSalary <= 21000);
+  let esicApplicable = raw.esicDeduction !== undefined ? raw.esicDeduction > 0 : false;
   let esicDeduction = raw.esicDeduction !== undefined ? raw.esicDeduction : (esicApplicable ? Math.round(basicSalary * 0.0075) : 0);
   let ptApplicable = raw.ptDeduction !== undefined ? raw.ptDeduction > 0 : (grossSalary >= 12000);
   let ptAmount = 200;
@@ -274,9 +274,10 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     ptAmount = struct.ptAmount !== undefined ? struct.ptAmount : 200;
     ptDeduction = ptApplicable ? ptAmount : 0;
 
-    // By statutory rule in India, ESIC applies to all employees earning Gross <= 21,000;
-    // For Gross > 21,000, it applies whenever configured as true on salaryStructure.
-    esicApplicable = grossSalary <= 21000 || Boolean(struct.esicApplicable);
+    // ESIC: respect salaryStructure.esicApplicable if explicitly configured; default to false when unspecified (never auto-add)
+    esicApplicable = struct.esicApplicable !== undefined && struct.esicApplicable !== null
+      ? Boolean(struct.esicApplicable)
+      : false;
     const structEsicType = struct.esicType || 'percentage';
     const structEsicValue = struct.esicValue !== undefined ? struct.esicValue : 0.75;
     if (esicApplicable) {
@@ -304,7 +305,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       employerPfContribution = 0;
     }
 
-    employerEsicApplicable = struct.employerEsicApplicable ?? false;
+    employerEsicApplicable = esicApplicable && (struct.employerEsicApplicable ?? false);
     employerEsicType = struct.employerEsicType || 'percentage';
     employerEsicValue = struct.employerEsicValue ?? 3.25;
     if (employerEsicApplicable) {

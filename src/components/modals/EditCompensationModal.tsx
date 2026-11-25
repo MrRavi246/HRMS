@@ -263,8 +263,10 @@ export const EditCompensationModal: React.FC = () => {
         setAdvanceBonusApplicable(advBonusApp);
         setAdvanceBonusAmount(advBonusAmt);
 
-        // ESIC (Employee)
-        const isEsicApp = gross <= 21000 || Boolean(struct?.esicApplicable);
+        // ESIC (Employee) - strictly respect configured setting; default to false if unspecified (never auto-enable on gross <= 21,000)
+        const isEsicApp = struct?.esicApplicable !== undefined && struct?.esicApplicable !== null
+          ? Boolean(struct.esicApplicable)
+          : false;
         const esicT = (struct?.esicType as any) || 'percentage';
         const esicV = struct?.esicValue !== undefined ? Number(struct.esicValue) : 0.75;
         setEsicApplicable(isEsicApp);
@@ -272,7 +274,7 @@ export const EditCompensationModal: React.FC = () => {
         setEsicValue(esicV);
 
         // ESIC (Employer side - cut from employee side in deduction)
-        const isErEsicApp = struct?.employerEsicApplicable ?? false;
+        const isErEsicApp = isEsicApp && (struct?.employerEsicApplicable ?? false);
         const erEsicT = (struct?.employerEsicType as any) || 'percentage';
         const erEsicV = struct?.employerEsicValue !== undefined ? Number(struct.employerEsicValue) : 3.25;
         setEmployerEsicApplicable(isErEsicApp);
@@ -526,7 +528,7 @@ export const EditCompensationModal: React.FC = () => {
       : Math.round(basicSalary * (esicValue / 100))
     : 0;
 
-  const calculatedEmployerESIC = employerEsicApplicable
+  const calculatedEmployerESIC = (esicApplicable && employerEsicApplicable)
     ? employerEsicType === 'amount'
       ? Math.max(0, Math.round(employerEsicValue))
       : Math.round(basicSalary * (employerEsicValue / 100))
@@ -612,10 +614,10 @@ export const EditCompensationModal: React.FC = () => {
         employerPfApplicable,
         employerPfType,
         employerPfValue,
-        esicApplicable,
+        esicApplicable: Boolean(esicApplicable),
         esicType,
         esicValue,
-        employerEsicApplicable,
+        employerEsicApplicable: esicApplicable ? Boolean(employerEsicApplicable) : false,
         employerEsicType,
         employerEsicValue,
         ptApplicable,
@@ -1694,7 +1696,13 @@ export const EditCompensationModal: React.FC = () => {
                         <input
                           type="checkbox"
                           checked={esicApplicable}
-                          onChange={(e) => setEsicApplicable(e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setEsicApplicable(checked);
+                            if (!checked) {
+                              setEmployerEsicApplicable(false);
+                            }
+                          }}
                           className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
                         />
                         <span>Active</span>

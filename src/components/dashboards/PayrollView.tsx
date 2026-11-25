@@ -616,8 +616,12 @@ export const PayrollView: React.FC = () => {
         }
 
         const slipPf = Number(existingSlip.pf || 0);
-        const slipEsic = Number(existingSlip.esic || 0) || ext.esicDeduction || 0;
-        const slipEmployerEsic = Number((existingSlip as any).employerEsic || 0) || ext.employerEsicContribution || 0;
+        const slipEsic = existingSlip.esic !== undefined && existingSlip.esic !== null
+          ? Number(existingSlip.esic)
+          : (ext.esicDeduction || 0);
+        const slipEmployerEsic = (existingSlip as any).employerEsic !== undefined && (existingSlip as any).employerEsic !== null
+          ? Number((existingSlip as any).employerEsic)
+          : (ext.employerEsicContribution || 0);
         const slipPt = Number(existingSlip.pt !== undefined && existingSlip.pt !== null ? existingSlip.pt : (ext.ptDeduction ?? 200));
         const slipTds = Number(existingSlip.tds || 0);
         const slipLoanEmi = Number(existingSlip.loanEmi || 0);

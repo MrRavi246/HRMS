@@ -71,18 +71,4 @@ export declare const CHANNEL_CONFIGS: ({
     importance: string;
     sound: string;
     vibrate: boolean;
-} | {
-    id: "water-reminder";
-    name: string;
-    description: string;
-    importance: string;
-    sound: string;
-    vibrate: boolean;
-} | {
-    id: "engagement";
-    name: string;
-    description: string;
-    importance: string;
-    sound: string;
-    vibrate: boolean;
 })[];

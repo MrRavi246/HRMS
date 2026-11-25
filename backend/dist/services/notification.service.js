@@ -26,8 +26,8 @@ export class NotificationService {
             pref = await prisma.notificationPreference.create({
                 data: {
                     userId,
-                    waterReminders: true,
-                    engagementMessages: true,
+                    waterReminders: false,
+                    engagementMessages: false,
                     punchConfirmations: true,
                     leaveUpdates: true,
                     soundEnabled: true,
@@ -45,16 +45,16 @@ export class NotificationService {
             where: { userId },
             create: {
                 userId,
-                waterReminders: data.waterReminders ?? true,
-                engagementMessages: data.engagementMessages ?? true,
+                waterReminders: false,
+                engagementMessages: false,
                 punchConfirmations: data.punchConfirmations ?? true,
                 leaveUpdates: data.leaveUpdates ?? true,
                 soundEnabled: data.soundEnabled ?? true,
                 waterIntervalMinutes: data.waterIntervalMinutes ?? 90,
             },
             update: {
-                ...(data.waterReminders !== undefined && { waterReminders: data.waterReminders }),
-                ...(data.engagementMessages !== undefined && { engagementMessages: data.engagementMessages }),
+                waterReminders: false,
+                engagementMessages: false,
                 ...(data.punchConfirmations !== undefined && { punchConfirmations: data.punchConfirmations }),
                 ...(data.leaveUpdates !== undefined && { leaveUpdates: data.leaveUpdates }),
                 ...(data.soundEnabled !== undefined && { soundEnabled: data.soundEnabled }),
