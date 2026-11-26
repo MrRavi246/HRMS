@@ -194,7 +194,7 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
   // Employer contribution: E + bonusMonthly + employerEsic
   const employerContribution = E + bonusMonthly + employerEsic;
 
-  // Earnings components: use explicit HRA / Conveyance / Special Allowance when supplied, else balance HRA = G - B - advanceBonus
+  // Earnings components: use explicit HRA / Conveyance / Special Allowance when supplied; never dump unallocated remainder into specialAllowance
   const conv = Math.max(0, Math.round(conveyance || 0));
   let HRA: number;
   let spec: number;
@@ -205,7 +205,7 @@ export function calculateCtcStructure(input: CtcCalculationInput): CtcStructureR
     }
     const rawSpec = specialAllowance !== undefined && specialAllowance !== null
       ? Math.max(0, Math.round(specialAllowance))
-      : Math.max(0, G - B - HRA - conv - advanceBonus);
+      : 0;
     spec = Math.min(rawSpec, Math.max(0, G - B - HRA - conv - advanceBonus));
   } else {
     const rawSpec = specialAllowance !== undefined && specialAllowance !== null
@@ -388,8 +388,12 @@ export function resolveStructureComponents(
     hra = Math.max(0, grossSalary - basicSalary - advanceBonus - conveyance);
   }
 
-  // Balance Special Allowance so Basic + HRA + Conveyance + Advance Bonus + Special Allowance === Gross Salary (matching PayrollView)
-  const specialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
+  // Respect explicit Special Allowance only (do not route unallocated remainder into specialAllowance by default)
+  const rawSpecial = useMonthOverride && monthStruct!.specialAllowance !== undefined
+    ? Number(monthStruct!.specialAllowance)
+    : Number(ss?.specialAllowance ?? 0);
+  const maxAllowedSpecial = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
+  const specialAllowance = Math.min(Math.max(0, Math.round(rawSpecial || 0)), maxAllowedSpecial);
   const allowances = specialAllowance + conveyance;
 
   let pf = 0;

@@ -162,9 +162,9 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
     const currMonth = currentDate.getMonth();
 
     const gross = d.grossSalary || 35000;
-    const basic = d.basicSalary || Math.round(gross * 0.5);
-    const hra = d.hra || Math.round(gross * 0.25);
-    const special = d.specialAllowance || Math.max(0, gross - basic - hra);
+    const basic = d.basicSalary || Math.round(gross * 0.6);
+    const hra = d.hra !== undefined ? d.hra : Math.round(gross * 0.4);
+    const special = Number(d.specialAllowance ?? 0);
     const pf = d.pfDeduction || 1800;
     const empPf = d.employerPfContribution || 1800;
     const esic = d.esicDeduction || 0;
