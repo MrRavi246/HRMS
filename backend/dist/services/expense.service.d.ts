@@ -15,7 +15,7 @@ export declare class ExpenseService {
         status: string;
         receiptUrl: string | null;
         submittedBy: string;
-        avatar: string;
+        avatar: string | null;
     }[] | {
         data: {
             id: string;
@@ -26,7 +26,7 @@ export declare class ExpenseService {
             status: string;
             receiptUrl: string | null;
             submittedBy: string;
-            avatar: string;
+            avatar: string | null;
         }[];
         claims: {
             id: string;
@@ -37,7 +37,7 @@ export declare class ExpenseService {
             status: string;
             receiptUrl: string | null;
             submittedBy: string;
-            avatar: string;
+            avatar: string | null;
         }[];
         total: number;
         page: number;

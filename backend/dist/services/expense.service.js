@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
 import { NotificationService } from './notification.service.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 export class ExpenseService {
     static async getClaims(companyId, employeeId, filters) {
         const where = { companyId };
@@ -62,7 +63,7 @@ export class ExpenseService {
             status: c.status,
             receiptUrl: c.receiptUrl,
             submittedBy: c.employee.user.name,
-            avatar: c.employee.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            avatar: sanitizeAvatarUrl(c.employee.user.avatar, c.employee.id, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'),
         }));
         if (isPaginated) {
             return {

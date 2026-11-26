@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import xlsx from 'xlsx';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 const SENSITIVE_FIELDS = new Set([
     'password',
     'passwordhash',
@@ -487,7 +488,7 @@ export class AuditService {
                 actor_id: l.userId,
                 actor_name: actorName,
                 actor_email: l.user?.email || null,
-                actor_avatar: l.user?.avatar || null,
+                actor_avatar: sanitizeAvatarUrl(l.user?.avatar, l.userId),
                 actor_role: actorRole,
                 actorName,
                 actorRole,
@@ -566,7 +567,7 @@ export class AuditService {
             actor_id: log.userId,
             actor_name: log.user?.name || (log.userId ? 'Administrator' : 'System Automation'),
             actor_email: log.user?.email || null,
-            actor_avatar: log.user?.avatar || null,
+            actor_avatar: sanitizeAvatarUrl(log.user?.avatar, log.userId),
             actor_role: log.actorRole || log.user?.role?.displayName || log.user?.role?.name || (log.userId ? 'Administrator' : 'System'),
             ip_address: log.ipAddress || '127.0.0.1',
             user_agent: log.userAgent || null,

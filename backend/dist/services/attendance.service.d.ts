@@ -113,7 +113,7 @@ export declare class AttendanceService {
         designation: string;
         branch: string;
         shift: string;
-        avatar: string;
+        avatar: string | null;
         isLeaveDay: boolean;
         isOutdoorDuty: boolean;
         leaveType: string | undefined;
@@ -163,7 +163,7 @@ export declare class AttendanceService {
             designation: string;
             branch: string;
             shift: string;
-            avatar: string;
+            avatar: string | null;
             isLeaveDay: boolean;
             isOutdoorDuty: boolean;
             leaveType: string | undefined;
@@ -213,7 +213,7 @@ export declare class AttendanceService {
             designation: string;
             branch: string;
             shift: string;
-            avatar: string;
+            avatar: string | null;
             isLeaveDay: boolean;
             isOutdoorDuty: boolean;
             leaveType: string | undefined;
@@ -283,7 +283,7 @@ export declare class AttendanceService {
             designation: any;
             branch: any;
             shift: any;
-            avatar: any;
+            avatar: string | null;
             stats: {
                 present: number;
                 late: number;

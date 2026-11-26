@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { SocketService } from './socket.service.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 
 export interface SubmitDARInput {
   date: string; // YYYY-MM-DD
@@ -272,7 +273,7 @@ export class DARService {
       department: d.employee?.department || '',
       designation: d.employee?.designation || '',
       branch: d.employee?.branch || '',
-      avatar: d.employee?.user?.avatar || null,
+      avatar: sanitizeAvatarUrl(d.employee?.user?.avatar, d.employeeId),
       phone: d.employee?.phone || d.employee?.user?.phone || null,
     };
   }
@@ -377,7 +378,7 @@ export class DARService {
       department: d.employee?.department || '',
       designation: d.employee?.designation || '',
       branch: d.employee?.branch || '',
-      avatar: d.employee?.user?.avatar || null,
+      avatar: sanitizeAvatarUrl(d.employee?.user?.avatar, d.employeeId),
       phone: d.employee?.phone || d.employee?.user?.phone || null,
     }));
   }
@@ -485,7 +486,7 @@ export class DARService {
         name: emp.user.name,
         email: emp.user.email,
         phone: emp.phone || emp.user.phone,
-        avatar: emp.user.avatar,
+        avatar: sanitizeAvatarUrl(emp.user.avatar, emp.id),
         department: emp.department,
         designation: emp.designation,
         branch: emp.branch,

@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from './attendance.service.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 import { computeAttendanceSnapshot, resolveDayStatus, isHolidayForEmployee, } from '../utils/attendanceResolver.js';
 /**
  * DashboardService
@@ -428,7 +429,7 @@ export class DashboardService {
                     employeeName: r.employee.user.name,
                     employeeCode: r.employee.employeeCode,
                     department: r.employee.department,
-                    avatar: r.employee.user.avatar,
+                    avatar: sanitizeAvatarUrl(r.employee.user.avatar, r.employeeId),
                     time: r.submittedAt ? r.submittedAt.toISOString() : null,
                     status: r.status,
                     totalHoursWorked: r.totalHoursWorked,
@@ -525,7 +526,7 @@ export class DashboardService {
                     id: e.id,
                     employeeCode: e.employeeCode,
                     name: e.user?.name || 'New Joiner',
-                    avatar: e.user?.avatar || null,
+                    avatar: sanitizeAvatarUrl(e.user?.avatar, e.id),
                     department: e.department,
                     designation: e.designation,
                     branch: e.branch,
@@ -717,7 +718,7 @@ export class DashboardService {
                 id: m.id,
                 employeeCode: m.employeeCode,
                 name: m.user?.name || 'Member',
-                avatar: m.user?.avatar || null,
+                avatar: sanitizeAvatarUrl(m.user?.avatar, m.id),
                 designation: m.designation,
                 department: m.department,
                 status: res.status,
@@ -763,7 +764,7 @@ export class DashboardService {
                     employeeName: p.employee?.user?.name || p.employee?.employeeCode,
                     employeeCode: p.employee?.employeeCode,
                     department: p.employee?.department,
-                    avatar: p.employee?.user?.avatar,
+                    avatar: sanitizeAvatarUrl(p.employee?.user?.avatar, p.employeeId),
                     type: p.type,
                     date: p.date ? new Date(p.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '',
                     durationMinutes: p.durationMinutes,
@@ -784,7 +785,7 @@ export class DashboardService {
                     employeeName: r.employee.user.name,
                     employeeCode: r.employee.employeeCode,
                     department: r.employee.department,
-                    avatar: r.employee.user.avatar,
+                    avatar: sanitizeAvatarUrl(r.employee.user.avatar, r.employeeId),
                     time: r.submittedAt ? r.submittedAt.toISOString() : null,
                     status: r.status,
                     totalHoursWorked: r.totalHoursWorked,

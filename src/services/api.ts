@@ -82,6 +82,7 @@ export function getEffectiveAvatar(
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
 export const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -127,10 +128,28 @@ api.get = function deduplicatedGet(...args: Parameters<typeof originalGet>) {
   return promise;
 } as typeof api.get;
 
-// Response interceptor to handle common errors and token invalidation
+// Response interceptor to handle transient stream/protocol drops and token invalidation
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const config = error?.config as (typeof error.config & { __retryCount?: number }) | undefined;
+    const method = (config?.method || 'get').toLowerCase();
+    const isTransientNetworkError =
+      !error?.response &&
+      error?.code !== 'ERR_CANCELED' &&
+      (typeof navigator === 'undefined' || navigator.onLine !== false);
+
+    // Retry idempotent GET requests up to 2 times when HTTP/2 / QUIC streams reset cleanly
+    if (config && method === 'get' && isTransientNetworkError) {
+      const retryCount = config.__retryCount || 0;
+      if (retryCount < 2) {
+        config.__retryCount = retryCount + 1;
+        const delayMs = 350 * config.__retryCount + Math.floor(Math.random() * 250);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        return api.request(config);
+      }
+    }
+
     if (error.response?.status === 401) {
       localStorage.removeItem('hrms_auth_token');
       localStorage.removeItem('hrms_user_data');

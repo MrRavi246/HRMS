@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 export class AdminService {
     static async getUsers(companyId) {
         const users = await prisma.user.findMany({
@@ -16,7 +17,7 @@ export class AdminService {
             name: u.name,
             email: u.email,
             phone: u.phone,
-            avatar: u.avatar,
+            avatar: sanitizeAvatarUrl(u.avatar, u.employee?.id || u.id),
             status: u.status,
             role: u.role.name,
             role_name: u.role.name,
@@ -925,7 +926,7 @@ export class AdminService {
             employee_code: emp.employeeCode,
             name: emp.user.name,
             email: emp.user.email,
-            avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            avatar: sanitizeAvatarUrl(emp.user.avatar, emp.id, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'),
             department: emp.department,
             designation: emp.designation,
             branch: emp.branch || branch.name,

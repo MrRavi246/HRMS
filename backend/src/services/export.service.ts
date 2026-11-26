@@ -4,6 +4,7 @@ import { isEmployedInMonth } from '../utils/employmentWindow.js';
 import xlsx from 'xlsx';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
+import { ReportsService } from './reports.service.js';
 
 function escapeCsvField(val: any): string {
   if (val === null || val === undefined) return '';
@@ -91,29 +92,10 @@ export class ExportService {
     const cleanMonth = month.trim();
     const monthBase = cleanMonth.split(' ')[0];
 
-    const payslips = await prisma.payslip.findMany({
-      where: {
-        companyId,
-        year,
-        OR: [
-          { month: cleanMonth },
-          { month: { contains: monthBase } },
-        ],
-      },
-      include: {
-        employee: {
-          include: {
-            user: true,
-            departmentRel: true,
-            designationRel: true,
-            lifecycleEvents: true,
-          },
-        },
-      },
-      orderBy: { employee: { employeeCode: 'asc' } },
+    const { rows: cycleRows } = await ReportsService.resolveCyclePayrollRows(companyId, {
+      month: monthBase,
+      year,
     });
-
-    const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
 
     const headers = [
       'Sr. No.',
@@ -135,6 +117,7 @@ export class ExportService {
       'Employer ESIC (ER Cut)',
       'Professional Tax',
       'TDS',
+      'Other Deductions',
       'Loan EMI Recovery',
       'Diwali Bonus Savings',
       'Loss of Pay (LOP)',
@@ -144,140 +127,37 @@ export class ExportService {
       'Disbursement Date',
     ];
 
-    if (validPayslips.length > 0) {
-      const rows = validPayslips.map((p, idx) => [
-        idx + 1,
-        p.employee.employeeCode,
-        p.employee.user.name,
-        p.employee.departmentRel?.name || p.employee.department,
-        p.employee.designationRel?.title || p.employee.designation,
-        p.month,
-        p.year,
-        p.basicSalary,
-        p.hra,
-        (p as any).advanceBonus || 0,
-        p.conveyance,
-        p.specialAllowance,
-        p.grossSalary,
-        p.pf,
-        p.employerPf || 0,
-        p.esic,
-        (p as any).employerEsic || 0,
-        p.pt,
-        p.tds,
-        p.loanEmi,
-        p.diwaliBonusDeduction,
-        p.lopDeduction,
-        p.totalDeductions,
-        p.netSalary,
-        p.status,
-        p.paidOn || 'Unpaid',
-      ]);
-      return toCsv(headers, rows);
-    }
+    const rows = cycleRows.map((r, idx) => [
+      idx + 1,
+      r.employeeCode,
+      r.name,
+      r.department,
+      r.designation,
+      r.month,
+      year,
+      r.basicSalary,
+      r.hra,
+      r.advanceBonus,
+      r.conveyance,
+      r.specialAllowanceOnly,
+      r.grossSalary,
+      r.pf,
+      r.employerPf,
+      r.esic,
+      r.employerEsic,
+      r.pt,
+      r.tds,
+      r.otherDeductions,
+      r.loanEmi,
+      r.bonusMonthly,
+      r.lopDeduction,
+      r.totalDeductions,
+      r.netSalary,
+      r.status,
+      r.hasPayslip ? r.paidOn : 'Pending Generation',
+    ]);
 
-    // Fallback: Generate prospective salary register from active employee salary structures
-    const employees = await prisma.employee.findMany({
-      where: {
-        companyId,
-        OR: [{ status: { in: ['active', 'probation', 'on_leave'] } }, { status: { in: ['resigned', 'terminated'] } }],
-      },
-      include: {
-        user: true,
-        departmentRel: true,
-        designationRel: true,
-        salaryStructure: true,
-        lifecycleEvents: true,
-      },
-      orderBy: { employeeCode: 'asc' },
-    });
-
-    const eligibleEmployees = employees.filter((emp) => isEmployedInMonth(emp, monthBase, year));
-
-    const fallbackRows = eligibleEmployees.map((emp, idx) => {
-      const s = emp.salaryStructure;
-      const gross = s?.grossSalary || 45000;
-      const basic = s?.basicSalary || Math.round(gross * 0.6);
-      const hra = s?.hra || Math.round(gross * 0.25);
-      const conveyance = s?.conveyance || 0;
-      const special = s?.specialAllowance || Math.max(0, gross - (basic + hra + conveyance));
-      let pf = 0;
-      if (s?.pfApplicable) {
-        if (s?.pfType === 'amount') {
-          pf = Math.round(s.pfValue || 0);
-        } else if (basic >= 25000) {
-          pf = 3000;
-        } else {
-          pf = Math.round(basic * ((s?.pfValue || 12) / 100));
-        }
-      }
-      let employerPf = 0;
-      if (s?.employerPfApplicable) {
-        if (s?.employerPfType === 'amount') {
-          employerPf = Math.round(s.employerPfValue || 0);
-        } else if (basic >= 25000) {
-          employerPf = 3250;
-        } else {
-          employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
-        }
-      }
-      const advanceBonus = s?.advanceBonusApplicable ? (s?.advanceBonusAmount || 0) : 0;
-      let esic = 0;
-      const isEsicApp = s?.esicApplicable !== undefined && s?.esicApplicable !== null
-        ? Boolean(s.esicApplicable)
-        : false;
-      if (isEsicApp) {
-        if (s?.esicType === 'amount') {
-          esic = Math.round(s.esicValue || 0);
-        } else {
-          esic = Math.round(basic * ((s?.esicValue !== undefined && s?.esicValue !== null ? s.esicValue : 0.75) / 100));
-        }
-      }
-      let employerEsic = 0;
-      if (isEsicApp && s?.employerEsicApplicable) {
-        if (s?.employerEsicType === 'amount') {
-          employerEsic = Math.round(s.employerEsicValue || 0);
-        } else {
-          employerEsic = Math.round(basic * ((s?.employerEsicValue !== undefined && s?.employerEsicValue !== null ? s.employerEsicValue : 3.25) / 100));
-        }
-      }
-      const pt = 200;
-      const tds = s?.tdsMonthly || 0;
-      const diwali = s?.diwaliBonusMonthlyDeduction !== undefined && s?.diwaliBonusMonthlyDeduction !== null ? s.diwaliBonusMonthlyDeduction : Math.round(basic * 0.0833);
-      const totalDed = pf + esic + employerEsic + pt + tds + diwali;
-      const net = Math.max(0, gross - totalDed);
-
-      return [
-        idx + 1,
-        emp.employeeCode,
-        emp.user.name,
-        emp.departmentRel?.name || emp.department || '',
-        emp.designationRel?.title || emp.designation || '',
-        `${monthBase} ${year}`,
-        year,
-        basic,
-        hra,
-        advanceBonus,
-        conveyance,
-        special,
-        gross,
-        pf,
-        employerPf,
-        esic,
-        employerEsic,
-        pt,
-        tds,
-        0,
-        diwali,
-        0,
-        totalDed,
-        net,
-        'calculated',
-        'Pending Generation',
-      ];
-    });
-
-    return toCsv(headers, fallbackRows);
+    return toCsv(headers, rows);
   }
 
   /**
@@ -288,28 +168,10 @@ export class ExportService {
     const cleanMonth = month.trim();
     const monthBase = cleanMonth.split(' ')[0];
 
-    const payslips = await prisma.payslip.findMany({
-      where: {
-        companyId,
-        year,
-        OR: [
-          { month: cleanMonth },
-          { month: { contains: monthBase } },
-        ],
-      },
-      include: {
-        employee: {
-          include: {
-            user: true,
-            salaryStructure: true,
-            lifecycleEvents: true,
-          },
-        },
-      },
-      orderBy: { employee: { employeeCode: 'asc' } },
+    const { rows: cycleRows } = await ReportsService.resolveCyclePayrollRows(companyId, {
+      month: monthBase,
+      year,
     });
-
-    const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
 
     const headers = [
       'Transaction Ref',
@@ -322,99 +184,26 @@ export class ExportService {
       'Bank Name',
     ];
 
-    if (validPayslips.length > 0) {
-      const rows = validPayslips.map((p, idx) => {
-        const txRef = `CMK-NEFT-${year}${monthBase.substring(0, 3).toUpperCase()}-${String(idx + 1).padStart(4, '0')}`;
-        const narration = `SAL-${monthBase.substring(0, 3).toUpperCase()}${year}-${p.employee.employeeCode}`;
-        const bankAcc = p.employee.salaryStructure?.accountNumber || `50100${p.employee.employeeCode.replace(/\\D/g, '')}89`;
-        const ifsc = p.employee.salaryStructure?.ifscCode || 'HDFC0001234';
-        const bankName = p.employee.salaryStructure?.bankName || 'HDFC Bank';
-
-        return [
-          txRef,
-          p.employee.user.name,
-          bankAcc,
-          ifsc,
-          p.netSalary.toFixed(2),
-          narration,
-          p.employee.employeeCode,
-          bankName,
-        ];
-      });
-
-      return toCsv(headers, rows);
-    }
-
-    // Fallback: Generate NEFT batch for active employees based on salary structure
-    const employees = await prisma.employee.findMany({
-      where: {
-        companyId,
-        OR: [{ status: { in: ['active', 'probation', 'on_leave'] } }, { status: { in: ['resigned', 'terminated'] } }],
-      },
-      include: {
-        user: true,
-        salaryStructure: true,
-        lifecycleEvents: true,
-      },
-      orderBy: { employeeCode: 'asc' },
-    });
-
-    const eligibleEmployees = employees.filter((emp) => isEmployedInMonth(emp, monthBase, year));
-
-    const fallbackRows = eligibleEmployees.map((emp, idx) => {
-      const s = emp.salaryStructure;
-      const gross = s?.grossSalary || 45000;
-      const basic = s?.basicSalary || Math.round(gross * 0.6);
-      const hra = s?.hra || Math.round(gross * 0.25);
-      const conveyance = s?.conveyance || 0;
-      let pf = 0;
-      if (s?.pfApplicable) {
-        if (s?.pfType === 'amount') {
-          pf = Math.round(s.pfValue || 0);
-        } else if (basic >= 25000) {
-          pf = 3000;
-        } else {
-          pf = Math.round(basic * ((s?.pfValue || 12) / 100));
-        }
-      }
-      let employerPf = 0;
-      if (s?.employerPfApplicable) {
-        if (s?.employerPfType === 'amount') {
-          employerPf = Math.round(s.employerPfValue || 0);
-        } else if (basic >= 25000) {
-          employerPf = 3250;
-        } else {
-          employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
-        }
-      }
-      const isEsicApp = s?.esicApplicable !== undefined && s?.esicApplicable !== null
-        ? Boolean(s.esicApplicable)
-        : false;
-      const esic = isEsicApp ? Math.round(basic * 0.0075) : 0;
-      const pt = 200;
-      const tds = s?.tdsMonthly || 0;
-      const diwali = Math.round(basic * 0.0833);
-      const net = Math.max(0, gross - (pf + esic + pt + tds + diwali));
-
+    const rows = cycleRows.map((r, idx) => {
       const txRef = `CMK-NEFT-${year}${monthBase.substring(0, 3).toUpperCase()}-${String(idx + 1).padStart(4, '0')}`;
-      const narration = `SAL-${monthBase.substring(0, 3).toUpperCase()}${year}-${emp.employeeCode}`;
-      const bankAcc = s?.accountNumber || `50100${emp.employeeCode.replace(/\\D/g, '')}89`;
-      const ifsc = s?.ifscCode || 'HDFC0001234';
-      const bankName = s?.bankName || 'HDFC Bank';
+      const narration = `SAL-${monthBase.substring(0, 3).toUpperCase()}${year}-${r.employeeCode}`;
+      const bankAcc = r.bankAccountNumber || `50100${String(r.employeeCode).replace(/\D/g, '')}89`;
+      const ifsc = r.bankIfsc || 'HDFC0001234';
+      const bankName = r.bankName || 'HDFC Bank';
 
       return [
         txRef,
-        emp.user.name,
+        r.name,
         bankAcc,
         ifsc,
-        net.toFixed(2),
+        r.netSalary.toFixed(2),
         narration,
-        emp.employeeCode,
+        r.employeeCode,
         bankName,
       ];
     });
 
-    return toCsv(headers, fallbackRows);
+    return toCsv(headers, rows);
   }
 
   /**

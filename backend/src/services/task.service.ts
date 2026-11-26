@@ -10,6 +10,7 @@ import {
   TaskStatus,
 } from '../middleware/taskRbac.middleware.js';
 import crypto from 'crypto';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 
 export interface TaskFilterOptions {
   role?: string;
@@ -693,7 +694,7 @@ export class TaskService {
       id: crypto.randomUUID(),
       userId: user.id,
       userName: user.name || 'User',
-      userAvatar: user.avatar || '',
+      userAvatar: sanitizeAvatarUrl(user.avatar, user.employee?.id || user.id, '') || '',
       message: message.trim(),
       createdAt: new Date().toISOString(),
     };

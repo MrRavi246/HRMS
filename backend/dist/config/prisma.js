@@ -38,12 +38,32 @@ if (!loaded) {
         throw err;
     }
 }
+function resolveDatabaseUrl(rawUrl) {
+    if (!rawUrl)
+        return rawUrl;
+    try {
+        const hasQuery = rawUrl.includes('?');
+        const hasLimit = /[?&]connection_limit=/i.test(rawUrl);
+        const hasTimeout = /[?&]pool_timeout=/i.test(rawUrl);
+        if (hasLimit && hasTimeout)
+            return rawUrl;
+        const params = [];
+        if (!hasLimit)
+            params.push('connection_limit=5');
+        if (!hasTimeout)
+            params.push('pool_timeout=15');
+        return `${rawUrl}${hasQuery ? '&' : '?'}${params.join('&')}`;
+    }
+    catch {
+        return rawUrl;
+    }
+}
 export const prisma = global.prisma ||
     new PrismaClientConstructor({
         // Use the validated/defaulted URL from env.ts rather than relying on the raw
         // process.env, which may be unset when a backend/.env is not present. This keeps
         // the datasource in sync with env.ts and avoids "Environment variable not found".
-        datasources: { db: { url: env.DATABASE_URL } },
+        datasources: { db: { url: resolveDatabaseUrl(env.DATABASE_URL) } },
         log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
     });
 if (process.env.NODE_ENV !== 'production') {

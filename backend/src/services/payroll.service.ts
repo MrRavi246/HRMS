@@ -8,6 +8,7 @@ import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 
 export interface GeneratePayrollParams {
   month?: string; // e.g. "September" or "September 2026"
@@ -602,8 +603,8 @@ export class PayrollService {
         // Earnings from month structure
         const basicSalary = structure.basicDa;
         const hra = structure.hra;
-        const conveyance = 0;
-        const specialAllowance = 0;
+        const conveyance = structure.conveyance || 0;
+        const specialAllowance = structure.specialAllowance || 0;
         const grossSalary = structure.grossSalary;
         const overtimePay = 0;
         const diwaliBonusPayout = 0;
@@ -615,17 +616,24 @@ export class PayrollService {
         const employerEsic = structure.employerEsic || 0;
         const esic = structure.employeeEsic || 0;
         const pt = structure.pt;
-        const tds = 0;
+        const tds = structure.tdsMonthly || 0;
+        const otherDeductions = structure.otherDeductions || 0;
         const bonusProvision = structure.bonusMonthly || 0;
         const monthlyCtc = structure.monthlyCtc;
 
         // Gratuity provision / accrual (for reporting)
         const gratuity = 0;
 
+        // Festive Bonus / Savings Fund deduction from Gross (respecting explicit override or structure setting)
+        const diwaliBonusDeduction = diwaliBonusFixedCut !== undefined
+          ? Math.max(0, Math.round(diwaliBonusFixedCut))
+          : bonusProvision;
+
         // Active Loan & Advance EMI Deductions (capped at available disposable earnings)
         let loanEmi = 0;
         const empActiveLoans = loansByEmp.get(emp.id) || [];
-        const statutoryDeductionsTotal = pf + esic + employerEsic + pt + tds + totalLopDeduction;
+        const statutoryDeductionsTotal =
+          pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + diwaliBonusDeduction + totalLopDeduction;
         let remainingDisposable = Math.max(0, totalEarnings - statutoryDeductionsTotal);
         const plannedLoanDeductions: Array<{ loan: any; emi: number }> = [];
 
@@ -644,13 +652,9 @@ export class PayrollService {
           }
         }
 
-        // Festive Bonus / Voluntary Savings Fund:
-        // Client Rule: bonus provision is already taken out of CTC in the employer contribution block.
-        // It MUST NOT be deducted again from net take-home!
-        const diwaliBonusDeduction = 0;
-
-        // Deductions from Gross: Employee PF, Employee ESIC, Employer ESIC (if applicable), PT, TDS, Loan EMI, LOP
-        const totalDeductions = pf + esic + employerEsic + pt + tds + loanEmi + diwaliBonusDeduction + totalLopDeduction;
+        // Deductions from Gross: Employee PF, Employer PF, Employee ESIC, Employer ESIC, PT, TDS, Other Deductions, Diwali Bonus Cut, Loan EMI, LOP
+        const totalDeductions =
+          pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction + totalLopDeduction;
         const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
 
         let remarks = '';
@@ -937,12 +941,13 @@ export class PayrollService {
       employeeCode: p.employee.employeeCode,
       department: p.employee.department,
       designation: p.employee.designation,
-      avatar: p.employee.user.avatar,
+      avatar: sanitizeAvatarUrl(p.employee.user.avatar, p.employeeId),
       month: p.month,
       year: p.year,
       grossSalary: p.grossSalary,
       basicSalary: p.basicSalary,
       hra: p.hra,
+      advanceBonus: (p as any).advanceBonus || 0,
       conveyance: p.conveyance,
       specialAllowance: p.specialAllowance,
       overtimePay: p.overtimePay,
@@ -952,6 +957,7 @@ export class PayrollService {
       esic: p.esic,
       pt: p.pt,
       tds: p.tds,
+      otherDeductions: p.employee.salaryStructure?.otherDeductions || 0,
       loanEmi: p.loanEmi,
       diwaliBonusDeduction: p.diwaliBonusDeduction,
       lopDeduction: p.lopDeduction,
@@ -991,6 +997,9 @@ export class PayrollService {
         pfApplicable: p.employee.salaryStructure.pfApplicable,
         pfType: p.employee.salaryStructure.pfType,
         pfValue: p.employee.salaryStructure.pfValue,
+        employerPfApplicable: p.employee.salaryStructure.employerPfApplicable,
+        employerPfType: p.employee.salaryStructure.employerPfType,
+        employerPfValue: p.employee.salaryStructure.employerPfValue,
         esicApplicable: p.employee.salaryStructure.esicApplicable,
         esicType: p.employee.salaryStructure.esicType,
         esicValue: p.employee.salaryStructure.esicValue,
@@ -1000,10 +1009,13 @@ export class PayrollService {
         advanceBonusApplicable: p.employee.salaryStructure.advanceBonusApplicable,
         advanceBonusAmount: p.employee.salaryStructure.advanceBonusAmount,
         ptApplicable: p.employee.salaryStructure.ptApplicable,
+        ptAmount: p.employee.salaryStructure.ptAmount,
         tdsMonthly: p.employee.salaryStructure.tdsMonthly,
+        otherDeductions: p.employee.salaryStructure.otherDeductions,
         diwaliBonusApplicable: p.employee.salaryStructure.diwaliBonusApplicable,
         diwaliBonusType: p.employee.salaryStructure.diwaliBonusType,
         diwaliBonusValue: p.employee.salaryStructure.diwaliBonusValue,
+        diwaliBonusMonthlyDeduction: p.employee.salaryStructure.diwaliBonusMonthlyDeduction,
         bankName: p.employee.salaryStructure.bankName,
         accountNumber: p.employee.salaryStructure.accountNumber,
         ifscCode: p.employee.salaryStructure.ifscCode,
@@ -1225,7 +1237,7 @@ export class PayrollService {
         employeeCode: emp.employeeCode,
         department: emp.department,
         designation: emp.designation,
-        avatar: emp.user.avatar,
+        avatar: sanitizeAvatarUrl(emp.user.avatar, emp.id),
         monthlyDeduction,
         monthsDeductedCount: emp.payslips.length || (bonusRec ? 12 : 1),
         totalAccumulatedBonusFund: totalAccumulated,

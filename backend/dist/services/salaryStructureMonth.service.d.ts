@@ -9,6 +9,16 @@ export interface ResolvedMonthStructure extends CtcStructureResult {
 }
 export declare class SalaryStructureMonthService {
     /**
+     * Computes monthly CTC structure from a base SalaryStructure while respecting all applicability flags,
+     * explicit component splits, TDS, and other deductions.
+     */
+    private static calculateStructureFromBase;
+    /**
+     * Builds a ResolvedMonthStructure from a stored SalaryStructureMonth row enriched with non-persisted
+     * component metadata (conveyance, specialAllowance, tdsMonthly, otherDeductions) from base SalaryStructure.
+     */
+    private static buildResolvedFromMonthRow;
+    /**
      * Parse various representations of month/year into a normalized periodKey ('YYYY-MM')
      */
     static normalizePeriod(monthInput: string | number, yearInput?: number): {

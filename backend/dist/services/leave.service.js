@@ -11,6 +11,7 @@ import { getLeaveSettings, isLeaveTypeExemptFromSubstitute } from '../utils/leav
 import { validateSubstitute } from '../utils/substituteValidator.js';
 import { transitionLeaveWorkflow, } from '../utils/leaveWorkflow.js';
 import { getExitDate } from '../utils/employmentWindow.js';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 export function computePendingWithLabel(status, substituteName, managerName, rejectedStage) {
     switch (status) {
         case 'pending_substitute':
@@ -366,7 +367,7 @@ export class LeaveService {
                 employeeCode: emp.employeeCode,
                 department: emp.department,
                 designation: emp.designation,
-                avatar: emp.user?.avatar || null,
+                avatar: sanitizeAvatarUrl(emp.user?.avatar, emp.id),
                 isSameDepartment: isSameDept,
                 available,
                 reason,
@@ -492,8 +493,7 @@ export class LeaveService {
                 employeeId: r.employee.employeeCode || r.employeeId,
                 rawEmployeeId: r.employeeId,
                 employeeName: r.employee.user?.name || 'Staff Member',
-                avatar: r.employee.user?.avatar ||
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+                avatar: sanitizeAvatarUrl(r.employee.user?.avatar, r.employeeId, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'),
                 phone: r.employee.phone || r.employee.user?.phone || null,
                 department: r.employee.department,
                 reportingManager: r.employee.reportingManagerName || 'Executive Team',
@@ -511,7 +511,7 @@ export class LeaveService {
                 substituteName,
                 substituteCode: r.substituteEmployee?.employeeCode || null,
                 substituteDepartment: r.substituteEmployee?.department || null,
-                substituteAvatar: r.substituteEmployee?.user?.avatar || null,
+                substituteAvatar: sanitizeAvatarUrl(r.substituteEmployee?.user?.avatar, r.substituteEmployeeId),
                 substituteApprovalStatus: r.substituteApprovalStatus || 'not_required',
                 substituteRequestedAt: r.substituteRequestedAt?.toISOString() || null,
                 substituteRespondedAt: r.substituteRespondedAt?.toISOString() || null,
@@ -1375,14 +1375,14 @@ export class LeaveService {
             applicant: {
                 id: leave.employee.id,
                 name: leave.employee.user?.name || leave.employee.employeeCode,
-                avatar: leave.employee.user?.avatar || null,
+                avatar: sanitizeAvatarUrl(leave.employee.user?.avatar, leave.employee.id),
                 department: leave.employee.department,
             },
             substitute: leave.substituteEmployee
                 ? {
                     id: leave.substituteEmployee.id,
                     name: leave.substituteEmployee.user?.name || leave.substituteEmployee.employeeCode,
-                    avatar: leave.substituteEmployee.user?.avatar || null,
+                    avatar: sanitizeAvatarUrl(leave.substituteEmployee.user?.avatar, leave.substituteEmployee.id),
                     status: leave.substituteApprovalStatus,
                 }
                 : null,
@@ -1535,7 +1535,7 @@ export class LeaveService {
             id: r.id,
             employeeId: r.employee.employeeCode || r.employeeId,
             employeeName: r.employee.user?.name || 'Staff Member',
-            avatar: r.employee.user?.avatar || null,
+            avatar: sanitizeAvatarUrl(r.employee.user?.avatar, r.employeeId),
             department: r.employee.department,
             type: r.type,
             startDate: r.startDate.toISOString().split('T')[0],

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Mail,
   Clock,
@@ -36,6 +36,8 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const DailyAttendanceReportSettingsPanel: React.FC = () => {
   const { showToast, currentUser } = useHRMS();
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   // Active Sub-Tab: 'settings' | 'history' | 'diagnostics'
   const [activeTab, setActiveTab] = useState<'settings' | 'history' | 'diagnostics'>('settings');
@@ -111,11 +113,11 @@ export const DailyAttendanceReportSettingsPanel: React.FC = () => {
         setDiagnostics(diagRes.data);
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to load report schedule');
+      showToastRef.current(err.message || 'Failed to load report schedule');
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
     loadData();

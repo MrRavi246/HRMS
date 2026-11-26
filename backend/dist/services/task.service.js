@@ -3,6 +3,7 @@ import { NotificationService } from './notification.service.js';
 import { prisma } from '../config/prisma.js';
 import { normalizeRole, isAssignmentAllowed, isStatusTransitionAllowed, } from '../middleware/taskRbac.middleware.js';
 import crypto from 'crypto';
+import { sanitizeAvatarUrl } from '../utils/avatar.js';
 export class TaskService {
     /**
      * Helper to format task data for client consumption
@@ -536,7 +537,7 @@ export class TaskService {
             id: crypto.randomUUID(),
             userId: user.id,
             userName: user.name || 'User',
-            userAvatar: user.avatar || '',
+            userAvatar: sanitizeAvatarUrl(user.avatar, user.employee?.id || user.id, '') || '',
             message: message.trim(),
             createdAt: new Date().toISOString(),
         };

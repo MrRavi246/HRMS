@@ -71,10 +71,22 @@ export declare class ReportsService {
         branches: string[];
     }>;
     /**
-     * Helper function to compute prospective compensation and deductions for an employee
-     * Used as fallback for payroll reports when payslips are not yet generated.
+     * Resolves current IST month salary map using SalaryStructureMonth overrides/revisions + base SalaryStructure
      */
-    private static computeProspectiveCompensation;
+    private static resolveEmployeeMonthlySalaryMap;
+    /**
+     * Unified monthly payroll resolver shared across all payroll reports and CSV/NEFT exports.
+     * Reconciles stored Payslips with live SalaryStructure/SalaryStructureMonth updates, active Loans, and Attendance LOP
+     * using the exact same rules as Salary Processing (PayrollView) and PayrollService.
+     */
+    static resolveCyclePayrollRows(companyId: string, filters?: ReportFilterParams, userRole?: string, userDept?: string, scope?: AuthorizedScope): Promise<{
+        monthName: string;
+        monthIndex: number;
+        year: number;
+        formattedMonth: string;
+        periodKey: string;
+        rows: any[];
+    }>;
     /**
      * Generates dynamic real data for any of the 42 reports
      */

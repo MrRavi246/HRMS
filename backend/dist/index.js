@@ -97,7 +97,14 @@ app.use(cors(corsOptions));
 // Handle preflight OPTIONS requests immediately before rate limiters & auth
 app.options('*', cors(corsOptions));
 // Response Compression (gzip/deflate) — reduces API payload sizes by ~70%
-app.use(compression());
+// Skip /socket.io paths so Engine.IO long-polling/upgrades are never buffered or mangled by middleware.
+app.use(compression({
+    filter: (req, res) => {
+        if (req.originalUrl.startsWith('/socket.io'))
+            return false;
+        return compression.filter(req, res);
+    },
+}));
 // Request Parsing
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -184,6 +191,11 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 // Initialize HTTP & WebSocket Server
 const httpServer = http.createServer(app);
+// Ensure Node's keepAliveTimeout exceeds reverse proxy / CDN timeouts (~60s)
+// so keep-alive connections aren't dropped mid-stream (prevents HTTP/2 & QUIC resets).
+httpServer.keepAliveTimeout = 65_000;
+httpServer.headersTimeout = 66_000;
+httpServer.requestTimeout = 120_000;
 SocketService.init(httpServer, allowedOrigins);
 const portNumber = Number(env.PORT);
 const server = !isNaN(portNumber) && portNumber > 0

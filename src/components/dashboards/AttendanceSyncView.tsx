@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   integrationService,
@@ -33,6 +33,8 @@ import {
 
 export const AttendanceSyncView: React.FC = () => {
   const { showToast, currentUser } = useHRMS();
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   const [devices, setDevices] = useState<IntegrationDeviceItem[]>([]);
   const [syncLogs, setSyncLogs] = useState<SyncLogItem[]>([]);
@@ -79,13 +81,13 @@ export const AttendanceSyncView: React.FC = () => {
         return;
       }
       if (!quiet) {
-        showToast(`Failed to load integration data: ${err.message || 'Server error'}`);
+        showToastRef.current(`Failed to load integration data: ${err.message || 'Server error'}`);
       }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('hrms_auth_token');

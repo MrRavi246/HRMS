@@ -49,8 +49,8 @@ export declare class EventService {
         branchId: string | null;
         createdById: string | null;
         eventType: string;
-        venue: string | null;
         eventDate: Date;
+        venue: string | null;
         startTime: string | null;
         endTime: string | null;
         isAllDay: boolean;
@@ -77,8 +77,8 @@ export declare class EventService {
         branchId: string | null;
         createdById: string | null;
         eventType: string;
-        venue: string | null;
         eventDate: Date;
+        venue: string | null;
         startTime: string | null;
         endTime: string | null;
         isAllDay: boolean;
@@ -107,8 +107,8 @@ export declare class EventService {
         branchId: string | null;
         createdById: string | null;
         eventType: string;
-        venue: string | null;
         eventDate: Date;
+        venue: string | null;
         startTime: string | null;
         endTime: string | null;
         isAllDay: boolean;
@@ -135,8 +135,8 @@ export declare class EventService {
         branchId: string | null;
         createdById: string | null;
         eventType: string;
-        venue: string | null;
         eventDate: Date;
+        venue: string | null;
         startTime: string | null;
         endTime: string | null;
         isAllDay: boolean;
@@ -163,8 +163,8 @@ export declare class EventService {
         branchId: string | null;
         createdById: string | null;
         eventType: string;
-        venue: string | null;
         eventDate: Date;
+        venue: string | null;
         startTime: string | null;
         endTime: string | null;
         isAllDay: boolean;
@@ -261,8 +261,8 @@ export declare class EventService {
             branchId: string | null;
             createdById: string | null;
             eventType: string;
-            venue: string | null;
             eventDate: Date;
+            venue: string | null;
             startTime: string | null;
             endTime: string | null;
             isAllDay: boolean;
