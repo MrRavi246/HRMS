@@ -63,13 +63,13 @@ export const EditCompensationModal: React.FC = () => {
   // Breakdown mode: 'manual' (Amount edit, auto-calculates %) | 'percentage' (% edit, auto-calculates ₹)
   const [breakdownMode, setBreakdownMode] = useState<'manual' | 'percentage'>('manual');
   const [grossSalary, setGrossSalary] = useState<number>(45000);
-  const [basicSalary, setBasicSalary] = useState<number>(22500);
-  const [hra, setHra] = useState<number>(13500);
-  const [specialAllowance, setSpecialAllowance] = useState<number>(9000);
+  const [basicSalary, setBasicSalary] = useState<number>(27000);
+  const [hra, setHra] = useState<number>(18000);
+  const [specialAllowance, setSpecialAllowance] = useState<number>(0);
   const [conveyance, setConveyance] = useState<number>(0);
-  const [basicPercent, setBasicPercent] = useState<number>(50);
-  const [hraPercent, setHraPercent] = useState<number>(30);
-  const [specialAllowancePercent, setSpecialAllowancePercent] = useState<number>(20);
+  const [basicPercent, setBasicPercent] = useState<number>(60);
+  const [hraPercent, setHraPercent] = useState<number>(40);
+  const [specialAllowancePercent, setSpecialAllowancePercent] = useState<number>(0);
 
   // Advance Bonus (Optional component of Monthly Wages: BASIC + HRA + ADVANCE BONUS)
   const [advanceBonusApplicable, setAdvanceBonusApplicable] = useState<boolean>(false);
@@ -171,19 +171,19 @@ export const EditCompensationModal: React.FC = () => {
         const conv = struct?.conveyance || 0;
 
         if (basic === undefined || basic === null) {
-          basic = Math.round(gross * 0.5);
-          computedHra = Math.round(gross * 0.3);
-          special = Math.max(0, gross - basic - computedHra);
+          basic = Math.round(gross * 0.6);
+          computedHra = Math.max(0, gross - basic - conv);
+          special = special ?? 0;
         } else if (computedHra === undefined || computedHra === null) {
-          computedHra = Math.round(gross * 0.3);
-          special = Math.max(0, gross - basic - computedHra);
+          computedHra = Math.max(0, gross - basic - conv - (special ?? 0));
+          special = special ?? 0;
         } else if (special === undefined || special === null) {
-          special = Math.max(0, gross - basic - computedHra - conv);
+          special = 0;
         }
 
-        const bPct = gross > 0 ? Number(((basic / gross) * 100).toFixed(1)) : 50;
-        const hPct = gross > 0 ? Number(((computedHra / gross) * 100).toFixed(1)) : 30;
-        const sPct = gross > 0 ? Number(((special / gross) * 100).toFixed(1)) : 20;
+        const bPct = gross > 0 ? Number(((basic / gross) * 100).toFixed(1)) : 60;
+        const hPct = gross > 0 ? Number(((computedHra / gross) * 100).toFixed(1)) : 40;
+        const sPct = gross > 0 ? Number(((special / gross) * 100).toFixed(1)) : 0;
 
         // Employee PF
         const isEmpPf = struct?.pfApplicable ?? true;
@@ -375,7 +375,7 @@ export const EditCompensationModal: React.FC = () => {
   const calculatedEmployerEpf = Math.round(calculatedEmployerPF * (3.67 / 12));
   const calculatedEps = Math.max(0, calculatedEmployerPF - calculatedEmployerEpf);
 
-  // Synchronize wage breakdown when Gross or Monthly CTC changes
+  // Synchronize wage breakdown when Gross or Monthly CTC changes (never auto-dump unallocated remainder into Special Allowance)
   const updateWageBreakdownFromGross = (newGross: number) => {
     if (newGross <= 0) {
       setBasicSalary(0);
@@ -387,16 +387,17 @@ export const EditCompensationModal: React.FC = () => {
     if (breakdownMode === 'percentage') {
       const b = Math.round(newGross * (basicPercent / 100));
       const h = Math.round(newGross * (hraPercent / 100));
-      const s = Math.max(0, newGross - b - h - advanceBonus);
+      const rawS = specialAllowancePercent > 0 ? Math.round(newGross * (specialAllowancePercent / 100)) : 0;
+      const s = Math.min(rawS, Math.max(0, newGross - b - h - advanceBonus));
       setBasicSalary(b);
       setHra(h);
       setSpecialAllowance(s);
       setSpecialAllowancePercent(newGross > 0 ? Number(((s / newGross) * 100).toFixed(1)) : 0);
     } else {
-      // In manual mode: keep basic & hra, auto-balance special allowance to maintain 100% integrity
+      // In manual mode: clamp components if Gross decreased, without auto-allocating remainder to Special Allowance
       const b = Math.min(newGross, basicSalary);
       const h = Math.min(Math.max(0, newGross - b), hra);
-      const s = Math.max(0, newGross - b - h - advanceBonus);
+      const s = Math.min(Math.max(0, newGross - b - h - advanceBonus), specialAllowance);
       setBasicSalary(b);
       setHra(h);
       setSpecialAllowance(s);
@@ -421,10 +422,6 @@ export const EditCompensationModal: React.FC = () => {
     setBasicSalary(b);
     const pct = grossSalary > 0 ? Number(((b / grossSalary) * 100).toFixed(1)) : 0;
     setBasicPercent(pct);
-    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
-    const s = Math.max(0, grossSalary - b - hra - advanceBonus);
-    setSpecialAllowance(s);
-    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handleManualHraChange = (val: number) => {
@@ -432,10 +429,6 @@ export const EditCompensationModal: React.FC = () => {
     setHra(h);
     const pct = grossSalary > 0 ? Number(((h / grossSalary) * 100).toFixed(1)) : 0;
     setHraPercent(pct);
-    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
-    const s = Math.max(0, grossSalary - basicSalary - h - advanceBonus);
-    setSpecialAllowance(s);
-    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handleManualSpecialAllowanceChange = (val: number) => {
@@ -451,10 +444,6 @@ export const EditCompensationModal: React.FC = () => {
     setBasicPercent(pct);
     const amt = Math.round(grossSalary * (pct / 100));
     setBasicSalary(amt);
-    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
-    const s = Math.max(0, grossSalary - amt - hra - advanceBonus);
-    setSpecialAllowance(s);
-    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handlePercentageHraChange = (pctVal: number) => {
@@ -462,10 +451,6 @@ export const EditCompensationModal: React.FC = () => {
     setHraPercent(pct);
     const amt = Math.round(grossSalary * (pct / 100));
     setHra(amt);
-    const advanceBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
-    const s = Math.max(0, grossSalary - basicSalary - amt - advanceBonus);
-    setSpecialAllowance(s);
-    setSpecialAllowancePercent(grossSalary > 0 ? Number(((s / grossSalary) * 100).toFixed(1)) : 0);
   };
 
   const handlePercentageSpecialAllowanceChange = (pctVal: number) => {
@@ -482,7 +467,7 @@ export const EditCompensationModal: React.FC = () => {
     setSpecialAllowancePercent(sPct);
     const b = Math.round(grossSalary * (bPct / 100));
     const h = Math.round(grossSalary * (hPct / 100));
-    const s = Math.max(0, grossSalary - b - h);
+    const s = sPct > 0 ? Math.max(0, grossSalary - b - h) : 0;
     setBasicSalary(b);
     setHra(h);
     setSpecialAllowance(s);
@@ -596,7 +581,8 @@ export const EditCompensationModal: React.FC = () => {
 
     try {
       const advBonus = advanceBonusApplicable ? Math.max(0, advanceBonusAmount) : 0;
-      const balancedSpecialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advBonus);
+      const maxAllowedSpecial = Math.max(0, grossSalary - basicSalary - hra - conveyance - advBonus);
+      const effectiveSpecialAllowance = Math.min(Math.max(0, Math.round(specialAllowance || 0)), maxAllowedSpecial);
 
       const currentValues: any = {
         ctc: annualCtc,
@@ -605,7 +591,7 @@ export const EditCompensationModal: React.FC = () => {
         basicSalary,
         hra,
         conveyance,
-        specialAllowance: balancedSpecialAllowance,
+        specialAllowance: effectiveSpecialAllowance,
         advanceBonusApplicable,
         advanceBonusAmount: advBonus,
         pfApplicable,

@@ -966,7 +966,7 @@ export class EmployeeService {
     const advBonus = data.advanceBonusApplicable !== undefined
       ? (data.advanceBonusApplicable ? (data.advanceBonusAmount || 0) : 0)
       : (existing?.advanceBonusApplicable ? (existing?.advanceBonusAmount || 0) : 0);
-    let special = data.specialAllowance !== undefined ? data.specialAllowance : (existing?.specialAllowance ?? Math.max(0, gross - (basic + hra + conveyance + advBonus)));
+    let special = data.specialAllowance !== undefined ? data.specialAllowance : (existing?.specialAllowance ?? 0);
     if (basic + hra + conveyance + advBonus + special > gross) {
       special = Math.max(0, gross - (basic + hra + conveyance + advBonus));
     }

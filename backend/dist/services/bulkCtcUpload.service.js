@@ -930,9 +930,9 @@ export class BulkCtcUploadService {
             for (const emp of sampleEmployees) {
                 const sal = emp.salaryStructure;
                 const monthlyCtc = sal ? (sal.grossSalary > 0 ? sal.grossSalary : (sal.ctc > 50000 ? Math.round(sal.ctc / 12) : sal.ctc || 45000)) : 45000;
-                const basic = sal ? sal.basicSalary || Math.round(monthlyCtc * 0.5) : 22500;
-                const hra = sal ? sal.hra || Math.round(monthlyCtc * 0.3) : 13500;
-                const special = sal ? sal.specialAllowance || Math.max(0, monthlyCtc - basic - hra) : 9000;
+                const basic = sal ? sal.basicSalary || Math.round(monthlyCtc * 0.6) : 27000;
+                const hra = sal ? (sal.hra ?? Math.round(monthlyCtc * 0.4)) : 18000;
+                const special = sal ? (sal.specialAllowance ?? 0) : 0;
                 dataRows.push([
                     emp.employeeCode,
                     emp.user?.name || '',

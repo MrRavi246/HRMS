@@ -654,18 +654,12 @@ export const PayrollView: React.FC = () => {
         ) as 'paid' | 'processed' | 'pending';
 
         const slipBasic = Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6);
-        const slipHra = Number(existingSlip.hra) || Math.round(grossSalary * 0.25);
+        const slipHra = existingSlip.hra !== undefined && existingSlip.hra !== null ? Number(existingSlip.hra) : Math.round(grossSalary * 0.4);
         const slipConveyance = Number(existingSlip.conveyance) || 0;
         const slipAdvBonus = Number(existingSlip.advanceBonus || ext.advanceBonus || 0);
-        let slipSpecial = Number(existingSlip.specialAllowance);
-        if (
-          slipSpecial === undefined ||
-          slipSpecial === null ||
-          isNaN(slipSpecial) ||
-          (slipBasic + slipHra + slipConveyance + slipAdvBonus + slipSpecial !== grossSalary)
-        ) {
-          slipSpecial = Math.max(0, grossSalary - slipBasic - slipHra - slipConveyance - slipAdvBonus);
-        }
+        const rawSlipSpecial = Number(existingSlip.specialAllowance);
+        const maxSlipSpecial = Math.max(0, grossSalary - slipBasic - slipHra - slipConveyance - slipAdvBonus);
+        const slipSpecial = !isNaN(rawSlipSpecial) ? Math.min(Math.max(0, rawSlipSpecial), maxSlipSpecial) : 0;
 
         return {
           id: String(existingSlip.id || `slip-${emp.id}-${cycleMonth}-${cycleYear}`),
@@ -756,16 +750,12 @@ export const PayrollView: React.FC = () => {
       }
 
       const basicSalary = ext.basicSalary !== undefined ? ext.basicSalary : Math.round(grossSalary * 0.6);
-      const hra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.25);
+      const hra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.4);
       const conveyance = ext.conveyance !== undefined ? ext.conveyance : 0;
       const advanceBonus = ext.advanceBonus !== undefined ? ext.advanceBonus : 0;
-      let specialAllowance = ext.specialAllowance !== undefined ? ext.specialAllowance : Math.max(
-        0,
-        grossSalary - basicSalary - hra - conveyance - advanceBonus
-      );
-      if (basicSalary + hra + conveyance + advanceBonus + specialAllowance !== grossSalary) {
-        specialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
-      }
+      const rawSpecialAllowance = Number(ext.specialAllowance ?? 0);
+      const maxSpecialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
+      const specialAllowance = Math.min(Math.max(0, rawSpecialAllowance), maxSpecialAllowance);
 
       const perDayWage = grossSalary / workingDays;
       const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * perDayWage);
@@ -944,9 +934,9 @@ export const PayrollView: React.FC = () => {
     year: 2026,
     grossSalary: fallbackSalary,
     basicSalary: Math.round(fallbackSalary * 0.6),
-    hra: Math.round(fallbackSalary * 0.25),
-    conveyance: 1600,
-    specialAllowance: Math.max(0, fallbackSalary - Math.round(fallbackSalary * 0.85) - 1600),
+    hra: Math.round(fallbackSalary * 0.4),
+    conveyance: 0,
+    specialAllowance: 0,
     netSalary: Math.round(fallbackSalary * 0.9),
     pf: 1800,
     pt: 200,

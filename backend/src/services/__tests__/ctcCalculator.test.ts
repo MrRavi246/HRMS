@@ -207,7 +207,7 @@ function runTests() {
     console.log('✓ Test 8 Passed: calculateCtcStructure & resolveStructureComponents produce identical parity with custom flags');
   }
 
-  // Test 9: resolveStructureComponents balances Special Allowance and includes Employer PF in deductions
+  // Test 9: resolveStructureComponents does NOT route unallocated amount into specialAllowance by default
   {
     const resolved = resolveStructureComponents({
       grossSalary: 60000,
@@ -222,16 +222,17 @@ function runTests() {
       esicApplicable: false,
       diwaliBonusApplicable: false,
     });
-    // Earnings: 36000 Basic + 20000 HRA + 1000 AdvBonus + 3000 SpecAllowance = 60000 Gross
-    assertEqual(resolved.specialAllowance, 3000, 'Test 9 balanced specialAllowance');
-    assertEqual(resolved.basicSalary + resolved.hra + resolved.advanceBonus + resolved.allowances, 60000, 'Test 9 component sum == gross');
+    // Earnings: 36000 Basic + 20000 HRA + 1000 AdvBonus; unallocated 3000 stays out of Special Allowance (0)
+    assertEqual(resolved.specialAllowance, 0, 'Test 9 unallocated remainder must not auto-go to specialAllowance');
+    assertEqual(resolved.hra, 20000, 'Test 9 explicit hra preserved');
+    assertEqual(resolved.advanceBonus, 1000, 'Test 9 advanceBonus preserved');
     // Deductions: 3000 PF + 3250 ER PF + 200 PT = 6450 -> Net 53550
     assertEqual(resolved.pf, 3000, 'Test 9 pf');
     assertEqual(resolved.employerPf, 3250, 'Test 9 employerPf');
     assertEqual(resolved.pt, 200, 'Test 9 pt');
     assertEqual(resolved.totalFixedDeductions, 6450, 'Test 9 totalFixedDeductions');
     assertEqual(resolved.netSalaryBeforeLop, 53550, 'Test 9 netSalaryBeforeLop');
-    console.log('✓ Test 9 Passed: Balanced special allowance and Employer PF inclusion verified');
+    console.log('✓ Test 9 Passed: Unallocated amount excluded from Special Allowance by default and Employer PF inclusion verified');
   }
 
   console.log('\nAll calculateCtcStructure unit tests passed successfully!\n');
