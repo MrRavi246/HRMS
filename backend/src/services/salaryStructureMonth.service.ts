@@ -13,6 +13,132 @@ export interface ResolvedMonthStructure extends CtcStructureResult {
 
 export class SalaryStructureMonthService {
   /**
+   * Computes monthly CTC structure from a base SalaryStructure while respecting all applicability flags,
+   * explicit component splits, TDS, and other deductions.
+   */
+  private static calculateStructureFromBase(
+    monthlyCtc: number,
+    base: any,
+    overrides?: {
+      basicDa?: number;
+      hra?: number;
+      bonusAnnual?: number;
+    }
+  ): CtcStructureResult {
+    const basicForRate = overrides?.basicDa ?? (base?.basicSalary > 0 ? base.basicSalary : Math.round(monthlyCtc * 0.6));
+    let bonusAnnual = overrides?.bonusAnnual;
+    if (bonusAnnual === undefined) {
+      if (base?.diwaliBonusApplicable === false) {
+        bonusAnnual = 0;
+      } else if (base?.diwaliBonusMonthlyDeduction && base.diwaliBonusMonthlyDeduction > 0) {
+        bonusAnnual = Math.round(base.diwaliBonusMonthlyDeduction) * 12;
+      } else if (base?.diwaliBonusType === 'amount') {
+        bonusAnnual = Math.round(base?.diwaliBonusValue || 0) * 12;
+      } else if (base) {
+        bonusAnnual = Math.round(basicForRate * ((base?.diwaliBonusValue ?? 8.33) / 100)) * 12;
+      } else {
+        bonusAnnual = 0;
+      }
+    }
+
+    return calculateCtcStructure({
+      monthlyCtc,
+      basicDa: overrides?.basicDa !== undefined ? overrides.basicDa : (base?.basicSalary > 0 ? base.basicSalary : undefined),
+      hra: overrides?.hra !== undefined ? overrides.hra : (base?.hra > 0 ? base.hra : undefined),
+      conveyance: base?.conveyance ?? 0,
+      specialAllowance: base?.specialAllowance,
+      bonusAnnual,
+      pfApplicable: base?.pfApplicable,
+      pfType: base?.pfType as any,
+      pfValue: base?.pfValue,
+      employerPfApplicable: base?.employerPfApplicable,
+      employerPfType: base?.employerPfType as any,
+      employerPfValue: base?.employerPfValue,
+      ptApplicable: base?.ptApplicable,
+      ptAmount: base?.ptAmount,
+      esicApplicable: base?.esicApplicable,
+      esicType: base?.esicType as any,
+      esicValue: base?.esicValue,
+      employerEsicApplicable: base?.employerEsicApplicable,
+      employerEsicType: base?.employerEsicType as any,
+      employerEsicValue: base?.employerEsicValue,
+      advanceBonusApplicable: base?.advanceBonusApplicable,
+      advanceBonusAmount: base?.advanceBonusAmount,
+      tdsMonthly: base?.tdsMonthly ?? 0,
+      otherDeductions: base?.otherDeductions ?? 0,
+    });
+  }
+
+  /**
+   * Builds a ResolvedMonthStructure from a stored SalaryStructureMonth row enriched with non-persisted
+   * component metadata (conveyance, specialAllowance, tdsMonthly, otherDeductions) from base SalaryStructure.
+   */
+  private static buildResolvedFromMonthRow(row: any, base?: any): ResolvedMonthStructure {
+    const grossSalary = row.grossSalary > 0 ? row.grossSalary : row.monthlyCtc;
+    const monthlyCtc = grossSalary;
+    const yearlyCtc = row.yearlyCtc || grossSalary * 12;
+    const hra = monthRowHra(row);
+    const advFromRow = Number((row as any).advanceBonus || 0);
+    const advFromBase = base?.advanceBonusApplicable ? Number(base?.advanceBonusAmount || 0) : 0;
+    const advanceBonus = advFromRow > 0
+      ? advFromRow
+      : (row.basicDa + hra + advFromBase <= grossSalary ? advFromBase : 0);
+
+    const remainingAfterCore = Math.max(0, grossSalary - row.basicDa - hra - advanceBonus);
+    const convRaw = row.source === 'monthly_override' ? 0 : Math.max(0, Math.round(base?.conveyance || 0));
+    const conveyance = Math.min(convRaw, remainingAfterCore);
+    const specRaw = row.source === 'monthly_override' ? 0 : Math.max(0, Math.round(base?.specialAllowance || 0));
+    const specialAllowance = Math.min(specRaw, Math.max(0, remainingAfterCore - conveyance));
+
+    const tdsMonthly = Number(base?.tdsMonthly || 0);
+    const otherDeductions = Number(base?.otherDeductions || 0);
+
+    return {
+      source: row.source as any,
+      periodKey: row.periodKey,
+      employeeId: row.employeeId,
+      companyId: row.companyId,
+      reason: row.reason,
+      structureId: row.id,
+      monthlyCtc,
+      yearlyCtc,
+      basicDa: row.basicDa,
+      hra,
+      conveyance,
+      specialAllowance,
+      advanceBonus,
+      grossSalary,
+      pfEmployee: row.pfEmployee,
+      pfEmployer: row.pfEmployer,
+      pfTotal: row.pfEmployee + row.pfEmployer,
+      pt: row.pt,
+      bonusAnnual: row.bonusAnnual,
+      bonusMonthly: row.bonusMonthly,
+      employerEsic: row.employerEsic,
+      employeeEsic: row.employeeEsic,
+      tdsMonthly,
+      otherDeductions,
+      employerContribution: row.employerContribution,
+      totalDeductions: row.totalDeductions,
+      netSalary: row.netSalary,
+      bifurcation: {
+        netSalary: row.netSalary,
+        pfTotal: row.pfEmployee + row.pfEmployer,
+        pfEmployee: row.pfEmployee,
+        pfEmployer: row.pfEmployer,
+        pt: row.pt,
+        bonusMonthly: row.bonusMonthly,
+        bonusAnnual: row.bonusAnnual,
+        esicTotal: row.employerEsic + row.employeeEsic,
+        advanceBonus,
+        monthlyCtc,
+        yearlyCtc,
+      },
+      identityCheck: true,
+    };
+  }
+
+  /**
    * Parse various representations of month/year into a normalized periodKey ('YYYY-MM')
    */
   static normalizePeriod(monthInput: string | number, yearInput?: number): {
@@ -82,59 +208,22 @@ export class SalaryStructureMonthService {
     const periodEnd = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
 
     // 1. Check direct monthly override / cached month record
-    const monthRow = await prisma.salaryStructureMonth.findUnique({
-      where: {
-        employeeId_periodKey: {
-          employeeId,
-          periodKey,
+    const [monthRow, baseStructureForMonth] = await Promise.all([
+      prisma.salaryStructureMonth.findUnique({
+        where: {
+          employeeId_periodKey: {
+            employeeId,
+            periodKey,
+          },
         },
-      },
-    });
+      }),
+      prisma.salaryStructure.findUnique({
+        where: { employeeId },
+      }),
+    ]);
 
     if (monthRow && (monthRow.monthlyCtc > 0 || monthRow.grossSalary > 0)) {
-      const grossSalary = monthRow.grossSalary > 0 ? monthRow.grossSalary : monthRow.monthlyCtc;
-      const monthlyCtc = grossSalary;
-      const yearlyCtc = grossSalary * 12;
-
-      return {
-        source: monthRow.source as any,
-        periodKey: monthRow.periodKey,
-        employeeId: monthRow.employeeId,
-        companyId: monthRow.companyId,
-        reason: monthRow.reason,
-        structureId: monthRow.id,
-        monthlyCtc,
-        yearlyCtc,
-        basicDa: monthRow.basicDa,
-        hra: monthRow.hra,
-        advanceBonus: (monthRow as any).advanceBonus || 0,
-        grossSalary,
-        pfEmployee: monthRow.pfEmployee,
-        pfEmployer: monthRow.pfEmployer,
-        pfTotal: monthRow.pfEmployee + monthRow.pfEmployer,
-        pt: monthRow.pt,
-        bonusAnnual: monthRow.bonusAnnual,
-        bonusMonthly: monthRow.bonusMonthly,
-        employerEsic: monthRow.employerEsic,
-        employeeEsic: monthRow.employeeEsic,
-        employerContribution: monthRow.employerContribution,
-        totalDeductions: monthRow.totalDeductions,
-        netSalary: monthRow.netSalary,
-        bifurcation: {
-          netSalary: monthRow.netSalary,
-          pfTotal: monthRow.pfEmployee + monthRow.pfEmployer,
-          pfEmployee: monthRow.pfEmployee,
-          pfEmployer: monthRow.pfEmployer,
-          pt: monthRow.pt,
-          bonusMonthly: monthRow.bonusMonthly,
-          bonusAnnual: monthRow.bonusAnnual,
-          esicTotal: monthRow.employerEsic + monthRow.employeeEsic,
-          advanceBonus: (monthRow as any).advanceBonus || 0,
-          monthlyCtc,
-          yearlyCtc,
-        },
-        identityCheck: true,
-      };
+      return this.buildResolvedFromMonthRow(monthRow, baseStructureForMonth);
     }
 
     // 2. Check SalaryRevision effective for this month
@@ -157,22 +246,11 @@ export class SalaryStructureMonthService {
         ? (rev.basicSalary + rev.hra + rev.otherAllowance)
         : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
 
-      const baseStructure = await prisma.salaryStructure.findUnique({
-        where: { employeeId },
-      });
-
-      const computed = calculateCtcStructure({
-        monthlyCtc,
+      const baseStructure = baseStructureForMonth;
+      const computed = this.calculateStructureFromBase(monthlyCtc, baseStructure, {
         basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
-        bonusAnnual: rev.bonus ? rev.bonus * 12 : (baseStructure?.diwaliBonusMonthlyDeduction ? baseStructure.diwaliBonusMonthlyDeduction * 12 : 0),
-        esicApplicable: baseStructure?.esicApplicable,
-        esicType: baseStructure?.esicType as any,
-        esicValue: baseStructure?.esicValue,
-        employerEsicApplicable: baseStructure?.employerEsicApplicable,
-        employerEsicType: baseStructure?.employerEsicType as any,
-        employerEsicValue: baseStructure?.employerEsicValue,
-        advanceBonusApplicable: baseStructure?.advanceBonusApplicable,
-        advanceBonusAmount: baseStructure?.advanceBonusAmount,
+        hra: rev.hra > 0 ? rev.hra : undefined,
+        bonusAnnual: rev.bonus ? rev.bonus * 12 : undefined,
       });
 
       return {
@@ -187,9 +265,7 @@ export class SalaryStructureMonthService {
     }
 
     // 3. Fallback to base SalaryStructure
-    const baseStructure = await prisma.salaryStructure.findUnique({
-      where: { employeeId },
-    });
+    const baseStructure = baseStructureForMonth;
 
     if (baseStructure) {
       const monthlyCtc = baseStructure.grossSalary > 0
@@ -197,23 +273,7 @@ export class SalaryStructureMonthService {
         : (baseStructure.ctc > 80000 ? Math.round(baseStructure.ctc / 12) : baseStructure.ctc);
 
       if (monthlyCtc > 0) {
-        const bonusAnnual = baseStructure.diwaliBonusMonthlyDeduction
-          ? baseStructure.diwaliBonusMonthlyDeduction * 12
-          : 0;
-
-        const computed = calculateCtcStructure({
-          monthlyCtc,
-          basicDa: baseStructure.basicSalary > 0 ? baseStructure.basicSalary : undefined,
-          bonusAnnual,
-          esicApplicable: baseStructure.esicApplicable,
-          esicType: baseStructure.esicType as any,
-          esicValue: baseStructure.esicValue,
-          employerEsicApplicable: baseStructure.employerEsicApplicable,
-          employerEsicType: baseStructure.employerEsicType as any,
-          employerEsicValue: baseStructure.employerEsicValue,
-          advanceBonusApplicable: baseStructure.advanceBonusApplicable,
-          advanceBonusAmount: baseStructure.advanceBonusAmount,
-        });
+        const computed = this.calculateStructureFromBase(monthlyCtc, baseStructure);
 
         return {
           ...computed,
@@ -245,56 +305,31 @@ export class SalaryStructureMonthService {
 
     if (employeeIds.length === 0) return result;
 
-    // Batch query month overrides
-    const monthOverrides = await prisma.salaryStructureMonth.findMany({
-      where: {
-        companyId,
-        periodKey,
-        employeeId: { in: employeeIds },
-      },
-    });
+    // Batch query month overrides and base salary structures together
+    const [monthOverrides, baseStructures] = await Promise.all([
+      prisma.salaryStructureMonth.findMany({
+        where: {
+          companyId,
+          periodKey,
+          employeeId: { in: employeeIds },
+        },
+      }),
+      prisma.salaryStructure.findMany({
+        where: {
+          companyId,
+          employeeId: { in: employeeIds },
+        },
+      }),
+    ]);
+
+    const baseByEmp = new Map<string, (typeof baseStructures)[0]>();
+    for (const b of baseStructures) {
+      baseByEmp.set(b.employeeId, b);
+    }
 
     for (const row of monthOverrides) {
-      if (row.monthlyCtc > 0) {
-        result.set(row.employeeId, {
-          source: row.source as any,
-          periodKey: row.periodKey,
-          employeeId: row.employeeId,
-          companyId: row.companyId,
-          reason: row.reason,
-          structureId: row.id,
-          monthlyCtc: row.monthlyCtc,
-          yearlyCtc: row.yearlyCtc || row.monthlyCtc * 12,
-          basicDa: row.basicDa,
-          hra: monthRowHra(row),
-          advanceBonus: (row as any).advanceBonus || 0,
-          grossSalary: row.grossSalary,
-          pfEmployee: row.pfEmployee,
-          pfEmployer: row.pfEmployer,
-          pfTotal: row.pfEmployee + row.pfEmployer,
-          pt: row.pt,
-          bonusAnnual: row.bonusAnnual,
-          bonusMonthly: row.bonusMonthly,
-          employerEsic: row.employerEsic,
-          employeeEsic: row.employeeEsic,
-          employerContribution: row.employerContribution,
-          totalDeductions: row.totalDeductions,
-          netSalary: row.netSalary,
-          bifurcation: {
-            netSalary: row.netSalary,
-            pfTotal: row.pfEmployee + row.pfEmployer,
-            pfEmployee: row.pfEmployee,
-            pfEmployer: row.pfEmployer,
-            pt: row.pt,
-            bonusMonthly: row.bonusMonthly,
-            bonusAnnual: row.bonusAnnual,
-            esicTotal: row.employerEsic + row.employeeEsic,
-            advanceBonus: (row as any).advanceBonus || 0,
-            monthlyCtc: row.monthlyCtc,
-            yearlyCtc: row.yearlyCtc || row.monthlyCtc * 12,
-          },
-          identityCheck: true,
-        });
+      if (row.monthlyCtc > 0 || row.grossSalary > 0) {
+        result.set(row.employeeId, this.buildResolvedFromMonthRow(row, baseByEmp.get(row.employeeId)));
       }
     }
 
@@ -322,18 +357,6 @@ export class SalaryStructureMonthService {
       }
     }
 
-    // Batch query base salary structures for all missing employees to obtain ESIC & allowance options
-    const baseStructures = await prisma.salaryStructure.findMany({
-      where: {
-        companyId,
-        employeeId: { in: missingEmpIds },
-      },
-    });
-    const baseByEmp = new Map<string, (typeof baseStructures)[0]>();
-    for (const b of baseStructures) {
-      baseByEmp.set(b.employeeId, b);
-    }
-
     for (const empId of missingEmpIds) {
       const rev = revByEmp.get(empId);
       const base = baseByEmp.get(empId);
@@ -342,18 +365,10 @@ export class SalaryStructureMonthService {
           ? (rev.basicSalary + rev.hra + rev.otherAllowance)
           : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
 
-        const computed = calculateCtcStructure({
-          monthlyCtc,
+        const computed = this.calculateStructureFromBase(monthlyCtc, base, {
           basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
-          bonusAnnual: rev.bonus ? rev.bonus * 12 : (base?.diwaliBonusMonthlyDeduction ? base.diwaliBonusMonthlyDeduction * 12 : 0),
-          esicApplicable: base?.esicApplicable,
-          esicType: base?.esicType as any,
-          esicValue: base?.esicValue,
-          employerEsicApplicable: base?.employerEsicApplicable,
-          employerEsicType: base?.employerEsicType as any,
-          employerEsicValue: base?.employerEsicValue,
-          advanceBonusApplicable: base?.advanceBonusApplicable,
-          advanceBonusAmount: base?.advanceBonusAmount,
+          hra: rev.hra > 0 ? rev.hra : undefined,
+          bonusAnnual: rev.bonus ? rev.bonus * 12 : undefined,
         });
 
         result.set(empId, {
@@ -379,23 +394,7 @@ export class SalaryStructureMonthService {
         : (base.ctc > 80000 ? Math.round(base.ctc / 12) : base.ctc);
 
       if (monthlyCtc > 0) {
-        const bonusAnnual = base.diwaliBonusMonthlyDeduction
-          ? base.diwaliBonusMonthlyDeduction * 12
-          : 0;
-
-        const computed = calculateCtcStructure({
-          monthlyCtc,
-          basicDa: base.basicSalary > 0 ? base.basicSalary : undefined,
-          bonusAnnual,
-          esicApplicable: base.esicApplicable,
-          esicType: base.esicType as any,
-          esicValue: base.esicValue,
-          employerEsicApplicable: base.employerEsicApplicable,
-          employerEsicType: base.employerEsicType as any,
-          employerEsicValue: base.employerEsicValue,
-          advanceBonusApplicable: base.advanceBonusApplicable,
-          advanceBonusAmount: base.advanceBonusAmount,
-        });
+        const computed = this.calculateStructureFromBase(monthlyCtc, base);
 
         result.set(base.employeeId, {
           ...computed,
@@ -477,18 +476,9 @@ export class SalaryStructureMonthService {
 
     // Calculate new structure using pure calculator
     const struct = employee.salaryStructure;
-    const calculated = calculateCtcStructure({
-      monthlyCtc: data.monthlyCtc,
+    const calculated = this.calculateStructureFromBase(data.monthlyCtc, struct, {
       basicDa: data.basicDa,
       bonusAnnual: data.bonusAnnual,
-      esicApplicable: struct?.esicApplicable,
-      esicType: struct?.esicType as any,
-      esicValue: struct?.esicValue,
-      employerEsicApplicable: struct?.employerEsicApplicable,
-      employerEsicType: struct?.employerEsicType as any,
-      employerEsicValue: struct?.employerEsicValue,
-      advanceBonusApplicable: struct?.advanceBonusApplicable,
-      advanceBonusAmount: struct?.advanceBonusAmount,
     });
 
     const monthStart = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0, 0));

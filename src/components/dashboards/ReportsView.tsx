@@ -171,11 +171,13 @@ export const ReportsView: React.FC = () => {
   // Dynamic default filter state anchored to active calendar period in IST
   const getDefaultReportFilters = () => {
     const today = getISTDateString();
-    const month = new Date().toLocaleString('en-US', { month: 'long' });
-    const year = new Date().getFullYear();
+    const [yStr, mStr] = today.split('-');
+    const istYear = parseInt(yStr, 10) || new Date().getFullYear();
+    const istMonthIdx = (parseInt(mStr, 10) || (new Date().getMonth() + 1)) - 1;
+    const month = MONTHS[istMonthIdx] || MONTHS[new Date().getMonth()];
     return {
       month,
-      year,
+      year: istYear,
       startDate: today,
       endDate: today,
       department: 'all',
@@ -184,6 +186,11 @@ export const ReportsView: React.FC = () => {
       attendance: 'all',
     };
   };
+
+  const yearOptions = useMemo(() => {
+    const currentYear = parseInt(getISTDateString().split('-')[0], 10) || new Date().getFullYear();
+    return [currentYear + 1, currentYear, currentYear - 1, currentYear - 2];
+  }, []);
 
   // Filters state
   const [filters, setFilters] = useState(getDefaultReportFilters());
@@ -675,8 +682,9 @@ export const ReportsView: React.FC = () => {
                           onChange={(e) => setFilters({ ...filters, year: parseInt(e.target.value, 10) })}
                           className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer appearance-none"
                         >
-                          <option value={2026}>2026</option>
-                          <option value={2025}>2025</option>
+                          {yearOptions.map((y) => (
+                            <option key={y} value={y}>{y}</option>
+                          ))}
                         </select>
                         <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>

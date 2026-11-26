@@ -1,4 +1,4 @@
-import { calculateCtcStructure } from '../ctcCalculator.service.js';
+import { calculateCtcStructure, resolveStructureComponents } from '../ctcCalculator.service.js';
 
 function assertEqual(actual: any, expected: any, desc: string) {
   if (actual !== expected) {
@@ -148,6 +148,90 @@ function runTests() {
     assertEqual(res.netSalary, 24580, 'Test 7 netSalary');
     assertEqual(res.identityCheck, true, 'Test 7 identityCheck');
     console.log('✓ Test 7 Passed: Employer ESIC 3.25% (585) & Employee ESIC (135) cut from employee in deductions, Net 24580');
+  }
+
+  // Test 8: Custom statutory applicability flags & explicit allowances (SalaryStructure parity)
+  {
+    const calc = calculateCtcStructure({
+      monthlyCtc: 50000,
+      basicDa: 30000,
+      hra: 15000,
+      conveyance: 2000,
+      specialAllowance: 3000,
+      bonusAnnual: 12000,
+      pfApplicable: true,
+      pfType: 'amount',
+      pfValue: 1800,
+      employerPfApplicable: false,
+      ptApplicable: false,
+      esicApplicable: false,
+      tdsMonthly: 500,
+      otherDeductions: 250,
+    });
+    assertEqual(calc.basicDa, 30000, 'Test 8 calc basicDa');
+    assertEqual(calc.hra, 15000, 'Test 8 calc hra');
+    assertEqual(calc.conveyance, 2000, 'Test 8 calc conveyance');
+    assertEqual(calc.specialAllowance, 3000, 'Test 8 calc specialAllowance');
+    assertEqual(calc.pfEmployee, 1800, 'Test 8 calc custom pf');
+    assertEqual(calc.pfEmployer, 0, 'Test 8 calc disabled employerPf');
+    assertEqual(calc.pt, 0, 'Test 8 calc disabled PT');
+    assertEqual(calc.totalDeductions, 3550, 'Test 8 calc totalDeductions (1800 + 0 + 0 + 1000 + 500 + 250)');
+    assertEqual(calc.netSalary, 46450, 'Test 8 calc netSalary (50000 - 3550)');
+    assertEqual(calc.identityCheck, true, 'Test 8 calc identityCheck');
+
+    const resolved = resolveStructureComponents({
+      grossSalary: 50000,
+      basicSalary: 30000,
+      hra: 15000,
+      conveyance: 2000,
+      specialAllowance: 3000,
+      pfApplicable: true,
+      pfType: 'amount',
+      pfValue: 1800,
+      employerPfApplicable: false,
+      ptApplicable: false,
+      esicApplicable: false,
+      diwaliBonusApplicable: true,
+      diwaliBonusType: 'amount',
+      diwaliBonusValue: 1000,
+      tdsMonthly: 500,
+      otherDeductions: 250,
+    });
+    assertEqual(resolved.grossSalary, calc.grossSalary, 'Test 8 resolved grossSalary parity');
+    assertEqual(resolved.pf, calc.pfEmployee, 'Test 8 resolved pf parity');
+    assertEqual(resolved.employerPf, calc.pfEmployer, 'Test 8 resolved employerPf parity');
+    assertEqual(resolved.pt, calc.pt, 'Test 8 resolved pt parity');
+    assertEqual(resolved.bonusMonthly, calc.bonusMonthly, 'Test 8 resolved bonusMonthly parity');
+    assertEqual(resolved.totalFixedDeductions, calc.totalDeductions, 'Test 8 resolved totalFixedDeductions parity');
+    assertEqual(resolved.netSalaryBeforeLop, calc.netSalary, 'Test 8 resolved netSalary parity');
+    console.log('✓ Test 8 Passed: calculateCtcStructure & resolveStructureComponents produce identical parity with custom flags');
+  }
+
+  // Test 9: resolveStructureComponents balances Special Allowance and includes Employer PF in deductions
+  {
+    const resolved = resolveStructureComponents({
+      grossSalary: 60000,
+      basicSalary: 36000,
+      hra: 20000,
+      advanceBonusApplicable: true,
+      advanceBonusAmount: 1000,
+      pfApplicable: true,
+      employerPfApplicable: true,
+      ptApplicable: true,
+      ptAmount: 200,
+      esicApplicable: false,
+      diwaliBonusApplicable: false,
+    });
+    // Earnings: 36000 Basic + 20000 HRA + 1000 AdvBonus + 3000 SpecAllowance = 60000 Gross
+    assertEqual(resolved.specialAllowance, 3000, 'Test 9 balanced specialAllowance');
+    assertEqual(resolved.basicSalary + resolved.hra + resolved.advanceBonus + resolved.allowances, 60000, 'Test 9 component sum == gross');
+    // Deductions: 3000 PF + 3250 ER PF + 200 PT = 6450 -> Net 53550
+    assertEqual(resolved.pf, 3000, 'Test 9 pf');
+    assertEqual(resolved.employerPf, 3250, 'Test 9 employerPf');
+    assertEqual(resolved.pt, 200, 'Test 9 pt');
+    assertEqual(resolved.totalFixedDeductions, 6450, 'Test 9 totalFixedDeductions');
+    assertEqual(resolved.netSalaryBeforeLop, 53550, 'Test 9 netSalaryBeforeLop');
+    console.log('✓ Test 9 Passed: Balanced special allowance and Employer PF inclusion verified');
   }
 
   console.log('\nAll calculateCtcStructure unit tests passed successfully!\n');

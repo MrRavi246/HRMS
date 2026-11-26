@@ -574,7 +574,8 @@ export const PayrollView: React.FC = () => {
         Math.abs((ext.employerEsicContribution || 0) - Number((existingSlip as any).employerEsic || 0)) > 1 ||
         Math.abs((ext.pfDeduction || 0) - Number(existingSlip.pf || 0)) > 1 ||
         Math.abs((ext.employerPfContribution || 0) - Number(existingSlip.employerPf || 0)) > 1 ||
-        Math.abs((ext.ptDeduction || 0) - Number(existingSlip.pt || 0)) > 1
+        Math.abs((ext.ptDeduction || 0) - Number(existingSlip.pt || 0)) > 1 ||
+        Math.abs(Number(ext.tdsMonthly || 0) - Number(existingSlip.tds || 0)) > 1
       );
 
       if (existingSlip && !hasCompensationRevised) {
@@ -624,6 +625,7 @@ export const PayrollView: React.FC = () => {
           : (ext.employerEsicContribution || 0);
         const slipPt = Number(existingSlip.pt !== undefined && existingSlip.pt !== null ? existingSlip.pt : (ext.ptDeduction ?? 200));
         const slipTds = Number(existingSlip.tds || 0);
+        const slipOtherDeductions = Number((existingSlip as any).otherDeductions ?? ext.otherDeductions ?? 0);
         const slipLoanEmi = Number(existingSlip.loanEmi || 0);
         const slipDiwali = existingSlip.diwaliBonusDeduction !== undefined && existingSlip.diwaliBonusDeduction !== null
           ? Number(existingSlip.diwaliBonusDeduction)
@@ -635,8 +637,8 @@ export const PayrollView: React.FC = () => {
             ? Math.round(unpaidDays * perDayWage)
             : Number(existingSlip.lopDeduction || 0));
 
-        // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + TDS + Loan EMI + Diwali Bonus
-        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipLoanEmi + slipDiwali;
+        // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + TDS + Other Deductions + Loan EMI + Diwali Bonus
+        const fixedDeductions = slipPf + slipEmployerPf + slipEsic + slipEmployerEsic + slipPt + slipTds + slipOtherDeductions + slipLoanEmi + slipDiwali;
         const totalDeductions = fixedDeductions + slipLop;
         const netSalary = Math.max(0, grossSalary - totalDeductions);
 
@@ -774,11 +776,27 @@ export const PayrollView: React.FC = () => {
       const diwaliBonusDeduction = ext.diwaliBonusSavings !== undefined
         ? ext.diwaliBonusSavings
         : (ext.diwaliBonusDeduction !== undefined ? ext.diwaliBonusDeduction : (grossSalary >= 25000 ? Math.round(basicSalary * 0.0833) : 1125));
-      const loanEmi = Number(existingSlip?.loanEmi || 0);
-      const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
+      const empCodeLower = String(emp.employee_code || '').trim().toLowerCase();
+      const liveLoanEmi = loansList
+        .filter(
+          (l: any) =>
+            l.status === 'active' &&
+            Number(l.balanceAmount || 0) > 0 &&
+            (l.employeeId === emp.id || (l.employeeCode && String(l.employeeCode).trim().toLowerCase() === empCodeLower))
+        )
+        .reduce((sum: number, l: any) => sum + Math.min(Number(l.monthlyEmi || 0), Number(l.balanceAmount || 0)), 0);
 
-      // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + Diwali Bonus + TDS + Loan EMI
-      const fixedDeductions = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds;
+      const statutoryAndLop = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0) + lopDeduction;
+      const disposableForLoan = Math.max(0, grossSalary - statutoryAndLop);
+      const loanEmi =
+        existingSlip?.loanEmi !== undefined && existingSlip?.loanEmi !== null
+          ? Number(existingSlip.loanEmi)
+          : Math.min(liveLoanEmi, disposableForLoan);
+      const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
+      const otherDeductions = Number(ext.otherDeductions || 0);
+
+      // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + Diwali Bonus + TDS + Other Deductions + Loan EMI
+      const fixedDeductions = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, grossSalary - totalDeductions);
 
