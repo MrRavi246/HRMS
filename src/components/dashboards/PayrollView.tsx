@@ -575,7 +575,8 @@ export const PayrollView: React.FC = () => {
         Math.abs((ext.pfDeduction || 0) - Number(existingSlip.pf || 0)) > 1 ||
         Math.abs((ext.employerPfContribution || 0) - Number(existingSlip.employerPf || 0)) > 1 ||
         Math.abs((ext.ptDeduction || 0) - Number(existingSlip.pt || 0)) > 1 ||
-        Math.abs(Number(ext.tdsMonthly || 0) - Number(existingSlip.tds || 0)) > 1
+        Math.abs(Number(ext.tdsMonthly || 0) - Number(existingSlip.tds || 0)) > 1 ||
+        Math.abs(Number(ext.diwaliBonusSavings || 0) - Number(existingSlip.diwaliBonusDeduction || 0)) > 1
       );
 
       if (existingSlip && !hasCompensationRevised) {
@@ -2030,8 +2031,8 @@ export const PayrollView: React.FC = () => {
                                         )}
                                         <div className="flex justify-between py-0.5">
                                           <span className="text-amber-700 dark:text-amber-400 font-medium">Diwali Bonus Savings:</span>
-                                          <span className="font-mono text-amber-700 dark:text-amber-400 font-bold">
-                                            ₹{(p.diwaliBonusDeduction || 2499).toLocaleString('en-IN')}
+                                          <span className={`font-mono font-bold ${(p.diwaliBonusDeduction ?? 0) > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                                            ₹{(p.diwaliBonusDeduction ?? 0).toLocaleString('en-IN')}
                                           </span>
                                         </div>
                                         {p.lopDeduction > 0 && (
@@ -2538,8 +2539,8 @@ export const PayrollView: React.FC = () => {
                         </td>
 
                         <td className="py-3 px-4 text-right">
-                          <span className="font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60 text-[11px] tabular-nums">
-                            -₹{(p.diwaliBonusDeduction || 2499).toLocaleString('en-IN')}
+                          <span className={`font-semibold px-2 py-0.5 rounded-full border text-[11px] tabular-nums ${(p.diwaliBonusDeduction ?? 0) > 0 ? 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60' : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[var(--surface-2)] border-slate-200/70 dark:border-[var(--color-border)]'}`}>
+                            {(p.diwaliBonusDeduction ?? 0) > 0 ? `-₹${(p.diwaliBonusDeduction ?? 0).toLocaleString('en-IN')}` : '₹0'}
                           </span>
                         </td>
 
@@ -2716,19 +2717,23 @@ export const PayrollView: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{b.department}</td>
                       <td className="py-3 px-4 font-mono font-semibold text-amber-700 dark:text-amber-400">
-                        ₹{b.monthlyDeduction?.toLocaleString('en-IN')}/mo
+                        ₹{(b.monthlyDeduction ?? b.diwaliBonusDeduction ?? 0).toLocaleString('en-IN')}/mo
                       </td>
                       <td className="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
                         {b.monthsDeductedCount || 1}
                       </td>
                       <td className="py-3 px-4 font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                        ₹{(b.currentBonusBalance || b.monthlyDeduction || 2499).toLocaleString('en-IN')}
+                        ₹{(b.currentBonusBalance ?? b.monthlyDeduction ?? b.diwaliBonusDeduction ?? 0).toLocaleString('en-IN')}
                       </td>
                       <td className="py-3 px-4 text-slate-500 dark:text-slate-400">
                         {b.eligibleFestivalPayoutDate || 'Diwali 2026 (Nov)'}
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <Badge variant="success" dot>Active</Badge>
+                        {(b.monthlyDeduction ?? b.diwaliBonusDeduction ?? 0) > 0 || (b.currentBonusBalance || 0) > 0 ? (
+                          <Badge variant="success" dot>Active</Badge>
+                        ) : (
+                          <Badge variant="neutral">Opted Out</Badge>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -2769,7 +2774,9 @@ export const PayrollView: React.FC = () => {
                   Diwali Bonus Cut
                 </span>
                 <p className="text-lg font-mono font-bold text-amber-600 dark:text-amber-400 mt-1 tabular-nums">
-                  -₹{myDiwaliRecord ? myDiwaliRecord.monthlyDeduction?.toLocaleString('en-IN') : '2,499'}
+                  {(myDiwaliRecord ? (myDiwaliRecord.monthlyDeduction ?? 0) : (myLatestPayslip?.diwaliBonusDeduction ?? 0)) > 0
+                    ? `-₹${(myDiwaliRecord ? (myDiwaliRecord.monthlyDeduction ?? 0) : (myLatestPayslip?.diwaliBonusDeduction ?? 0)).toLocaleString('en-IN')}`
+                    : '₹0'}
                 </p>
                 <span className="text-[10px] text-amber-700 dark:text-amber-300 font-medium">Accumulating in Festive Fund</span>
               </div>
@@ -2840,10 +2847,10 @@ export const PayrollView: React.FC = () => {
                         {slip.loanEmi > 0 ? `-₹${slip.loanEmi.toLocaleString('en-IN')}` : '₹0'}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-amber-700 dark:text-amber-400 font-medium tabular-nums">
-                        -₹{(slip.diwaliBonusDeduction || 2499).toLocaleString('en-IN')}
+                        {(slip.diwaliBonusDeduction ?? 0) > 0 ? `-₹${(slip.diwaliBonusDeduction ?? 0).toLocaleString('en-IN')}` : '₹0'}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-rose-600 dark:text-rose-400 font-medium tabular-nums">
-                        -₹{(slip.totalDeductions || slip.pf + slip.pt + slip.loanEmi + (slip.diwaliBonusDeduction || 2499)).toLocaleString('en-IN')}
+                        -₹{(slip.totalDeductions ?? ((slip.pf || 0) + (slip.pt || 0) + (slip.loanEmi || 0) + (slip.diwaliBonusDeduction ?? 0))).toLocaleString('en-IN')}
                       </td>
                       <td className="py-3.5 px-4 font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                         ₹{slip.netSalary?.toLocaleString('en-IN')}

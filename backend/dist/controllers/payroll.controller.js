@@ -134,6 +134,8 @@ export class PayrollController {
             let resolvedEmployerEsicValue = employerEsicValue !== undefined ? Number(employerEsicValue) : undefined;
             let resolvedAdvanceBonusApplicable = advanceBonusApplicable !== undefined ? !!advanceBonusApplicable : undefined;
             let resolvedAdvanceBonusAmount = advanceBonusAmount !== undefined ? Number(advanceBonusAmount) : undefined;
+            let bonusAnnualFromStruct = bonusAnnual !== undefined ? Number(bonusAnnual) : 0;
+            let structForPreview = null;
             // If employeeId is passed and some statutory/ESIC fields are omitted, inherit from employee's salaryStructure
             if (req.body.employeeId) {
                 const emp = await prisma.employee.findUnique({
@@ -142,6 +144,7 @@ export class PayrollController {
                 });
                 if (emp?.salaryStructure) {
                     const s = emp.salaryStructure;
+                    structForPreview = s;
                     if (resolvedEsicApplicable === undefined && s.esicApplicable !== null)
                         resolvedEsicApplicable = s.esicApplicable;
                     if (resolvedEsicType === undefined && s.esicType)
@@ -158,13 +161,24 @@ export class PayrollController {
                         resolvedAdvanceBonusApplicable = s.advanceBonusApplicable;
                     if (resolvedAdvanceBonusAmount === undefined && s.advanceBonusAmount !== null)
                         resolvedAdvanceBonusAmount = s.advanceBonusAmount;
+                    if (s.diwaliBonusApplicable === false && bonusAnnual === undefined) {
+                        bonusAnnualFromStruct = 0;
+                    }
                 }
             }
             const preview = calculateCtcStructure({
                 monthlyCtc: Number(monthlyCtc),
                 basicDa: basicDa !== undefined ? Number(basicDa) : undefined,
-                bonusAnnual: bonusAnnual !== undefined ? Number(bonusAnnual) : 0,
+                bonusAnnual: bonusAnnualFromStruct,
                 ctcBasicPercent: ctcBasicPercent !== undefined ? Number(ctcBasicPercent) : 60,
+                pfApplicable: structForPreview?.pfApplicable,
+                pfType: structForPreview?.pfType,
+                pfValue: structForPreview?.pfValue,
+                employerPfApplicable: structForPreview?.employerPfApplicable,
+                employerPfType: structForPreview?.employerPfType,
+                employerPfValue: structForPreview?.employerPfValue,
+                ptApplicable: structForPreview?.ptApplicable,
+                ptAmount: structForPreview?.ptAmount,
                 esicApplicable: resolvedEsicApplicable,
                 esicType: resolvedEsicType,
                 esicValue: resolvedEsicValue,
@@ -173,6 +187,8 @@ export class PayrollController {
                 employerEsicValue: resolvedEmployerEsicValue,
                 advanceBonusApplicable: !!resolvedAdvanceBonusApplicable,
                 advanceBonusAmount: resolvedAdvanceBonusAmount !== undefined ? Number(resolvedAdvanceBonusAmount) : 0,
+                tdsMonthly: structForPreview?.tdsMonthly ?? 0,
+                otherDeductions: structForPreview?.otherDeductions ?? 0,
             });
             return sendSuccess(res, preview, 'CTC structure calculated successfully');
         }
@@ -252,10 +268,24 @@ export class PayrollController {
             const yearlyCtc = monthlyCtc * 12;
             let augmented = { ...structure, monthlyCtc, yearlyCtc, ctc: yearlyCtc };
             try {
+                const bonusAnnual = structure.diwaliBonusApplicable === false
+                    ? 0
+                    : (structure.diwaliBonusMonthlyDeduction || 0) * 12;
                 const computed = calculateCtcStructure({
                     monthlyCtc,
                     basicDa: structure.basicSalary > 0 ? structure.basicSalary : undefined,
-                    bonusAnnual: (structure.diwaliBonusMonthlyDeduction || 0) * 12,
+                    hra: structure.hra > 0 ? structure.hra : undefined,
+                    conveyance: structure.conveyance ?? 0,
+                    specialAllowance: structure.specialAllowance ?? 0,
+                    bonusAnnual,
+                    pfApplicable: structure.pfApplicable,
+                    pfType: structure.pfType,
+                    pfValue: structure.pfValue,
+                    employerPfApplicable: structure.employerPfApplicable,
+                    employerPfType: structure.employerPfType,
+                    employerPfValue: structure.employerPfValue,
+                    ptApplicable: structure.ptApplicable,
+                    ptAmount: structure.ptAmount,
                     esicApplicable: structure.esicApplicable,
                     esicType: structure.esicType,
                     esicValue: structure.esicValue,
@@ -264,6 +294,8 @@ export class PayrollController {
                     employerEsicValue: structure.employerEsicValue,
                     advanceBonusApplicable: structure.advanceBonusApplicable,
                     advanceBonusAmount: structure.advanceBonusAmount,
+                    tdsMonthly: structure.tdsMonthly ?? 0,
+                    otherDeductions: structure.otherDeductions ?? 0,
                 });
                 augmented = { ...augmented, ...computed };
             }

@@ -245,12 +245,13 @@ export function resolveStructureComponents(ss, monthStruct) {
     let pt = 0;
     let bonusMonthly = 0;
     if (useMonthOverride) {
-        pf = Math.max(0, Math.round(monthStruct.pfEmployee || 0));
-        employerPf = Math.max(0, Math.round(monthStruct.pfEmployer || 0));
-        esic = Math.max(0, Math.round(monthStruct.employeeEsic || 0));
-        employerEsic = Math.max(0, Math.round(monthStruct.employerEsic || 0));
-        pt = Math.max(0, Math.round(monthStruct.pt || 0));
-        bonusMonthly = Math.max(0, Math.round(monthStruct.bonusMonthly || 0));
+        const isExplicitMonthOverride = monthStruct?.source === 'monthly_override';
+        pf = !isExplicitMonthOverride && ss?.pfApplicable === false ? 0 : Math.max(0, Math.round(monthStruct.pfEmployee || 0));
+        employerPf = !isExplicitMonthOverride && ss?.employerPfApplicable === false ? 0 : Math.max(0, Math.round(monthStruct.pfEmployer || 0));
+        esic = ss?.esicApplicable === false ? 0 : Math.max(0, Math.round(monthStruct.employeeEsic || 0));
+        employerEsic = ss?.esicApplicable === false || ss?.employerEsicApplicable === false ? 0 : Math.max(0, Math.round(monthStruct.employerEsic || 0));
+        pt = !isExplicitMonthOverride && ss?.ptApplicable === false ? 0 : Math.max(0, Math.round(monthStruct.pt || 0));
+        bonusMonthly = !isExplicitMonthOverride && ss?.diwaliBonusApplicable === false ? 0 : Math.max(0, Math.round(monthStruct.bonusMonthly || 0));
     }
     else {
         if (ss?.pfApplicable !== false) {
