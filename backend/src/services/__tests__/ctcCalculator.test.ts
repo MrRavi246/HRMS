@@ -235,6 +235,47 @@ function runTests() {
     console.log('✓ Test 9 Passed: Unallocated amount excluded from Special Allowance by default and Employer PF inclusion verified');
   }
 
+  // Test 10: Disabled Diwali Bonus in SalaryStructure overrides stale SalaryStructureMonth revision & keeps conveyance separate from specialAllowance
+  {
+    const resolved = resolveStructureComponents(
+      {
+        grossSalary: 50000,
+        basicSalary: 30000,
+        hra: 18400,
+        conveyance: 1600,
+        specialAllowance: 0,
+        pfApplicable: false,
+        employerPfApplicable: false,
+        ptApplicable: true,
+        ptAmount: 200,
+        esicApplicable: false,
+        diwaliBonusApplicable: false,
+        diwaliBonusMonthlyDeduction: 2499,
+      },
+      {
+        source: 'revision',
+        grossSalary: 50000,
+        basicDa: 30000,
+        hra: 18400,
+        conveyance: 1600,
+        specialAllowance: 0,
+        pfEmployee: 3000,
+        pfEmployer: 3250,
+        pt: 200,
+        bonusMonthly: 2499,
+      }
+    );
+    assertEqual(resolved.bonusMonthly, 0, 'Test 10 disabled diwaliBonusApplicable forces bonusMonthly to 0');
+    assertEqual(resolved.pf, 0, 'Test 10 disabled pfApplicable forces pf to 0');
+    assertEqual(resolved.employerPf, 0, 'Test 10 disabled employerPfApplicable forces employerPf to 0');
+    assertEqual(resolved.specialAllowance, 0, 'Test 10 specialAllowance stays 0 even when conveyance is 1600');
+    assertEqual(resolved.conveyance, 1600, 'Test 10 conveyance stays 1600');
+    assertEqual(resolved.pt, 200, 'Test 10 PT is 200');
+    assertEqual(resolved.totalFixedDeductions, 200, 'Test 10 totalFixedDeductions == 200');
+    assertEqual(resolved.netSalaryBeforeLop, 49800, 'Test 10 netSalaryBeforeLop == 49800');
+    console.log('✓ Test 10 Passed: Disabled Diwali Bonus/PF flags override stale revision rows & conveyance stays separate');
+  }
+
   console.log('\nAll calculateCtcStructure unit tests passed successfully!\n');
 }
 

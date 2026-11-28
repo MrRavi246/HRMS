@@ -317,12 +317,12 @@ export const EmployerPFView: React.FC = () => {
         employerPfValue: Number(quickErPfVal) || 0,
         ptApplicable: struct?.ptApplicable ?? true,
         ptAmount: struct?.ptAmount ?? 200,
-        gratuityApplicable: struct?.gratuityApplicable ?? true,
+        gratuityApplicable: struct?.gratuityApplicable ?? false,
         gratuityType: struct?.gratuityType || 'percentage',
-        gratuityValue: struct?.gratuityValue || 4.81,
+        gratuityValue: struct?.gratuityValue ?? 4.81,
         diwaliBonusApplicable: struct?.diwaliBonusApplicable ?? true,
-        diwaliBonusType: (struct?.diwaliBonusType as any) === 'amount' || (struct?.diwaliBonusType as any) === 'percentage' ? struct.diwaliBonusType : 'amount',
-        diwaliBonusValue: struct?.diwaliBonusValue || 2000,
+        diwaliBonusType: (struct?.diwaliBonusType as any) === 'amount' || (struct?.diwaliBonusType as any) === 'percentage' ? struct.diwaliBonusType : 'percentage',
+        diwaliBonusValue: struct?.diwaliBonusValue !== undefined && struct?.diwaliBonusValue !== null ? Number(struct.diwaliBonusValue) : 8.33,
       });
 
       showToast(`PF configuration updated for ${emp.name}!`);

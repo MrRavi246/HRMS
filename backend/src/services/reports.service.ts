@@ -422,6 +422,7 @@ export const REPORT_CATALOG: ReportDefinition[] = [
       { key: 'monthlyCtc', label: 'Monthly CTC', type: 'currency' },
       { key: 'basicSalary', label: 'Basic Pay', type: 'currency' },
       { key: 'hra', label: 'HRA', type: 'currency' },
+      { key: 'conveyance', label: 'Conveyance', type: 'currency' },
       { key: 'advanceBonus', label: 'Advance Bonus', type: 'currency' },
       { key: 'specialAllowance', label: 'Special Allowance', type: 'currency' },
       { key: 'grossSalary', label: 'Gross Salary', type: 'currency' },
@@ -454,6 +455,7 @@ export const REPORT_CATALOG: ReportDefinition[] = [
       { key: 'branch', label: 'Branch' },
       { key: 'basicSalary', label: 'Basic Pay', type: 'currency' },
       { key: 'hra', label: 'HRA', type: 'currency' },
+      { key: 'conveyance', label: 'Conveyance', type: 'currency' },
       { key: 'advanceBonus', label: 'Advance Bonus', type: 'currency' },
       { key: 'allowances', label: 'Special Allowance', type: 'currency' },
       { key: 'grossSalary', label: 'Gross Salary', type: 'currency' },
@@ -483,6 +485,7 @@ export const REPORT_CATALOG: ReportDefinition[] = [
       { key: 'headcount', label: 'Staff Count', type: 'number' },
       { key: 'totalBasic', label: 'Total Basic', type: 'currency' },
       { key: 'totalHra', label: 'Total HRA', type: 'currency' },
+      { key: 'totalConveyance', label: 'Total Conveyance', type: 'currency' },
       { key: 'totalAdvanceBonus', label: 'Total Advance Bonus', type: 'currency' },
       { key: 'totalSpecial', label: 'Total Special Allowances', type: 'currency' },
       { key: 'totalGross', label: 'Total Monthly Gross', type: 'currency' },
@@ -1150,13 +1153,15 @@ export class ReportsService {
             Math.abs(live.basicSalary - Number(p.basicSalary || 0)) > 1 ||
             Math.abs(live.hra - Number(p.hra || 0)) > 1 ||
             Math.abs(live.advanceBonus - Number((p as any).advanceBonus || 0)) > 1 ||
-            Math.abs(live.allowances - Number((p.specialAllowance || 0) + (p.conveyance || 0))) > 1 ||
+            Math.abs(live.specialAllowance - Number(p.specialAllowance || 0)) > 1 ||
+            Math.abs(live.conveyance - Number(p.conveyance || 0)) > 1 ||
             Math.abs(live.esic - Number(p.esic || 0)) > 1 ||
             Math.abs(live.employerEsic - Number((p as any).employerEsic || 0)) > 1 ||
             Math.abs(live.pf - Number(p.pf || 0)) > 1 ||
             Math.abs(live.employerPf - Number(p.employerPf || 0)) > 1 ||
             Math.abs(live.pt - Number(p.pt || 0)) > 1 ||
-            Math.abs(live.tds - Number(p.tds || 0)) > 1)
+            Math.abs(live.tds - Number(p.tds || 0)) > 1 ||
+            Math.abs(live.bonusMonthly - Number(p.diwaliBonusDeduction || 0)) > 1)
       );
 
       const deptName = emp.departmentRel?.name || emp.department || '—';
@@ -1175,19 +1180,37 @@ export class ReportsService {
         const overtimePay = Number(p.overtimePay || 0);
         const diwaliBonusPayout = Number(p.diwaliBonusPayout || 0);
 
-        const pf = Number(p.pf || 0);
+        const pf = ss?.pfApplicable === false ? 0 : Number(p.pf || 0);
         const employerPf =
-          p.employerPf !== undefined && p.employerPf !== null ? Number(p.employerPf) : live.employerPf;
-        const esic = p.esic !== undefined && p.esic !== null ? Number(p.esic) : live.esic;
+          ss?.employerPfApplicable === false
+            ? 0
+            : p.employerPf !== undefined && p.employerPf !== null
+            ? Number(p.employerPf)
+            : live.employerPf;
+        const esic =
+          ss?.esicApplicable === false
+            ? 0
+            : p.esic !== undefined && p.esic !== null
+            ? Number(p.esic)
+            : live.esic;
         const employerEsic =
-          (p as any).employerEsic !== undefined && (p as any).employerEsic !== null
+          ss?.esicApplicable === false || ss?.employerEsicApplicable === false
+            ? 0
+            : (p as any).employerEsic !== undefined && (p as any).employerEsic !== null
             ? Number((p as any).employerEsic)
             : live.employerEsic;
-        const pt = p.pt !== undefined && p.pt !== null ? Number(p.pt) : live.pt;
+        const pt =
+          ss?.ptApplicable === false
+            ? 0
+            : p.pt !== undefined && p.pt !== null
+            ? Number(p.pt)
+            : live.pt;
         const tds = Number(p.tds || 0);
         const otherDeductions = Number(ss?.otherDeductions || live.otherDeductions || 0);
         const bonusMonthly =
-          p.diwaliBonusDeduction !== undefined && p.diwaliBonusDeduction !== null
+          ss?.diwaliBonusApplicable === false
+            ? 0
+            : p.diwaliBonusDeduction !== undefined && p.diwaliBonusDeduction !== null
             ? Number(p.diwaliBonusDeduction)
             : live.bonusMonthly;
         const loanEmi = Number(p.loanEmi || 0);
@@ -2875,8 +2898,9 @@ export class ReportsService {
           monthlyCtc: r.monthlyCtc,
           basicSalary: r.basicSalary,
           hra: r.hra,
+          conveyance: r.conveyance,
           advanceBonus: r.advanceBonus,
-          specialAllowance: r.specialAllowance,
+          specialAllowance: r.specialAllowanceOnly,
           grossSalary: r.grossSalary,
           pf: r.pf,
           employerPf: r.employerPf,
@@ -2923,8 +2947,9 @@ export class ReportsService {
           branch: r.branch,
           basicSalary: r.basicSalary,
           hra: r.hra,
+          conveyance: r.conveyance,
           advanceBonus: r.advanceBonus,
-          allowances: r.specialAllowance,
+          allowances: r.specialAllowanceOnly,
           grossSalary: r.grossSalary,
           pf: r.pf,
           employerPf: r.employerPf,
@@ -2973,23 +2998,24 @@ export class ReportsService {
 
         const dMap = new Map<
           string,
-          { headcount: number; totalBasic: number; totalHra: number; totalAdvanceBonus: number; totalSpecial: number; totalGross: number }
+          { headcount: number; totalBasic: number; totalHra: number; totalConveyance: number; totalAdvanceBonus: number; totalSpecial: number; totalGross: number }
         >();
         for (const d of depts) {
-          dMap.set(d.name, { headcount: 0, totalBasic: 0, totalHra: 0, totalAdvanceBonus: 0, totalSpecial: 0, totalGross: 0 });
+          dMap.set(d.name, { headcount: 0, totalBasic: 0, totalHra: 0, totalConveyance: 0, totalAdvanceBonus: 0, totalSpecial: 0, totalGross: 0 });
         }
 
         for (const r of cycleRes.rows) {
           const dName = r.department && r.department !== '—' ? r.department : 'GENERAL';
           if (!dMap.has(dName)) {
-            dMap.set(dName, { headcount: 0, totalBasic: 0, totalHra: 0, totalAdvanceBonus: 0, totalSpecial: 0, totalGross: 0 });
+            dMap.set(dName, { headcount: 0, totalBasic: 0, totalHra: 0, totalConveyance: 0, totalAdvanceBonus: 0, totalSpecial: 0, totalGross: 0 });
           }
           const item = dMap.get(dName)!;
           item.headcount++;
           item.totalBasic += r.basicSalary;
           item.totalHra += r.hra;
+          item.totalConveyance += r.conveyance;
           item.totalAdvanceBonus += r.advanceBonus;
-          item.totalSpecial += r.specialAllowance;
+          item.totalSpecial += r.specialAllowanceOnly;
           item.totalGross += r.grossSalary;
         }
 
@@ -2998,6 +3024,7 @@ export class ReportsService {
           headcount: item.headcount,
           totalBasic: Math.round(item.totalBasic),
           totalHra: Math.round(item.totalHra),
+          totalConveyance: Math.round(item.totalConveyance),
           totalAdvanceBonus: Math.round(item.totalAdvanceBonus),
           totalSpecial: Math.round(item.totalSpecial),
           totalGross: Math.round(item.totalGross),

@@ -66,7 +66,7 @@ export const MonthlyCtcModal: React.FC<MonthlyCtcModalProps> = ({
 
     setMonthlyCtc(initialMonthlyCtc);
     setBasicDa(struct?.basicSalary || Math.round(initialMonthlyCtc * 0.6));
-    setBonusAnnual((struct?.diwaliBonusMonthlyDeduction || 0) * 12);
+    setBonusAnnual(struct?.diwaliBonusApplicable === false ? 0 : (struct?.diwaliBonusMonthlyDeduction || 0) * 12);
     setReason('');
     setScope('this_month');
     setIsCustomBasic(false);

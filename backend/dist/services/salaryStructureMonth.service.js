@@ -712,19 +712,10 @@ export class SalaryStructureMonthService {
                 : 0;
             const oldDiwali = s.diwaliBonusApplicable !== false ? (s.diwaliBonusMonthlyDeduction || Math.round(oldBasic * 0.0833)) : 0;
             const oldNet = Math.round(oldGross - (oldPf + oldPt + oldEsic + oldEmployerEsic + oldDiwali));
-            const bonusAnnual = emp.bonusRecords?.[0]?.totalAmount || (s.diwaliBonusMonthlyDeduction ? s.diwaliBonusMonthlyDeduction * 12 : 0);
-            const computed = calculateCtcStructure({
-                monthlyCtc,
-                bonusAnnual,
-                esicApplicable: s.esicApplicable,
-                esicType: s.esicType,
-                esicValue: s.esicValue,
-                employerEsicApplicable: s.employerEsicApplicable,
-                employerEsicType: s.employerEsicType,
-                employerEsicValue: s.employerEsicValue,
-                advanceBonusApplicable: s.advanceBonusApplicable,
-                advanceBonusAmount: s.advanceBonusAmount,
-            });
+            const bonusAnnual = s.diwaliBonusApplicable === false
+                ? 0
+                : emp.bonusRecords?.[0]?.totalAmount || (s.diwaliBonusMonthlyDeduction ? s.diwaliBonusMonthlyDeduction * 12 : 0);
+            const computed = this.calculateStructureFromBase(monthlyCtc, s, { bonusAnnual });
             const grossDiff = computed.grossSalary - oldGross;
             const netDiff = computed.netSalary - oldNet;
             if (grossDiff !== 0)

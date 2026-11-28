@@ -188,6 +188,9 @@ export class PayrollService {
       : (existing?.grossSalary ?? (data.monthlyCtc !== undefined ? Number(data.monthlyCtc) : 45000));
     cleanData.grossSalary = gross;
     cleanData.ctc = gross * 12;
+    if (cleanData.diwaliBonusApplicable === false) {
+      cleanData.diwaliBonusMonthlyDeduction = 0;
+    }
 
     let updated;
     if (!existing) {
@@ -1225,11 +1228,14 @@ export class PayrollService {
       // Prioritize uploaded bonus record total, else fallback to payslip deductions
       const totalAccumulated = bonusRec ? bonusRec.totalAmount : payslipAccumulated;
       const currentBalance = totalAccumulated - totalDisbursed;
+      const isDiwaliApplicable = emp.salaryStructure?.diwaliBonusApplicable !== false;
       const monthlyDeduction = bonusRec
         ? Math.round(bonusRec.totalAmount / 12)
+        : !isDiwaliApplicable
+        ? 0
         : (emp.salaryStructure?.diwaliBonusMonthlyDeduction !== undefined && emp.salaryStructure?.diwaliBonusMonthlyDeduction !== null
           ? emp.salaryStructure.diwaliBonusMonthlyDeduction
-          : (hasBonusUploads ? 0 : Math.round(emp.salaryStructure?.basicSalary ? emp.salaryStructure.basicSalary * 0.0833 : 1500)));
+          : (hasBonusUploads ? 0 : Math.round((emp.salaryStructure?.basicSalary || 0) * 0.0833)));
 
       return {
         employeeId: emp.id,

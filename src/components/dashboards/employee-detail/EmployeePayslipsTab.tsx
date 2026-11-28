@@ -82,50 +82,50 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
       const res = await payrollService.getPayslips({ employeeId: targetId });
 
       if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-        const formatted: PayslipItem[] = res.data.map((p: any) => ({
-          id: p.id,
-          month: p.month || 'September 2026',
-          year: Number(p.year) || 2026,
-          grossSalary: Number(p.grossSalary || details.grossSalary),
-          basicSalary: Number(p.basicSalary || details.basicSalary),
-          hra: Number(p.hra || details.hra),
-          conveyance: Number(p.conveyance || details.conveyance || 0),
-          specialAllowance: Number(p.specialAllowance || details.specialAllowance),
-          totalEarnings: Number(p.totalEarnings || p.grossSalary || details.grossSalary),
-          pf: Number(p.pf || details.pfDeduction),
-          employerPf: Number(p.employerPf || details.employerPfContribution),
-          esic: p.esic !== undefined && p.esic !== null ? Number(p.esic) : Number(details.esicDeduction || 0),
-          employerEsic: (p as any).employerEsic !== undefined && (p as any).employerEsic !== null
+        const formatted: PayslipItem[] = res.data.map((p: any) => {
+          const pfVal = p.pf !== undefined && p.pf !== null ? Number(p.pf) : Number(details.pfDeduction || 0);
+          const empPfVal = p.employerPf !== undefined && p.employerPf !== null ? Number(p.employerPf) : Number(details.employerPfContribution || 0);
+          const esicVal = p.esic !== undefined && p.esic !== null ? Number(p.esic) : Number(details.esicDeduction || 0);
+          const erEsicVal = (p as any).employerEsic !== undefined && (p as any).employerEsic !== null
             ? Number((p as any).employerEsic)
-            : Number(details.employerEsicContribution || 0),
-          pt: Number(p.pt || details.ptDeduction),
-          tds: Number(p.tds || 0),
-          loanEmi: Number(p.loanEmi || 0),
-          diwaliBonusDeduction: Number(p.diwaliBonusDeduction || details.diwaliBonusSavings || 0),
-          lopDeduction: Number(p.lopDeduction || 0),
-          totalDeductions: Number(
-            p.totalDeductions ||
-            (
-              Number(p.pf || details.pfDeduction || 0) +
-              Number(p.employerPf || details.employerPfContribution || 0) +
-              (p.esic !== undefined && p.esic !== null ? Number(p.esic) : Number(details.esicDeduction || 0)) +
-              ((p as any).employerEsic !== undefined && (p as any).employerEsic !== null
-                ? Number((p as any).employerEsic)
-                : Number(details.employerEsicContribution || 0)) +
-              Number(p.pt || details.ptDeduction || 0) +
-              Number(p.tds || 0) +
-              Number(p.loanEmi || 0) +
-              Number(p.diwaliBonusDeduction || details.diwaliBonusSavings || 0) +
-              Number(p.lopDeduction || 0)
-            )
-          ),
-          netSalary: Number(p.netSalary || details.netSalary),
-          workingDays: Number(p.workingDays || 30),
-          unpaidDays: Number(p.unpaidDays || 0),
-          status: p.status === 'paid' ? 'paid' : p.status === 'processed' ? 'processed' : 'pending',
-          paidOn: p.paidOn ? (typeof p.paidOn === 'string' ? p.paidOn.split('T')[0] : new Date(p.paidOn).toISOString().split('T')[0]) : null,
-          remarks: p.remarks || null,
-        }));
+            : Number(details.employerEsicContribution || 0);
+          const ptVal = p.pt !== undefined && p.pt !== null ? Number(p.pt) : Number(details.ptDeduction || 0);
+          const tdsVal = Number(p.tds || 0);
+          const loanVal = Number(p.loanEmi || 0);
+          const diwaliVal = p.diwaliBonusDeduction !== undefined && p.diwaliBonusDeduction !== null
+            ? Number(p.diwaliBonusDeduction)
+            : Number(details.diwaliBonusSavings || 0);
+          const lopVal = Number(p.lopDeduction || 0);
+          const computedTotalDed = pfVal + empPfVal + esicVal + erEsicVal + ptVal + tdsVal + loanVal + diwaliVal + lopVal;
+
+          return {
+            id: p.id,
+            month: p.month || 'September 2026',
+            year: Number(p.year) || 2026,
+            grossSalary: p.grossSalary !== undefined && p.grossSalary !== null ? Number(p.grossSalary) : details.grossSalary,
+            basicSalary: p.basicSalary !== undefined && p.basicSalary !== null ? Number(p.basicSalary) : details.basicSalary,
+            hra: p.hra !== undefined && p.hra !== null ? Number(p.hra) : details.hra,
+            conveyance: p.conveyance !== undefined && p.conveyance !== null ? Number(p.conveyance) : (details.conveyance || 0),
+            specialAllowance: p.specialAllowance !== undefined && p.specialAllowance !== null ? Number(p.specialAllowance) : details.specialAllowance,
+            totalEarnings: p.totalEarnings !== undefined && p.totalEarnings !== null ? Number(p.totalEarnings) : Number(p.grossSalary ?? details.grossSalary),
+            pf: pfVal,
+            employerPf: empPfVal,
+            esic: esicVal,
+            employerEsic: erEsicVal,
+            pt: ptVal,
+            tds: tdsVal,
+            loanEmi: loanVal,
+            diwaliBonusDeduction: diwaliVal,
+            lopDeduction: lopVal,
+            totalDeductions: p.totalDeductions !== undefined && p.totalDeductions !== null ? Number(p.totalDeductions) : computedTotalDed,
+            netSalary: p.netSalary !== undefined && p.netSalary !== null ? Number(p.netSalary) : details.netSalary,
+            workingDays: Number(p.workingDays || 30),
+            unpaidDays: Number(p.unpaidDays || 0),
+            status: p.status === 'paid' ? 'paid' : p.status === 'processed' ? 'processed' : 'pending',
+            paidOn: p.paidOn ? (typeof p.paidOn === 'string' ? p.paidOn.split('T')[0] : new Date(p.paidOn).toISOString().split('T')[0]) : null,
+            remarks: p.remarks || null,
+          };
+        });
         setPayslips(formatted);
       } else {
         // Generate historical monthly register based on tenure and salary structure
@@ -162,17 +162,17 @@ export const EmployeePayslipsTab: React.FC<EmployeePayslipsTabProps> = ({
     const currMonth = currentDate.getMonth();
 
     const gross = d.grossSalary || 35000;
-    const basic = d.basicSalary || Math.round(gross * 0.6);
-    const hra = d.hra !== undefined ? d.hra : Math.round(gross * 0.4);
+    const basic = d.basicSalary ?? Math.round(gross * 0.6);
+    const hra = d.hra ?? Math.round(gross * 0.4);
     const special = Number(d.specialAllowance ?? 0);
-    const pf = d.pfDeduction || 1800;
-    const empPf = d.employerPfContribution || 1800;
-    const esic = d.esicDeduction || 0;
-    const erEsic = d.employerEsicContribution || 0;
-    const pt = d.ptDeduction || 200;
-    const diwali = d.diwaliBonusSavings || Math.round(basic * 0.0833);
+    const pf = Number(d.pfDeduction ?? 0);
+    const empPf = Number(d.employerPfContribution ?? 0);
+    const esic = Number(d.esicDeduction ?? 0);
+    const erEsic = Number(d.employerEsicContribution ?? 0);
+    const pt = Number(d.ptDeduction ?? 0);
+    const diwali = Number(d.diwaliBonusSavings ?? 0);
     const totalDeductions = pf + empPf + esic + erEsic + pt + diwali;
-    const net = d.netSalary || Math.max(0, gross - totalDeductions);
+    const net = d.netSalary ?? Math.max(0, gross - totalDeductions);
 
     for (let y = currYear; y >= startYear; y--) {
       const mEnd = y === currYear ? currMonth : 11;
