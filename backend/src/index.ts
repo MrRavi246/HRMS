@@ -302,6 +302,20 @@ setTimeout(async () => {
   }
 }, 30 * 1000).unref();
 
+// Boot-time attendance rule normalization catch-up (late in / early out -> half_day, approved 1-hr permission grace)
+setTimeout(async () => {
+  try {
+    const summary = await AttendanceService.recalculateAttendanceStatuses();
+    if (summary.updated > 0) {
+      logger.info(
+        `[AttendanceRecalc Boot] Updated ${summary.updated}/${summary.scanned} historical attendance row(s) (toHalfDay=${summary.toHalfDay}, toPresent=${summary.toPresent})`
+      );
+    }
+  } catch (err: any) {
+    logger.error(`[AttendanceRecalc Boot] Boot-time recalculation error: ${err.message}`);
+  }
+}, 10 * 1000).unref();
+
 // Monthly Leave Accrual: On the 1st of EVERY month at 00:05 IST, credit 1.5 leave days to every eligible employee
 let lastAccrualRunPeriod = '';
 const leaveAccrualTimer = setInterval(async () => {
@@ -393,6 +407,11 @@ const runReminders = async () => {
       logger.info(
         `[Leave Housekeeping] Dispatched ${leaveHk.remindedCount} substitute reminders, auto-cancelled ${leaveHk.autoCancelledCount} expired requests, flagged ${leaveHk.flaggedCount} overdue requests.`
       );
+    }
+
+    const celebrationCount = await NotificationService.runDailyCelebrationNotifications();
+    if (celebrationCount > 0) {
+      logger.info(`[Celebration Reminder] Dispatched ${celebrationCount} birthday/anniversary celebration notification(s).`);
     }
   } catch (err: any) {
     logger.error(`[Reminder] Execution error: ${err.message}`);

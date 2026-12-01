@@ -3,6 +3,7 @@ import { AttendanceService } from './attendance.service.js';
 import { SocketService } from './socket.service.js';
 import { generateIntegrationKey } from '../middleware/integrationAuth.middleware.js';
 import { logger } from '../utils/logger.js';
+import { evaluatePunchStatus, isAlwaysPresentEmployee, resolveEmployeeShift } from '../utils/attendanceResolver.js';
 export class IntegrationService {
     /**
      * Register a new Local Sync Device and generate an integration API key
@@ -133,6 +134,8 @@ export class IntegrationService {
                 id: true,
                 employeeCode: true,
                 shift: true,
+                shiftRel: true,
+                alwaysPresent: true,
                 user: { select: { name: true } },
             },
         });
@@ -256,21 +259,27 @@ export class IntegrationService {
                         },
                     },
                 });
+                const resolvedShift = resolveEmployeeShift(emp.shiftRel, emp.shift);
+                const approvedPerms = isAlwaysPresentEmployee(emp)
+                    ? []
+                    : await prisma.attendancePermission.findMany({
+                        where: {
+                            employeeId: emp.id,
+                            date: dayNormalized,
+                            status: 'approved',
+                        },
+                        select: { type: true, durationMinutes: true, status: true },
+                    });
                 if (!attRecord) {
                     // First punch of the day: create attendance record
-                    let status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
-                    if (status === 'late') {
-                        const approvedPerm = await prisma.attendancePermission.findFirst({
-                            where: {
-                                employeeId: emp.id,
-                                date: dayNormalized,
-                                type: 'late_coming',
-                                status: 'approved',
-                            },
-                        });
-                        if (approvedPerm)
-                            status = 'present';
-                    }
+                    const status = isAlwaysPresentEmployee(emp)
+                        ? 'present'
+                        : evaluatePunchStatus({
+                            punchIn: timeFormatted,
+                            punchOut: null,
+                            shift: resolvedShift,
+                            approvedPermissions: approvedPerms,
+                        }).status;
                     const meta = {
                         source: 'biometric',
                         deviceId: device.deviceId,
@@ -298,18 +307,19 @@ export class IntegrationService {
                     const outMin = attRecord.punchOut ? AttendanceService.parseTimeToMinutes(attRecord.punchOut) : null;
                     if (isClockIn && (inMin === null || punchMin < inMin)) {
                         // Earlier punch in or first punch in on existing row
-                        let status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
-                        if (status === 'late') {
-                            const approvedPerm = await prisma.attendancePermission.findFirst({
-                                where: {
-                                    employeeId: emp.id,
-                                    date: dayNormalized,
-                                    type: 'late_coming',
-                                    status: 'approved',
-                                },
-                            });
-                            if (approvedPerm)
-                                status = 'present';
+                        let status = attRecord.status;
+                        if (!attRecord.isManualOverride &&
+                            status !== 'on_leave' &&
+                            status !== 'weekly_off' &&
+                            status !== 'holiday') {
+                            status = isAlwaysPresentEmployee(emp)
+                                ? 'present'
+                                : evaluatePunchStatus({
+                                    punchIn: timeFormatted,
+                                    punchOut: attRecord.punchOut,
+                                    shift: resolvedShift,
+                                    approvedPermissions: approvedPerms,
+                                }).status;
                         }
                         attRecord = await prisma.attendance.update({
                             where: { id: attRecord.id },
@@ -325,13 +335,19 @@ export class IntegrationService {
                             const currentIn = attRecord.punchIn || timeFormatted;
                             const { durationStr, totalMinutes } = AttendanceService.calculateWorkingDuration(currentIn, timeFormatted);
                             let evaluatedStatus = attRecord.status;
-                            if (attRecord.status !== 'on_leave' && attRecord.status !== 'weekly_off') {
-                                if (totalMinutes < 270) {
-                                    evaluatedStatus = 'half_day';
-                                }
-                                else {
-                                    evaluatedStatus = attRecord.status === 'late' ? 'late' : 'present';
-                                }
+                            if (!attRecord.isManualOverride &&
+                                attRecord.status !== 'on_leave' &&
+                                attRecord.status !== 'weekly_off' &&
+                                attRecord.status !== 'holiday') {
+                                evaluatedStatus = isAlwaysPresentEmployee(emp)
+                                    ? 'present'
+                                    : evaluatePunchStatus({
+                                        punchIn: currentIn,
+                                        punchOut: timeFormatted,
+                                        shift: resolvedShift,
+                                        approvedPermissions: approvedPerms,
+                                        totalProductiveMinutes: totalMinutes,
+                                    }).status;
                             }
                             const meta = AttendanceService.parseMetadata(attRecord.regularizationReason);
                             meta.source = 'biometric';

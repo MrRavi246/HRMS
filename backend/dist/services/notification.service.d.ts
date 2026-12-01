@@ -133,4 +133,21 @@ export declare class NotificationService {
      * Scan for tasks due within 24h and create task_due_soon notifications
      */
     static runDeadlineReminders(): Promise<number>;
+    /**
+     * Clears the in-process cooldown for a company so mid-day profile date updates
+     * (birthday, joining date, marriage anniversary) dispatch immediately.
+     */
+    static invalidateCelebrationCache(companyId?: string): void;
+    /**
+     * Ensures today's celebrations (Birthdays, Work Anniversaries, Marriage Anniversaries)
+     * have been dispatched to all active company users, using a short cooldown + in-flight dedupe.
+     */
+    static ensureTodayCelebrationsForCompany(companyId: string, force?: boolean): Promise<number>;
+    /**
+     * Scan all active companies (or a single company) and dispatch whole-day in-app,
+     * real-time WebSocket, and Expo Push notifications for today's Birthdays, Work Anniversaries,
+     * and Marriage Anniversaries. Idempotent per (companyId, celebration.entityId).
+     */
+    static runDailyCelebrationNotifications(companyIdOverride?: string, force?: boolean): Promise<number>;
+    private static dispatchTodayCelebrationsForCompany;
 }

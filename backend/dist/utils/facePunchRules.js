@@ -268,7 +268,7 @@ export function determinePunchType(todayPunches, now, shift, config = getPunchRu
             punchNumber: 1,
             late: isLate,
             earlyLeave: false,
-            status: isLate ? 'late' : 'present',
+            status: isLate ? 'half_day' : 'present',
             message: 'Punching In',
         };
     }
@@ -513,7 +513,7 @@ export function evaluateKioskToggleDecision(context) {
             punchNumber: nextPunchNumber,
             late: isLate,
             earlyLeave: false,
-            status: isLate ? 'late' : 'present',
+            status: isLate ? 'half_day' : 'present',
             isResumingShift,
             message: isResumingShift ? 'Welcome back, punched in' : 'Punched In successfully',
         };

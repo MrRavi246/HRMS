@@ -153,3 +153,208 @@ export function parseMonthDay(raw: Date | string | null | undefined): { month: n
   const [y, m, d] = iso.split('-').map(Number);
   return { year: y, month: m, day: d };
 }
+
+export type TodayCelebrationKind = 'birthday' | 'work_anniversary' | 'marriage_anniversary';
+
+export interface TodayCelebrationItem {
+  kind: TodayCelebrationKind;
+  notifType:
+    | 'celebration_birthday'
+    | 'celebration_work_anniversary'
+    | 'celebration_marriage_anniversary';
+  entityId: string;
+  employeeId: string;
+  employeeUserId: string | null;
+  employeeCode: string;
+  employeeName: string;
+  department: string;
+  designation: string;
+  branch: string;
+  years?: number;
+  nextDate: string;
+  dateStr: string;
+}
+
+const CELEBRATION_MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/**
+ * Pure helper to extract every active employee celebrating a Birthday,
+ * Work Anniversary (1+ years), or Marriage Anniversary today in IST.
+ * Privacy: Never exposes birth year, age, or marriage year.
+ */
+export function getTodayCelebrations(
+  employees: Array<{
+    id: string;
+    userId?: string | null;
+    employeeCode?: string | null;
+    department?: string | null;
+    designation?: string | null;
+    branch?: string | null;
+    joiningDate?: Date | string | null;
+    user?: { id?: string | null; name?: string | null; status?: string | null } | null;
+    master?: {
+      dateOfBirth?: Date | string | null;
+      maritalStatus?: string | null;
+      marriageDate?: Date | string | null;
+    } | null;
+  }>,
+  todayIst: IstDate = getIstToday()
+): TodayCelebrationItem[] {
+  const results: TodayCelebrationItem[] = [];
+
+  for (const emp of employees) {
+    const empName = emp.user?.name?.trim() || emp.employeeCode || 'Staff Member';
+    const empUserId = emp.user?.id || emp.userId || null;
+    const code = emp.employeeCode || emp.id;
+    const dept = emp.department || 'General';
+    const desig = emp.designation || 'Staff';
+    const branch = emp.branch || 'Headquarters';
+
+    // 1. Birthday
+    if (emp.master?.dateOfBirth) {
+      const dobParts = parseMonthDay(emp.master.dateOfBirth);
+      if (dobParts) {
+        const occ = getNextOccurrence(dobParts.month, dobParts.day, todayIst);
+        if (occ.daysAway === 0) {
+          results.push({
+            kind: 'birthday',
+            notifType: 'celebration_birthday',
+            entityId: `bday-${emp.id}-${todayIst.dateStr}`,
+            employeeId: emp.id,
+            employeeUserId: empUserId,
+            employeeCode: code,
+            employeeName: empName,
+            department: dept,
+            designation: desig,
+            branch,
+            nextDate: occ.nextDate,
+            dateStr: `${String(occ.celebrationDay).padStart(2, '0')} ${CELEBRATION_MONTH_NAMES[occ.celebrationMonth - 1]}`,
+          });
+        }
+      }
+    }
+
+    // 2. Work Anniversary (1+ completed years)
+    if (emp.joiningDate) {
+      const jParts = parseMonthDay(emp.joiningDate);
+      if (jParts) {
+        const occ = getNextOccurrence(jParts.month, jParts.day, todayIst);
+        if (occ.daysAway === 0) {
+          const years = yearsCompleted(emp.joiningDate, occ);
+          if (years >= 1) {
+            results.push({
+              kind: 'work_anniversary',
+              notifType: 'celebration_work_anniversary',
+              entityId: `work-${emp.id}-${todayIst.dateStr}`,
+              employeeId: emp.id,
+              employeeUserId: empUserId,
+              employeeCode: code,
+              employeeName: empName,
+              department: dept,
+              designation: desig,
+              branch,
+              years,
+              nextDate: occ.nextDate,
+              dateStr: `${String(occ.celebrationDay).padStart(2, '0')} ${CELEBRATION_MONTH_NAMES[occ.celebrationMonth - 1]}`,
+            });
+          }
+        }
+      }
+    }
+
+    // 3. Marriage Anniversary (Married employees with marriageDate)
+    if (
+      emp.master?.marriageDate &&
+      (emp.master.maritalStatus || '').trim().toLowerCase() === 'married'
+    ) {
+      const mParts = parseMonthDay(emp.master.marriageDate);
+      if (mParts) {
+        const occ = getNextOccurrence(mParts.month, mParts.day, todayIst);
+        if (occ.daysAway === 0) {
+          const years = yearsCompleted(emp.master.marriageDate, occ);
+          results.push({
+            kind: 'marriage_anniversary',
+            notifType: 'celebration_marriage_anniversary',
+            entityId: `marr-${emp.id}-${todayIst.dateStr}`,
+            employeeId: emp.id,
+            employeeUserId: empUserId,
+            employeeCode: code,
+            employeeName: empName,
+            department: dept,
+            designation: desig,
+            branch,
+            years,
+            nextDate: occ.nextDate,
+            dateStr: `${String(occ.celebrationDay).padStart(2, '0')} ${CELEBRATION_MONTH_NAMES[occ.celebrationMonth - 1]}`,
+          });
+        }
+      }
+    }
+  }
+
+  return results;
+}
+
+/**
+ * Generates notification copy for a celebration (for colleagues or the celebrant themselves).
+ */
+export function buildCelebrationNotificationCopy(
+  item: TodayCelebrationItem,
+  isSelf: boolean
+): { title: string; body: string } {
+  const firstName = item.employeeName.trim().split(/\s+/)[0] || 'there';
+  const years = item.years || 0;
+
+  if (item.kind === 'birthday') {
+    if (isSelf) {
+      return {
+        title: `Happy Birthday, ${firstName}! 🎂`,
+        body: 'Wishing you a joyful, healthy, and wonderful year ahead from everyone at CMK! 🎉',
+      };
+    }
+    return {
+      title: `Happy Birthday, ${item.employeeName}! 🎂`,
+      body: `Today is ${firstName}'s birthday (${item.department}). Send your warm wishes! 🎉`,
+    };
+  }
+
+  if (item.kind === 'work_anniversary') {
+    const yrLabel = `${years} Year${years > 1 ? 's' : ''}`;
+    if (isSelf) {
+      return {
+        title: `Happy ${yrLabel} Work Anniversary! 🏆`,
+        body: `Congratulations on completing ${yrLabel.toLowerCase()} with CMK, ${firstName}! Thank you for your dedication. 🌟`,
+      };
+    }
+    return {
+      title: `${item.employeeName} completes ${yrLabel}! 🏆`,
+      body: `Celebrate ${firstName} (${item.department}) reaching ${yrLabel.toLowerCase()} with CMK today! 🌟`,
+    };
+  }
+
+  const milestoneText =
+    years >= 1 ? `${years}-year marriage anniversary` : 'marriage anniversary';
+  if (isSelf) {
+    return {
+      title: `Happy Marriage Anniversary, ${firstName}! 💍`,
+      body: 'Wishing you and your family a lifetime of happiness and togetherness today! 💐',
+    };
+  }
+  return {
+    title: `Happy Marriage Anniversary, ${item.employeeName}! 💍`,
+    body: `Today is ${firstName}'s ${milestoneText} (${item.department}). Send your best wishes! 💐`,
+  };
+}

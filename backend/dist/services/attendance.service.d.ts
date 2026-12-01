@@ -1,3 +1,4 @@
+import { ApprovedPermissionForDay } from '../utils/attendanceResolver.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
 export interface AttendancePunchSession {
     in: string;
@@ -50,13 +51,21 @@ export declare class AttendanceService {
         overtimeMinutes: number;
     };
     /**
-     * Determine whether an arrival is Late based on shift 5-minute grace period.
-     * Resolves employee's assigned shift start time dynamically.
-     * Boundary:
-     * - 09:00 shift -> 09:05 on time / present, 09:06 late.
-     * - 10:00 shift -> 10:05 on time / present, 10:06 late.
+     * Determine arrival status based on shift 5-minute grace period (+ optional approved 1-hr permission).
+     * Late arrivals automatically count as 'half_day'.
      */
-    static determineStatusFromShift(punchInStr: string, shift?: any, graceMinutes?: number): string;
+    static determineStatusFromShift(punchInStr: string, shift?: any, graceMinutes?: number, approvedPermissions?: ApprovedPermissionForDay[]): 'present' | 'half_day';
+    /**
+     * Unified status evaluation helper for a specific employee & date,
+     * automatically looking up approved 1-hr permissions (late_coming & early_going).
+     */
+    static evaluateEmployeeDayStatus(employee: {
+        id: string;
+        shiftRel?: any;
+        shift?: string | null;
+        alwaysPresent?: boolean | null;
+        employeeCode?: string | null;
+    }, date: Date, punchIn?: string | null, punchOut?: string | null, totalProductiveMinutes?: number | null): Promise<'present' | 'half_day'>;
     /**
      * Debounce check to prevent duplicate punches within N minutes
      */
@@ -672,4 +681,20 @@ export declare class AttendanceService {
         regularizationStatus: string;
         avatar: string | null;
     }[]>;
+    /**
+     * Idempotent batch recalculation of attendance statuses across past and current records.
+     * Applies the strict rule:
+     * - Late punch-in (past shift start + 5m grace) -> 'half_day'
+     * - Early punch-out (before shift end) -> 'half_day'
+     * - Approved 1-hr permission ('late_coming' or 'early_going') grants +1 hr extra grace ONLY when approved,
+     *   and still enforces the 1-hr boundary (punching beyond 1 hr still counts as 'half_day').
+     * Preserves manual HR overrides, always-present employees, outdoor duty, leaves, holidays, and weekly offs.
+     */
+    static recalculateAttendanceStatuses(companyId?: string): Promise<{
+        scanned: number;
+        updated: number;
+        toHalfDay: number;
+        toPresent: number;
+        skipped: number;
+    }>;
 }

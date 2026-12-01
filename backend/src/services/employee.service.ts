@@ -737,6 +737,11 @@ export class EmployeeService {
       source: 'ui',
     }).catch(() => {});
 
+    if (parsedJoiningDate !== undefined) {
+      NotificationService.invalidateCelebrationCache(companyId);
+      NotificationService.runDailyCelebrationNotifications(companyId, true).catch(() => {});
+    }
+
     return {
       ...updated,
       employee_code: updated.employeeCode,

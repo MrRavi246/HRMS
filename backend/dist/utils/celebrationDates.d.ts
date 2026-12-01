@@ -55,3 +55,50 @@ export declare function parseMonthDay(raw: Date | string | null | undefined): {
     day: number;
     year?: number;
 } | null;
+export type TodayCelebrationKind = 'birthday' | 'work_anniversary' | 'marriage_anniversary';
+export interface TodayCelebrationItem {
+    kind: TodayCelebrationKind;
+    notifType: 'celebration_birthday' | 'celebration_work_anniversary' | 'celebration_marriage_anniversary';
+    entityId: string;
+    employeeId: string;
+    employeeUserId: string | null;
+    employeeCode: string;
+    employeeName: string;
+    department: string;
+    designation: string;
+    branch: string;
+    years?: number;
+    nextDate: string;
+    dateStr: string;
+}
+/**
+ * Pure helper to extract every active employee celebrating a Birthday,
+ * Work Anniversary (1+ years), or Marriage Anniversary today in IST.
+ * Privacy: Never exposes birth year, age, or marriage year.
+ */
+export declare function getTodayCelebrations(employees: Array<{
+    id: string;
+    userId?: string | null;
+    employeeCode?: string | null;
+    department?: string | null;
+    designation?: string | null;
+    branch?: string | null;
+    joiningDate?: Date | string | null;
+    user?: {
+        id?: string | null;
+        name?: string | null;
+        status?: string | null;
+    } | null;
+    master?: {
+        dateOfBirth?: Date | string | null;
+        maritalStatus?: string | null;
+        marriageDate?: Date | string | null;
+    } | null;
+}>, todayIst?: IstDate): TodayCelebrationItem[];
+/**
+ * Generates notification copy for a celebration (for colleagues or the celebrant themselves).
+ */
+export declare function buildCelebrationNotificationCopy(item: TodayCelebrationItem, isSelf: boolean): {
+    title: string;
+    body: string;
+};

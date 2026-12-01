@@ -3,8 +3,9 @@
  */
 export function transitionLeaveWorkflow(input) {
     const { currentStatus, actor, approvers, request, remarks } = input;
-    const isSuperAdmin = actor.role === 'super_admin';
-    const isHR = actor.role === 'hr_manager';
+    const normalizedRole = (actor.role || '').toLowerCase().trim();
+    const isSuperAdmin = normalizedRole === 'super_admin';
+    const isHR = normalizedRole === 'hr_manager';
     const rawAction = (input.action || input.status || '').toLowerCase().trim();
     // Normalize action name
     let action = rawAction;
@@ -12,10 +13,17 @@ export function transitionLeaveWorkflow(input) {
         action = 'cancel';
     else if (rawAction === 'reject' || input.status === 'rejected')
         action = 'reject';
-    else if (rawAction === 'approved' && currentStatus === 'pending_manager')
+    else if (rawAction === 'pending_hr' &&
+        (currentStatus === 'pending_manager' || currentStatus === 'pending')) {
         action = 'manager_approve';
-    else if (rawAction === 'approved' && currentStatus === 'pending_hr')
+    }
+    else if (rawAction === 'approved' &&
+        (currentStatus === 'pending_manager' || currentStatus === 'pending')) {
+        action = 'manager_approve';
+    }
+    else if (rawAction === 'approved' && currentStatus === 'pending_hr') {
         action = 'hr_approve';
+    }
     // 1. Employee Self-Cancel (Permitted from any non-final state by applicant or super admin)
     if (action === 'cancel') {
         const isApplicant = actor.employeeId && actor.employeeId === request.employeeId;
@@ -359,6 +367,25 @@ export function transitionLeaveWorkflow(input) {
                     remarks,
                     fromStatus: currentStatus,
                     toStatus: 'rejected',
+                },
+            };
+        }
+        if (isSuperAdmin && action === 'hr_approve') {
+            return {
+                allowed: true,
+                nextStatus: 'approved',
+                currentStage: 'completed',
+                balanceAction: 'finalize',
+                step: {
+                    stage: 'override',
+                    action: 'approved',
+                    actorUserId: actor.userId || null,
+                    actorEmployeeId: actor.employeeId || null,
+                    actorName: actor.name,
+                    actorRole: actor.role,
+                    remarks: remarks || 'Direct final authorization by Super Admin',
+                    fromStatus: currentStatus,
+                    toStatus: 'approved',
                 },
             };
         }

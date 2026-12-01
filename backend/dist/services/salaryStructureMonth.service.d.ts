@@ -27,11 +27,13 @@ export declare class SalaryStructureMonthService {
         year: number;
         monthIdx: number;
     };
+    private static isBaseNewerThanRecord;
+    private static resolveFromRevision;
     /**
      * Resolves the monthly CTC structure for a single employee in a given periodKey.
      * Priority:
-     * 1. Specific SalaryStructureMonth record for (employeeId, periodKey).
-     * 2. Active SalaryRevision effective for that month (effectiveFrom <= periodEnd).
+     * 1. Specific SalaryStructureMonth record for (employeeId, periodKey), unless base SalaryStructure was updated more recently.
+     * 2. Active SalaryRevision effective for that month (effectiveFrom <= periodEnd), unless base SalaryStructure was updated more recently.
      * 3. Base SalaryStructure record.
      */
     static getStructureForMonth(companyId: string, employeeId: string, periodKey: string): Promise<ResolvedMonthStructure>;

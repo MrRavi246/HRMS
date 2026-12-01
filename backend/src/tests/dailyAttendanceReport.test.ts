@@ -245,8 +245,8 @@ async function runAllTests() {
     // Expected count must be 5 (emp-6 terminated on Nov 1 excluded)
     assertEqual(snapshot.expected, 5, 'Expected active employees count (exited excluded)');
     assertEqual(snapshot.present, 1, 'Present on-time count (emp-1)');
-    assertEqual(snapshot.late, 1, 'Late count (emp-2)');
-    assertEqual(snapshot.present + snapshot.late, 2, 'Total present employees (emp-1 + emp-2)');
+    assertEqual(snapshot.halfDay, 1, 'Half-day count for late punch-in without permission (emp-2)');
+    assertEqual(snapshot.present + snapshot.halfDay, 2, 'Total punched-in employees (emp-1 + emp-2)');
     assertEqual(snapshot.onLeave, 1, 'On leave count (emp-5)');
     assertEqual(snapshot.notPunchedPastGrace, 1, 'Not punched past grace count (emp-3)');
     assertEqual(snapshot.notPunchedYetToStart, 1, 'Not punched yet to start shift count (emp-4)');
@@ -255,7 +255,7 @@ async function runAllTests() {
     assertEqual(snapshot.lateList[0].lateMinutes, 20, 'Late minutes calculation');
 
     passedCount += 8;
-    console.log('  ✓ Snapshot tallies: Expected=5, Present=2, Late=1, Leave=1, NotPunched(past grace)=1, NotPunched(future)=1');
+    console.log('  ✓ Snapshot tallies: Expected=5, Present=1, HalfDay=1, Leave=1, NotPunched(past grace)=1, NotPunched(future)=1');
   }
 
   // ──────────────────────────────────────────────────────────────────

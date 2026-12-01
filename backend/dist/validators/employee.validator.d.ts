@@ -59,18 +59,18 @@ export declare const updateMarriageDateSchema: z.ZodEffects<z.ZodObject<{
     dateOfBirth: z.ZodNullable<z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodDate]>>>;
 }, "strip", z.ZodTypeAny, {
     dateOfBirth?: string | Date | null | undefined;
-    maritalStatus?: string | null | undefined;
     marriageDate?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
 }, {
     dateOfBirth?: string | Date | null | undefined;
-    maritalStatus?: string | null | undefined;
     marriageDate?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
 }>, {
     dateOfBirth?: string | Date | null | undefined;
-    maritalStatus?: string | null | undefined;
     marriageDate?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
 }, {
     dateOfBirth?: string | Date | null | undefined;
-    maritalStatus?: string | null | undefined;
     marriageDate?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
 }>;

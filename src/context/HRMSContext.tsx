@@ -2625,14 +2625,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           setPunchState('working');
           showToast(`Clocked In successfully at ${timeStr} (Web Verified: ${currentUser.branch || "Head Office"})`);
 
-          const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+          const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 35);
           const newRec: AttendanceRecord = {
             id: `att-live-${Date.now()}`,
             date: `${todayStr} (Today)`,
             punchIn: timeStr,
             punchOut: "--:--",
             workingHours: "Active",
-            status: isLate ? "late" : "present",
+            status: isLate ? "half_day" : "present",
             location: `${currentUser.branch || "Head Office"} (Web Verified)`,
             geofenceValid: true,
             regularizationStatus: "none",

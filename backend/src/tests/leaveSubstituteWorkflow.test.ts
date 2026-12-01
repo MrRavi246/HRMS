@@ -338,6 +338,42 @@ export async function runWorkflowTests() {
   });
   assert.strictEqual(superAdminFinalApprove.allowed, true);
   assert.strictEqual(superAdminFinalApprove.nextStatus, 'approved');
+  // Super Admin direct approval from pending_manager finalizes leave
+  const superAdminDirectApprove = transitionLeaveWorkflow({
+    currentStatus: 'pending_manager',
+    action: 'hr_approve',
+    status: 'approved',
+    actor: superAdminActor,
+    approvers: defaultApprovers,
+    request: { ...defaultRequest, status: 'pending_manager' },
+    remarks: 'One-click executive approval',
+  });
+  assert.strictEqual(superAdminDirectApprove.allowed, true);
+  assert.strictEqual(superAdminDirectApprove.nextStatus, 'approved');
+  assert.strictEqual(superAdminDirectApprove.balanceAction, 'finalize');
+
+  // Mobile client sending status='pending_hr' without explicit action normalizes to manager_approve
+  const mobileForwardStep = transitionLeaveWorkflow({
+    currentStatus: 'pending_manager',
+    status: 'pending_hr',
+    actor: repManagerActor,
+    approvers: defaultApprovers,
+    request: { ...defaultRequest, status: 'pending_manager' },
+  });
+  assert.strictEqual(mobileForwardStep.allowed, true);
+  assert.strictEqual(mobileForwardStep.nextStatus, 'pending_hr');
+
+  // Legacy 'pending' status with status='approved' or status='pending_hr' also normalizes to manager_approve
+  const legacyPendingApprove = transitionLeaveWorkflow({
+    currentStatus: 'pending',
+    status: 'approved',
+    actor: repManagerActor,
+    approvers: defaultApprovers,
+    request: { ...defaultRequest, status: 'pending' },
+  });
+  assert.strictEqual(legacyPendingApprove.allowed, true);
+  assert.strictEqual(legacyPendingApprove.nextStatus, 'pending_hr');
+
   console.log('✓ Skip rules passed');
 
   // -------------------------------------------------------------------------

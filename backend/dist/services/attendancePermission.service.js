@@ -2,6 +2,9 @@ import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
 import { NotificationService } from './notification.service.js';
 import { getLeaveApproversFor } from '../utils/leaveApprovers.js';
+import { AttendanceService } from './attendance.service.js';
+import { SocketService } from './socket.service.js';
+import { evaluatePunchStatus, extractTotalProductiveMinutesFromRow, isAlwaysPresentEmployee, isOutdoorDutyRow, resolveEmployeeShift, } from '../utils/attendanceResolver.js';
 export const MAX_EARLY_GOING_PER_MONTH = 2; // 2 permissions per month, up to 1 hr each
 export const MAX_LATE_COMING_PER_MONTH = 3; // 3 permissions per month, up to 1 hr each
 export const MAX_PERMISSION_DURATION_MINUTES = 60; // Max 1 hour
@@ -265,6 +268,7 @@ export class AttendancePermissionService {
                 employee: {
                     include: {
                         user: { select: { id: true, name: true, email: true } },
+                        shiftRel: true,
                     },
                 },
             },
@@ -466,14 +470,53 @@ export class AttendancePermissionService {
                     const reasonLabel = permission.type === 'late_coming'
                         ? `Approved 1-hr Late Coming Permission (${permission.durationMinutes}m) by ${actor.name}`
                         : `Approved 1-hr Early Going Permission (${permission.durationMinutes}m) by ${actor.name}`;
-                    await prisma.attendance.update({
+                    let nextReason = reasonLabel;
+                    if (att.regularizationReason && att.regularizationReason.trim().startsWith('{')) {
+                        const meta = AttendanceService.parseMetadata(att.regularizationReason);
+                        meta.permissionNote = reasonLabel;
+                        nextReason = AttendanceService.serializeMetadata(meta);
+                    }
+                    let evaluatedStatus;
+                    if (att.punchIn &&
+                        att.punchIn.trim() !== '' &&
+                        att.punchIn.trim() !== '--:--' &&
+                        !att.isManualOverride &&
+                        !isOutdoorDutyRow(att) &&
+                        att.status !== 'on_leave' &&
+                        att.status !== 'weekly_off' &&
+                        att.status !== 'holiday') {
+                        if (isAlwaysPresentEmployee(employee)) {
+                            evaluatedStatus = 'present';
+                        }
+                        else {
+                            const approvedPerms = await prisma.attendancePermission.findMany({
+                                where: {
+                                    employeeId: permission.employeeId,
+                                    date: permission.date,
+                                    status: 'approved',
+                                },
+                                select: { type: true, durationMinutes: true, status: true },
+                            });
+                            const resolvedShift = resolveEmployeeShift(employee.shiftRel, employee.shift);
+                            evaluatedStatus = evaluatePunchStatus({
+                                punchIn: att.punchIn,
+                                punchOut: att.punchOut,
+                                shift: resolvedShift,
+                                approvedPermissions: approvedPerms,
+                                totalProductiveMinutes: extractTotalProductiveMinutesFromRow(att),
+                            }).status;
+                        }
+                    }
+                    const updatedAtt = await prisma.attendance.update({
                         where: { id: att.id },
                         data: {
                             regularizationStatus: 'approved',
-                            regularizationReason: reasonLabel,
-                            ...(permission.type === 'late_coming' && att.status === 'late' ? { status: 'present' } : {}),
+                            regularizationReason: nextReason,
+                            ...(evaluatedStatus ? { status: evaluatedStatus } : {}),
                         },
                     });
+                    SocketService.emitToCompany(companyId, 'attendance_updated', updatedAtt);
+                    AttendanceService.broadcastStatsUpdate(companyId).catch(() => { });
                 }
             }
             catch (err) {

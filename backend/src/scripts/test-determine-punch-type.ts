@@ -217,10 +217,10 @@ const res10a = determinePunchType([], makeISTDate(9, 35), generalShift, defaultC
 assert.strictEqual(res10a.late, false);
 assert.strictEqual(res10a.status, 'present');
 
-// Scan at 09:36 -> Late
+// Scan at 09:36 -> Late arrival (auto half_day)
 const res10b = determinePunchType([], makeISTDate(9, 36), generalShift, defaultConfig);
 assert.strictEqual(res10b.late, true);
-assert.strictEqual(res10b.status, 'late');
+assert.strictEqual(res10b.status, 'half_day');
 
 // 9:00 AM shift:
 const shift9am = resolveEmployeeShift(null, 'Morning Shift (09:00 AM - 06:00 PM)');
@@ -228,10 +228,10 @@ const shift9am = resolveEmployeeShift(null, 'Morning Shift (09:00 AM - 06:00 PM)
 const res905 = determinePunchType([], makeISTDate(9, 5), shift9am, defaultConfig);
 assert.strictEqual(res905.late, false);
 assert.strictEqual(res905.status, 'present');
-// 09:06 -> Late
+// 09:06 -> Late arrival (auto half_day)
 const res906 = determinePunchType([], makeISTDate(9, 6), shift9am, defaultConfig);
 assert.strictEqual(res906.late, true);
-assert.strictEqual(res906.status, 'late');
+assert.strictEqual(res906.status, 'half_day');
 
 // 10:00 AM shift:
 const shift10am = resolveEmployeeShift(null, 'Office Shift (10:00 AM - 07:00 PM)');
@@ -239,10 +239,10 @@ const shift10am = resolveEmployeeShift(null, 'Office Shift (10:00 AM - 07:00 PM)
 const res1005 = determinePunchType([], makeISTDate(10, 5), shift10am, defaultConfig);
 assert.strictEqual(res1005.late, false);
 assert.strictEqual(res1005.status, 'present');
-// 10:06 -> Late
+// 10:06 -> Late arrival (auto half_day)
 const res1006 = determinePunchType([], makeISTDate(10, 6), shift10am, defaultConfig);
 assert.strictEqual(res1006.late, true);
-assert.strictEqual(res1006.status, 'late');
+assert.strictEqual(res1006.status, 'half_day');
 console.log('✅ Test 10 passed');
 
 // -------------------------------------------------------------

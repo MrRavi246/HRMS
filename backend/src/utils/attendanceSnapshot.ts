@@ -8,6 +8,9 @@ import {
   resolveEmployeeShift,
   isHolidayForEmployee,
   isAlwaysPresentEmployee,
+  evaluatePunchStatus,
+  extractTotalProductiveMinutesFromRow,
+  isOutdoorDutyRow,
   LATE_GRACE_MINUTES,
 } from './attendanceResolver.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from './weeklyOff.js';
@@ -140,6 +143,8 @@ export function buildAttendanceSnapshotData(input: {
   todayLeaves: any[];
   yesterdayLeaves: any[];
   holidays: any[];
+  todayPermissions?: any[];
+  yesterdayPermissions?: any[];
 }): DailyAttendanceSnapshotData {
   const {
     companyId,
@@ -151,6 +156,8 @@ export function buildAttendanceSnapshotData(input: {
     todayLeaves,
     yesterdayLeaves,
     holidays,
+    todayPermissions = [],
+    yesterdayPermissions = [],
   } = input;
 
   const dateStr = getISTDateString(clock);
@@ -186,6 +193,22 @@ export function buildAttendanceSnapshotData(input: {
   const yesterdayLeaveMap = new Map<string, any>();
   for (const l of yesterdayLeaves) {
     if (l.employeeId) yesterdayLeaveMap.set(l.employeeId, l);
+  }
+
+  const todayPermMap = new Map<string, any[]>();
+  for (const p of todayPermissions) {
+    if (!p.employeeId) continue;
+    const list = todayPermMap.get(p.employeeId) || [];
+    list.push(p);
+    todayPermMap.set(p.employeeId, list);
+  }
+
+  const yesterdayPermMap = new Map<string, any[]>();
+  for (const p of yesterdayPermissions) {
+    if (!p.employeeId) continue;
+    const list = yesterdayPermMap.get(p.employeeId) || [];
+    list.push(p);
+    yesterdayPermMap.set(p.employeeId, list);
   }
 
   let expected = 0;
@@ -321,34 +344,75 @@ export function buildAttendanceSnapshotData(input: {
     if (hasRealPunchIn) {
       const punchInMinutes = parseTimeToMinutes(realPunch.punchIn);
       const shiftStartGrace = shift.inMinutes + LATE_GRACE_MINUTES;
-      const isLatePunch = punchInMinutes !== null && punchInMinutes > shiftStartGrace;
-      const lateMins = punchInMinutes !== null && isLatePunch ? Math.max(0, punchInMinutes - shift.inMinutes) : 0;
+      const isLateRaw = punchInMinutes !== null && punchInMinutes > shiftStartGrace;
+      const lateMins = punchInMinutes !== null && isLateRaw ? Math.max(0, punchInMinutes - shift.inMinutes) : 0;
+
+      const hasRealPunchOut = Boolean(
+        realPunch.punchOut &&
+        typeof realPunch.punchOut === 'string' &&
+        realPunch.punchOut.trim() !== '' &&
+        realPunch.punchOut.trim() !== '--:--'
+      );
 
       let status = 'present';
-      if (realPunch.status === 'half_day') {
-        status = 'half_day';
-        halfDay++;
-      } else if (isLatePunch || realPunch.status === 'late') {
-        status = 'late';
-        late++;
-        deptBucket.late++;
-        branchBucket.late++;
-        lateList.push({
-          code: emp.employeeCode,
-          name: empName,
-          department: empDept,
-          branch: empBranch,
-          shift: empShiftName,
-          shiftStart: shift.inTime,
-          shiftEnd: shift.outTime,
-          status: 'late',
-          punchIn: realPunch.punchIn,
-          punchOut: realPunch.punchOut && realPunch.punchOut !== '--:--' ? realPunch.punchOut : '--:--',
-          lateMinutes: lateMins,
-          sourceLocation: realPunch.location || 'Punch Log',
-        });
+      if (realPunch.isManualOverride || isOutdoorDutyRow(realPunch)) {
+        if (realPunch.status === 'half_day') {
+          status = 'half_day';
+          halfDay++;
+        } else if (realPunch.status === 'late') {
+          status = 'late';
+          late++;
+          deptBucket.late++;
+          branchBucket.late++;
+          lateList.push({
+            code: emp.employeeCode,
+            name: empName,
+            department: empDept,
+            branch: empBranch,
+            shift: empShiftName,
+            shiftStart: shift.inTime,
+            shiftEnd: shift.outTime,
+            status: 'late',
+            punchIn: realPunch.punchIn,
+            punchOut: hasRealPunchOut ? realPunch.punchOut : '--:--',
+            lateMinutes: lateMins,
+            sourceLocation: realPunch.location || 'Punch Log',
+          });
+        } else {
+          present++;
+        }
       } else {
-        present++;
+        const evalRes = evaluatePunchStatus({
+          punchIn: realPunch.punchIn,
+          punchOut: hasRealPunchOut ? realPunch.punchOut : null,
+          shift,
+          approvedPermissions: todayPermMap.get(emp.id) || [],
+          totalProductiveMinutes: extractTotalProductiveMinutesFromRow(realPunch),
+        });
+        status = evalRes.status;
+        if (status === 'half_day') {
+          halfDay++;
+          if (evalRes.isLateIn) {
+            deptBucket.late++;
+            branchBucket.late++;
+            lateList.push({
+              code: emp.employeeCode,
+              name: empName,
+              department: empDept,
+              branch: empBranch,
+              shift: empShiftName,
+              shiftStart: shift.inTime,
+              shiftEnd: shift.outTime,
+              status: 'half_day',
+              punchIn: realPunch.punchIn,
+              punchOut: hasRealPunchOut ? realPunch.punchOut : '--:--',
+              lateMinutes: lateMins,
+              sourceLocation: realPunch.location || 'Punch Log',
+            });
+          }
+        } else {
+          present++;
+        }
       }
 
       deptBucket.present++;
@@ -364,7 +428,7 @@ export function buildAttendanceSnapshotData(input: {
         shiftEnd: shift.outTime,
         status,
         punchIn: realPunch.punchIn,
-        punchOut: realPunch.punchOut && realPunch.punchOut !== '--:--' ? realPunch.punchOut : '--:--',
+        punchOut: hasRealPunchOut ? realPunch.punchOut : '--:--',
         lateMinutes: lateMins,
         sourceLocation: realPunch.location || 'Punch Log',
       });
@@ -545,7 +609,20 @@ export function buildAttendanceSnapshotData(input: {
         yesterdayWorkedOnOffDay++;
       }
 
-      if (yPunch.status === 'half_day') {
+      let evalStatus: string;
+      if (yPunch.isManualOverride || isOutdoorDutyRow(yPunch)) {
+        evalStatus = yPunch.status || 'present';
+      } else {
+        evalStatus = evaluatePunchStatus({
+          punchIn: yPunch.punchIn,
+          punchOut: hasPunchOut ? yPunch.punchOut : null,
+          shift,
+          approvedPermissions: yesterdayPermMap.get(emp.id) || [],
+          totalProductiveMinutes: extractTotalProductiveMinutesFromRow(yPunch),
+        }).status;
+      }
+
+      if (evalStatus === 'half_day') {
         yesterdayHalfDay++;
         yesterdayHalfDayList.push({
           code: emp.employeeCode,
@@ -561,14 +638,10 @@ export function buildAttendanceSnapshotData(input: {
           lateMinutes: 0,
           sourceLocation: yPunch.location || 'Office',
         });
+      } else if (evalStatus === 'late') {
+        yesterdayLate++;
       } else {
-        const inMins = parseTimeToMinutes(yPunch.punchIn);
-        const isLate = inMins !== null && inMins > shift.inMinutes + LATE_GRACE_MINUTES;
-        if (isLate || yPunch.status === 'late') {
-          yesterdayLate++;
-        } else {
-          yesterdayPresent++;
-        }
+        yesterdayPresent++;
       }
 
       // Check missed punch-out
@@ -762,80 +835,107 @@ export async function getDailyAttendanceSnapshot(
 
   const todayDateObj = new Date(Date.UTC(y, m - 1, d));
 
-  const [company, employees, todayPunches, yesterdayPunches, todayLeaves, yesterdayLeaves, holidays] =
-    await Promise.all([
-      prisma.company.findUnique({
-        where: { id: companyId },
-        select: { id: true, name: true },
-      }),
-      prisma.employee.findMany({
-        where: {
-          companyId,
-          status: { in: ['active', 'probation', 'on_leave', 'resigned', 'terminated'] },
+  const [
+    company,
+    employees,
+    todayPunches,
+    yesterdayPunches,
+    todayLeaves,
+    yesterdayLeaves,
+    holidays,
+    todayPermissions,
+    yesterdayPermissions,
+  ] = await Promise.all([
+    prisma.company.findUnique({
+      where: { id: companyId },
+      select: { id: true, name: true },
+    }),
+    prisma.employee.findMany({
+      where: {
+        companyId,
+        status: { in: ['active', 'probation', 'on_leave', 'resigned', 'terminated'] },
+      },
+      select: {
+        id: true,
+        employeeCode: true,
+        alwaysPresent: true,
+        department: true,
+        designation: true,
+        branch: true,
+        branchId: true,
+        workingSite: true,
+        weeklyOff: true,
+        shift: true,
+        status: true,
+        updatedAt: true,
+        user: { select: { name: true } },
+        shiftRel: { select: { inTime: true, outTime: true, name: true } },
+        branchRel: { select: { id: true, name: true, weeklyOff: true } },
+        lifecycleEvents: {
+          select: { eventType: true, effectiveDate: true, createdAt: true, newValue: true },
         },
-        select: {
-          id: true,
-          employeeCode: true,
-          department: true,
-          designation: true,
-          branch: true,
-          branchId: true,
-          workingSite: true,
-          weeklyOff: true,
-          shift: true,
-          status: true,
-          updatedAt: true,
-          user: { select: { name: true } },
-          shiftRel: { select: { inTime: true, outTime: true, name: true } },
-          branchRel: { select: { id: true, name: true, weeklyOff: true } },
-          lifecycleEvents: {
-            select: { eventType: true, effectiveDate: true, createdAt: true, newValue: true },
-          },
-        },
-        orderBy: { employeeCode: 'asc' },
-      }),
-      // Strictly read-only queries for punches
-      prisma.attendance.findMany({
-        where: {
-          companyId,
-          date: todayDateObj,
-        },
-      }),
-      prisma.attendance.findMany({
-        where: {
-          companyId,
-          date: yesterdayObj,
-        },
-      }),
-      // Approved leaves covering today
-      prisma.leaveRequest.findMany({
-        where: {
-          companyId,
-          status: 'approved',
-          startDate: { lte: todayDateObj },
-          endDate: { gte: todayDateObj },
-        },
-        select: { id: true, employeeId: true, type: true, reason: true },
-      }),
-      // Approved leaves covering yesterday
-      prisma.leaveRequest.findMany({
-        where: {
-          companyId,
-          status: 'approved',
-          startDate: { lte: yesterdayObj },
-          endDate: { gte: yesterdayObj },
-        },
-        select: { id: true, employeeId: true, type: true, reason: true },
-      }),
-      // Holidays
-      prisma.holiday.findMany({
-        where: {
-          companyId,
-          status: 'active',
-          date: { in: [todayDateObj, yesterdayObj] },
-        },
-      }),
-    ]);
+      },
+      orderBy: { employeeCode: 'asc' },
+    }),
+    // Strictly read-only queries for punches
+    prisma.attendance.findMany({
+      where: {
+        companyId,
+        date: todayDateObj,
+      },
+    }),
+    prisma.attendance.findMany({
+      where: {
+        companyId,
+        date: yesterdayObj,
+      },
+    }),
+    // Approved leaves covering today
+    prisma.leaveRequest.findMany({
+      where: {
+        companyId,
+        status: 'approved',
+        startDate: { lte: todayDateObj },
+        endDate: { gte: todayDateObj },
+      },
+      select: { id: true, employeeId: true, type: true, reason: true },
+    }),
+    // Approved leaves covering yesterday
+    prisma.leaveRequest.findMany({
+      where: {
+        companyId,
+        status: 'approved',
+        startDate: { lte: yesterdayObj },
+        endDate: { gte: yesterdayObj },
+      },
+      select: { id: true, employeeId: true, type: true, reason: true },
+    }),
+    // Holidays
+    prisma.holiday.findMany({
+      where: {
+        companyId,
+        status: 'active',
+        date: { in: [todayDateObj, yesterdayObj] },
+      },
+    }),
+    // Approved 1-hr permissions for today & yesterday
+    prisma.attendancePermission.findMany({
+      where: {
+        companyId,
+        status: 'approved',
+        date: todayDateObj,
+      },
+      select: { employeeId: true, type: true, durationMinutes: true, status: true },
+    }),
+    prisma.attendancePermission.findMany({
+      where: {
+        companyId,
+        status: 'approved',
+        date: yesterdayObj,
+      },
+      select: { employeeId: true, type: true, durationMinutes: true, status: true },
+    }),
+  ]);
 
   return buildAttendanceSnapshotData({
     companyId,
@@ -847,6 +947,8 @@ export async function getDailyAttendanceSnapshot(
     todayLeaves,
     yesterdayLeaves,
     holidays,
+    todayPermissions,
+    yesterdayPermissions,
   });
 }
 

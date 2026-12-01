@@ -4,6 +4,8 @@ import {
   isLeapYear,
   getIstToday,
   parseMonthDay,
+  getTodayCelebrations,
+  buildCelebrationNotificationCopy,
 } from '../utils/celebrationDates.js';
 
 function assert(condition: boolean, message: string) {
@@ -75,6 +77,65 @@ function runDateTests() {
   const resPassed = getNextOccurrence(3, 15, todayIst);
   assert(resPassed.nextDate === '2027-03-15', 'Passed occurrence: advances to next year "2027-03-15"');
   assert(resPassed.targetYear === 2027, 'Passed occurrence: targetYear === 2027');
+
+  // Test 10: Today celebration detection for birthday, work anniversary, and marriage anniversary
+  const mockIstDay = { year: 2026, month: 11, day: 30, dateStr: '2026-11-30' };
+  const sampleEmployees = [
+    {
+      id: 'emp-bday',
+      userId: 'usr-bday',
+      employeeCode: '101',
+      department: 'ENGINEERING',
+      designation: 'Engineer',
+      branch: 'Head Office',
+      joiningDate: '2025-05-01',
+      user: { id: 'usr-bday', name: 'Aarav Patel', status: 'active' },
+      master: {
+        dateOfBirth: '1997-11-30',
+        maritalStatus: 'UnMarried',
+        marriageDate: null,
+      },
+    },
+    {
+      id: 'emp-work',
+      userId: 'usr-work',
+      employeeCode: '102',
+      department: 'ACCOUNT',
+      designation: 'Accountant',
+      branch: 'Head Office',
+      joiningDate: '2023-11-30',
+      user: { id: 'usr-work', name: 'Meera Shah', status: 'active' },
+      master: {
+        dateOfBirth: '1992-01-10',
+        maritalStatus: 'married',
+        marriageDate: '2021-11-30',
+      },
+    },
+    {
+      id: 'emp-join0',
+      userId: 'usr-join0',
+      employeeCode: '103',
+      department: 'HR',
+      designation: 'Recruiter',
+      branch: 'Head Office',
+      joiningDate: '2026-11-30', // Joined today (0 years) - should be excluded from work anniversary
+      user: { id: 'usr-join0', name: 'Karan Mehta', status: 'active' },
+      master: null,
+    },
+  ];
+
+  const todayEvents = getTodayCelebrations(sampleEmployees, mockIstDay);
+  assert(todayEvents.length === 3, 'Detects birthday, work anniversary (1+ yrs), and marriage anniversary while excluding 0-year joining');
+  const bdayEvt = todayEvents.find((e) => e.kind === 'birthday');
+  const workEvt = todayEvents.find((e) => e.kind === 'work_anniversary');
+  const marrEvt = todayEvents.find((e) => e.kind === 'marriage_anniversary');
+  assert(Boolean(bdayEvt && bdayEvt.entityId === 'bday-emp-bday-2026-11-30'), 'Birthday entityId matches IST date');
+  assert(Boolean(workEvt && workEvt.years === 3), 'Work anniversary computes 3 years completed');
+  assert(Boolean(marrEvt && marrEvt.years === 5), 'Marriage anniversary detects case-insensitive married status and 5 years');
+
+  const bdayColleagueCopy = buildCelebrationNotificationCopy(bdayEvt!, false);
+  const bdaySelfCopy = buildCelebrationNotificationCopy(bdayEvt!, true);
+  assert(!bdayColleagueCopy.body.includes('1997') && !bdaySelfCopy.body.includes('1997'), 'Birthday copy never exposes birth year');
 
   console.log('--- All Date Helper Tests Passed Successfully! ---');
 }

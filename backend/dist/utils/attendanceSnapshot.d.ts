@@ -109,6 +109,8 @@ export declare function buildAttendanceSnapshotData(input: {
     todayLeaves: any[];
     yesterdayLeaves: any[];
     holidays: any[];
+    todayPermissions?: any[];
+    yesterdayPermissions?: any[];
 }): DailyAttendanceSnapshotData;
 /**
  * Loads read-only data from the database scoped by companyId

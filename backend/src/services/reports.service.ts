@@ -2,7 +2,17 @@ import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
 import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
-import { isAlwaysPresentEmployee, isDirectorOrCeo, resolveEmployeeShift, parseTimeToMinutes, LATE_GRACE_MINUTES, ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
+import {
+  isAlwaysPresentEmployee,
+  isDirectorOrCeo,
+  resolveEmployeeShift,
+  parseTimeToMinutes,
+  evaluatePunchStatus,
+  extractTotalProductiveMinutesFromRow,
+  isOutdoorDutyRow,
+  LATE_GRACE_MINUTES,
+  ALWAYS_PRESENT_CODES_ARRAY,
+} from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
 import { calculateCtcStructure, resolveStructureComponents } from './ctcCalculator.service.js';
@@ -1839,15 +1849,32 @@ export class ReportsService {
           // Single day (by default: today)
           const emps = rawEmps.filter((e) => isEmployedOn(e, targetDateUtc));
           const empIds = emps.map((e) => e.id);
-          const attendances = await prisma.attendance.findMany({
-            where: {
-              companyId,
-              employeeId: { in: empIds },
-              date: targetDateUtc,
-            },
-          });
+          const [attendances, dayPermissions] = await Promise.all([
+            prisma.attendance.findMany({
+              where: {
+                companyId,
+                employeeId: { in: empIds },
+                date: targetDateUtc,
+              },
+            }),
+            prisma.attendancePermission.findMany({
+              where: {
+                companyId,
+                employeeId: { in: empIds },
+                date: targetDateUtc,
+                status: 'approved',
+              },
+              select: { employeeId: true, type: true, durationMinutes: true, status: true },
+            }),
+          ]);
 
           const attMap = new Map(attendances.map((a) => [a.employeeId, a]));
+          const permMap = new Map<string, typeof dayPermissions>();
+          for (const p of dayPermissions) {
+            const list = permMap.get(p.employeeId) || [];
+            list.push(p);
+            permMap.set(p.employeeId, list);
+          }
           const todayISTStr = formatDateIST(new Date());
           const isFuture = targetDateStr > todayISTStr;
           rows = emps.map((e) => {
@@ -1859,14 +1886,19 @@ export class ReportsService {
             let workingHours = att?.workingHours || '0 hrs';
 
             const hasPunch = Boolean(punchIn && punchIn !== '—' && punchIn !== '--:--' && punchIn.trim() !== '');
+            const hasOut = Boolean(punchOut && punchOut !== '—' && punchOut !== '--:--' && punchOut.trim() !== '');
             let status = att ? att.status : (isFuture ? '—' : isEmpOff ? 'weekly_off' : 'absent');
 
-            // CRITICAL FIX: If employee has a valid punchIn, they can NEVER be absent!
-            if (hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
-              const punchInMinutes = parseTimeToMinutes(punchIn);
+            // Re-evaluate status with unified late-in / early-out / 1-hr approved permission rule
+            if (!isExec && hasPunch && att && !att.isManualOverride && !isOutdoorDutyRow(att) && status !== 'on_leave' && status !== 'weekly_off' && status !== 'holiday') {
               const shift = resolveEmployeeShift(e.shiftRel, e.shift);
-              const graceCutoff = shift.inMinutes + LATE_GRACE_MINUTES;
-              status = (punchInMinutes !== null && punchInMinutes > graceCutoff) ? 'late' : 'present';
+              status = evaluatePunchStatus({
+                punchIn,
+                punchOut: hasOut ? punchOut : null,
+                shift,
+                approvedPermissions: permMap.get(e.id) || [],
+                totalProductiveMinutes: extractTotalProductiveMinutesFromRow(att),
+              }).status;
             }
 
             if (isExec) {
@@ -1892,14 +1924,33 @@ export class ReportsService {
           // Multiple days date range
           const empIds = rawEmps.map((e) => e.id);
           const empMap = new Map(rawEmps.map((e) => [e.id, e]));
-          const attendances = await prisma.attendance.findMany({
-            where: {
-              companyId,
-              employeeId: { in: empIds },
-              date: { gte: rangeStartUtc!, lte: rangeEndUtc! },
-            },
-            orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-          });
+          const [attendances, rangePermissions] = await Promise.all([
+            prisma.attendance.findMany({
+              where: {
+                companyId,
+                employeeId: { in: empIds },
+                date: { gte: rangeStartUtc!, lte: rangeEndUtc! },
+              },
+              orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+            }),
+            prisma.attendancePermission.findMany({
+              where: {
+                companyId,
+                employeeId: { in: empIds },
+                date: { gte: rangeStartUtc!, lte: rangeEndUtc! },
+                status: 'approved',
+              },
+              select: { employeeId: true, date: true, type: true, durationMinutes: true, status: true },
+            }),
+          ]);
+
+          const permMap = new Map<string, typeof rangePermissions>();
+          for (const p of rangePermissions) {
+            const key = `${p.employeeId}:${formatDateIST(p.date)}`;
+            const list = permMap.get(key) || [];
+            list.push(p);
+            permMap.set(key, list);
+          }
 
           const recordedRows = attendances.map((att) => {
             const emp = empMap.get(att.employeeId);
@@ -1910,11 +1961,17 @@ export class ReportsService {
             let status = isExec ? 'present' : att.status;
 
             const hasPunch = Boolean(punchIn && punchIn !== '—' && punchIn !== '--:--' && punchIn.trim() !== '');
-            if (!isExec && hasPunch && (status === 'absent' || status === 'not_punched' || status === 'unpunched' || !status)) {
-              const punchInMinutes = parseTimeToMinutes(punchIn);
+            const hasOut = Boolean(punchOut && punchOut !== '—' && punchOut !== '--:--' && punchOut.trim() !== '');
+            if (!isExec && hasPunch && !att.isManualOverride && !isOutdoorDutyRow(att) && status !== 'on_leave' && status !== 'weekly_off' && status !== 'holiday') {
               const shift = resolveEmployeeShift(emp?.shiftRel, emp?.shift);
-              const graceCutoff = shift.inMinutes + LATE_GRACE_MINUTES;
-              status = (punchInMinutes !== null && punchInMinutes > graceCutoff) ? 'late' : 'present';
+              const dateKey = `${att.employeeId}:${formatDateIST(att.date)}`;
+              status = evaluatePunchStatus({
+                punchIn,
+                punchOut: hasOut ? punchOut : null,
+                shift,
+                approvedPermissions: permMap.get(dateKey) || [],
+                totalProductiveMinutes: extractTotalProductiveMinutesFromRow(att),
+              }).status;
             }
 
             return {
@@ -2343,7 +2400,7 @@ export class ReportsService {
         const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
         const where: any = {
           companyId,
-          status: 'late',
+          status: { in: ['late', 'half_day'] },
         };
         if (startDate || endDate) {
           where.date = {
@@ -2367,39 +2424,35 @@ export class ReportsService {
         where.employee = {
           ...(where.employee || {}),
           status: { notIn: ['terminated', 'resigned'] },
-          };
+        };
 
         const atts = await prisma.attendance.findMany({
           where,
-          include: { employee: { include: { user: true } } },
+          include: { employee: { include: { user: true, shiftRel: true } } },
           orderBy: { date: 'desc' },
         });
 
-        const filteredAtts = atts.filter((a) => !isDirectorOrCeo(a.employee) && !isWeeklyOffForEmployee(a.date, a.employee));
+        const filteredAtts = atts.filter((a) => {
+          if (isDirectorOrCeo(a.employee) || isWeeklyOffForEmployee(a.date, a.employee)) return false;
+          if (a.status === 'late') return true;
+          const shift = resolveEmployeeShift((a.employee as any).shiftRel, a.employee.shift);
+          const inMins = parseTimeToMinutes(a.punchIn);
+          return inMins !== null && inMins > shift.inMinutes + LATE_GRACE_MINUTES;
+        });
 
         rows = filteredAtts.map((a) => {
-          let minutesLate = 15;
-          if (a.punchIn) {
-            const match = a.punchIn.match(/(\d+):(\d+)\s*(AM|PM)/i);
-            if (match) {
-              let h = parseInt(match[1], 10);
-              const m = parseInt(match[2], 10);
-              const period = match[3].toUpperCase();
-              if (period === 'PM' && h !== 12) h += 12;
-              if (period === 'AM' && h === 12) h = 0;
-              const punchTotalMinutes = h * 60 + m;
-              const shiftStartMinutes = 570; // 09:30 AM
-              minutesLate = Math.max(1, punchTotalMinutes - shiftStartMinutes);
-            }
-          }
+          const shift = resolveEmployeeShift((a.employee as any).shiftRel, a.employee.shift);
+          const inMins = parseTimeToMinutes(a.punchIn);
+          const minutesLate = inMins !== null ? Math.max(1, inMins - shift.inMinutes) : 15;
           return {
             date: formatDateIST(a.date),
             employeeCode: a.employee.employeeCode,
             name: a.employee.user?.name || a.employee.employeeCode,
             department: a.employee.department,
-            shift: a.employee.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            shift: shift.name || a.employee.shift || 'General Shift (09:30 AM - 06:30 PM)',
             punchIn: a.punchIn || '—',
             minutesLate,
+            status: a.status,
           };
         });
 

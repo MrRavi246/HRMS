@@ -1,4 +1,5 @@
 export declare const LATE_GRACE_MINUTES: number;
+export declare const EARLY_GRACE_MINUTES: number;
 export interface ShiftInfoResolved {
     name: string;
     inTime: string;
@@ -83,6 +84,56 @@ export declare function isAlwaysPresentEmployee(emp?: {
  */
 export declare const isDirectorOrCeo: typeof isAlwaysPresentEmployee;
 export type ResolvedAttendanceStatus = 'present' | 'late' | 'half_day' | 'on_leave' | 'outdoor_duty' | 'holiday' | 'weekly_off' | 'absent' | 'not_punched' | 'upcoming' | 'not_employed';
+export interface ApprovedPermissionForDay {
+    type: 'late_coming' | 'early_going' | string;
+    durationMinutes?: number | null;
+    status?: string | null;
+}
+export interface EvaluatePunchStatusInput {
+    punchIn?: string | null;
+    punchOut?: string | null;
+    shift: Pick<ShiftInfoResolved, 'inMinutes' | 'outMinutes'> & {
+        workingMinutes?: number;
+    };
+    approvedPermissions?: ApprovedPermissionForDay[] | null;
+    totalProductiveMinutes?: number | null;
+    lateGraceMinutes?: number;
+    earlyGraceMinutes?: number;
+}
+export interface EvaluatePunchStatusResult {
+    status: 'present' | 'half_day';
+    isLateIn: boolean;
+    isEarlyOut: boolean;
+    lateMinutes: number;
+    earlyMinutes: number;
+    lateGraceUsed: boolean;
+    earlyGraceUsed: boolean;
+    isHalfHours: boolean;
+}
+/**
+ * Shared pure punch evaluator for CMK HRMS attendance rules:
+ * - Punch-in after shift start + base grace (5 min) -> automatically 'half_day'
+ *   UNLESS an approved 'late_coming' 1-hr permission is present, which grants +1 hr extra grace.
+ * - Punch-out before shift end (- base early grace, default 0) -> automatically 'half_day'
+ *   UNLESS an approved 'early_going' 1-hr permission is present, which grants +1 hr extra grace.
+ * - Even with an approved 1-hr permission, exceeding the 1-hr grace window results in 'half_day'.
+ * - Working less than half shift duration (e.g. due to long breaks) also results in 'half_day'.
+ */
+export declare function evaluatePunchStatus(input: EvaluatePunchStatusInput): EvaluatePunchStatusResult;
+/**
+ * Extracts total productive minutes from an attendance row's metadata JSON or workingHours string.
+ */
+export declare function extractTotalProductiveMinutesFromRow(row?: {
+    regularizationReason?: string | null;
+    workingHours?: string | null;
+} | null): number | null;
+/**
+ * Checks if an attendance row represents Official Outdoor Duty (counts as full Present).
+ */
+export declare function isOutdoorDutyRow(row?: {
+    location?: string | null;
+    regularizationReason?: string | null;
+} | null): boolean;
 export interface ResolveDayStatusInput {
     employee: any;
     date: Date | string;
@@ -95,6 +146,7 @@ export interface ResolveDayStatusInput {
         regularizationStatus?: string | null;
         regularizationReason?: string | null;
         workingHours?: string | null;
+        isManualOverride?: boolean | null;
         [key: string]: any;
     } | null;
     approvedLeave?: {
@@ -117,6 +169,7 @@ export interface ResolveDayStatusInput {
         branchName?: string | null;
         [key: string]: any;
     } | null;
+    approvedPermissions?: ApprovedPermissionForDay[] | null;
     isWeeklyOff?: boolean;
     now?: Date | string;
 }
@@ -180,6 +233,9 @@ export interface ComputeSnapshotInput {
     leaves?: any[];
     outdoorDuty?: any[];
     holidays?: any[];
+    permissions?: Array<ApprovedPermissionForDay & {
+        employeeId: string;
+    }>;
     weeklyOff?: boolean | ((emp: any, dateStr: string) => boolean);
     nowIst?: Date | string;
     pendingRegularizations?: number;

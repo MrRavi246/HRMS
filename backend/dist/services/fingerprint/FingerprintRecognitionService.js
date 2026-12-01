@@ -5,6 +5,7 @@ import { SocketService } from '../socket.service.js';
 import { evaluateKioskToggleDecision, getISTTimeString, resolveAttendanceDate, resolveEmployeeShift, getPunchRulesConfig, parseTimeToMinutesTolerant, getISTMinutesFromMidnight, formatWorkingDuration, } from '../../utils/facePunchRules.js';
 import { logger } from '../../utils/logger.js';
 import { isEmployedOn } from '../../utils/employmentWindow.js';
+import { evaluatePunchStatus, isAlwaysPresentEmployee } from '../../utils/attendanceResolver.js';
 export class FingerprintRecognitionService {
     static MATCH_THRESHOLD = 0.65; // 65% minutiae match threshold for ISO 19794-2
     static DUPLICATE_THRESHOLD = 0.85; // 85% duplicate check threshold
@@ -358,14 +359,26 @@ export class FingerprintRecognitionService {
                     totalProductiveMinutes = Math.max(0, elapsedMins - (currentAtt?.lunchMinutes || 0));
                 }
                 const durationStr = formatWorkingDuration(totalProductiveMinutes);
-                const halfShiftMinutes = Math.floor(resolvedShift.workingMinutes / 2) || 270;
                 let finalStatus = currentAtt?.status || 'present';
-                if (finalStatus !== 'on_leave' && finalStatus !== 'weekly_off') {
-                    if (totalProductiveMinutes < halfShiftMinutes) {
-                        finalStatus = 'half_day';
+                if (finalStatus !== 'on_leave' &&
+                    finalStatus !== 'weekly_off' &&
+                    finalStatus !== 'holiday' &&
+                    !currentAtt?.isManualOverride) {
+                    if (isAlwaysPresentEmployee(emp)) {
+                        finalStatus = 'present';
                     }
                     else {
-                        finalStatus = currentAtt?.status === 'late' ? 'late' : 'present';
+                        const approvedPerms = await tx.attendancePermission.findMany({
+                            where: { employeeId, date: normalizedDate, status: 'approved' },
+                            select: { type: true, durationMinutes: true, status: true },
+                        });
+                        finalStatus = evaluatePunchStatus({
+                            punchIn: currentAtt?.punchIn || nowDisplay,
+                            punchOut: nowDisplay,
+                            shift: resolvedShift,
+                            approvedPermissions: approvedPerms,
+                            totalProductiveMinutes,
+                        }).status;
                     }
                 }
                 meta.totalProductiveMinutes = totalProductiveMinutes;
@@ -426,30 +439,50 @@ export class FingerprintRecognitionService {
                     if (!meta.sessions)
                         meta.sessions = [];
                     meta.sessions.push({ in: nowDisplay });
+                    let resumedStatus = currentAtt.status || 'present';
+                    if (resumedStatus !== 'on_leave' &&
+                        resumedStatus !== 'weekly_off' &&
+                        resumedStatus !== 'holiday' &&
+                        !currentAtt.isManualOverride) {
+                        if (isAlwaysPresentEmployee(emp)) {
+                            resumedStatus = 'present';
+                        }
+                        else {
+                            const approvedPerms = await tx.attendancePermission.findMany({
+                                where: { employeeId, date: normalizedDate, status: 'approved' },
+                                select: { type: true, durationMinutes: true, status: true },
+                            });
+                            resumedStatus = evaluatePunchStatus({
+                                punchIn: currentAtt.punchIn,
+                                punchOut: null,
+                                shift: resolvedShift,
+                                approvedPermissions: approvedPerms,
+                            }).status;
+                        }
+                    }
                     updatedAtt = await tx.attendance.update({
                         where: { id: currentAtt.id },
                         data: {
                             punchOut: null,
+                            status: resumedStatus,
                             location,
                             regularizationReason: AttendanceService.serializeMetadata(meta),
                         },
                     });
                 }
                 else {
-                    const initialStatus = decision.status || 'present';
-                    let punchStatus = initialStatus;
-                    if (punchStatus === 'late') {
-                        const approvedPerm = await tx.attendancePermission.findFirst({
-                            where: {
-                                employeeId,
-                                date: normalizedDate,
-                                type: 'late_coming',
-                                status: 'approved',
-                            },
+                    let punchStatus = 'present';
+                    if (!isAlwaysPresentEmployee(emp)) {
+                        const approvedPerms = await tx.attendancePermission.findMany({
+                            where: { employeeId, date: normalizedDate, status: 'approved' },
+                            select: { type: true, durationMinutes: true, status: true },
                         });
-                        if (approvedPerm) {
-                            punchStatus = 'present';
-                        }
+                        punchStatus = evaluatePunchStatus({
+                            punchIn: nowDisplay,
+                            punchOut: null,
+                            shift: resolvedShift,
+                            approvedPermissions: approvedPerms,
+                        }).status;
                     }
                     const meta = {
                         source: punchSource,

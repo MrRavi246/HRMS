@@ -8,7 +8,8 @@ export interface LeaveApproversResult {
     skipReason?: string;
 }
 /**
- * Normalizes department string by trimming and lower-casing
+ * Normalizes department string across punctuation/spacing variations
+ * (e.g. 'HR _ADMIN' & 'HR & Admin' -> 'hradmin', 'QC_QA' & 'QC / QA' -> 'qcqa')
  */
 export declare function normalizeDepartment(dept?: string | null): string;
 /**

@@ -58,7 +58,25 @@ export class SalaryStructureMonthService {
      * component metadata (conveyance, specialAllowance, tdsMonthly, otherDeductions) from base SalaryStructure.
      */
     static buildResolvedFromMonthRow(row, base) {
-        const grossSalary = row.grossSalary > 0 ? row.grossSalary : row.monthlyCtc;
+        const rawMonthlyCtc = row.monthlyCtc > 0 ? Math.round(row.monthlyCtc) : Math.round(row.grossSalary || 0);
+        const rawGrossSalary = row.grossSalary > 0 ? Math.round(row.grossSalary) : rawMonthlyCtc;
+        // Repair legacy SalaryStructureMonth rows written under old "Gross = CTC - Employer Contribution" formula
+        if (rawMonthlyCtc > 0 && rawMonthlyCtc - rawGrossSalary > 1) {
+            const recomputed = this.calculateStructureFromBase(rawMonthlyCtc, base, {
+                basicDa: row.basicDa > 0 ? Math.round(row.basicDa) : undefined,
+                bonusAnnual: row.bonusAnnual > 0 ? row.bonusAnnual : (row.bonusMonthly ? row.bonusMonthly * 12 : undefined),
+            });
+            return {
+                ...recomputed,
+                source: row.source,
+                periodKey: row.periodKey,
+                employeeId: row.employeeId,
+                companyId: row.companyId,
+                reason: row.reason,
+                structureId: row.id,
+            };
+        }
+        const grossSalary = rawGrossSalary;
         const monthlyCtc = grossSalary;
         const yearlyCtc = row.yearlyCtc || grossSalary * 12;
         const hra = monthRowHra(row);
@@ -165,11 +183,39 @@ export class SalaryStructureMonthService {
         const monthName = monthNames[monthIdx];
         return { periodKey, monthName, year, monthIdx };
     }
+    static isBaseNewerThanRecord(base, recordDate) {
+        if (!base || !(base.grossSalary > 0) || !base.updatedAt || !recordDate)
+            return false;
+        const baseTime = new Date(base.updatedAt).getTime();
+        const recTime = new Date(recordDate).getTime();
+        return Number.isFinite(baseTime) && Number.isFinite(recTime) && baseTime > recTime;
+    }
+    static resolveFromRevision(rev, base, companyId, employeeId, periodKey) {
+        const revCtc = rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc || 0);
+        const revSum = Math.round((rev.basicSalary || 0) + (rev.hra || 0) + (rev.otherAllowance || 0));
+        const monthlyCtc = revCtc > 0 ? revCtc : revSum;
+        // Ignore legacy shrunken rev.hra where employer contribution had been subtracted out of CTC
+        const revHra = rev.hra > 0 && Math.abs(revSum - monthlyCtc) <= 1 ? rev.hra : undefined;
+        const computed = this.calculateStructureFromBase(monthlyCtc, base, {
+            basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
+            hra: revHra,
+            bonusAnnual: rev.bonus ? rev.bonus * 12 : undefined,
+        });
+        return {
+            ...computed,
+            source: 'revision',
+            periodKey,
+            employeeId,
+            companyId,
+            reason: rev.remarks,
+            structureId: rev.id,
+        };
+    }
     /**
      * Resolves the monthly CTC structure for a single employee in a given periodKey.
      * Priority:
-     * 1. Specific SalaryStructureMonth record for (employeeId, periodKey).
-     * 2. Active SalaryRevision effective for that month (effectiveFrom <= periodEnd).
+     * 1. Specific SalaryStructureMonth record for (employeeId, periodKey), unless base SalaryStructure was updated more recently.
+     * 2. Active SalaryRevision effective for that month (effectiveFrom <= periodEnd), unless base SalaryStructure was updated more recently.
      * 3. Base SalaryStructure record.
      */
     static async getStructureForMonth(companyId, employeeId, periodKey) {
@@ -189,10 +235,12 @@ export class SalaryStructureMonthService {
                 where: { employeeId },
             }),
         ]);
-        if (monthRow && (monthRow.monthlyCtc > 0 || monthRow.grossSalary > 0)) {
+        if (monthRow &&
+            (monthRow.monthlyCtc > 0 || monthRow.grossSalary > 0) &&
+            !this.isBaseNewerThanRecord(baseStructureForMonth, monthRow.updatedAt)) {
             return this.buildResolvedFromMonthRow(monthRow, baseStructureForMonth);
         }
-        // 2. Check SalaryRevision effective for this month
+        // 2. Check SalaryRevision effective for this month (only if not superseded by newer base SalaryStructure edit)
         const revisions = await prisma.salaryRevision.findMany({
             where: {
                 employeeId,
@@ -205,26 +253,10 @@ export class SalaryStructureMonthService {
             orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
             take: 1,
         });
-        if (revisions.length > 0 && (revisions[0].ctc > 0 || revisions[0].basicSalary > 0)) {
-            const rev = revisions[0];
-            const monthlyCtc = rev.basicSalary > 0 && rev.hra >= 0
-                ? (rev.basicSalary + rev.hra + rev.otherAllowance)
-                : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
-            const baseStructure = baseStructureForMonth;
-            const computed = this.calculateStructureFromBase(monthlyCtc, baseStructure, {
-                basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
-                hra: rev.hra > 0 ? rev.hra : undefined,
-                bonusAnnual: rev.bonus ? rev.bonus * 12 : undefined,
-            });
-            return {
-                ...computed,
-                source: 'revision',
-                periodKey,
-                employeeId,
-                companyId,
-                reason: rev.remarks,
-                structureId: rev.id,
-            };
+        if (revisions.length > 0 &&
+            (revisions[0].ctc > 0 || revisions[0].basicSalary > 0) &&
+            !this.isBaseNewerThanRecord(baseStructureForMonth, revisions[0].createdAt)) {
+            return this.resolveFromRevision(revisions[0], baseStructureForMonth, companyId, employeeId, periodKey);
         }
         // 3. Fallback to base SalaryStructure
         const baseStructure = baseStructureForMonth;
@@ -278,8 +310,10 @@ export class SalaryStructureMonthService {
             baseByEmp.set(b.employeeId, b);
         }
         for (const row of monthOverrides) {
-            if (row.monthlyCtc > 0 || row.grossSalary > 0) {
-                result.set(row.employeeId, this.buildResolvedFromMonthRow(row, baseByEmp.get(row.employeeId)));
+            const base = baseByEmp.get(row.employeeId);
+            if ((row.monthlyCtc > 0 || row.grossSalary > 0) &&
+                !this.isBaseNewerThanRecord(base, row.updatedAt)) {
+                result.set(row.employeeId, this.buildResolvedFromMonthRow(row, base));
             }
         }
         const missingEmpIds = employeeIds.filter((id) => !result.has(id));
@@ -307,24 +341,10 @@ export class SalaryStructureMonthService {
         for (const empId of missingEmpIds) {
             const rev = revByEmp.get(empId);
             const base = baseByEmp.get(empId);
-            if (rev && (rev.ctc > 0 || rev.basicSalary > 0)) {
-                const monthlyCtc = rev.basicSalary > 0 && rev.hra >= 0
-                    ? (rev.basicSalary + rev.hra + rev.otherAllowance)
-                    : (rev.ctc > 80000 ? Math.round(rev.ctc / 12) : Math.round(rev.ctc));
-                const computed = this.calculateStructureFromBase(monthlyCtc, base, {
-                    basicDa: rev.basicSalary > 0 ? rev.basicSalary : undefined,
-                    hra: rev.hra > 0 ? rev.hra : undefined,
-                    bonusAnnual: rev.bonus ? rev.bonus * 12 : undefined,
-                });
-                result.set(empId, {
-                    ...computed,
-                    source: 'revision',
-                    periodKey,
-                    employeeId: empId,
-                    companyId,
-                    reason: rev.remarks,
-                    structureId: rev.id,
-                });
+            if (rev &&
+                (rev.ctc > 0 || rev.basicSalary > 0) &&
+                !this.isBaseNewerThanRecord(base, rev.createdAt)) {
+                result.set(empId, this.resolveFromRevision(rev, base, companyId, empId, periodKey));
             }
         }
         const stillMissing = employeeIds.filter((id) => !result.has(id));

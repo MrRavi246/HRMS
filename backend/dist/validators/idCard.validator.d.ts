@@ -63,10 +63,10 @@ export declare const idCardResponseSchema: z.ZodObject<{
         isoLine: string;
     };
     employeeCode: string;
+    dateOfBirth: string;
     designation: string;
     employeeId: string;
     fullName: string;
-    dateOfBirth: string;
     bloodGroup: string;
     mobile: string;
     salutation: "Mr." | "Ms." | null;
@@ -92,10 +92,10 @@ export declare const idCardResponseSchema: z.ZodObject<{
         isoLine: string;
     };
     employeeCode: string;
+    dateOfBirth: string;
     designation: string;
     employeeId: string;
     fullName: string;
-    dateOfBirth: string;
     bloodGroup: string;
     mobile: string;
     salutation: "Mr." | "Ms." | null;

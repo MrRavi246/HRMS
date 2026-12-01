@@ -594,15 +594,15 @@ export declare class EmployeeService {
             fileName: string;
             title: string;
             employeeId: string | null;
+            verificationStatus: string;
+            verifiedBy: string | null;
+            verifiedAt: Date | null;
             subCategory: string | null;
             filePath: string;
             fileType: string;
             fileSize: number;
             uploadedById: string | null;
             expiryDate: Date | null;
-            verificationStatus: string;
-            verifiedAt: Date | null;
-            verifiedBy: string | null;
         }[];
         lifecycleEvents: {
             createdAt: Date;
@@ -661,6 +661,8 @@ export declare class EmployeeService {
             avatar: string | null;
             updatedAt: Date;
             weeklyOff: string | null;
+            dateOfBirth: Date | null;
+            marriageDate: Date | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
@@ -668,18 +670,13 @@ export declare class EmployeeService {
             employeeId: string;
             rejectionReason: string | null;
             location: string | null;
-            verificationStatus: string;
-            verifiedAt: Date | null;
-            verifiedBy: string | null;
             middleName: string | null;
             lastName: string | null;
             fullName: string | null;
             gender: string | null;
-            dateOfBirth: Date | null;
             age: number | null;
             bloodGroup: string | null;
             maritalStatus: string | null;
-            marriageDate: Date | null;
             nationality: string | null;
             personalMobile: string | null;
             personalEmail: string | null;
@@ -754,6 +751,9 @@ export declare class EmployeeService {
             completionPercentage: number;
             isCompleted: boolean;
             pendingItems: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            verificationStatus: string;
+            verifiedBy: string | null;
+            verifiedAt: Date | null;
             notes: string | null;
             lastRemindedAt: Date | null;
         } | null;

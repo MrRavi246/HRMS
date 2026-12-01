@@ -308,7 +308,7 @@ export class EventService {
                 }
             }
             // 3. Marriage Anniversaries: Show only employees who have a marriage date; show number of years and day/month, NEVER the marriage year
-            if (emp.master?.marriageDate && emp.master.maritalStatus === 'Married') {
+            if (emp.master?.marriageDate && emp.master.maritalStatus?.trim().toLowerCase() === 'married') {
                 const mParts = parseMonthDay(emp.master.marriageDate);
                 if (mParts) {
                     const occ = getNextOccurrence(mParts.month, mParts.day, todayIst);

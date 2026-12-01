@@ -786,6 +786,9 @@ export type NotificationType =
   | 'task_approved'
   | 'task_changes_requested'
   | 'task_due_soon'
+  | 'celebration_birthday'
+  | 'celebration_work_anniversary'
+  | 'celebration_marriage_anniversary'
   | 'mention';
 
 export interface NotificationItem {
