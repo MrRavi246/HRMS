@@ -794,16 +794,23 @@ export const AttendanceView: React.FC = () => {
       permission,
     } = cell;
 
-    const isLateComing =
-      permission?.type === "late_coming" ||
-      String(regularizationReason || "")
-        .toLowerCase()
-        .includes("late coming");
-    const isEarlyGoing =
-      permission?.type === "early_going" ||
-      String(regularizationReason || "")
-        .toLowerCase()
-        .includes("early going");
+    const hasApprovedLateComing =
+      permission?.status === "approved"
+        ? permission.type === "late_coming"
+        : !permission &&
+          String(regularizationReason || "")
+            .toLowerCase()
+            .includes("late coming");
+    const hasApprovedEarlyGoing =
+      permission?.status === "approved"
+        ? permission.type === "early_going"
+        : !permission &&
+          String(regularizationReason || "")
+            .toLowerCase()
+            .includes("early going");
+
+    const isLateComing = status !== "half_day" && hasApprovedLateComing;
+    const isEarlyGoing = status !== "half_day" && hasApprovedEarlyGoing;
 
     if (status === "upcoming") {
       return (
@@ -2187,10 +2194,13 @@ export const AttendanceView: React.FC = () => {
                                 </p>
                               )}
                             </div>
-                          ) : log.permission?.type === "late_coming" ||
-                            (log.regularizationReason || "")
-                              .toLowerCase()
-                              .includes("late coming") ? (
+                          ) : log.status !== "half_day" &&
+                            ((log.permission?.status === "approved" &&
+                              log.permission?.type === "late_coming") ||
+                              (!log.permission &&
+                                (log.regularizationReason || "")
+                                  .toLowerCase()
+                                  .includes("late coming"))) ? (
                             <div className="space-y-0.5">
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
                                 <Clock className="w-2.5 h-2.5" />
@@ -2207,10 +2217,13 @@ export const AttendanceView: React.FC = () => {
                                   log.regularizationReason}
                               </p>
                             </div>
-                          ) : log.permission?.type === "early_going" ||
-                            (log.regularizationReason || "")
-                              .toLowerCase()
-                              .includes("early going") ? (
+                          ) : log.status !== "half_day" &&
+                            ((log.permission?.status === "approved" &&
+                              log.permission?.type === "early_going") ||
+                              (!log.permission &&
+                                (log.regularizationReason || "")
+                                  .toLowerCase()
+                                  .includes("early going"))) ? (
                             <div className="space-y-0.5">
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                                 <Clock className="w-2.5 h-2.5" />

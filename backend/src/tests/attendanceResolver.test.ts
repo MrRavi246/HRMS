@@ -8,6 +8,8 @@ import {
   getISTTimeString,
   parseTimeToMinutes,
   LATE_GRACE_MINUTES,
+  EARLY_GRACE_MINUTES,
+  evaluatePunchStatus,
   isAlwaysPresentEmployee,
   isDirectorOrCeo,
   ALWAYS_PRESENT_EMPLOYEE_CODES,
@@ -122,7 +124,7 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
     date,
     realRow: { punchIn: '09:06 AM', punchOut: '06:00 PM', workingHours: '8h 54m' },
   });
-  assert.strictEqual(res906.status, 'late', 'Test 3b: 09:00 shift at 09:06 AM is late');
+  assert.strictEqual(res906.status, 'half_day', 'Test 3b: 09:00 shift at 09:06 AM is half_day');
 
   // 2. 10:00 AM Shift
   const emp10am = createMockEmployee('emp10am', { shift: 'Office Shift (10:00 AM - 07:00 PM)' });
@@ -138,7 +140,7 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
     date,
     realRow: { punchIn: '10:06 AM', punchOut: '07:00 PM', workingHours: '8h 54m' },
   });
-  assert.strictEqual(res1006.status, 'late', 'Test 3d: 10:00 shift at 10:06 AM is late');
+  assert.strictEqual(res1006.status, 'half_day', 'Test 3d: 10:00 shift at 10:06 AM is half_day');
 
   // 3. 09:30 AM Shift
   const emp930 = createMockEmployee('emp3', { shift: 'General Shift (09:30 AM - 06:30 PM)' });
@@ -161,7 +163,7 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
     date,
     realRow: { punchIn: '09:36 AM', punchOut: '06:30 PM', workingHours: '8h 54m' },
   });
-  assert.strictEqual(res936.status, 'late', 'Test 3g: 09:36 AM punch must resolve to late');
+  assert.strictEqual(res936.status, 'half_day', 'Test 3g: 09:36 AM punch must resolve to half_day');
   console.log('✔ Test 3 passed: 5-minute grace period boundaries (9:00, 10:00, and 9:30 shifts)');
 }
 
@@ -398,7 +400,7 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
   const sundayPunchRow = {
     employeeId: 'empSunWork',
     punchIn: '09:15 AM',
-    punchOut: '06:00 PM',
+    punchOut: '06:30 PM',
     status: 'present',
     location: 'Head Office Biometric Gate #1',
   };
@@ -642,4 +644,96 @@ function createMockEmployee(id: string, opts: Partial<any> = {}) {
   console.log('✔ Test 15 passed: Old broad designation, department, and role checks successfully removed');
 }
 
-console.log('\n🎉 ALL 15 ATTENDANCE RESOLVER & SNAPSHOT SUITE TESTS PASSED WITH 100% SUCCESS!');
+// =========================================================================
+// TEST 16: Late In -> Half Day, Early Out -> Half Day, Approved 1-Hr Permission Grace
+// =========================================================================
+{
+  const generalShift = resolveEmployeeShift(null, 'General Shift (09:30 AM - 06:30 PM)');
+  const emp = createMockEmployee('emp16', { shift: 'General Shift (09:30 AM - 06:30 PM)' });
+  const date = '2026-10-28';
+
+  // 1. Early punch-out without permission -> half_day
+  const earlyOutNoPerm = evaluatePunchStatus({
+    punchIn: '09:30 AM',
+    punchOut: '06:15 PM',
+    shift: generalShift,
+    approvedPermissions: [],
+  });
+  assert.strictEqual(earlyOutNoPerm.status, 'half_day', 'Test 16a: Early punch-out without permission is half_day');
+  assert.strictEqual(earlyOutNoPerm.isEarlyOut, true);
+
+  // 2. Pending or rejected 1-hr permission must NOT grant grace
+  const pendingPerm = [{ type: 'late_coming', durationMinutes: 60, status: 'pending_hr' }];
+  const latePending = evaluatePunchStatus({
+    punchIn: '10:15 AM',
+    punchOut: '06:30 PM',
+    shift: generalShift,
+    approvedPermissions: pendingPerm,
+  });
+  assert.strictEqual(latePending.status, 'half_day', 'Test 16b: pending_hr 1-hr permission must NOT grant grace');
+
+  const rejectedPerm = [{ type: 'early_going', durationMinutes: 60, status: 'rejected' }];
+  const earlyRejected = evaluatePunchStatus({
+    punchIn: '09:30 AM',
+    punchOut: '05:45 PM',
+    shift: generalShift,
+    approvedPermissions: rejectedPerm,
+  });
+  assert.strictEqual(earlyRejected.status, 'half_day', 'Test 16c: rejected 1-hr permission must NOT grant grace');
+
+  // 3. Approved 1-hr late_coming -> 09:30 + 5m + 60m = 10:35 AM max -> present within, half_day beyond
+  const approvedLatePerm = [{ type: 'late_coming', durationMinutes: 60, status: 'approved' }];
+  const lateApprovedWithin = evaluatePunchStatus({
+    punchIn: '10:35 AM',
+    punchOut: '06:30 PM',
+    shift: generalShift,
+    approvedPermissions: approvedLatePerm,
+  });
+  assert.strictEqual(lateApprovedWithin.status, 'present', 'Test 16d: Approved 1-hr late_coming up to 10:35 AM is present');
+
+  const lateApprovedExceeded = evaluatePunchStatus({
+    punchIn: '10:36 AM',
+    punchOut: '06:30 PM',
+    shift: generalShift,
+    approvedPermissions: approvedLatePerm,
+  });
+  assert.strictEqual(lateApprovedExceeded.status, 'half_day', 'Test 16e: Even with approved 1-hr late_coming, 10:36 AM is half_day');
+
+  // 4. Approved 1-hr early_going -> 06:30 PM - 60m = 05:30 PM min -> present at 05:30 PM, half_day at 05:29 PM
+  const approvedEarlyPerm = [{ type: 'early_going', durationMinutes: 60, status: 'approved' }];
+  const earlyApprovedWithin = evaluatePunchStatus({
+    punchIn: '09:30 AM',
+    punchOut: '05:30 PM',
+    shift: generalShift,
+    approvedPermissions: approvedEarlyPerm,
+  });
+  assert.strictEqual(earlyApprovedWithin.status, 'present', 'Test 16f: Approved 1-hr early_going at 05:30 PM is present');
+
+  const earlyApprovedExceeded = evaluatePunchStatus({
+    punchIn: '09:30 AM',
+    punchOut: '05:29 PM',
+    shift: generalShift,
+    approvedPermissions: approvedEarlyPerm,
+  });
+  assert.strictEqual(earlyApprovedExceeded.status, 'half_day', 'Test 16g: Even with approved 1-hr early_going, 05:29 PM is half_day');
+
+  // 5. resolveDayStatus honors approvedPermissions on past rows too (overriding stale DB 'late' / 'half_day' when !isManualOverride)
+  const resolvedPastLateWithoutPerm = resolveDayStatus({
+    employee: emp,
+    date,
+    realRow: { punchIn: '10:00 AM', punchOut: '06:30 PM', status: 'late', isManualOverride: false },
+  });
+  assert.strictEqual(resolvedPastLateWithoutPerm.status, 'half_day', 'Test 16h: Historical late row resolves to half_day');
+
+  const resolvedPastLateWithApprovedPerm = resolveDayStatus({
+    employee: emp,
+    date,
+    realRow: { punchIn: '10:00 AM', punchOut: '06:30 PM', status: 'half_day', isManualOverride: false },
+    approvedPermissions: approvedLatePerm,
+  });
+  assert.strictEqual(resolvedPastLateWithApprovedPerm.status, 'present', 'Test 16i: Historical row with approved 1-hr permission resolves to present');
+
+  console.log('✔ Test 16 passed: Late-in/early-out half-day + approved 1-hr permission grace rules');
+}
+
+console.log('\n🎉 ALL 16 ATTENDANCE RESOLVER & SNAPSHOT SUITE TESTS PASSED WITH 100% SUCCESS!');

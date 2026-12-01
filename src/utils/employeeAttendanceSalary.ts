@@ -192,9 +192,9 @@ export function calculateEmployeeAttendanceSalary(
 
   // If currently clocked in and today's session is not yet counted in matched records
   if (isCheckedIn && !todayLogged) {
-    const isLateNow = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+    const isLateNow = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 35);
     if (isLateNow) {
-      localLateDays++;
+      localHalfDays++;
     } else {
       localDaysPresent++;
     }
@@ -221,8 +221,8 @@ export function calculateEmployeeAttendanceSalary(
     if (isCheckedIn) {
       const hasTodayOnServer = attendanceLogs.some((l) => String(l.date).startsWith(todayStr));
       if (!hasTodayOnServer) {
-        const isLateNow = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
-        if (isLateNow) lateDays++;
+        const isLateNow = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 35);
+        if (isLateNow) halfDays++;
         else daysPresent++;
       }
     }

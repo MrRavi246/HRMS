@@ -1,6 +1,8 @@
 import assert from 'assert';
 import xlsx from 'xlsx';
 import { ReportsService, REPORT_CATALOG } from '../services/reports.service.js';
+import { PayrollService } from '../services/payroll.service.js';
+import { prisma } from '../config/prisma.js';
 
 console.log('--- Starting Reports & Analytics 42-Report Test Suite ---');
 
@@ -111,6 +113,112 @@ async function runReportTests() {
     for (const row of absentReport.data) {
       // In absent report, verify no row has punchIn
       assert.ok(!row.punchIn || row.punchIn === '—' || row.punchIn === '--:--', `Absent report must not contain employees with punch-in`);
+    }
+  });
+
+  // Test 5: Monthly Payroll Report matches live Salary Processing even after Compensation edits or legacy SalaryStructureMonth/Revision rows
+  await test('5. Payroll Report Parity: Report matches live SalaryStructure over stale monthly/revision rows', async () => {
+    const companyId = 'comp-cmk-01';
+    const emp = await prisma.employee.findFirst({
+      where: { companyId, employeeCode: '1003' },
+      include: { salaryStructure: true },
+    });
+    assert.ok(emp && emp.salaryStructure, 'Employee 1003 required');
+
+    const origSs = { ...emp.salaryStructure };
+    const origMonths = await prisma.salaryStructureMonth.findMany({ where: { employeeId: emp.id } });
+    const origRevs = await prisma.salaryRevision.findMany({ where: { employeeId: emp.id } });
+
+    try {
+      // Simulate stale legacy November row (46750 gross, 16750 HRA) saved before Compensation edit
+      const pastDate = new Date(Date.now() - 60_000);
+      await prisma.salaryStructureMonth.upsert({
+        where: { employeeId_periodKey: { employeeId: emp.id, periodKey: '2026-11' } },
+        create: {
+          companyId,
+          employeeId: emp.id,
+          periodKey: '2026-11',
+          monthlyCtc: 50000,
+          yearlyCtc: 600000,
+          basicDa: 30000,
+          hra: 16750,
+          grossSalary: 46750,
+          pfEmployee: 3000,
+          pfEmployer: 3250,
+          pt: 200,
+          bonusMonthly: 0,
+          bonusAnnual: 0,
+          employerEsic: 0,
+          employeeEsic: 0,
+          employerContribution: 3250,
+          totalDeductions: 6450,
+          netSalary: 40300,
+          source: 'revision',
+        },
+        update: {
+          monthlyCtc: 50000,
+          grossSalary: 46750,
+          basicDa: 30000,
+          hra: 16750,
+          employerContribution: 3250,
+          totalDeductions: 6450,
+          netSalary: 40300,
+          source: 'revision',
+        },
+      });
+      await prisma.$executeRawUnsafe(
+        'UPDATE salary_structure_months SET updatedAt = ? WHERE employeeId = ? AND periodKey = ?',
+        pastDate,
+        emp.id,
+        '2026-11'
+      );
+
+      // Update Compensation to 50,000 / 30,000 / 20,000 (effective December 2026) via PayrollService.updateSalaryStructure
+      await PayrollService.updateSalaryStructure(companyId, emp.id, {
+        monthlyCtc: 50000,
+        grossSalary: 50000,
+        basicSalary: 30000,
+        hra: 20000,
+        specialAllowance: 0,
+        pfApplicable: true,
+        pfType: 'amount',
+        pfValue: 3000,
+        employerPfApplicable: true,
+        employerPfType: 'amount',
+        employerPfValue: 3250,
+        ptApplicable: true,
+        ptAmount: 200,
+        esicApplicable: false,
+        diwaliBonusApplicable: false,
+        diwaliBonusMonthlyDeduction: 0,
+        effectiveMonth: '2026-12',
+      });
+
+      const novReport = await ReportsService.generateReport(
+        companyId,
+        'monthly-payroll',
+        { month: 'November', year: 2026 },
+        'super_admin'
+      );
+      const row = novReport.data.find((r: any) => r.employeeCode === '1003');
+      assert.ok(row, 'Employee 1003 must appear in November monthly-payroll report');
+      assert.strictEqual(row.monthlyCtc, 50000, 'Monthly CTC must be 50000');
+      assert.strictEqual(row.grossSalary, 50000, 'Gross Salary must be 50000');
+      assert.strictEqual(row.basicSalary, 30000, 'Basic Pay must be 30000');
+      assert.strictEqual(row.hra, 20000, 'HRA must be 20000');
+      assert.strictEqual(row.totalDeductions, 6450, 'Total Deductions must be 6450');
+      assert.strictEqual(row.netSalary, 43550, 'Net Salary must match Salary Processing (43550)');
+    } finally {
+      const { id: _id, employeeId: _eid, companyId: _cid, createdAt: _ca, updatedAt: _ua, ...ssFields } = origSs as any;
+      await prisma.salaryStructure.update({ where: { employeeId: emp.id }, data: ssFields });
+      await prisma.salaryStructureMonth.deleteMany({ where: { employeeId: emp.id } });
+      for (const m of origMonths) {
+        await prisma.salaryStructureMonth.create({ data: m as any });
+      }
+      await prisma.salaryRevision.deleteMany({ where: { employeeId: emp.id } });
+      for (const r of origRevs) {
+        await prisma.salaryRevision.create({ data: r as any });
+      }
     }
   });
 

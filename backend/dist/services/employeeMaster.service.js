@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { updateMarriageDateSchema } from '../validators/employee.validator.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
+import { NotificationService } from './notification.service.js';
 export class EmployeeMasterService {
     /**
      * Helper to recalculate completion percentage & pending checklist
@@ -384,6 +385,10 @@ export class EmployeeMasterService {
         }
         catch (e) {
             console.warn('[EmployeeMaster] Notice: could not emit employee update socket:', e.message);
+        }
+        if (payload.dateOfBirth !== undefined || payload.marriageDate !== undefined || payload.maritalStatus !== undefined) {
+            NotificationService.invalidateCelebrationCache(companyId);
+            NotificationService.runDailyCelebrationNotifications(companyId, true).catch(() => { });
         }
         return {
             ...updatedMaster,

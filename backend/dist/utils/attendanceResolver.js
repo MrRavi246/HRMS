@@ -1,6 +1,7 @@
 import { isEmployedOn } from './employmentWindow.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from './weeklyOff.js';
 export const LATE_GRACE_MINUTES = Number(process.env.LATE_GRACE_MINUTES) || 5;
+export const EARLY_GRACE_MINUTES = Number(process.env.EARLY_GRACE_MINUTES ?? 0);
 /**
  * Formats a Date or string into YYYY-MM-DD in Asia/Kolkata timezone
  */
@@ -259,12 +260,123 @@ export function isAlwaysPresentEmployee(emp) {
  */
 export const isDirectorOrCeo = isAlwaysPresentEmployee;
 /**
+ * Shared pure punch evaluator for CMK HRMS attendance rules:
+ * - Punch-in after shift start + base grace (5 min) -> automatically 'half_day'
+ *   UNLESS an approved 'late_coming' 1-hr permission is present, which grants +1 hr extra grace.
+ * - Punch-out before shift end (- base early grace, default 0) -> automatically 'half_day'
+ *   UNLESS an approved 'early_going' 1-hr permission is present, which grants +1 hr extra grace.
+ * - Even with an approved 1-hr permission, exceeding the 1-hr grace window results in 'half_day'.
+ * - Working less than half shift duration (e.g. due to long breaks) also results in 'half_day'.
+ */
+export function evaluatePunchStatus(input) {
+    const { punchIn, punchOut, shift, approvedPermissions, totalProductiveMinutes, lateGraceMinutes, earlyGraceMinutes, } = input;
+    const perms = Array.isArray(approvedPermissions)
+        ? approvedPermissions.filter((p) => !p.status || p.status === 'approved')
+        : [];
+    const approvedLate = perms.find((p) => p.type === 'late_coming');
+    const approvedEarly = perms.find((p) => p.type === 'early_going');
+    const baseLateGrace = lateGraceMinutes ?? LATE_GRACE_MINUTES;
+    const lateExtraGrace = approvedLate ? Math.max(0, Number(approvedLate.durationMinutes ?? 60)) : 0;
+    const allowedLateMinutes = baseLateGrace + lateExtraGrace;
+    const baseEarlyGrace = earlyGraceMinutes ?? EARLY_GRACE_MINUTES;
+    const earlyExtraGrace = approvedEarly ? Math.max(0, Number(approvedEarly.durationMinutes ?? 60)) : 0;
+    const allowedEarlyMinutes = baseEarlyGrace + earlyExtraGrace;
+    const inMin = parseTimeToMinutes(punchIn);
+    let lateMinutes = 0;
+    let isLateIn = false;
+    let lateGraceUsed = false;
+    if (inMin !== null) {
+        const arrivalOffset = (inMin - shift.inMinutes + 1440) % 1440;
+        if (arrivalOffset > 0 && arrivalOffset <= 720) {
+            lateMinutes = arrivalOffset;
+        }
+        isLateIn = lateMinutes > allowedLateMinutes;
+        lateGraceUsed = Boolean(approvedLate && lateMinutes > baseLateGrace && !isLateIn);
+    }
+    const outMin = parseTimeToMinutes(punchOut);
+    let earlyMinutes = 0;
+    let isEarlyOut = false;
+    let earlyGraceUsed = false;
+    if (outMin !== null) {
+        const earlyOffset = (shift.outMinutes - outMin + 1440) % 1440;
+        if (earlyOffset > 0 && earlyOffset <= 720) {
+            earlyMinutes = earlyOffset;
+        }
+        isEarlyOut = earlyMinutes > allowedEarlyMinutes;
+        earlyGraceUsed = Boolean(approvedEarly && earlyMinutes > baseEarlyGrace && !isEarlyOut);
+    }
+    const shiftWorkingMinutes = shift.workingMinutes && shift.workingMinutes > 0
+        ? shift.workingMinutes
+        : ((shift.outMinutes - shift.inMinutes + 1440) % 1440) || 540;
+    const halfShiftMinutes = Math.floor(shiftWorkingMinutes / 2) || 270;
+    const isHalfHours = typeof totalProductiveMinutes === 'number' &&
+        totalProductiveMinutes > 0 &&
+        totalProductiveMinutes < halfShiftMinutes;
+    const status = isLateIn || isEarlyOut || isHalfHours ? 'half_day' : 'present';
+    return {
+        status,
+        isLateIn,
+        isEarlyOut,
+        lateMinutes,
+        earlyMinutes,
+        lateGraceUsed,
+        earlyGraceUsed,
+        isHalfHours,
+    };
+}
+/**
+ * Extracts total productive minutes from an attendance row's metadata JSON or workingHours string.
+ */
+export function extractTotalProductiveMinutesFromRow(row) {
+    if (!row)
+        return null;
+    if (row.regularizationReason) {
+        const trimmed = row.regularizationReason.trim();
+        if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (typeof parsed.totalProductiveMinutes === 'number' && parsed.totalProductiveMinutes > 0) {
+                    return parsed.totalProductiveMinutes;
+                }
+            }
+            catch {
+                // Ignore JSON parse errors
+            }
+        }
+    }
+    if (row.workingHours && typeof row.workingHours === 'string') {
+        const hm = row.workingHours.match(/(\d+)\s*h(?:rs?)?\s*(\d+)?\s*m?/i);
+        if (hm) {
+            const h = parseInt(hm[1], 10) || 0;
+            const m = hm[2] ? parseInt(hm[2], 10) || 0 : 0;
+            const total = h * 60 + m;
+            return total > 0 ? total : null;
+        }
+        const dec = row.workingHours.match(/^(\d+(?:\.\d+)?)\s*hrs?$/i);
+        if (dec) {
+            const total = Math.round(parseFloat(dec[1]) * 60);
+            return total > 0 ? total : null;
+        }
+    }
+    return null;
+}
+/**
+ * Checks if an attendance row represents Official Outdoor Duty (counts as full Present).
+ */
+export function isOutdoorDutyRow(row) {
+    if (!row)
+        return false;
+    const loc = (row.location || '').toLowerCase();
+    const reason = (row.regularizationReason || '').toLowerCase();
+    return loc.includes('outdoor') || reason.includes('outdoor duty');
+}
+/**
  * Shared pure resolver with precedence:
  * real punch row > approved leave / Outdoor Duty > holiday > weekly off > (past date: absent; today: not punched yet).
  * Weekly off and holidays for days without a stored row are computed VIRTUALLY at read time, not written.
  */
 export function resolveDayStatus(input) {
-    const { employee, date, realRow, approvedLeave, outdoorDuty, holiday, isWeeklyOff, now } = input;
+    const { employee, date, realRow, approvedLeave, outdoorDuty, holiday, approvedPermissions, isWeeklyOff, now } = input;
     const targetDateStr = getISTDateString(date);
     const nowClock = now ? (now instanceof Date ? now : new Date(now)) : new Date();
     const todayISTStr = getISTDateString(nowClock);
@@ -314,23 +426,32 @@ export function resolveDayStatus(input) {
     if (hasRealPunchIn && realRow) {
         const workedOnOffDay = isOffDay;
         let finalStatus = 'present';
-        // If explicit status was stored (e.g. half_day, late, manual modify)
-        if (realRow.status === 'half_day') {
-            finalStatus = 'half_day';
+        if (realRow.status === 'on_leave') {
+            finalStatus = 'on_leave';
         }
-        else if (realRow.status === 'late') {
-            finalStatus = 'late';
+        else if (isOutdoorDutyRow(realRow)) {
+            finalStatus = 'present';
+        }
+        else if (realRow.isManualOverride) {
+            // Explicit HR/Admin manual override: preserve stored status
+            finalStatus =
+                realRow.status === 'half_day'
+                    ? 'half_day'
+                    : realRow.status === 'late'
+                        ? 'late'
+                        : realRow.status === 'absent'
+                            ? 'absent'
+                            : 'present';
         }
         else {
-            // Judge late against employee's shift start + grace
-            const punchInMinutes = parseTimeToMinutes(realRow.punchIn);
-            const graceCutoff = shift.inMinutes + LATE_GRACE_MINUTES;
-            if (punchInMinutes !== null && punchInMinutes > graceCutoff) {
-                finalStatus = 'late';
-            }
-            else {
-                finalStatus = 'present';
-            }
+            const evaluated = evaluatePunchStatus({
+                punchIn: realRow.punchIn,
+                punchOut: realRow.punchOut,
+                shift,
+                approvedPermissions,
+                totalProductiveMinutes: extractTotalProductiveMinutesFromRow(realRow),
+            });
+            finalStatus = evaluated.status;
         }
         return {
             status: finalStatus,
@@ -458,7 +579,7 @@ export function resolveDayStatus(input) {
  * Used by GET /attendance/stats, /dashboard/overview, /dashboard/manager and socket broadcast.
  */
 export function computeAttendanceSnapshot(input) {
-    const { employees, rowsForDate, leaves = [], outdoorDuty = [], holidays = [], weeklyOff, nowIst, pendingRegularizations = 0, } = input;
+    const { employees, rowsForDate, leaves = [], outdoorDuty = [], holidays = [], permissions = [], weeklyOff, nowIst, pendingRegularizations = 0, } = input;
     const clock = nowIst ? (nowIst instanceof Date ? nowIst : new Date(nowIst)) : new Date();
     const dateStr = getISTDateString(clock);
     const asOf = getISTTimeString(clock);
@@ -482,6 +603,15 @@ export function computeAttendanceSnapshot(input) {
     for (const od of outdoorDuty) {
         if (od.employeeId) {
             odMap.set(od.employeeId, od);
+        }
+    }
+    // Map approved permissions covering today by employeeId
+    const permMap = new Map();
+    for (const p of permissions) {
+        if (p.employeeId && (!p.status || p.status === 'approved')) {
+            const arr = permMap.get(p.employeeId) || [];
+            arr.push(p);
+            permMap.set(p.employeeId, arr);
         }
     }
     let expected = 0;
@@ -536,6 +666,7 @@ export function computeAttendanceSnapshot(input) {
             approvedLeave,
             outdoorDuty: od,
             holiday: matchedHoliday,
+            approvedPermissions: permMap.get(emp.id) || [],
             isWeeklyOff: isEmpWeeklyOff,
             now: clock,
         });

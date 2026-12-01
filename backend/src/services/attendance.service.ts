@@ -11,11 +11,16 @@ import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weekly
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import { resolveDayStatus,
   computeAttendanceSnapshot,
+  evaluatePunchStatus,
+  extractTotalProductiveMinutesFromRow,
+  isOutdoorDutyRow,
+  ApprovedPermissionForDay,
   isHolidayForEmployee,
   isDirectorOrCeo,
   isAlwaysPresentEmployee,
   ALWAYS_PRESENT_CODES_ARRAY,
   LATE_GRACE_MINUTES,
+  getISTDateString as getISTDateStrResolver,
 } from '../utils/attendanceResolver.js';
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
@@ -172,34 +177,58 @@ export class AttendanceService {
   }
 
   /**
-   * Determine whether an arrival is Late based on shift 5-minute grace period.
-   * Resolves employee's assigned shift start time dynamically.
-   * Boundary:
-   * - 09:00 shift -> 09:05 on time / present, 09:06 late.
-   * - 10:00 shift -> 10:05 on time / present, 10:06 late.
+   * Determine arrival status based on shift 5-minute grace period (+ optional approved 1-hr permission).
+   * Late arrivals automatically count as 'half_day'.
    */
   static determineStatusFromShift(
     punchInStr: string,
     shift: any = 'General Shift (09:30 AM - 06:30 PM)',
-    graceMinutes = Number(process.env.LATE_GRACE_MINUTES) || 5
-  ): string {
-    const inMinutes = this.parseTimeToMinutes(punchInStr);
-    if (inMinutes === null) return 'present';
-
+    graceMinutes = Number(process.env.LATE_GRACE_MINUTES) || 5,
+    approvedPermissions?: ApprovedPermissionForDay[]
+  ): 'present' | 'half_day' {
     const shiftEntity = typeof shift === 'object' && shift !== null ? shift : null;
     const legacyShiftString = typeof shift === 'string' ? shift : null;
     const shiftInfo = resolveEmployeeShift(shiftEntity, legacyShiftString);
 
-    if (shiftInfo.isNightShift) {
-      const lateCutoff = (shiftInfo.inMinutes + graceMinutes) % 1440;
-      if (inMinutes > lateCutoff && (inMinutes < shiftInfo.outMinutes || inMinutes > shiftInfo.inMinutes)) {
-        return 'late';
-      }
+    return evaluatePunchStatus({
+      punchIn: punchInStr,
+      punchOut: null,
+      shift: shiftInfo,
+      approvedPermissions,
+      lateGraceMinutes: graceMinutes,
+    }).status;
+  }
+
+  /**
+   * Unified status evaluation helper for a specific employee & date,
+   * automatically looking up approved 1-hr permissions (late_coming & early_going).
+   */
+  static async evaluateEmployeeDayStatus(
+    employee: { id: string; shiftRel?: any; shift?: string | null; alwaysPresent?: boolean | null; employeeCode?: string | null },
+    date: Date,
+    punchIn?: string | null,
+    punchOut?: string | null,
+    totalProductiveMinutes?: number | null
+  ): Promise<'present' | 'half_day'> {
+    if (isAlwaysPresentEmployee(employee)) {
       return 'present';
     }
-
-    const lateCutoff = shiftInfo.inMinutes + graceMinutes;
-    return inMinutes > lateCutoff ? 'late' : 'present';
+    const approvedPermissions = await prisma.attendancePermission.findMany({
+      where: {
+        employeeId: employee.id,
+        date,
+        status: 'approved',
+      },
+      select: { type: true, durationMinutes: true, status: true },
+    });
+    const shiftInfo = resolveEmployeeShift(employee.shiftRel, employee.shift);
+    return evaluatePunchStatus({
+      punchIn,
+      punchOut,
+      shift: shiftInfo,
+      approvedPermissions,
+      totalProductiveMinutes,
+    }).status;
   }
 
   /**
@@ -328,6 +357,15 @@ export class AttendanceService {
               designation: true,
               branch: true,
               shift: true,
+              alwaysPresent: true,
+              shiftRel: {
+                select: {
+                  name: true,
+                  inTime: true,
+                  outTime: true,
+                  workingHours: true,
+                },
+              },
               user: {
                 select: {
                   id: true,
@@ -386,7 +424,7 @@ export class AttendanceService {
       permissions = await prisma.attendancePermission.findMany({
         where: {
           companyId,
-          status: { in: ['approved', 'pending'] },
+          status: { in: ['approved', 'pending', 'pending_manager', 'pending_hr'] },
           ...(where.date ? { date: where.date } : {}),
         },
       });
@@ -395,17 +433,29 @@ export class AttendanceService {
     }
 
     const permMap = new Map<string, any>();
+    const permsListMap = new Map<string, any[]>();
     for (const p of permissions) {
       const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-      permMap.set(`${p.employeeId}_${dStr}`, p);
+      const key = `${p.employeeId}_${dStr}`;
+      const list = permsListMap.get(key) || [];
+      list.push(p);
+      permsListMap.set(key, list);
+      // Prefer approved permission for display if multiple exist on the same day
+      const existingPerm = permMap.get(key);
+      if (!existingPerm || p.status === 'approved') {
+        permMap.set(key, p);
+      }
     }
 
     const activeRecords = records.filter((r) => isEmployedOn(r.employee, r.date));
 
     const mappedLogs = activeRecords.map((r) => {
       const dStr = r.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-      const matchedLeave = leaveMap.get(`${r.employeeId}_${dStr}`);
-      const matchedPerm = permMap.get(`${r.employeeId}_${dStr}`);
+      const key = `${r.employeeId}_${dStr}`;
+      const matchedLeave = leaveMap.get(key);
+      const matchedPerm = permMap.get(key);
+      const dayPerms = permsListMap.get(key) || [];
+      const approvedDayPerms = dayPerms.filter((p) => p.status === 'approved');
 
       let effectiveStatus = r.status;
       let leaveType: string | undefined = undefined;
@@ -413,18 +463,7 @@ export class AttendanceService {
       let isLeaveDay = false;
 
       const isAlwaysPresent = isAlwaysPresentEmployee(r.employee);
-      if (isAlwaysPresent) {
-        effectiveStatus = 'present';
-      }
-
-      // CRITICAL: Any employee with a valid punch-in can NEVER be absent!
       const hasPunch = Boolean(r.punchIn && r.punchIn.trim() !== '' && r.punchIn !== '—' && r.punchIn !== '--:--');
-      if (hasPunch && (effectiveStatus === 'absent' || effectiveStatus === 'not_punched' || effectiveStatus === 'unpunched' || !effectiveStatus)) {
-        const pInMin = this.parseTimeToMinutes(r.punchIn);
-        const shiftObj = resolveEmployeeShift(null, r.employee?.shift);
-        const graceCutoff = shiftObj.inMinutes + LATE_GRACE_MINUTES;
-        effectiveStatus = (pInMin !== null && pInMin > graceCutoff) ? 'late' : 'present';
-      }
 
       const isODFromRecord =
         (r.location || '').toLowerCase().includes('outdoor') ||
@@ -436,7 +475,9 @@ export class AttendanceService {
 
       const isOutdoorDuty = Boolean(isODFromLeave || isODFromRecord);
 
-      if (isOutdoorDuty) {
+      if (isAlwaysPresent) {
+        effectiveStatus = 'present';
+      } else if (isOutdoorDuty) {
         effectiveStatus = 'present';
         isLeaveDay = false;
         leaveType = 'Outdoor Duty';
@@ -450,6 +491,21 @@ export class AttendanceService {
         isLeaveDay = true;
         leaveType = r.regularizationReason?.split(':')[0] || 'Approved Leave';
         leaveReason = r.regularizationReason || 'Approved Leave Day';
+      } else if (
+        hasPunch &&
+        r.status !== 'weekly_off' &&
+        r.status !== 'holiday' &&
+        !(r as any).isManualOverride
+      ) {
+        // Unified rule: late punch-in or early punch-out counts as half_day unless covered by approved 1-hr permission
+        const shiftObj = resolveEmployeeShift((r.employee as any)?.shiftRel, r.employee?.shift);
+        effectiveStatus = evaluatePunchStatus({
+          punchIn: r.punchIn,
+          punchOut: r.punchOut,
+          shift: shiftObj,
+          approvedPermissions: approvedDayPerms,
+          totalProductiveMinutes: extractTotalProductiveMinutesFromRow(r),
+        }).status;
       }
 
       const { durationStr, overtimeMinutes } = this.calculateWorkingDuration(r.punchIn, r.punchOut);
@@ -698,7 +754,7 @@ export class AttendanceService {
         include: {
           user: true,
           lifecycleEvents: true,
-          shiftRel: { select: { outTime: true } },
+          shiftRel: { select: { name: true, inTime: true, outTime: true, workingHours: true } },
           branchRel: true,
           leaveRequests: {
             where: {
@@ -720,7 +776,7 @@ export class AttendanceService {
           attendancePermissions: {
             where: {
               date: { gte: startOfMonth, lte: endOfMonth },
-              status: { in: ['approved', 'pending'] },
+              status: { in: ['approved', 'pending', 'pending_manager', 'pending_hr'] },
             },
             orderBy: { date: 'asc' },
           },
@@ -796,13 +852,20 @@ export class AttendanceService {
 
       // Map early going & late coming permissions by YYYY-MM-DD
       const permByDate = new Map<string, any>();
+      const approvedPermsByDate = new Map<string, any[]>();
       const permissionsTaken: any[] = [];
       let earlyGoingUsedCount = 0;
       let lateComingUsedCount = 0;
       for (const p of (emp as any).attendancePermissions || []) {
         const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-        permByDate.set(dStr, p);
+        const existingPerm = permByDate.get(dStr);
+        if (!existingPerm || p.status === 'approved') {
+          permByDate.set(dStr, p);
+        }
         if (p.status === 'approved') {
+          const arr = approvedPermsByDate.get(dStr) || [];
+          arr.push(p);
+          approvedPermsByDate.set(dStr, arr);
           if (p.type === 'early_going') earlyGoingUsedCount++;
           if (p.type === 'late_coming') lateComingUsedCount++;
           permissionsTaken.push({
@@ -873,6 +936,7 @@ export class AttendanceService {
           realRow: att,
           approvedLeave: matchedLeave,
           holiday: matchedHoliday,
+          approvedPermissions: approvedPermsByDate.get(cDay.date) || [],
           isWeeklyOff: isEmpWeeklyOff,
           now: new Date(),
         });
@@ -1176,21 +1240,7 @@ export class AttendanceService {
     if (type === 'in') {
       if (!record || !record.punchIn) {
         // Initial morning punch in (or first punch if unpunched/absent row was pre-created)
-        const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shiftRel || emp?.shift);
-        let punchStatus = initialStatus;
-        if (punchStatus === 'late') {
-          const approvedPerm = await prisma.attendancePermission.findFirst({
-            where: {
-              employeeId,
-              date: today,
-              type: 'late_coming',
-              status: 'approved',
-            },
-          });
-          if (approvedPerm) {
-            punchStatus = 'present';
-          }
-        }
+        const punchStatus = await this.evaluateEmployeeDayStatus(emp, today, nowTimeStr, null);
         const meta: AttendanceMetadata = {
           source: 'mobile',
           sessions: [{ in: nowTimeStr }],
@@ -1244,10 +1294,17 @@ export class AttendanceService {
         if (!meta.sessions) meta.sessions = [];
         meta.sessions.push({ in: nowTimeStr });
 
+        // Re-evaluate status from original punchIn with punchOut cleared (e.g. resuming from lunch break)
+        const resumedStatus =
+          record.status !== 'on_leave' && record.status !== 'weekly_off' && record.status !== 'holiday'
+            ? await this.evaluateEmployeeDayStatus(emp, today, record.punchIn, null)
+            : record.status;
+
         record = await prisma.attendance.update({
           where: { id: record.id },
           data: {
             punchOut: null, // Clear punchOut to indicate currently on-duty
+            status: resumedStatus,
             regularizationReason: this.serializeMetadata(meta),
           },
         });
@@ -1285,15 +1342,17 @@ export class AttendanceService {
         const mins = totalProductiveMinutes % 60;
         const durationStr = `${hours}h ${mins.toString().padStart(2, '0')}m`;
 
-        // Upgrade 4: Half-Day & Minimum Working Hours Rules
-        // If employee punched in and out, they are at worst half_day, NEVER absent!
+        // Upgrade 4: Late Punch-In / Early Punch-Out & Minimum Working Hours Rules
+        // Evaluates punchIn, punchOut, and totalProductiveMinutes against shift + approved 1-hr permissions.
         let evaluatedStatus = record.status;
-        if (record.status !== 'on_leave' && record.status !== 'weekly_off') {
-          if (totalProductiveMinutes < 270) {
-            evaluatedStatus = 'half_day';
-          } else {
-            evaluatedStatus = record.status === 'late' ? 'late' : 'present';
-          }
+        if (record.status !== 'on_leave' && record.status !== 'weekly_off' && record.status !== 'holiday') {
+          evaluatedStatus = await this.evaluateEmployeeDayStatus(
+            emp,
+            today,
+            record.punchIn || nowTimeStr,
+            nowTimeStr,
+            totalProductiveMinutes
+          );
         }
 
         meta.totalProductiveMinutes = totalProductiveMinutes;
@@ -1426,11 +1485,21 @@ export class AttendanceService {
           existing.punchOut
         );
         let resolvedStatus = existing.status;
-        if (resolvedStatus !== 'on_leave' && resolvedStatus !== 'weekly_off') {
-          if (totalMinutes < 270) {
-            resolvedStatus = 'half_day';
+        if (resolvedStatus !== 'on_leave' && resolvedStatus !== 'weekly_off' && resolvedStatus !== 'holiday') {
+          const emp = await prisma.employee.findUnique({
+            where: { id: existing.employeeId },
+            include: { shiftRel: true },
+          });
+          if (emp) {
+            resolvedStatus = await this.evaluateEmployeeDayStatus(
+              emp,
+              existing.date,
+              existing.punchIn,
+              existing.punchOut,
+              totalMinutes
+            );
           } else {
-            resolvedStatus = existing.status === 'late' ? 'late' : 'present';
+            resolvedStatus = totalMinutes < 270 ? 'half_day' : 'present';
           }
         }
         updateData.workingHours = durationStr;
@@ -1865,6 +1934,7 @@ export class AttendanceService {
       include: {
         salaryStructure: true,
         lifecycleEvents: true,
+        shiftRel: true,
         user: { select: { name: true, email: true, avatar: true } },
       },
     });
@@ -1918,19 +1988,63 @@ export class AttendanceService {
       }
     }
 
-    // 3. Fetch attendance records for this employee in the current month
-    const rawRecords = await prisma.attendance.findMany({
-      where: {
-        companyId,
-        employeeId,
-        date: {
-          gte: startOfMonth,
-          lte: endOfMonth,
+    // 3. Fetch attendance records and approved 1-hr permissions for this employee in the current month
+    const [rawRecords, approvedPerms] = await Promise.all([
+      prisma.attendance.findMany({
+        where: {
+          companyId,
+          employeeId,
+          date: {
+            gte: startOfMonth,
+            lte: endOfMonth,
+          },
         },
-      },
-      orderBy: { date: 'desc' },
-    });
+        orderBy: { date: 'desc' },
+      }),
+      prisma.attendancePermission.findMany({
+        where: {
+          companyId,
+          employeeId,
+          status: 'approved',
+          date: {
+            gte: startOfMonth,
+            lte: endOfMonth,
+          },
+        },
+        select: { date: true, type: true, durationMinutes: true, status: true },
+      }).catch(() => [] as any[]),
+    ]);
     const records = employee ? rawRecords.filter((rec) => isEmployedOn(employee, rec.date)) : rawRecords;
+    const empShift = resolveEmployeeShift((employee as any)?.shiftRel, employee?.shift);
+    const isAlwaysPresent = isAlwaysPresentEmployee(employee);
+    const approvedPermsByDate = new Map<string, ApprovedPermissionForDay[]>();
+    for (const p of approvedPerms) {
+      const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      const arr = approvedPermsByDate.get(dStr) || [];
+      arr.push(p);
+      approvedPermsByDate.set(dStr, arr);
+    }
+
+    const resolveEffectiveRecStatus = (rec: any): string => {
+      if (isAlwaysPresent) return 'present';
+      if (isOutdoorDutyRow(rec)) return 'present';
+      if (rec.status === 'on_leave' || rec.status === 'weekly_off' || rec.status === 'holiday') {
+        return rec.status;
+      }
+      if ((rec as any).isManualOverride) return rec.status;
+      const hasPunch = Boolean(rec.punchIn && rec.punchIn.trim() !== '' && rec.punchIn !== '—' && rec.punchIn !== '--:--');
+      if (hasPunch) {
+        const dStr = rec.date instanceof Date ? rec.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : String(rec.date).split('T')[0];
+        return evaluatePunchStatus({
+          punchIn: rec.punchIn,
+          punchOut: rec.punchOut,
+          shift: empShift,
+          approvedPermissions: approvedPermsByDate.get(dStr) || [],
+          totalProductiveMinutes: extractTotalProductiveMinutesFromRow(rec),
+        }).status;
+      }
+      return rec.status;
+    };
 
     let daysPresent = 0; // On-time present
     let lateDays = 0;
@@ -1939,13 +2053,14 @@ export class AttendanceService {
     let totalWorkingMinutes = 0;
 
     for (const rec of records) {
-      if (rec.status === 'present') {
+      const effStatus = resolveEffectiveRecStatus(rec);
+      if (effStatus === 'present') {
         daysPresent++;
-      } else if (rec.status === 'late') {
+      } else if (effStatus === 'late') {
         lateDays++;
-      } else if (rec.status === 'half_day') {
+      } else if (effStatus === 'half_day') {
         halfDays++;
-      } else if (rec.status === 'absent') {
+      } else if (effStatus === 'absent') {
         if (rec.regularizationStatus === 'approved') {
           daysPresent++;
         } else {
@@ -1963,7 +2078,6 @@ export class AttendanceService {
       }
     }
 
-    const isAlwaysPresent = isAlwaysPresentEmployee(employee);
     if (isAlwaysPresent) {
       absentDays = 0;
       halfDays = 0;
@@ -2082,7 +2196,7 @@ export class AttendanceService {
         punchIn: r.punchIn || '--:--',
         punchOut: r.punchOut || '--:--',
         workingHours: r.workingHours || '0 hrs',
-        status: r.status,
+        status: resolveEffectiveRecStatus(r),
         location: r.location,
         regularizationStatus: r.regularizationStatus,
         regularizationReason: r.regularizationReason,
@@ -2204,7 +2318,7 @@ export class AttendanceService {
       }
     }
 
-    const [employees, rowsForDate, approvedLeaves, holidays, pendingRegularizations] = await Promise.all([
+    const [employees, rowsForDate, approvedLeaves, holidays, pendingRegularizations, approvedPermissions] = await Promise.all([
       prisma.employee.findMany({
         where: empWhere,
         include: {
@@ -2231,6 +2345,14 @@ export class AttendanceService {
       prisma.attendance.count({
         where: regWhere,
       }),
+      prisma.attendancePermission.findMany({
+        where: {
+          companyId,
+          date: today,
+          status: 'approved',
+        },
+        select: { employeeId: true, type: true, durationMinutes: true, status: true },
+      }).catch(() => [] as any[]),
     ]);
 
     return computeAttendanceSnapshot({
@@ -2239,6 +2361,7 @@ export class AttendanceService {
       rowsForDate,
       leaves: approvedLeaves,
       holidays,
+      permissions: approvedPermissions,
       nowIst: clock,
       pendingRegularizations,
     });
@@ -2629,5 +2752,140 @@ export class AttendanceService {
         avatar: sanitizeAvatarUrl(r.employee.user.avatar, r.employeeId),
       };
     });
+  }
+
+  /**
+   * Idempotent batch recalculation of attendance statuses across past and current records.
+   * Applies the strict rule:
+   * - Late punch-in (past shift start + 5m grace) -> 'half_day'
+   * - Early punch-out (before shift end) -> 'half_day'
+   * - Approved 1-hr permission ('late_coming' or 'early_going') grants +1 hr extra grace ONLY when approved,
+   *   and still enforces the 1-hr boundary (punching beyond 1 hr still counts as 'half_day').
+   * Preserves manual HR overrides, always-present employees, outdoor duty, leaves, holidays, and weekly offs.
+   */
+  static async recalculateAttendanceStatuses(companyId?: string): Promise<{
+    scanned: number;
+    updated: number;
+    toHalfDay: number;
+    toPresent: number;
+    skipped: number;
+  }> {
+    const empWhere: any = companyId ? { companyId } : {};
+    const attWhere: any = {
+      ...(companyId ? { companyId } : {}),
+      punchIn: { not: null },
+      isManualOverride: false,
+      status: { notIn: ['on_leave', 'weekly_off', 'holiday'] },
+    };
+    const permWhere: any = {
+      ...(companyId ? { companyId } : {}),
+      status: 'approved',
+    };
+
+    const [employees, attendances, approvedPermissions] = await Promise.all([
+      prisma.employee.findMany({
+        where: empWhere,
+        select: {
+          id: true,
+          employeeCode: true,
+          alwaysPresent: true,
+          shift: true,
+          shiftRel: { select: { name: true, inTime: true, outTime: true, workingHours: true } },
+        },
+      }),
+      prisma.attendance.findMany({
+        where: attWhere,
+        select: {
+          id: true,
+          employeeId: true,
+          date: true,
+          punchIn: true,
+          punchOut: true,
+          workingHours: true,
+          status: true,
+          location: true,
+          regularizationReason: true,
+        },
+      }),
+      prisma.attendancePermission
+        .findMany({
+          where: permWhere,
+          select: { employeeId: true, date: true, type: true, durationMinutes: true, status: true },
+        })
+        .catch(() => [] as any[]),
+    ]);
+
+    const empMap = new Map(employees.map((e) => [e.id, e]));
+    const permMap = new Map<string, ApprovedPermissionForDay[]>();
+    for (const p of approvedPermissions) {
+      const dStr = getISTDateStrResolver(p.date);
+      const key = `${p.employeeId}_${dStr}`;
+      const arr = permMap.get(key) || [];
+      arr.push(p);
+      permMap.set(key, arr);
+    }
+
+    const updates: Array<{ id: string; status: string }> = [];
+    let toHalfDay = 0;
+    let toPresent = 0;
+    let skipped = 0;
+
+    for (const row of attendances) {
+      const emp = empMap.get(row.employeeId);
+      if (!emp) {
+        skipped++;
+        continue;
+      }
+
+      const punchInClean = (row.punchIn || '').trim();
+      if (!punchInClean || punchInClean === '--:--' || punchInClean === '—') {
+        skipped++;
+        continue;
+      }
+
+      let targetStatus: string;
+      if (isAlwaysPresentEmployee(emp) || isOutdoorDutyRow(row)) {
+        targetStatus = 'present';
+      } else {
+        const dStr = getISTDateStrResolver(row.date);
+        const shiftInfo = resolveEmployeeShift(emp.shiftRel, emp.shift);
+        const perms = permMap.get(`${row.employeeId}_${dStr}`) || [];
+        targetStatus = evaluatePunchStatus({
+          punchIn: row.punchIn,
+          punchOut: row.punchOut,
+          shift: shiftInfo,
+          approvedPermissions: perms,
+          totalProductiveMinutes: extractTotalProductiveMinutesFromRow(row),
+        }).status;
+      }
+
+      if (row.status !== targetStatus) {
+        updates.push({ id: row.id, status: targetStatus });
+        if (targetStatus === 'half_day') toHalfDay++;
+        else if (targetStatus === 'present') toPresent++;
+      }
+    }
+
+    // Apply updates in batches of 200
+    const BATCH_SIZE = 200;
+    for (let i = 0; i < updates.length; i += BATCH_SIZE) {
+      const chunk = updates.slice(i, i + BATCH_SIZE);
+      await prisma.$transaction(
+        chunk.map((u) =>
+          prisma.attendance.update({
+            where: { id: u.id },
+            data: { status: u.status },
+          })
+        )
+      );
+    }
+
+    return {
+      scanned: attendances.length,
+      updated: updates.length,
+      toHalfDay,
+      toPresent,
+      skipped,
+    };
   }
 }

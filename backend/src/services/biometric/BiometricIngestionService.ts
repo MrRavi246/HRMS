@@ -2,6 +2,7 @@ import { prisma } from '../../config/prisma.js';
 import { RawBiometricLog } from './BiometricProvider.interface.js';
 import { AttendanceService } from '../attendance.service.js';
 import { isEmployedOn } from '../../utils/employmentWindow.js';
+import { evaluatePunchStatus, isAlwaysPresentEmployee, resolveEmployeeShift } from '../../utils/attendanceResolver.js';
 
 export interface IngestionResult {
   totalReceived: number;
@@ -36,7 +37,7 @@ export class BiometricIngestionService {
     // Pre-fetch employees for fast in-memory code mapping
     const employees = await prisma.employee.findMany({
       where: { companyId },
-      include: { lifecycleEvents: true },
+      include: { lifecycleEvents: true, shiftRel: true },
     });
 
     const empMap = new Map(employees.map((e) => [e.employeeCode.toUpperCase(), e]));
@@ -83,20 +84,35 @@ export class BiometricIngestionService {
         });
 
         const terminalLocation = log.terminalLocation || 'Realtime PRO1100B Terminal';
-
-        if (!existingRecord || !existingRecord.punchIn) {
-          // First punch of the day -> Clock In (or first punch after unpunched/absent row was seeded)
-          let status = AttendanceService.determineStatusFromShift(punchTimeFormatted, emp.shift);
-          if (status === 'late') {
-            const approvedPerm = await prisma.attendancePermission.findFirst({
+        const resolvedShift = resolveEmployeeShift((emp as any).shiftRel, emp.shift);
+        const approvedPerms = isAlwaysPresentEmployee(emp)
+          ? []
+          : await prisma.attendancePermission.findMany({
               where: {
                 employeeId: emp.id,
                 date: dayNormalized,
-                type: 'late_coming',
                 status: 'approved',
               },
+              select: { type: true, durationMinutes: true, status: true },
             });
-            if (approvedPerm) status = 'present';
+
+        if (!existingRecord || !existingRecord.punchIn) {
+          // First punch of the day -> Clock In (or first punch after unpunched/absent row was seeded)
+          let status = existingRecord?.status || 'present';
+          if (
+            !existingRecord?.isManualOverride &&
+            status !== 'on_leave' &&
+            status !== 'weekly_off' &&
+            status !== 'holiday'
+          ) {
+            status = isAlwaysPresentEmployee(emp)
+              ? 'present'
+              : evaluatePunchStatus({
+                  punchIn: punchTimeFormatted,
+                  punchOut: null,
+                  shift: resolvedShift,
+                  approvedPermissions: approvedPerms,
+                }).status;
           }
           if (!existingRecord) {
             await prisma.attendance.create({
@@ -132,14 +148,27 @@ export class BiometricIngestionService {
             }
 
             // Valid punch out
-            const workingHours = AttendanceService.calculateWorkingDuration(
+            const { durationStr: workingHours, totalMinutes } = AttendanceService.calculateWorkingDuration(
               existingRecord.punchIn,
               punchTimeFormatted
-            ).durationStr;
+            );
 
             let resolvedStatus = existingRecord.status;
-            if (!resolvedStatus || resolvedStatus === 'absent' || resolvedStatus === 'not_punched') {
-              resolvedStatus = AttendanceService.determineStatusFromShift(existingRecord.punchIn, emp.shift);
+            if (
+              !existingRecord.isManualOverride &&
+              resolvedStatus !== 'on_leave' &&
+              resolvedStatus !== 'weekly_off' &&
+              resolvedStatus !== 'holiday'
+            ) {
+              resolvedStatus = isAlwaysPresentEmployee(emp)
+                ? 'present'
+                : evaluatePunchStatus({
+                    punchIn: existingRecord.punchIn,
+                    punchOut: punchTimeFormatted,
+                    shift: resolvedShift,
+                    approvedPermissions: approvedPerms,
+                    totalProductiveMinutes: totalMinutes,
+                  }).status;
             }
 
             await prisma.attendance.update({
@@ -155,14 +184,27 @@ export class BiometricIngestionService {
             result.successfullyIngested++;
           } else if (existingRecord.punchOut) {
             // Subsequent punch extends punch out time if later
-            const workingHours = AttendanceService.calculateWorkingDuration(
+            const { durationStr: workingHours, totalMinutes } = AttendanceService.calculateWorkingDuration(
               existingRecord.punchIn,
               punchTimeFormatted
-            ).durationStr;
+            );
 
             let resolvedStatus = existingRecord.status;
-            if (!resolvedStatus || resolvedStatus === 'absent' || resolvedStatus === 'not_punched') {
-              resolvedStatus = AttendanceService.determineStatusFromShift(existingRecord.punchIn, emp.shift);
+            if (
+              !existingRecord.isManualOverride &&
+              resolvedStatus !== 'on_leave' &&
+              resolvedStatus !== 'weekly_off' &&
+              resolvedStatus !== 'holiday'
+            ) {
+              resolvedStatus = isAlwaysPresentEmployee(emp)
+                ? 'present'
+                : evaluatePunchStatus({
+                    punchIn: existingRecord.punchIn,
+                    punchOut: punchTimeFormatted,
+                    shift: resolvedShift,
+                    approvedPermissions: approvedPerms,
+                    totalProductiveMinutes: totalMinutes,
+                  }).status;
             }
 
             await prisma.attendance.update({

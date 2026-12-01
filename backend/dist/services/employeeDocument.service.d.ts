@@ -138,9 +138,9 @@ export declare class EmployeeDocumentService {
         employeeId: string;
         rejectionReason: string | null;
         isDeleted: boolean;
+        verifiedAt: Date | null;
         uploadedById: string | null;
         expiryDate: Date | null;
-        verifiedAt: Date | null;
         documentTypeId: string;
         documentNumber: string | null;
         issueDate: Date | null;
@@ -183,9 +183,9 @@ export declare class EmployeeDocumentService {
         employeeId: string;
         rejectionReason: string | null;
         isDeleted: boolean;
+        verifiedAt: Date | null;
         uploadedById: string | null;
         expiryDate: Date | null;
-        verifiedAt: Date | null;
         documentTypeId: string;
         documentNumber: string | null;
         issueDate: Date | null;
@@ -263,9 +263,9 @@ export declare class EmployeeDocumentService {
             employeeId: string;
             rejectionReason: string | null;
             isDeleted: boolean;
+            verifiedAt: Date | null;
             uploadedById: string | null;
             expiryDate: Date | null;
-            verifiedAt: Date | null;
             documentTypeId: string;
             documentNumber: string | null;
             issueDate: Date | null;
@@ -310,9 +310,9 @@ export declare class EmployeeDocumentService {
         employeeId: string;
         rejectionReason: string | null;
         isDeleted: boolean;
+        verifiedAt: Date | null;
         uploadedById: string | null;
         expiryDate: Date | null;
-        verifiedAt: Date | null;
         documentTypeId: string;
         documentNumber: string | null;
         issueDate: Date | null;

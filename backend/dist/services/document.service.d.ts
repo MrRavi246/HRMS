@@ -20,15 +20,15 @@ export declare class DocumentService {
         fileName: string;
         title: string;
         employeeId: string | null;
+        verificationStatus: string;
+        verifiedBy: string | null;
+        verifiedAt: Date | null;
         subCategory: string | null;
         filePath: string;
         fileType: string;
         fileSize: number;
         uploadedById: string | null;
         expiryDate: Date | null;
-        verificationStatus: string;
-        verifiedAt: Date | null;
-        verifiedBy: string | null;
     }>;
     /**
      * Get documents filtered by company, employee, or category
@@ -71,15 +71,15 @@ export declare class DocumentService {
         fileName: string;
         title: string;
         employeeId: string | null;
+        verificationStatus: string;
+        verifiedBy: string | null;
+        verifiedAt: Date | null;
         subCategory: string | null;
         filePath: string;
         fileType: string;
         fileSize: number;
         uploadedById: string | null;
         expiryDate: Date | null;
-        verificationStatus: string;
-        verifiedAt: Date | null;
-        verifiedBy: string | null;
     }>;
     /**
      * Get document for download
@@ -95,15 +95,15 @@ export declare class DocumentService {
             fileName: string;
             title: string;
             employeeId: string | null;
+            verificationStatus: string;
+            verifiedBy: string | null;
+            verifiedAt: Date | null;
             subCategory: string | null;
             filePath: string;
             fileType: string;
             fileSize: number;
             uploadedById: string | null;
             expiryDate: Date | null;
-            verificationStatus: string;
-            verifiedAt: Date | null;
-            verifiedBy: string | null;
         };
         fullPath: string;
     }>;

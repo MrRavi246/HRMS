@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { updateMarriageDateSchema } from '../validators/employee.validator.js';
 import { isManualPhoto } from './employee.service.js';
 import { SocketService } from './socket.service.js';
+import { NotificationService } from './notification.service.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
 import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 
@@ -415,6 +416,11 @@ export class EmployeeMasterService {
       }
     } catch (e: any) {
       console.warn('[EmployeeMaster] Notice: could not emit employee update socket:', e.message);
+    }
+
+    if (payload.dateOfBirth !== undefined || payload.marriageDate !== undefined || payload.maritalStatus !== undefined) {
+      NotificationService.invalidateCelebrationCache(companyId);
+      NotificationService.runDailyCelebrationNotifications(companyId, true).catch(() => {});
     }
 
     return {

@@ -97,7 +97,7 @@ export const RecalculateCtcModal: React.FC<RecalculateCtcModalProps> = ({
             Client Calculation Specification
           </div>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Everything is taken out of Monthly CTC (PF Employee + PF Employer + PT + Bonus). Gross = CTC - Employer Contribution; HRA is the balancing figure. This updates SalaryRevisions and records monthly records for {periodLabel}.
+            Monthly CTC equals Gross Salary; statutory deductions (PF Employee + PF Employer + ESIC + PT + Bonus) are itemized from Gross and HRA balances any unallocated remainder. This updates SalaryRevisions and records monthly records for {periodLabel}.
           </p>
         </div>
 

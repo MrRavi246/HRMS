@@ -698,6 +698,7 @@ export class DashboardService {
       pendingExpenses,
       teamDarToday,
       teamRecentDAR,
+      teamApprovedPermissions,
     ] = await Promise.all([
       teamIds.length
         ? prisma.leaveRequest.findMany({
@@ -754,6 +755,12 @@ export class DashboardService {
             include: { employee: { include: { user: { select: { name: true, avatar: true } } } } },
           })
         : [],
+      teamIds.length
+        ? prisma.attendancePermission.findMany({
+            where: { companyId, employeeId: { in: teamIds }, date: today, status: 'approved' },
+            select: { employeeId: true, type: true, durationMinutes: true, status: true },
+          })
+        : [],
     ]);
 
     const teamAttendanceRows = team.flatMap((m) => m.attendances);
@@ -763,10 +770,17 @@ export class DashboardService {
       rowsForDate: teamAttendanceRows,
       leaves: teamLeaves,
       holidays,
+      permissions: teamApprovedPermissions,
       nowIst: today,
     });
 
     const leaveMap = new Map(teamLeaves.map((l) => [l.employeeId, l]));
+    const permMap = new Map<string, typeof teamApprovedPermissions>();
+    for (const p of teamApprovedPermissions) {
+      const list = permMap.get(p.employeeId) || [];
+      list.push(p);
+      permMap.set(p.employeeId, list);
+    }
     const members = team.map((m) => {
       const att = m.attendances[0] || null;
       const matchedHoliday = holidays.find((h) => isHolidayForEmployee(h, m)) || null;
@@ -778,6 +792,7 @@ export class DashboardService {
         approvedLeave: leaveMap.get(m.id) || null,
         holiday: matchedHoliday,
         isWeeklyOff: isEmpOff,
+        approvedPermissions: permMap.get(m.id) || [],
         now: today,
       });
 

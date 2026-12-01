@@ -33,6 +33,9 @@ import {
   Calendar,
   ExternalLink,
   X,
+  Cake,
+  Award,
+  Heart,
 } from 'lucide-react';
 import { InterviewDetailModal } from '../modals/InterviewDetailModal';
 
@@ -218,9 +221,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') loadNotifications(false);
     };
+    const pollTimer = setInterval(() => {
+      loadNotifications(false);
+    }, 60000);
     window.addEventListener('focus', handleReload);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      clearInterval(pollTimer);
       socket?.off('notification:new', onNew);
       socket?.off('attendance_regularized', handleReload);
       socket?.off('attendance_regularization_updated', handleReload);
@@ -439,6 +446,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     }
 
     // Deep-link according to notification category / entity type
+    if (n.entityType === 'celebration' || n.type?.startsWith('celebration_')) {
+      setActiveTab('upcoming_events');
+      setShowNotifications(false);
+      return;
+    }
     if ((n.entityType === 'interview' || n.type?.startsWith('interview')) && n.entityId) {
       setSelectedInterviewId(n.entityId);
       setShowNotifications(false);
@@ -1144,6 +1156,87 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                                 <span>Reject</span>
                               </button>
                             </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const isCelebration = Boolean(
+                      n.entityType === 'celebration' || n.type?.startsWith('celebration_')
+                    );
+
+                    if (isCelebration) {
+                      const isBirthday = n.type === 'celebration_birthday';
+                      const isMarriage = n.type === 'celebration_marriage_anniversary';
+                      const badgeText = isBirthday
+                        ? 'Birthday Today'
+                        : isMarriage
+                        ? 'Marriage Anniversary'
+                        : 'Work Anniversary';
+
+                      return (
+                        <div
+                          key={n.id}
+                          onClick={() => handleNotifClick(n)}
+                          className={`group w-full text-left p-3 rounded-2xl border transition-all cursor-pointer shadow-2xs space-y-1.5 ${
+                            isBirthday
+                              ? 'bg-gradient-to-br from-rose-50/90 via-pink-50/70 to-amber-50/70 dark:from-rose-950/30 dark:via-pink-950/20 dark:to-amber-950/20 border-rose-200/90 dark:border-rose-800/50 hover:border-rose-400'
+                              : isMarriage
+                              ? 'bg-gradient-to-br from-pink-50/90 to-rose-50/70 dark:from-pink-950/30 dark:to-rose-950/20 border-pink-200/90 dark:border-pink-800/50 hover:border-pink-400'
+                              : 'bg-gradient-to-br from-indigo-50/90 to-amber-50/70 dark:from-indigo-950/30 dark:to-amber-950/20 border-indigo-200/90 dark:border-indigo-800/50 hover:border-indigo-400'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />}
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider flex items-center gap-1 ${
+                                  isBirthday
+                                    ? 'bg-rose-200/90 dark:bg-rose-900/60 text-rose-900 dark:text-rose-200'
+                                    : isMarriage
+                                    ? 'bg-pink-200/90 dark:bg-pink-900/60 text-pink-900 dark:text-pink-200'
+                                    : 'bg-indigo-200/90 dark:bg-indigo-900/60 text-indigo-900 dark:text-indigo-200'
+                                }`}
+                              >
+                                {isBirthday ? (
+                                  <Cake className="w-2.5 h-2.5" />
+                                ) : isMarriage ? (
+                                  <Heart className="w-2.5 h-2.5" />
+                                ) : (
+                                  <Award className="w-2.5 h-2.5" />
+                                )}
+                                <span>{badgeText}</span>
+                              </span>
+                              <span className="text-[9px] font-bold text-amber-700 dark:text-amber-300">
+                                • Today (All Day)
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteNotif(e, n.id)}
+                              className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-500 rounded transition-opacity"
+                              title="Delete notification"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+
+                          <div>
+                            <p className="font-bold text-[11px] text-slate-900 dark:text-zinc-100">
+                              {n.title}
+                            </p>
+                            {n.body && (
+                              <p className="text-[10px] text-slate-600 dark:text-zinc-300 mt-0.5 leading-snug">
+                                {n.body}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-end pt-1 border-t border-rose-200/50 dark:border-rose-800/30">
+                            <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 group-hover:underline flex items-center gap-0.5">
+                              <span>Open Celebrations &amp; Wish</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </span>
                           </div>
                         </div>
                       );

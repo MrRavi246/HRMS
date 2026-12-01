@@ -11,10 +11,15 @@ export interface LeaveApproversResult {
 }
 
 /**
- * Normalizes department string by trimming and lower-casing
+ * Normalizes department string across punctuation/spacing variations
+ * (e.g. 'HR _ADMIN' & 'HR & Admin' -> 'hradmin', 'QC_QA' & 'QC / QA' -> 'qcqa')
  */
 export function normalizeDepartment(dept?: string | null): string {
-  return (dept || '').trim().toLowerCase();
+  return (dept || '')
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
 }
 
 /**
@@ -99,23 +104,27 @@ export async function getLeaveApproversFor(
   // 2. Direct Reporting Manager Resolution
   if (employee.reportingManagerId) {
     const rawId = employee.reportingManagerId.trim();
-    const cleanId = rawId.replace(/^emp-cmk-|^emp-/, '');
+    const cleanId = rawId.replace(/^emp-cmk-|^emp-|^usr-cmk-|^usr-/, '');
     const mgrEmp = await prisma.employee.findFirst({
       where: {
         companyId,
-        status: 'active',
+        status: { notIn: ['terminated', 'resigned'] },
         OR: [
           { id: rawId },
           { id: cleanId },
           { id: `emp-cmk-${cleanId}` },
           { id: `emp-${cleanId}` },
+          { userId: rawId },
+          { userId: cleanId },
+          { userId: `usr-cmk-${cleanId}` },
+          { userId: `usr-${cleanId}` },
           { employeeCode: rawId },
           { employeeCode: cleanId },
         ],
       },
       include: { user: true },
     });
-    if (mgrEmp?.userId && mgrEmp.status === 'active' && mgrEmp.userId !== applicantUserId) {
+    if (mgrEmp?.userId && mgrEmp.userId !== applicantUserId) {
       directManagerUserIds.add(mgrEmp.userId);
       if (mgrEmp.user?.name) approverNames.add(mgrEmp.user.name);
     }
@@ -127,8 +136,8 @@ export async function getLeaveApproversFor(
     const mgrByName = await prisma.employee.findFirst({
       where: {
         companyId,
-        status: 'active',
-        user: { name: { contains: mgrNameTrim } },
+        status: { notIn: ['terminated', 'resigned'] },
+        user: { status: 'active', name: { contains: mgrNameTrim } },
       },
       include: { user: true },
     });
@@ -148,6 +157,33 @@ export async function getLeaveApproversFor(
         if (u.id !== applicantUserId) {
           directManagerUserIds.add(u.id);
           approverNames.add(u.name);
+        }
+      }
+
+      // Token-overlap fallback when middle names or word order differ (e.g. "Riddhi Puranik" vs "Riddhi Yogesh Puranik")
+      if (directManagerUserIds.size === 0) {
+        const mgrParts = mgrNameTrim
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((p) => p.length > 2);
+        if (mgrParts.length > 0) {
+          const activeUsers = await prisma.user.findMany({
+            where: { companyId, status: 'active' },
+            select: { id: true, name: true },
+          });
+          for (const u of activeUsers) {
+            if (u.id === applicantUserId || !u.name) continue;
+            const userParts = u.name
+              .toLowerCase()
+              .trim()
+              .split(/\s+/)
+              .filter((p) => p.length > 2);
+            const matchCount = mgrParts.filter((p) => userParts.includes(p)).length;
+            if (matchCount >= 2 || (mgrParts.length === 1 && matchCount === 1)) {
+              directManagerUserIds.add(u.id);
+              approverNames.add(u.name);
+            }
+          }
         }
       }
     }

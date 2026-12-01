@@ -7,7 +7,7 @@ import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
-import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { calculateCtcStructure, resolveStructureComponents } from './ctcCalculator.service.js';
 import { sanitizeAvatarUrl } from '../utils/avatar.js';
 
 export interface GeneratePayrollParams {
@@ -206,6 +206,130 @@ export class PayrollService {
         where: { employeeId },
         data: cleanData,
       });
+    }
+
+    // Synchronize SalaryRevision, SalaryStructureMonth, and unpaid draft payslips so Reports and Payroll stay aligned
+    try {
+      const istStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      const [istYear, istMonth] = istStr.split('-').map(Number);
+      const effectiveInput = data.effectiveMonth || `${istYear}-${String(istMonth).padStart(2, '0')}`;
+      const { periodKey, monthName, year, monthIdx } = SalaryStructureMonthService.normalizePeriod(effectiveInput);
+      const monthStart = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0, 0));
+      const prevEffectiveTo = new Date(Date.UTC(year, monthIdx, 0, 23, 59, 59, 999));
+      const resolved = resolveStructureComponents(updated);
+
+      await prisma.salaryRevision.updateMany({
+        where: {
+          employeeId,
+          status: 'active',
+          OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: prevEffectiveTo } }],
+        },
+        data: { effectiveTo: prevEffectiveTo, status: 'closed' },
+      });
+      await prisma.salaryRevision.updateMany({
+        where: { employeeId, status: 'active', effectiveFrom: { gte: monthStart } },
+        data: { status: 'closed' },
+      });
+      await prisma.salaryRevision.create({
+        data: {
+          companyId,
+          employeeId,
+          ctc: resolved.monthlyCtc,
+          basicSalary: resolved.basicSalary,
+          hra: resolved.hra,
+          otherAllowance: resolved.specialAllowance,
+          pfEmployee: resolved.pf,
+          pfEmployer: resolved.employerPf,
+          pt: resolved.pt,
+          bonus: resolved.bonusMonthly,
+          effectiveFrom: monthStart,
+          effectiveTo: null,
+          status: 'active',
+          remarks: `Salary structure updated to ₹${resolved.grossSalary.toLocaleString('en-IN')} effective ${monthName} ${year}`,
+        },
+      });
+
+      const employerContribution = resolved.employerPf + resolved.employerEsic + resolved.bonusMonthly;
+      const monthPayload = {
+        monthlyCtc: resolved.monthlyCtc,
+        yearlyCtc: resolved.monthlyCtc * 12,
+        grossSalary: resolved.grossSalary,
+        basicDa: resolved.basicSalary,
+        hra: resolved.hra,
+        advanceBonus: resolved.advanceBonus,
+        pfEmployee: resolved.pf,
+        pfEmployer: resolved.employerPf,
+        pt: resolved.pt,
+        bonusMonthly: resolved.bonusMonthly,
+        bonusAnnual: resolved.bonusMonthly * 12,
+        employerEsic: resolved.employerEsic,
+        employeeEsic: resolved.esic,
+        employerContribution,
+        totalDeductions: resolved.totalFixedDeductions,
+        netSalary: resolved.netSalaryBeforeLop,
+      };
+
+      await prisma.salaryStructureMonth.upsert({
+        where: { employeeId_periodKey: { employeeId, periodKey } },
+        create: {
+          companyId,
+          employeeId,
+          periodKey,
+          ...monthPayload,
+          source: 'revision',
+          reason: `Salary structure updated effective ${monthName} ${year}`,
+        },
+        update: {
+          ...monthPayload,
+          source: 'revision',
+          reason: `Salary structure updated effective ${monthName} ${year}`,
+        },
+      });
+
+      await prisma.salaryStructureMonth.updateMany({
+        where: {
+          employeeId,
+          periodKey: { gt: periodKey },
+          source: { in: ['revision', 'base'] },
+        },
+        data: monthPayload,
+      });
+
+      const unpaidSlips = await prisma.payslip.findMany({
+        where: { companyId, employeeId, status: { not: 'paid' }, year: { gte: year } },
+      });
+      for (const slip of unpaidSlips) {
+        const slipNorm = SalaryStructureMonthService.normalizePeriod(slip.periodKey || slip.month, slip.year);
+        if (slipNorm.year < year || (slipNorm.year === year && slipNorm.monthIdx < monthIdx)) continue;
+        const workingDays = slip.workingDays || 30;
+        const lopDeduction = Math.round((slip.unpaidDays || 0) * (resolved.grossSalary / workingDays));
+        const totalDeds = resolved.totalFixedDeductions + (slip.loanEmi || 0) + lopDeduction;
+        await prisma.payslip.update({
+          where: { id: slip.id },
+          data: {
+            grossSalary: resolved.grossSalary,
+            monthlyCtc: resolved.monthlyCtc,
+            basicSalary: resolved.basicSalary,
+            hra: resolved.hra,
+            conveyance: resolved.conveyance,
+            advanceBonus: resolved.advanceBonus,
+            specialAllowance: resolved.specialAllowance,
+            totalEarnings: resolved.grossSalary,
+            pf: resolved.pf,
+            employerPf: resolved.employerPf,
+            esic: resolved.esic,
+            employerEsic: resolved.employerEsic,
+            pt: resolved.pt,
+            diwaliBonusDeduction: resolved.bonusMonthly,
+            tds: resolved.tds,
+            lopDeduction,
+            totalDeductions: totalDeds,
+            netSalary: Math.max(0, resolved.grossSalary - totalDeds),
+          },
+        });
+      }
+    } catch (syncErr) {
+      console.warn('[PayrollService.updateSalaryStructure] Month/revision sync skipped:', syncErr);
     }
 
     return {

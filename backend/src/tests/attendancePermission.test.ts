@@ -277,6 +277,142 @@ async function runTests() {
     }
   });
 
+  // Test 6: 1-hr grace ONLY applies when permission is fully approved (pending stays half_day)
+  await test('6. Attendance Sync: Late-in / Early-out is half_day until HR final approval grants 1-hr grace', async () => {
+    const testDateLate = new Date(Date.UTC(testYear, testMonth - 1, 20));
+    const testDateEarly = new Date(Date.UTC(testYear, testMonth - 1, 21));
+
+    await prisma.attendance.deleteMany({
+      where: {
+        companyId: company.id,
+        employeeId: employee.id,
+        date: { in: [testDateLate, testDateEarly] },
+      },
+    });
+    await prisma.attendancePermission.deleteMany({
+      where: {
+        companyId: company.id,
+        employeeId: employee.id,
+        date: { in: [testDateLate, testDateEarly] },
+      },
+    });
+
+    // Create half_day attendance for late punch-in (10:15 AM on 09:30 AM shift)
+    await prisma.attendance.create({
+      data: {
+        companyId: company.id,
+        employeeId: employee.id,
+        date: testDateLate,
+        punchIn: '10:15 AM',
+        punchOut: '06:30 PM',
+        workingHours: '8h 15m',
+        status: 'half_day',
+        location: 'Test Biometric',
+      },
+    });
+
+    const latePerm = await AttendancePermissionService.applyPermission(company.id, employee.id, {
+      type: 'late_coming',
+      date: `${testYear}-${String(testMonth).padStart(2, '0')}-20`,
+      durationMinutes: 60,
+      expectedTime: '10:15 AM',
+      reason: 'Traffic delay verification test',
+    });
+
+    const hrUser = await prisma.user.findFirst({
+      where: { role: { name: 'hr_manager' }, companyId: company.id },
+    });
+    const superAdmin = await prisma.user.findFirst({
+      where: { role: { name: 'super_admin' }, companyId: company.id },
+    });
+    const stage1Actor = superAdmin || hrUser;
+    assert.ok(hrUser && stage1Actor, 'Approvers required for test 6');
+
+    if (latePerm.status === 'pending_manager') {
+      await AttendancePermissionService.updatePermissionStatus(
+        company.id,
+        latePerm.id,
+        'approved',
+        { userId: stage1Actor.id, name: stage1Actor.name, role: 'super_admin' },
+        undefined,
+        'manager_approve'
+      );
+      const attWhilePendingHr = await prisma.attendance.findUnique({
+        where: { employeeId_date: { employeeId: employee.id, date: testDateLate } },
+      });
+      assert.strictEqual(attWhilePendingHr?.status, 'half_day', 'Must remain half_day while permission is pending_hr');
+    }
+
+    await AttendancePermissionService.updatePermissionStatus(
+      company.id,
+      latePerm.id,
+      'approved',
+      { userId: hrUser.id, name: hrUser.name, role: 'hr_manager' },
+      undefined,
+      'hr_approve'
+    );
+
+    const attAfterLateApprove = await prisma.attendance.findUnique({
+      where: { employeeId_date: { employeeId: employee.id, date: testDateLate } },
+    });
+    assert.strictEqual(attAfterLateApprove?.status, 'present', 'Must upgrade to present once 1-hr late_coming is approved');
+
+    // Also test early punch-out (05:45 PM) upgrading when 1-hr early_going is approved
+    await prisma.attendance.create({
+      data: {
+        companyId: company.id,
+        employeeId: employee.id,
+        date: testDateEarly,
+        punchIn: '09:30 AM',
+        punchOut: '05:45 PM',
+        workingHours: '8h 15m',
+        status: 'half_day',
+        location: 'Test Biometric',
+      },
+    });
+
+    const earlyPerm = await AttendancePermissionService.applyPermission(company.id, employee.id, {
+      type: 'early_going',
+      date: `${testYear}-${String(testMonth).padStart(2, '0')}-21`,
+      durationMinutes: 60,
+      expectedTime: '05:45 PM',
+      reason: 'Medical appointment verification test',
+    });
+
+    if (earlyPerm.status === 'pending_manager') {
+      await AttendancePermissionService.updatePermissionStatus(
+        company.id,
+        earlyPerm.id,
+        'approved',
+        { userId: stage1Actor.id, name: stage1Actor.name, role: 'super_admin' },
+        undefined,
+        'manager_approve'
+      );
+    }
+    await AttendancePermissionService.updatePermissionStatus(
+      company.id,
+      earlyPerm.id,
+      'approved',
+      { userId: hrUser.id, name: hrUser.name, role: 'hr_manager' },
+      undefined,
+      'hr_approve'
+    );
+
+    const attAfterEarlyApprove = await prisma.attendance.findUnique({
+      where: { employeeId_date: { employeeId: employee.id, date: testDateEarly } },
+    });
+    assert.strictEqual(attAfterEarlyApprove?.status, 'present', 'Must upgrade to present once 1-hr early_going is approved');
+
+    // Clean up test attendance rows
+    await prisma.attendance.deleteMany({
+      where: {
+        companyId: company.id,
+        employeeId: employee.id,
+        date: { in: [testDateLate, testDateEarly] },
+      },
+    });
+  });
+
   // Clean up
   await prisma.attendancePermission.deleteMany({
     where: {

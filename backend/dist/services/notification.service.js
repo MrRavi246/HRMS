@@ -1,7 +1,12 @@
 import { prisma } from '../config/prisma.js';
 import { SocketService } from './socket.service.js';
 import { PushService } from './push.service.js';
+import { AuditService } from './audit.service.js';
+import { getIstToday, getTodayCelebrations, buildCelebrationNotificationCopy, } from '../utils/celebrationDates.js';
 import { CHANNELS, LEAVE_TEMPLATES, PUNCH_TEMPLATES, firstNameOf, interpolate, } from '../notifications/catalog.js';
+const inFlightCelebrationRuns = new Map();
+const lastCelebrationEnsureAt = new Map();
+const CELEBRATION_ENSURE_COOLDOWN_MS = 60 * 1000;
 export class NotificationService {
     /**
      * Register or update push token for an authenticated user
@@ -932,6 +937,11 @@ export class NotificationService {
         }
     }
     static async getForUser(companyId, userId, opts = {}) {
+        const todayIst = getIstToday();
+        const shouldIncludeCelebrations = !opts.type || opts.type.startsWith('celebration');
+        if (shouldIncludeCelebrations && (opts.page ?? 1) === 1) {
+            await NotificationService.ensureTodayCelebrationsForCompany(companyId).catch(() => { });
+        }
         const isElevated = ['hr_manager', 'super_admin', 'admin'].includes(opts.role || '');
         let pendingApprovals = [];
         if (isElevated && (!opts.type || opts.type.startsWith('pending_approval'))) {
@@ -948,7 +958,7 @@ export class NotificationService {
         const limit = opts.limit ?? 30;
         const page = Math.max(1, opts.page ?? 1);
         const skip = (page - 1) * limit;
-        const [notifications, total] = await Promise.all([
+        const [notifications, total, todayCelebrations] = await Promise.all([
             prisma.notification.findMany({
                 where,
                 orderBy: { createdAt: 'desc' },
@@ -956,13 +966,30 @@ export class NotificationService {
                 skip,
             }),
             prisma.notification.count({ where }),
+            shouldIncludeCelebrations && page === 1
+                ? prisma.notification.findMany({
+                    where: {
+                        companyId,
+                        userId,
+                        entityType: 'celebration',
+                        entityId: { endsWith: `-${todayIst.dateStr}` },
+                        ...(opts.unreadOnly ? { isRead: false } : {}),
+                    },
+                    orderBy: { createdAt: 'desc' },
+                })
+                : Promise.resolve([]),
         ]);
-        // Build set of entity IDs already present in live pendingApprovals
+        // Build set of entity IDs already present in live pendingApprovals and today's pinned celebrations
         const pendingEntityIds = new Set(pendingApprovals.map((p) => p.entityId).filter(Boolean));
+        const pinnedCelebrationIds = new Set(todayCelebrations.map((c) => c.id));
         // Deduplicate and filter out stale/already-resolved approval alerts
         const filteredNotifications = [];
         const staleApprovalNotifIds = [];
         for (const notif of notifications) {
+            // Skip duplicate DB row when already pinned for today's celebrations on page 1
+            if (pinnedCelebrationIds.has(notif.id)) {
+                continue;
+            }
             // 1. Skip duplicate DB notification if already displayed in live pendingApprovals
             if (notif.entityId && pendingEntityIds.has(notif.entityId)) {
                 continue;
@@ -988,8 +1015,10 @@ export class NotificationService {
                 data: { isRead: true, readAt: new Date() },
             }).catch(() => { });
         }
-        // On the first page, prepend live pending approval alerts so HR sees them immediately until resolved
-        const combinedNotifications = page === 1 ? [...pendingApprovals, ...filteredNotifications] : filteredNotifications;
+        // On the first page, prepend live pending approval alerts and today's whole-day celebration alerts
+        const combinedNotifications = page === 1
+            ? [...pendingApprovals, ...todayCelebrations, ...filteredNotifications]
+            : filteredNotifications;
         const grandTotal = total + pendingApprovals.length;
         return {
             notifications: combinedNotifications,
@@ -1000,6 +1029,7 @@ export class NotificationService {
         };
     }
     static async getUnreadCount(companyId, userId, role) {
+        NotificationService.ensureTodayCelebrationsForCompany(companyId).catch(() => { });
         const isElevated = ['hr_manager', 'super_admin', 'admin'].includes(role || '');
         let pendingCount = 0;
         let pendingApprovals = [];
@@ -1143,5 +1173,188 @@ export class NotificationService {
             notified += 1;
         }
         return notified;
+    }
+    /**
+     * Clears the in-process cooldown for a company so mid-day profile date updates
+     * (birthday, joining date, marriage anniversary) dispatch immediately.
+     */
+    static invalidateCelebrationCache(companyId) {
+        if (!companyId) {
+            lastCelebrationEnsureAt.clear();
+            return;
+        }
+        const todayIst = getIstToday();
+        lastCelebrationEnsureAt.delete(`${companyId}:${todayIst.dateStr}`);
+    }
+    /**
+     * Ensures today's celebrations (Birthdays, Work Anniversaries, Marriage Anniversaries)
+     * have been dispatched to all active company users, using a short cooldown + in-flight dedupe.
+     */
+    static async ensureTodayCelebrationsForCompany(companyId, force = false) {
+        if (!companyId)
+            return 0;
+        const todayIst = getIstToday();
+        const key = `${companyId}:${todayIst.dateStr}`;
+        const lastRun = lastCelebrationEnsureAt.get(key) || 0;
+        if (!force && Date.now() - lastRun < CELEBRATION_ENSURE_COOLDOWN_MS) {
+            return 0;
+        }
+        const existingPromise = inFlightCelebrationRuns.get(key);
+        if (existingPromise) {
+            return existingPromise;
+        }
+        const runPromise = (async () => {
+            try {
+                return await NotificationService.dispatchTodayCelebrationsForCompany(companyId, todayIst);
+            }
+            finally {
+                lastCelebrationEnsureAt.set(key, Date.now());
+                inFlightCelebrationRuns.delete(key);
+            }
+        })();
+        inFlightCelebrationRuns.set(key, runPromise);
+        return runPromise;
+    }
+    /**
+     * Scan all active companies (or a single company) and dispatch whole-day in-app,
+     * real-time WebSocket, and Expo Push notifications for today's Birthdays, Work Anniversaries,
+     * and Marriage Anniversaries. Idempotent per (companyId, celebration.entityId).
+     */
+    static async runDailyCelebrationNotifications(companyIdOverride, force = false) {
+        if (companyIdOverride) {
+            return NotificationService.ensureTodayCelebrationsForCompany(companyIdOverride, force);
+        }
+        const companies = await prisma.company.findMany({
+            where: { status: 'active' },
+            select: { id: true },
+        });
+        let totalDispatched = 0;
+        for (const company of companies) {
+            try {
+                totalDispatched += await NotificationService.ensureTodayCelebrationsForCompany(company.id, force);
+            }
+            catch (err) {
+                console.warn(`[NotificationService] Celebration dispatch error for ${company.id}:`, err?.message);
+            }
+        }
+        return totalDispatched;
+    }
+    static async dispatchTodayCelebrationsForCompany(companyId, todayIst = getIstToday()) {
+        const [employees, activeUsers] = await Promise.all([
+            prisma.employee.findMany({
+                where: { companyId, status: 'active' },
+                select: {
+                    id: true,
+                    userId: true,
+                    employeeCode: true,
+                    department: true,
+                    designation: true,
+                    branch: true,
+                    joiningDate: true,
+                    user: {
+                        select: { id: true, name: true, status: true },
+                    },
+                    master: {
+                        select: {
+                            dateOfBirth: true,
+                            maritalStatus: true,
+                            marriageDate: true,
+                        },
+                    },
+                },
+            }),
+            prisma.user.findMany({
+                where: { companyId, status: 'active' },
+                select: { id: true },
+            }),
+        ]);
+        const todayCelebrations = getTodayCelebrations(employees, todayIst);
+        if (todayCelebrations.length === 0 || activeUsers.length === 0) {
+            return 0;
+        }
+        const activeUserIds = activeUsers.map((u) => u.id);
+        const activeUserSet = new Set(activeUserIds);
+        let dispatchedCount = 0;
+        for (const celebration of todayCelebrations) {
+            const [alreadyAudited, alreadyNotified] = await Promise.all([
+                prisma.auditLog.findFirst({
+                    where: {
+                        companyId,
+                        event: 'celebration.dispatched',
+                        targetId: celebration.entityId,
+                    },
+                    select: { id: true },
+                }),
+                prisma.notification.findFirst({
+                    where: {
+                        companyId,
+                        entityType: 'celebration',
+                        entityId: celebration.entityId,
+                    },
+                    select: { id: true },
+                }),
+            ]);
+            if (alreadyAudited || alreadyNotified) {
+                continue;
+            }
+            const celebrantUserId = celebration.employeeUserId && activeUserSet.has(celebration.employeeUserId)
+                ? celebration.employeeUserId
+                : null;
+            const colleagueUserIds = celebrantUserId
+                ? activeUserIds.filter((uid) => uid !== celebrantUserId)
+                : activeUserIds;
+            const sharedData = {
+                category: 'celebration',
+                celebrationType: celebration.kind,
+                employeeId: celebration.employeeId,
+                employeeCode: celebration.employeeCode,
+                employeeName: celebration.employeeName,
+                department: celebration.department,
+                dateStr: todayIst.dateStr,
+                years: celebration.years,
+                route: '/upcoming-events',
+            };
+            if (colleagueUserIds.length > 0) {
+                const colleagueCopy = buildCelebrationNotificationCopy(celebration, false);
+                await this.createForUsers(companyId, colleagueUserIds, {
+                    type: celebration.notifType,
+                    title: colleagueCopy.title,
+                    body: colleagueCopy.body,
+                    entityType: 'celebration',
+                    entityId: celebration.entityId,
+                    actorName: celebration.employeeName,
+                    channelId: CHANNELS.leave,
+                    data: sharedData,
+                });
+            }
+            if (celebrantUserId) {
+                const selfCopy = buildCelebrationNotificationCopy(celebration, true);
+                await this.createForUsers(companyId, [celebrantUserId], {
+                    type: celebration.notifType,
+                    title: selfCopy.title,
+                    body: selfCopy.body,
+                    entityType: 'celebration',
+                    entityId: celebration.entityId,
+                    actorName: celebration.employeeName,
+                    channelId: CHANNELS.leave,
+                    data: { ...sharedData, isSelf: true },
+                });
+            }
+            await AuditService.record({
+                companyId,
+                event: 'celebration.dispatched',
+                category: 'system',
+                action: 'create',
+                targetType: 'celebration',
+                targetId: celebration.entityId,
+                targetName: celebration.employeeName,
+                summary: `Dispatched ${celebration.kind} notification for ${celebration.employeeName} (${todayIst.dateStr})`,
+                result: 'success',
+                source: 'cron',
+                payload: sharedData,
+            }).catch(() => { });
+            dispatchedCount += 1;
+        }
+        return dispatchedCount;
     }
 }
