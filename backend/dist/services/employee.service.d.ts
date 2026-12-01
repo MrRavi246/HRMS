@@ -55,6 +55,10 @@ export declare class EmployeeService {
         exitDate: string | null;
         allowMobilePunch: boolean;
         role: string;
+        payType: import("../utils/workerPolicy.js").WorkerPayType;
+        payTypeSource: any;
+        lastWageRate: any;
+        lastWagePeriodKey: any;
         salaryStructure: {
             monthlyCtc: number;
             yearlyCtc: number;
@@ -162,6 +166,10 @@ export declare class EmployeeService {
             exitDate: string | null;
             allowMobilePunch: boolean;
             role: string;
+            payType: import("../utils/workerPolicy.js").WorkerPayType;
+            payTypeSource: any;
+            lastWageRate: any;
+            lastWagePeriodKey: any;
             salaryStructure: {
                 monthlyCtc: number;
                 yearlyCtc: number;
@@ -269,6 +277,10 @@ export declare class EmployeeService {
             exitDate: string | null;
             allowMobilePunch: boolean;
             role: string;
+            payType: import("../utils/workerPolicy.js").WorkerPayType;
+            payTypeSource: any;
+            lastWageRate: any;
+            lastWagePeriodKey: any;
             salaryStructure: {
                 monthlyCtc: number;
                 yearlyCtc: number;
@@ -357,6 +369,11 @@ export declare class EmployeeService {
         avatar: string;
         facePhotoUrl: string | null;
         hasFaceLinked: boolean;
+        payType: import("../utils/workerPolicy.js").WorkerPayType;
+        payTypeSource: any;
+        lastWageRate: any;
+        lastWagePeriodKey: any;
+        payTypeHistories: any;
         faceEnrollment: {
             id: string;
             facePhotoUrl: string;
@@ -469,6 +486,7 @@ export declare class EmployeeService {
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
+            deferredMonths: number;
             totalPaid: number;
             balanceAmount: number;
             disbursedDate: Date | null;
@@ -486,6 +504,7 @@ export declare class EmployeeService {
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
+            deferredMonths: number;
             totalPaid: number;
             balanceAmount: number;
             disbursedDate: Date | null;
@@ -540,6 +559,7 @@ export declare class EmployeeService {
             companyId: string;
             updatedAt: Date;
             month: string;
+            payType: string;
             employeeId: string;
             monthlyCtc: number | null;
             hra: number;
@@ -566,6 +586,9 @@ export declare class EmployeeService {
             bonusProvision: number;
             lopDeduction: number;
             gratuity: number;
+            dailyWageRate: number | null;
+            paidDays: number | null;
+            payBreakdown: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             workingDays: number;
             unpaidDays: number;
             paidOn: string | null;
@@ -777,6 +800,8 @@ export declare class EmployeeService {
         workingSiteId: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        payType: string;
+        payTypeSource: string;
         alwaysPresent: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
@@ -818,6 +843,8 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        payType: string;
+        payTypeSource: string;
         alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
@@ -960,6 +987,8 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        payType: string;
+        payTypeSource: string;
         alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
@@ -1063,6 +1092,8 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        payType: string;
+        payTypeSource: string;
         alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;
@@ -1112,6 +1143,8 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        payType: string;
+        payTypeSource: string;
         alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;

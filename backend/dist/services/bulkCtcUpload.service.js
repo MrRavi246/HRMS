@@ -3,6 +3,7 @@ import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { getCurrentISTPeriodKey, getNextPeriodKey, resolveEffectivePayTypeForMonth } from '../utils/workerPolicy.js';
 const ALIASES = {
     employeeCode: [
         'code',
@@ -339,14 +340,19 @@ export class BulkCtcUploadService {
         if (rows.length > 5000) {
             throw new Error(`File contains ${rows.length} rows, exceeding the 5,000 rows safety threshold.`);
         }
-        // 3. Fetch all employees in company
+        // 3. Fetch all employees in company (including payTypeHistories so daily-wage workers can be skipped cleanly)
         const allDbEmployees = await prisma.employee.findMany({
             where: { companyId },
             include: {
                 user: { select: { id: true, name: true, email: true } },
                 salaryStructure: true,
+                payTypeHistories: {
+                    orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                },
             },
         });
+        const curPeriod = getCurrentISTPeriodKey();
+        const targetPeriodKey = mode === 'next_month' ? getNextPeriodKey(curPeriod) : curPeriod;
         const dbEmpMap = new Map();
         for (const emp of allDbEmployees) {
             dbEmpMap.set(emp.employeeCode.trim().toLowerCase(), emp);
@@ -361,6 +367,7 @@ export class BulkCtcUploadService {
         const seenCodesInFile = new Set();
         const matched = [];
         const notInSystem = [];
+        const skippedWorkers = [];
         for (const r of rows) {
             const normCode = r.employeeCode.toLowerCase();
             seenCodesInFile.add(normCode);
@@ -423,6 +430,25 @@ export class BulkCtcUploadService {
                     message: `Employee Code "${r.employeeCode}" not found in HRMS database.`,
                 });
                 rowHasError = true;
+                continue;
+            }
+            // Skip daily-wage workers cleanly instead of creating/updating a monthly CTC structure
+            if (resolveEffectivePayTypeForMonth(dbEmp, targetPeriodKey) === 'daily_wage') {
+                const skipReason = `Daily-wage worker ("${dbEmp.designation}") — skipped by Bulk CTC Upload; manage daily wages in Salary Processing.`;
+                skippedWorkers.push({
+                    code: dbEmp.employeeCode,
+                    name: dbEmp.user?.name || r.employeeName,
+                    designation: dbEmp.designation,
+                    reason: skipReason,
+                });
+                issues.push({
+                    sheet: r.sheetName,
+                    rowNumber: r.rowNumber,
+                    code: dbEmp.employeeCode,
+                    name: dbEmp.user?.name || r.employeeName,
+                    type: 'warning',
+                    message: skipReason,
+                });
                 continue;
             }
             // Warnings:
@@ -515,6 +541,15 @@ export class BulkCtcUploadService {
         }
         // Sort missingFrom so active employees appear first (highlighting potential omissions)
         missingFrom.sort((a, b) => (a.isActive === b.isActive ? a.code.localeCompare(b.code) : a.isActive ? -1 : 1));
+        // Omit missing-from warning list for daily-wage workers (they do not use monthly CTC)
+        const missingFromFiltered = [];
+        for (const m of missingFrom) {
+            const emp = dbEmpMap.get(m.code.trim().toLowerCase());
+            if (emp && resolveEffectivePayTypeForMonth(emp, targetPeriodKey) === 'daily_wage') {
+                continue;
+            }
+            missingFromFiltered.push(m);
+        }
         // 6. Token generation and temporary storage in DB (30 min validity)
         const token = crypto.randomBytes(24).toString('hex');
         const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
@@ -527,14 +562,16 @@ export class BulkCtcUploadService {
             summary: {
                 rowsInFile: rows.length,
                 matchedCount: matched.length,
-                missingFromCount: missingFrom.length,
+                missingFromCount: missingFromFiltered.length,
                 notInSystemCount: notInSystem.length,
+                skippedWorkersCount: skippedWorkers.length,
                 errorCount,
                 warningCount,
             },
             matched,
-            missingFrom,
+            missingFrom: missingFromFiltered,
             notInSystem,
+            skippedWorkers,
             issues,
             expiresAt: expiresAt.toISOString(),
         };
@@ -581,9 +618,20 @@ export class BulkCtcUploadService {
         }
         const payload = JSON.parse(uploadRecord.payloadJson);
         const mode = modeOverride || uploadRecord.mode;
-        const matchedRows = payload.matched || [];
+        const matchedRowsRaw = payload.matched || [];
+        const checkPeriodKey = mode === 'next_month' ? getNextPeriodKey(getCurrentISTPeriodKey()) : getCurrentISTPeriodKey();
+        const matchedEmpsCheck = matchedRowsRaw.length > 0
+            ? await prisma.employee.findMany({
+                where: { companyId, id: { in: matchedRowsRaw.map((m) => m.employeeId) } },
+                include: { payTypeHistories: true },
+            })
+            : [];
+        const workerIdsSet = new Set(matchedEmpsCheck
+            .filter((e) => resolveEffectivePayTypeForMonth(e, checkPeriodKey) === 'daily_wage')
+            .map((e) => e.id));
+        const matchedRows = matchedRowsRaw.filter((m) => !workerIdsSet.has(m.employeeId));
         if (matchedRows.length === 0) {
-            throw new Error('No valid matched employee records to apply.');
+            throw new Error('No valid monthly-salaried matched employee records to apply.');
         }
         // 1. Check payroll lock constraints
         const now = new Date();

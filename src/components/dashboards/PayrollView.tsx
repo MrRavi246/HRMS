@@ -38,6 +38,8 @@ import {
   RotateCcw,
   FileSpreadsheet,
   X,
+  Wallet,
+  Users,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Avatar } from '../common/Avatar';
@@ -47,6 +49,7 @@ import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
 import { MonthlyCtcModal } from '../modals/MonthlyCtcModal';
 import { RecalculateCtcModal } from '../modals/RecalculateCtcModal';
 import { LoansAdvancesView } from './LoansAdvancesView';
+import { DailyWageWorkersSection } from './DailyWageWorkersSection';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -107,6 +110,10 @@ export interface PayrollRecordItem extends PayslipItem {
   status: 'paid' | 'processed' | 'pending';
   paidOn: string;
   exitDate?: string | null;
+  payType?: 'monthly' | 'daily_wage';
+  dailyWageRate?: number | null;
+  paidDays?: number;
+  payBreakdown?: any;
 }
 
 const AVAILABLE_PERIOD_OPTIONS = generateAvailablePeriods('2025-01');
@@ -170,10 +177,32 @@ export const PayrollView: React.FC = () => {
     employees: contextEmployees,
   } = useHRMS();
   const { data: dbEmployees = [] } = useEmployeesQuery();
+  const baseEmployees = useMemo(() => {
+    if (dbEmployees && dbEmployees.length > 0) return dbEmployees;
+    return contextEmployees && contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
+  }, [dbEmployees, contextEmployees]);
   const isHRorAdmin = (activeRole === 'super_admin' || activeRole === 'hr_manager') && dashboardViewMode !== 'ess';
 
   const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
-  const [activeSubTab, setActiveSubTab] = useState<'register' | 'ctc' | 'diwali' | 'loans'>('register');
+  const [activeSubTab, setActiveSubTab] = useState<'register' | 'workers' | 'ctc' | 'diwali' | 'loans'>(() => {
+    try {
+      const saved = sessionStorage.getItem('cmk_payroll_subtab');
+      if (saved === 'workers' || saved === 'ctc' || saved === 'diwali' || saved === 'loans' || saved === 'register') {
+        return saved;
+      }
+    } catch {
+      // ignore storage access issues
+    }
+    return 'register';
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem('cmk_payroll_subtab');
+    } catch {
+      // ignore
+    }
+  }, []);
   const [inspectAttendanceEmp, setInspectAttendanceEmp] = useState<any | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 350);
@@ -291,7 +320,7 @@ export const PayrollView: React.FC = () => {
       });
   }, [selectedCycle]);
 
-  const { hasGeneratedPayslips, generatedPayslipsCount } = useMemo(() => {
+  const { hasGeneratedPayslips, generatedPayslipsCount, hasGeneratedWorkerPayslips } = useMemo(() => {
     const { cycleMonth, cycleYear } = getCycleParts();
     const slips = payslipsList.filter((p) => {
       const pMonth = p.month || '';
@@ -299,11 +328,15 @@ export const PayrollView: React.FC = () => {
       const matchesYear = !p.year || Number(p.year) === cycleYear;
       return matchesMonth && matchesYear;
     });
+    const monthlySlips = slips.filter((p) => p.payType !== 'daily_wage');
+    const workerSlips = slips.filter((p) => p.payType === 'daily_wage');
+    const hasMonthlyEmployees = baseEmployees.some((e: any) => e.payType !== 'daily_wage' && e.status !== 'resigned' && e.status !== 'terminated');
     return {
-      hasGeneratedPayslips: slips.length > 0,
+      hasGeneratedPayslips: hasMonthlyEmployees ? monthlySlips.length > 0 : slips.length > 0,
+      hasGeneratedWorkerPayslips: workerSlips.length > 0,
       generatedPayslipsCount: slips.length,
     };
-  }, [payslipsList, selectedCycle]);
+  }, [payslipsList, selectedCycle, baseEmployees]);
 
   const handleGeneratePayroll = async () => {
     if (hasGeneratedPayslips) {
@@ -335,6 +368,7 @@ export const PayrollView: React.FC = () => {
         diwaliBonusPercent: 8.33,
         disburseNow: false,
         confirmInProgress,
+        scope: hasGeneratedWorkerPayslips ? 'monthly' : 'all',
       });
 
       if (res.success) {
@@ -503,11 +537,6 @@ export const PayrollView: React.FC = () => {
     }
   };
 
-  const baseEmployees = useMemo(() => {
-    if (dbEmployees && dbEmployees.length > 0) return dbEmployees;
-    return contextEmployees && contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
-  }, [dbEmployees, contextEmployees]);
-
   // Unified Enterprise Workforce Payroll Register
   const allPayrollRecords: PayrollRecordItem[] = useMemo(() => {
     const cyclePayslipMap = new Map<string, any>();
@@ -561,6 +590,109 @@ export const PayrollView: React.FC = () => {
       const attRecord = empAttendanceMap.get(cleanCode) || empAttendanceMap.get(String(emp.id));
       const stats = attRecord?.stats || attRecord || {};
       const isAlwaysPresent = isAlwaysPresentEmp(emp);
+      const isDailyWage = existingSlip?.payType === 'daily_wage' || (emp as any).payType === 'daily_wage';
+
+      if (isDailyWage) {
+        const rateFromEmp = (emp as any).lastWageRate !== undefined && (emp as any).lastWageRate !== null
+          ? Number((emp as any).lastWageRate)
+          : null;
+        const dailyWageRate =
+          existingSlip?.dailyWageRate !== undefined && existingSlip?.dailyWageRate !== null
+            ? Number(existingSlip.dailyWageRate)
+            : rateFromEmp;
+        const workingDays = Number(existingSlip?.workingDays || periodInfo.daysInMonth || 30);
+        const paidDays = existingSlip
+          ? Number(existingSlip.paidDays ?? existingSlip.payableDays ?? 0)
+          : Number(stats?.paidDays ?? stats?.payableDays ?? 0);
+        const unpaidDays = existingSlip
+          ? Number(existingSlip.unpaidDays ?? Math.max(0, workingDays - paidDays))
+          : Number(stats?.absent ?? 0);
+        const grossSalary = existingSlip
+          ? Number(existingSlip.grossSalary ?? 0)
+          : (dailyWageRate && dailyWageRate > 0 ? Math.round(dailyWageRate * paidDays) : 0);
+        const pf = Number(existingSlip?.pf ?? 0);
+        const esic = Number(existingSlip?.esic ?? 0);
+        const pt = Number(existingSlip?.pt ?? 0);
+        const tds = Number(existingSlip?.tds ?? 0);
+        const diwaliBonusDeduction = Number(existingSlip?.diwaliBonusDeduction ?? 0);
+        const empCodeLowerDw = String(emp.employee_code || '').trim().toLowerCase();
+        const liveLoanEmiDw = loansList
+          .filter(
+            (l: any) =>
+              l.status === 'active' &&
+              Number(l.balanceAmount || 0) > 0 &&
+              (l.employeeId === emp.id || (l.employeeCode && String(l.employeeCode).trim().toLowerCase() === empCodeLowerDw))
+          )
+          .reduce((sum: number, l: any) => sum + Math.min(Number(l.monthlyEmi || 0), Number(l.balanceAmount || 0)), 0);
+        const statDeductions = pf + esic + pt + tds + diwaliBonusDeduction;
+        const loanEmi =
+          existingSlip?.loanEmi !== undefined && existingSlip?.loanEmi !== null
+            ? Number(existingSlip.loanEmi)
+            : Math.min(liveLoanEmiDw, Math.max(0, grossSalary - statDeductions));
+        const totalDeductions = statDeductions + loanEmi;
+        const netSalary = existingSlip
+          ? Number(existingSlip.netSalary ?? Math.max(0, grossSalary - totalDeductions))
+          : Math.max(0, grossSalary - totalDeductions);
+        const attendanceRate =
+          existingSlip?.attendanceRate !== undefined && existingSlip?.attendanceRate !== null
+            ? Number(existingSlip.attendanceRate)
+            : (workingDays > 0 ? Math.min(100, Math.round((paidDays / workingDays) * 100)) : 0);
+
+        return {
+          id: String(existingSlip?.id || `dw-${emp.id}-${cycleMonth}-${cycleYear}`),
+          employeeId: existingSlip?.employeeId || emp.id,
+          employeeCode: emp.employee_code,
+          employeeName: emp.name,
+          designation: emp.designation,
+          department: emp.department,
+          avatar: emp.avatar,
+          annualCtc: 0,
+          grossSalary,
+          basicSalary: grossSalary,
+          hra: 0,
+          conveyance: 0,
+          advanceBonus: 0,
+          specialAllowance: 0,
+          pf,
+          employerPf: 0,
+          esic,
+          employerEsic: 0,
+          pt,
+          tds,
+          loanEmi,
+          diwaliBonusDeduction,
+          gratuity: 0,
+          workingDays,
+          payableDays: paidDays,
+          paidDays,
+          unpaidDays,
+          attendanceRate,
+          payableDaysToDate: paidDays,
+          daysElapsed,
+          isCurrentCycle,
+          lopDeduction: 0,
+          totalDeductions,
+          netSalary,
+          netSalaryTillToday: netSalary,
+          month: existingSlip?.month || cycleMonth,
+          year: existingSlip?.year || cycleYear,
+          status: (existingSlip?.status || 'pending') as any,
+          paidOn: existingSlip?.paidOn || 'Pending Wage Run',
+          bankAccount:
+            existingSlip?.bankAccount ||
+            (ext.accountNumber ? `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}` : 'Bank Transfer'),
+          remarks:
+            existingSlip?.remarks ||
+            (dailyWageRate
+              ? `Daily wage @ ₹${dailyWageRate}/day × ${paidDays} paid days`
+              : 'Daily wage rate not set for this month'),
+          exitDate: existingSlip?.exitDate || (emp as any).exitDate || null,
+          payType: 'daily_wage',
+          dailyWageRate,
+          payBreakdown: existingSlip?.payBreakdown || null,
+          backendEmployee: emp,
+        };
+      }
 
       // Check if employee compensation has been revised
       const hasCompensationRevised = ext.grossSalary > 0 && (
@@ -928,25 +1060,41 @@ export const PayrollView: React.FC = () => {
     });
   }, [allPayrollRecords, currentUser]);
 
-  const fallbackSalary = (currentUser as any)?.salary || 50000;
+  const isCurrentUserDailyWage =
+    (currentUser as any)?.payType === 'daily_wage' || myPayslips[0]?.payType === 'daily_wage';
+  const dailyWageWorkersCount = useMemo(
+    () =>
+      baseEmployees.filter(
+        (e: any) =>
+          (e as any).payType === 'daily_wage' &&
+          e.status !== 'resigned' &&
+          e.status !== 'terminated'
+      ).length,
+    [baseEmployees]
+  );
+
+  const fallbackSalary = isCurrentUserDailyWage ? 0 : ((currentUser as any)?.salary || 50000);
   const myLatestPayslip = myPayslips[0] || {
     id: `ps-${currentUser.id || 'me'}`,
     month: 'October',
     year: 2026,
+    payType: isCurrentUserDailyWage ? ('daily_wage' as const) : ('monthly' as const),
+    dailyWageRate: isCurrentUserDailyWage ? ((currentUser as any)?.lastWageRate ?? 0) : null,
+    paidDays: 0,
     grossSalary: fallbackSalary,
-    basicSalary: Math.round(fallbackSalary * 0.6),
-    hra: Math.round(fallbackSalary * 0.4),
+    basicSalary: isCurrentUserDailyWage ? 0 : Math.round(fallbackSalary * 0.6),
+    hra: isCurrentUserDailyWage ? 0 : Math.round(fallbackSalary * 0.4),
     conveyance: 0,
     specialAllowance: 0,
-    netSalary: Math.round(fallbackSalary * 0.9),
-    pf: 1800,
-    pt: 200,
-    tds: Math.round(fallbackSalary * 0.05),
-    totalDeductions: 2000 + Math.round(fallbackSalary * 0.05),
+    netSalary: isCurrentUserDailyWage ? 0 : Math.round(fallbackSalary * 0.9),
+    pf: isCurrentUserDailyWage ? 0 : 1800,
+    pt: isCurrentUserDailyWage ? 0 : 200,
+    tds: isCurrentUserDailyWage ? 0 : Math.round(fallbackSalary * 0.05),
+    totalDeductions: isCurrentUserDailyWage ? 0 : 2000 + Math.round(fallbackSalary * 0.05),
     loanEmi: 0,
     diwaliBonusDeduction: 0,
     status: 'paid' as const,
-    paidOn: '2026-10-31',
+    paidOn: '—',
     employeeName: currentUser.name,
     employeeCode: currentUser.employeeCode || 'EMP-001',
     department: currentUser.department || 'Engineering',
@@ -1014,6 +1162,26 @@ export const PayrollView: React.FC = () => {
 
           {isHRorAdmin && (
             <>
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('workers')}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  activeSubTab === 'workers'
+                    ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Wallet className="w-3.5 h-3.5 text-teal-500" />
+                <span>Daily Wage Workers</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+                  activeSubTab === 'workers'
+                    ? 'bg-white/20 text-white dark:text-slate-950'
+                    : 'bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+                }`}>
+                  {dailyWageWorkersCount}
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setActiveSubTab('ctc')}
@@ -1265,11 +1433,19 @@ export const PayrollView: React.FC = () => {
             accentColor="brand"
           />
           <MetricCard
-            title="Diwali Bonus Pool"
-            value={myDiwaliRecord ? `₹${myDiwaliRecord.currentBonusBalance?.toLocaleString('en-IN')}` : '₹2,499'}
-            subtitle="Disbursement: Diwali 2026"
-            icon={Gift}
-            accentColor="amber"
+            title={isCurrentUserDailyWage ? 'Daily Wage Rate' : 'Diwali Bonus Pool'}
+            value={
+              isCurrentUserDailyWage
+                ? (myLatestPayslip?.dailyWageRate ? `₹${myLatestPayslip.dailyWageRate.toLocaleString('en-IN')}/day` : 'Pending Rate')
+                : (myDiwaliRecord ? `₹${myDiwaliRecord.currentBonusBalance?.toLocaleString('en-IN')}` : '₹2,499')
+            }
+            subtitle={
+              isCurrentUserDailyWage
+                ? `Paid Days: ${myLatestPayslip?.paidDays ?? myLatestPayslip?.payableDays ?? 0}d`
+                : 'Disbursement: Diwali 2026'
+            }
+            icon={isCurrentUserDailyWage ? Wallet : Gift}
+            accentColor={isCurrentUserDailyWage ? 'emerald' : 'amber'}
           />
           <MetricCard
             title="Active Loan EMI Cut"
@@ -1279,9 +1455,13 @@ export const PayrollView: React.FC = () => {
             accentColor="purple"
           />
           <MetricCard
-            title="Statutory PF & Tax Cut"
-            value={myLatestPayslip ? `₹${((myLatestPayslip.pf || 0) + (myLatestPayslip.pt || 0)).toLocaleString('en-IN')}` : '₹3,800'}
-            subtitle="PF Escrow & Professional Tax"
+            title={isCurrentUserDailyWage ? 'Earned Before Deductions' : 'Statutory PF & Tax Cut'}
+            value={
+              isCurrentUserDailyWage
+                ? `₹${(myLatestPayslip?.grossSalary || 0).toLocaleString('en-IN')}`
+                : (myLatestPayslip ? `₹${((myLatestPayslip.pf || 0) + (myLatestPayslip.pt || 0)).toLocaleString('en-IN')}` : '₹3,800')
+            }
+            subtitle={isCurrentUserDailyWage ? 'Daily Wage × Paid Days' : 'PF Escrow & Professional Tax'}
             icon={ShieldAlert}
             accentColor="blue"
           />
@@ -1290,7 +1470,17 @@ export const PayrollView: React.FC = () => {
 
       {/* 3. MAIN CONTENT CARDS (Inspired by Task Page Layout & Controls) */}
       {isHRorAdmin ? (
-        activeSubTab === 'register' ? (
+        activeSubTab === 'workers' ? (
+          <DailyWageWorkersSection
+            selectedPeriodKey={selectedPeriodKey}
+            selectedCycleLabel={selectedCycle === 'all' ? periodInfo.selectedLabel : selectedCycle}
+            isCurrentMonth={periodInfo.isCurrentMonth}
+            isMonthEnded={periodInfo.isMonthEnded}
+            isFutureMonth={periodInfo.isFutureMonth}
+            onGenerated={loadPayrollData}
+            onViewPayslip={(p) => setModalState((prev) => ({ ...prev, viewPayslip: p }))}
+          />
+        ) : activeSubTab === 'register' ? (
           /* ENTERPRISE PAYROLL REGISTER */
           <Card>
             {/* Header & View Controls */}
@@ -1643,6 +1833,11 @@ export const PayrollView: React.FC = () => {
                                     <p className="font-semibold text-slate-900 dark:text-white leading-tight truncate">
                                       {p.employeeName}
                                     </p>
+                                    {p.payType === 'daily_wage' && (
+                                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-700/60 whitespace-nowrap">
+                                        Daily wage
+                                      </span>
+                                    )}
                                     {(p.remarks?.toLowerCase().includes('exited on') || (p.exitDate && (() => {
                                       const parts = String(p.exitDate).split('-');
                                       if (parts.length === 3) {
@@ -1680,7 +1875,13 @@ export const PayrollView: React.FC = () => {
                             </td>
 
                             <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white text-[11px] whitespace-nowrap">
-                              ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
+                              {p.payType === 'daily_wage' ? (
+                                <span className="text-teal-700 dark:text-teal-300 font-mono">
+                                  {p.dailyWageRate ? `₹${p.dailyWageRate.toLocaleString('en-IN')}/day` : 'Wage not set'}
+                                </span>
+                              ) : (
+                                <>₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA</>
+                              )}
                             </td>
 
                             <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
@@ -1699,7 +1900,7 @@ export const PayrollView: React.FC = () => {
                               >
                                 <div className="flex items-center justify-center gap-1.5">
                                   <span className="font-semibold text-slate-900 dark:text-white text-[11px] tabular-nums">
-                                    {p.payableDays}/{p.workingDays}d
+                                    {p.payType === 'daily_wage' ? `${p.paidDays ?? p.payableDays}d paid` : `${p.payableDays}/${p.workingDays}d`}
                                   </span>
                                   <span
                                     className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
@@ -1711,7 +1912,11 @@ export const PayrollView: React.FC = () => {
                                     {p.attendanceRate}%
                                   </span>
                                 </div>
-                                {p.unpaidDays > 0 ? (
+                                {p.payType === 'daily_wage' ? (
+                                  <span className="text-[10px] text-teal-700 dark:text-teal-400 font-medium block mt-0.5">
+                                    Daily Wage
+                                  </span>
+                                ) : p.unpaidDays > 0 ? (
                                   <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium flex items-center justify-center gap-1 mt-0.5">
                                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                                     <span>-{p.unpaidDays}d (-₹{p.lopDeduction?.toLocaleString('en-IN')})</span>
@@ -1834,7 +2039,11 @@ export const PayrollView: React.FC = () => {
                                       <Button
                                         size="sm"
                                         variant="outline"
-                                        onClick={() =>
+                                        onClick={() => {
+                                          if (p.payType === 'daily_wage') {
+                                            setActiveSubTab('workers');
+                                            return;
+                                          }
                                           setModalState((prev) => ({
                                             ...prev,
                                             editCompensation: {
@@ -1842,12 +2051,12 @@ export const PayrollView: React.FC = () => {
                                               targetCycle: selectedCycle,
                                               targetPeriodKey: selectedPeriodKey,
                                             },
-                                          }))
-                                        }
+                                          }));
+                                        }}
                                         icon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
                                         className="text-xs rounded-xl"
                                       >
-                                        Edit CTC
+                                        {p.payType === 'daily_wage' ? 'Manage Wage' : 'Edit CTC'}
                                       </Button>
 
                                       <Button
@@ -1870,51 +2079,89 @@ export const PayrollView: React.FC = () => {
 
                                   {/* 3-Column Inspection Grid */}
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    {/* Column 1: CTC Structure */}
-                                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] space-y-2.5">
-                                      <div className="flex items-center justify-between">
-                                        <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                                          <CreditCard className="w-3.5 h-3.5 text-brand-600" />
-                                          <span>Cost to Company (CTC)</span>
-                                        </span>
-                                        <span className="text-[11px] font-mono font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 px-2 py-0.5 rounded-full border border-brand-200/60 dark:border-brand-800/60">
-                                          ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
-                                        </span>
-                                      </div>
-
-                                      <div className="space-y-1.5 text-[11px]">
-                                        <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                          <span className="text-slate-500 dark:text-slate-400">Monthly Gross Salary:</span>
-                                          <span className="font-mono font-bold text-slate-800 dark:text-slate-200">₹{p.grossSalary.toLocaleString('en-IN')}</span>
+                                    {/* Column 1: CTC Structure / Daily Wage Breakdown */}
+                                    {p.payType === 'daily_wage' ? (
+                                      <div className="p-3.5 rounded-xl bg-teal-50/40 dark:bg-teal-950/20 border border-teal-200/70 dark:border-teal-800/40 space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                            <Wallet className="w-3.5 h-3.5 text-teal-600" />
+                                            <span>Daily Wage Breakdown</span>
+                                          </span>
+                                          <span className="text-[11px] font-mono font-bold text-teal-800 dark:text-teal-300 bg-teal-100 dark:bg-teal-950/60 px-2 py-0.5 rounded-full border border-teal-200 dark:border-teal-800">
+                                            Daily Wage
+                                          </span>
                                         </div>
-                                        <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                          <span className="text-slate-500 dark:text-slate-400">Basic Pay ({p.grossSalary > 0 ? `${Math.round((p.basicSalary / p.grossSalary) * 100)}%` : '60%'}):</span>
-                                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.basicSalary.toLocaleString('en-IN')}</span>
-                                        </div>
-                                        <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                          <span className="text-slate-500 dark:text-slate-400">House Rent Allowance (HRA):</span>
-                                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.hra.toLocaleString('en-IN')}</span>
-                                        </div>
-                                        <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                          <span className="text-slate-500 dark:text-slate-400">Conveyance Allowance:</span>
-                                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.conveyance.toLocaleString('en-IN')}</span>
-                                        </div>
-                                        {Number(p.advanceBonus || 0) > 0 && (
-                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                            <span className="text-slate-500 dark:text-slate-400">Advance Bonus:</span>
-                                            <span className="font-mono font-medium text-amber-700 dark:text-amber-400">₹{Number(p.advanceBonus).toLocaleString('en-IN')}</span>
+                                        <div className="space-y-1.5 text-[11px]">
+                                          <div className="flex justify-between py-1 border-b border-teal-200/50 dark:border-teal-800/40">
+                                            <span className="text-slate-500 dark:text-slate-400">Daily Wage Rate:</span>
+                                            <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                                              {p.dailyWageRate ? `₹${p.dailyWageRate.toLocaleString('en-IN')}/day` : 'Not set'}
+                                            </span>
                                           </div>
-                                        )}
-                                        <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
-                                          <span className="text-slate-500 dark:text-slate-400">Special Allowance:</span>
-                                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.specialAllowance.toLocaleString('en-IN')}</span>
-                                        </div>
-                                        <div className="flex justify-between py-1 font-bold text-brand-900 dark:text-brand-200 bg-brand-50/60 dark:bg-brand-950/40 px-2 rounded-lg">
-                                          <span>Total Monthly Gross:</span>
-                                          <span className="font-mono">₹{p.grossSalary.toLocaleString('en-IN')}</span>
+                                          <div className="flex justify-between py-1 border-b border-teal-200/50 dark:border-teal-800/40">
+                                            <span className="text-slate-500 dark:text-slate-400">Paid Days:</span>
+                                            <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
+                                              {p.paidDays ?? p.payableDays ?? 0} days
+                                            </span>
+                                          </div>
+                                          <div className="flex justify-between py-1 border-b border-teal-200/50 dark:border-teal-800/40">
+                                            <span className="text-slate-500 dark:text-slate-400">Holidays (Unpaid) / Worked Hol:</span>
+                                            <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
+                                              {p.payBreakdown?.holidays ?? 0}d / {p.payBreakdown?.workedOnHoliday ?? 0}d
+                                            </span>
+                                          </div>
+                                          <div className="flex justify-between py-1 font-bold text-teal-900 dark:text-teal-200 bg-teal-100/60 dark:bg-teal-950/40 px-2 rounded-lg">
+                                            <span>Earned Amount:</span>
+                                            <span className="font-mono">₹{p.grossSalary.toLocaleString('en-IN')}</span>
+                                          </div>
                                         </div>
                                       </div>
-                                    </div>
+                                    ) : (
+                                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                            <CreditCard className="w-3.5 h-3.5 text-brand-600" />
+                                            <span>Cost to Company (CTC)</span>
+                                          </span>
+                                          <span className="text-[11px] font-mono font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 px-2 py-0.5 rounded-full border border-brand-200/60 dark:border-brand-800/60">
+                                            ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
+                                          </span>
+                                        </div>
+
+                                        <div className="space-y-1.5 text-[11px]">
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                            <span className="text-slate-500 dark:text-slate-400">Monthly Gross Salary:</span>
+                                            <span className="font-mono font-bold text-slate-800 dark:text-slate-200">₹{p.grossSalary.toLocaleString('en-IN')}</span>
+                                          </div>
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                            <span className="text-slate-500 dark:text-slate-400">Basic Pay ({p.grossSalary > 0 ? `${Math.round((p.basicSalary / p.grossSalary) * 100)}%` : '60%'}):</span>
+                                            <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.basicSalary.toLocaleString('en-IN')}</span>
+                                          </div>
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                            <span className="text-slate-500 dark:text-slate-400">House Rent Allowance (HRA):</span>
+                                            <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.hra.toLocaleString('en-IN')}</span>
+                                          </div>
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                            <span className="text-slate-500 dark:text-slate-400">Conveyance Allowance:</span>
+                                            <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.conveyance.toLocaleString('en-IN')}</span>
+                                          </div>
+                                          {Number(p.advanceBonus || 0) > 0 && (
+                                            <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                              <span className="text-slate-500 dark:text-slate-400">Advance Bonus:</span>
+                                              <span className="font-mono font-medium text-amber-700 dark:text-amber-400">₹{Number(p.advanceBonus).toLocaleString('en-IN')}</span>
+                                            </div>
+                                          )}
+                                          <div className="flex justify-between py-1 border-b border-slate-200/50 dark:border-[var(--color-border)]">
+                                            <span className="text-slate-500 dark:text-slate-400">Special Allowance:</span>
+                                            <span className="font-mono font-medium text-slate-800 dark:text-slate-200">₹{p.specialAllowance.toLocaleString('en-IN')}</span>
+                                          </div>
+                                          <div className="flex justify-between py-1 font-bold text-brand-900 dark:text-brand-200 bg-brand-50/60 dark:bg-brand-950/40 px-2 rounded-lg">
+                                            <span>Total Monthly Gross:</span>
+                                            <span className="font-mono">₹{p.grossSalary.toLocaleString('en-IN')}</span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
 
                                     {/* Column 2: Attendance & LOP Audit */}
                                     <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] space-y-2.5">
@@ -2151,13 +2398,19 @@ export const PayrollView: React.FC = () => {
                         {/* 3-Cell Metric Pill */}
                         <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-center text-xs">
                           <div>
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">Annual CTC</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
+                              {p.payType === 'daily_wage' ? 'Daily Wage' : 'Annual CTC'}
+                            </span>
                             <span className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">
-                              ₹{(Number(p.annualCtc) / 100000).toFixed(2)}L
+                              {p.payType === 'daily_wage'
+                                ? (p.dailyWageRate ? `₹${p.dailyWageRate.toLocaleString('en-IN')}/d` : 'Not set')
+                                : `₹${(Number(p.annualCtc) / 100000).toFixed(2)}L`}
                             </span>
                           </div>
                           <div>
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">Gross/mo</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
+                              {p.payType === 'daily_wage' ? 'Earned' : 'Gross/mo'}
+                            </span>
                             <span className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">
                               ₹{p.grossSalary?.toLocaleString('en-IN')}
                             </span>
@@ -2237,7 +2490,11 @@ export const PayrollView: React.FC = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
+                          onClick={() => {
+                            if (p.payType === 'daily_wage') {
+                              setActiveSubTab('workers');
+                              return;
+                            }
                             setModalState((prev) => ({
                               ...prev,
                               editCompensation: {
@@ -2245,13 +2502,13 @@ export const PayrollView: React.FC = () => {
                                 targetCycle: selectedCycle,
                                 targetPeriodKey: selectedPeriodKey,
                               },
-                            }))
-                          }
+                            }));
+                          }}
                           icon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
                           className="text-xs rounded-xl"
-                          title="Edit CTC Structure"
+                          title={p.payType === 'daily_wage' ? 'Open Daily Wage Payroll' : 'Edit CTC Structure'}
                         >
-                          CTC
+                          {p.payType === 'daily_wage' ? 'Wage' : 'CTC'}
                         </Button>
                       </div>
                     </div>
@@ -2461,9 +2718,15 @@ export const PayrollView: React.FC = () => {
                         </td>
 
                         <td className="py-3 px-4 text-right">
-                          <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 font-bold text-[11px] whitespace-nowrap tabular-nums">
-                            ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
-                          </span>
+                          {p.payType === 'daily_wage' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 font-bold text-[10px] whitespace-nowrap">
+                              Daily Wage ({p.dailyWageRate ? `₹${p.dailyWageRate}/d` : 'Rate unset'})
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 font-bold text-[11px] whitespace-nowrap tabular-nums">
+                              ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
+                            </span>
+                          )}
                         </td>
 
                         <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-800 dark:text-slate-200">
@@ -2561,14 +2824,18 @@ export const PayrollView: React.FC = () => {
                               size="sm"
                               variant="outline"
                               onClick={() => {
+                                if (p.payType === 'daily_wage') {
+                                  setActiveSubTab('workers');
+                                  return;
+                                }
                                 setMonthlyCtcEmployee(p.backendEmployee || p);
                                 setShowMonthlyCtcModal(true);
                               }}
                               icon={<Sliders className="w-3.5 h-3.5 text-purple-600" />}
                               className="text-[10px] py-1 px-2 font-bold rounded-xl"
-                              title={`Edit CTC for ${selectedCycle} (One month only or permanent)`}
+                              title={p.payType === 'daily_wage' ? 'Daily wage workers do not have monthly CTC — manage wage here' : `Edit CTC for ${selectedCycle} (One month only or permanent)`}
                             >
-                              Edit CTC
+                              {p.payType === 'daily_wage' ? 'Manage Wage' : 'Edit CTC'}
                             </Button>
                             <Button
                               size="sm"
@@ -2749,15 +3016,63 @@ export const PayrollView: React.FC = () => {
         /* EMPLOYEE PERSONAL PAYSLIPS & EARNINGS BREAKDOWN */
         <div className="space-y-6">
           <Card>
-            <div className="mb-4">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                Salary Structure for {currentUser.name} ({currentUser.employeeCode})
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Designation: {currentUser.designation} • Department: {currentUser.department}
-              </p>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  {isCurrentUserDailyWage ? 'Daily Wage Compensation Summary' : 'Salary Structure'} for {currentUser.name} ({currentUser.employeeCode})
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Designation: {currentUser.designation} • Department: {currentUser.department}
+                </p>
+              </div>
+              {isCurrentUserDailyWage && (
+                <Badge variant="info">Daily Wage Worker</Badge>
+              )}
             </div>
 
+            {isCurrentUserDailyWage ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+                <div className="p-4 rounded-xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-200/60 dark:border-teal-800/40">
+                  <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300 uppercase tracking-wider">
+                    Daily Wage Rate
+                  </span>
+                  <p className="text-lg font-mono font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+                    {myLatestPayslip?.dailyWageRate ? `₹${myLatestPayslip.dailyWageRate.toLocaleString('en-IN')}/day` : 'Pending'}
+                  </p>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">Holidays unpaid unless worked</span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    Paid Days & Earned
+                  </span>
+                  <p className="text-lg font-mono font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+                    {myLatestPayslip?.paidDays ?? myLatestPayslip?.payableDays ?? 0}d • ₹{(myLatestPayslip?.grossSalary ?? 0).toLocaleString('en-IN')}
+                  </p>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">Rate × Paid Days</span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    Loan EMI / Deductions
+                  </span>
+                  <p className="text-lg font-mono font-bold text-purple-600 dark:text-purple-400 mt-1 tabular-nums">
+                    -₹{(myLatestPayslip?.totalDeductions ?? myLatestPayslip?.loanEmi ?? 0).toLocaleString('en-IN')}
+                  </p>
+                  <span className="text-[10px] text-purple-700 dark:text-purple-300 font-medium">Auto Loan & Statutory</span>
+                </div>
+
+                <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40">
+                  <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+                    Net Take-Home
+                  </span>
+                  <p className="text-lg font-mono font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">
+                    ₹{(myLatestPayslip?.netSalary ?? 0).toLocaleString('en-IN')}
+                  </p>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Direct Bank Transfer</span>
+                </div>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
                 <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
@@ -2801,6 +3116,7 @@ export const PayrollView: React.FC = () => {
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Direct Bank Transfer</span>
               </div>
             </div>
+            )}
           </Card>
 
           {/* Payslip Download List */}

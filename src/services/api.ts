@@ -198,6 +198,11 @@ export interface BackendEmployee {
   status: string;
   allowMobilePunch?: boolean;
   role: string;
+  payType?: 'monthly' | 'daily_wage';
+  payTypeSource?: 'auto' | 'manual';
+  lastWageRate?: number | null;
+  lastWagePeriodKey?: string | null;
+  payTypeHistories?: any[];
   workingSite?: string;
   workingSiteId?: string;
   salaryStructure?: any;
@@ -474,6 +479,9 @@ export const adminService = {
     branch?: string;
     reporting_manager?: string;
     allowMobilePunch?: boolean;
+    monthlyCtc?: number;
+    grossSalary?: number;
+    effectiveFromMonth?: string;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/admin/users', payload);
     return response.data;
@@ -972,6 +980,8 @@ export const payrollService = {
     month?: string;
     year?: number;
     period?: string;
+    scope?: 'all' | 'monthly' | 'daily_wage';
+    employeeIds?: string[];
     confirmInProgress?: boolean;
     diwaliBonusPercent?: number;
     diwaliBonusFixedCut?: number;
@@ -1045,6 +1055,119 @@ export const payrollService = {
     apply?: boolean;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/payroll/structures/recalculate', payload);
+    return response.data;
+  },
+};
+
+export const dailyWageService = {
+  async getPolicy(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/payroll/workers/policy');
+    return response.data;
+  },
+
+  async updatePolicy(patch: Record<string, any>): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>('/payroll/workers/policy', patch);
+    return response.data;
+  },
+
+  async syncPayType(payload: { apply?: boolean; effectiveMonth?: string; confirm?: boolean }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/workers/sync-pay-type', payload);
+    return response.data;
+  },
+
+  async preview(payload: {
+    period: string;
+    department?: string;
+    search?: string;
+    missingWageOnly?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/daily-wage/preview', payload);
+    return response.data;
+  },
+
+  async setRate(payload: {
+    employeeId: string;
+    periodKey: string;
+    ratePerDay: number;
+    reason?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>('/payroll/daily-wage/rate', payload);
+    return response.data;
+  },
+
+  async bulkSetRate(payload: {
+    periodKey: string;
+    employeeIds: string[];
+    ratePerDay: number;
+    reason?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/daily-wage/rate/bulk', payload);
+    return response.data;
+  },
+
+  async copyPrevious(payload: {
+    periodKey: string;
+    employeeIds?: string[];
+    overwriteExisting?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/daily-wage/copy-previous', payload);
+    return response.data;
+  },
+
+  async updateOptions(payload: {
+    employeeId: string;
+    periodKey: string;
+    applyPf?: boolean | null;
+    applyEsic?: boolean | null;
+    applyPt?: boolean | null;
+    recoverLoanEmi?: boolean;
+    lateHandling?: 'present' | 'half_day' | 'every_n_lates' | 'company_default' | null;
+    notes?: string | null;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>('/payroll/daily-wage/options', payload);
+    return response.data;
+  },
+
+  async bulkUpdateOptions(payload: {
+    employeeIds: string[];
+    periodKey: string;
+    applyPf?: boolean | null;
+    applyEsic?: boolean | null;
+    applyPt?: boolean | null;
+    recoverLoanEmi?: boolean;
+    lateHandling?: 'present' | 'half_day' | 'every_n_lates' | 'company_default' | null;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/daily-wage/options/bulk', payload);
+    return response.data;
+  },
+
+  async downloadBulkTemplate(periodKey: string): Promise<void> {
+    const response = await api.get('/payroll/daily-wage/bulk-upload/template', {
+      params: { period: periodKey },
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Daily_Wages_Template_${periodKey}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  async scanBulkUpload(file: File, periodKey: string): Promise<ApiResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('periodKey', periodKey);
+    const response = await api.post<ApiResponse<any>>('/payroll/daily-wage/bulk-upload/scan', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  async applyBulkUpload(token: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/daily-wage/bulk-upload/apply', { token });
     return response.data;
   },
 };
@@ -1182,6 +1305,11 @@ export const loanService = {
 
   async getLoanById(id: string): Promise<ApiResponse<any>> {
     const response = await api.get<ApiResponse<any>>(`/loans/${id}`);
+    return response.data;
+  },
+
+  async getInstallments(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/loans/${id}/installments`);
     return response.data;
   },
 

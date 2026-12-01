@@ -71,7 +71,7 @@ export class PayrollController {
         return sendForbidden(res, 'Only HR Managers and Administrators can generate payroll');
       }
 
-      const { month, year, period, confirmInProgress, diwaliBonusPercent, diwaliBonusFixedCut, disburseNow } = req.body;
+      const { month, year, period, scope, employeeIds, confirmInProgress, diwaliBonusPercent, diwaliBonusFixedCut, disburseNow } = req.body;
       if (!period && (!month || !year)) {
         return sendError(res, 'Period or (month and year) are required to generate payroll', 400);
       }
@@ -80,6 +80,8 @@ export class PayrollController {
         month: month || '',
         year: year ? Number(year) : undefined,
         period,
+        scope,
+        employeeIds: Array.isArray(employeeIds) ? employeeIds : undefined,
         confirmInProgress: !!confirmInProgress,
         diwaliBonusPercent: diwaliBonusPercent ? Number(diwaliBonusPercent) : 8.33,
         diwaliBonusFixedCut: diwaliBonusFixedCut ? Number(diwaliBonusFixedCut) : undefined,
@@ -88,7 +90,7 @@ export class PayrollController {
 
       return sendSuccess(res, result, `Payroll generation completed for ${result.month}`, 201);
     } catch (error: any) {
-      return sendError(res, 'Failed to generate monthly payroll', 400, error.message);
+      return sendError(res, error.message || 'Failed to generate monthly payroll', 400, error.message);
     }
   }
 
@@ -333,6 +335,13 @@ export class PayrollController {
 
       return sendSuccess(res, augmented, 'Salary structure retrieved successfully');
     } catch (error: any) {
+      if (String(error?.message || '').startsWith('WORKER_NO_CTC_STRUCTURE')) {
+        return sendSuccess(
+          res,
+          { payType: 'daily_wage', isDailyWage: true, salaryStructure: null },
+          'Daily-wage workers do not use a monthly CTC structure'
+        );
+      }
       return sendError(res, 'Failed to fetch salary structure', 500, error.message);
     }
   }

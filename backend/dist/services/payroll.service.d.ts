@@ -2,6 +2,8 @@ export interface GeneratePayrollParams {
     month?: string;
     year?: number;
     period?: string;
+    scope?: 'all' | 'monthly' | 'daily_wage';
+    employeeIds?: string[];
     confirmInProgress?: boolean;
     diwaliBonusPercent?: number;
     diwaliBonusFixedCut?: number;
@@ -147,7 +149,11 @@ export declare class PayrollService {
     static generateMonthlyPayroll(companyId: string, params: GeneratePayrollParams): Promise<{
         month: string;
         year: number;
+        periodKey: string;
         processedEmployeesCount: number;
+        monthlyProcessedCount: number;
+        dailyWageProcessedCount: number;
+        skippedPaidCount: number;
         skippedExitedCount: number;
         staleExitedPayslips: any[];
         exitedEmployeesWithActiveLoan: any[];
@@ -177,6 +183,9 @@ export declare class PayrollService {
         avatar: string | null;
         month: string;
         year: number;
+        payType: any;
+        dailyWageRate: any;
+        payBreakdown: any;
         grossSalary: number;
         basicSalary: number;
         hra: number;
@@ -199,7 +208,7 @@ export declare class PayrollService {
         bonusProvision: any;
         employerEsic: any;
         monthlyCtc: any;
-        yearlyCtc: number;
+        yearlyCtc: number | null;
         employerContribution: any;
         periodKey: any;
         workingDays: number;
@@ -215,9 +224,15 @@ export declare class PayrollService {
         panNumber: string;
         paidDays: number;
         presentDays: number;
-        weeklyOffDays: number;
-        paidOffDays: number;
-        lwpDays: number;
+        halfDays: any;
+        lateMarks: any;
+        latePenaltyDays: any;
+        weeklyOffDays: any;
+        paidOffDays: any;
+        workedOnHoliday: any;
+        workedOnWeeklyOff: any;
+        missedPunchOutCount: any;
+        lwpDays: any;
         plDays: number;
         balPlDays: number;
         salaryStructure: {
@@ -269,6 +284,9 @@ export declare class PayrollService {
             avatar: string | null;
             month: string;
             year: number;
+            payType: any;
+            dailyWageRate: any;
+            payBreakdown: any;
             grossSalary: number;
             basicSalary: number;
             hra: number;
@@ -291,7 +309,7 @@ export declare class PayrollService {
             bonusProvision: any;
             employerEsic: any;
             monthlyCtc: any;
-            yearlyCtc: number;
+            yearlyCtc: number | null;
             employerContribution: any;
             periodKey: any;
             workingDays: number;
@@ -307,9 +325,15 @@ export declare class PayrollService {
             panNumber: string;
             paidDays: number;
             presentDays: number;
-            weeklyOffDays: number;
-            paidOffDays: number;
-            lwpDays: number;
+            halfDays: any;
+            lateMarks: any;
+            latePenaltyDays: any;
+            weeklyOffDays: any;
+            paidOffDays: any;
+            workedOnHoliday: any;
+            workedOnWeeklyOff: any;
+            missedPunchOutCount: any;
+            lwpDays: any;
             plDays: number;
             balPlDays: number;
             salaryStructure: {
@@ -361,6 +385,9 @@ export declare class PayrollService {
             avatar: string | null;
             month: string;
             year: number;
+            payType: any;
+            dailyWageRate: any;
+            payBreakdown: any;
             grossSalary: number;
             basicSalary: number;
             hra: number;
@@ -383,7 +410,7 @@ export declare class PayrollService {
             bonusProvision: any;
             employerEsic: any;
             monthlyCtc: any;
-            yearlyCtc: number;
+            yearlyCtc: number | null;
             employerContribution: any;
             periodKey: any;
             workingDays: number;
@@ -399,9 +426,15 @@ export declare class PayrollService {
             panNumber: string;
             paidDays: number;
             presentDays: number;
-            weeklyOffDays: number;
-            paidOffDays: number;
-            lwpDays: number;
+            halfDays: any;
+            lateMarks: any;
+            latePenaltyDays: any;
+            weeklyOffDays: any;
+            paidOffDays: any;
+            workedOnHoliday: any;
+            workedOnWeeklyOff: any;
+            missedPunchOutCount: any;
+            lwpDays: any;
             plDays: number;
             balPlDays: number;
             salaryStructure: {
@@ -452,10 +485,14 @@ export declare class PayrollService {
      * Get detailed single payslip
      */
     static getPayslipById(companyId: string, id: string): Promise<{
+        payType: any;
+        dailyWageRate: any;
+        paidDays: any;
+        payBreakdown: any;
         bonusProvision: any;
         employerEsic: any;
         monthlyCtc: any;
-        yearlyCtc: number;
+        yearlyCtc: number | null;
         employerContribution: any;
         periodKey: any;
         employee: {
@@ -539,6 +576,8 @@ export declare class PayrollService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            payType: string;
+            payTypeSource: string;
             alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -559,12 +598,15 @@ export declare class PayrollService {
             sourceCandidateId: string | null;
         };
         loanRepayments: {
+            status: string;
             createdAt: Date;
             id: string;
+            updatedAt: Date;
             amount: number;
-            loanId: string;
+            periodKey: string | null;
             payslipId: string | null;
             deductedMonth: string;
+            loanId: string;
         }[];
         status: string;
         year: number;
@@ -613,6 +655,10 @@ export declare class PayrollService {
     static getPayrollSummary(companyId: string, month?: string, year?: number): Promise<{
         month: string;
         totalEmployees: number;
+        monthlyEmployeesCount: number;
+        dailyWageWorkersCount: number;
+        dailyWageTotalGross: number;
+        dailyWageTotalNet: number;
         totalGross: number;
         totalNet: number;
         statutoryEscrow: {
@@ -633,16 +679,16 @@ export declare class PayrollService {
      * Shows every employee's monthly bonus deductions and total accumulated balance for the festival payout
      */
     static getDiwaliBonusSummary(companyId: string, year?: number): Promise<{
-        employeeId: string;
-        employeeName: string;
-        employeeCode: string;
-        department: string;
-        designation: string;
+        employeeId: any;
+        employeeName: any;
+        employeeCode: any;
+        department: any;
+        designation: any;
         avatar: string | null;
-        monthlyDeduction: number;
-        monthsDeductedCount: number;
-        totalAccumulatedBonusFund: number;
-        totalDisbursed: number;
+        monthlyDeduction: any;
+        monthsDeductedCount: any;
+        totalAccumulatedBonusFund: any;
+        totalDisbursed: any;
         currentBonusBalance: number;
         eligibleFestivalPayoutDate: string;
         hasUploadedBonus: boolean;

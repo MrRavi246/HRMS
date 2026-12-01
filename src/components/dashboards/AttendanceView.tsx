@@ -944,13 +944,14 @@ export const AttendanceView: React.FC = () => {
         : isMob
           ? " [Mobile GPS]"
           : "";
+      const isWorkedHoliday = Boolean((cell as any).workedOnHoliday || cell.holidayName);
       return (
         <span
-          title={`Day ${day}: Present${sourceTag} (${punchIn} - ${punchOut})`}
+          title={`Day ${day}: ${isWorkedHoliday ? 'Worked on Holiday (Paid daily wage if eligible)' : `Present${sourceTag}`} (${punchIn} - ${punchOut})`}
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
-          P
+          {isWorkedHoliday ? 'P*' : 'P'}
           {isBio && (
             <span
               className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]"
@@ -1016,9 +1017,14 @@ export const AttendanceView: React.FC = () => {
       );
     } else if (status === "holiday") {
       const hName = cell.holidayName || cellLocation || "Public Holiday";
+      const isDailyWageEmp = emp?.payType === "daily_wage";
       return (
         <span
-          title={`Day ${day}: Holiday (${hName})`}
+          title={
+            isDailyWageEmp
+              ? `Day ${day}: Holiday (${hName}) — Unpaid (daily wage worker)`
+              : `Day ${day}: Holiday (${hName})`
+          }
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
@@ -1026,9 +1032,14 @@ export const AttendanceView: React.FC = () => {
         </span>
       );
     } else if (status === "weekly_off") {
+      const isDailyWageEmp = emp?.payType === "daily_wage";
       return (
         <span
-          title={`Day ${day}: Sunday Weekly Off`}
+          title={
+            isDailyWageEmp
+              ? `Day ${day}: Weekly Off — Unpaid unless worked (daily wage)`
+              : `Day ${day}: Weekly Off`
+          }
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-medium text-[10px] bg-slate-100 dark:bg-[var(--surface-2)] text-slate-400 dark:text-slate-500 border border-slate-200/60 dark:border-[var(--color-border)]"
         >
           WO
@@ -1830,6 +1841,12 @@ export const AttendanceView: React.FC = () => {
               <span className="flex items-center gap-1 bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
                 <span className="font-semibold">WO</span>: Off
               </span>
+              <span
+                className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50"
+                title="Daily-wage workers: Holidays and Weekly Offs are unpaid unless worked (P*)"
+              >
+                <span className="font-semibold">H</span>: Holiday (Unpaid for Daily Wage)
+              </span>
             </div>
           </div>
 
@@ -1876,6 +1893,12 @@ export const AttendanceView: React.FC = () => {
                     title="Weekly Offs"
                   >
                     WO
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-teal-700 dark:text-teal-400 min-w-[56px]"
+                    title="Paid Days (includes daily-wage policy rules)"
+                  >
+                    Paid
                   </th>
                   <th
                     className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[65px]"
@@ -1988,9 +2011,14 @@ export const AttendanceView: React.FC = () => {
                             name={emp.name}
                             className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
                           />
-                          <div className="truncate max-w-[150px]">
-                            <p className="font-semibold text-xs text-slate-900 dark:text-white truncate leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                              {emp.name}
+                          <div className="truncate max-w-[165px]">
+                            <p className="font-semibold text-xs text-slate-900 dark:text-white truncate leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex items-center gap-1">
+                              <span className="truncate">{emp.name}</span>
+                              {emp.payType === "daily_wage" && (
+                                <span className="shrink-0 text-[9px] font-bold px-1 py-0.2 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                  DW
+                                </span>
+                              )}
                             </p>
                             <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono flex items-center gap-1.5 mt-0.5">
                               <span>{emp.employeeCode}</span>
@@ -2025,6 +2053,9 @@ export const AttendanceView: React.FC = () => {
                       </td>
                       <td className="py-2 px-2 text-center font-mono font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                         {emp.stats.weeklyOff}
+                      </td>
+                      <td className="py-2 px-2 text-center font-mono font-bold text-teal-700 dark:text-teal-400 tabular-nums">
+                        {emp.stats.paidDays ?? emp.stats.payableDays ?? "—"}
                       </td>
                       <td className="py-2 px-2 text-center font-mono font-semibold text-slate-800 dark:text-slate-200 text-[11px] tabular-nums">
                         {emp.stats.workingHours}

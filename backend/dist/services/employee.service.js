@@ -11,6 +11,9 @@ import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
 import { sanitizeAvatarUrl } from '../utils/avatar.js';
+import { CompanyPolicyService } from './companyPolicy.service.js';
+import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { doesDesignationMatchWorkerRoles, getCurrentISTPeriodKey, getNextPeriodKey, resolveEffectivePayTypeForMonth, } from '../utils/workerPolicy.js';
 export function isManualPhoto(avatar) {
     if (!avatar)
         return false;
@@ -85,6 +88,14 @@ export class EmployeeService {
                         },
                     },
                     salaryStructure: true,
+                    payTypeHistories: {
+                        orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                        take: 3,
+                    },
+                    dailyWageRates: {
+                        orderBy: { periodKey: 'desc' },
+                        take: 1,
+                    },
                     shiftRel: {
                         select: {
                             id: true,
@@ -125,7 +136,13 @@ export class EmployeeService {
         ]);
         const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
         const base = (apiBase || '').replace(/\/$/, '') || '/api/v1';
+        const currentPeriodKey = getCurrentISTPeriodKey();
+        const isListCallerElevated = !scope || scope.isCompanyWide;
         const formattedList = employees.map((emp) => {
+            const effectivePayType = resolveEffectivePayTypeForMonth(emp, currentPeriodKey);
+            const latestWage = emp.dailyWageRates?.[0] || null;
+            const showEmpFinancials = isListCallerElevated ||
+                Boolean(scope && scope.isEmployeeAuthorized(emp.id, { allowSelf: true }));
             const hasFace = Boolean(emp.faceEnrollment);
             const photoEndpoint = `${base}/employees/${emp.id}/photo`;
             let profilePhoto = defaultAvatar;
@@ -192,7 +209,11 @@ export class EmployeeService {
                 exitDate: getExitDate(emp)?.toISOString().split('T')[0] || null,
                 allowMobilePunch: Boolean(emp.allowMobilePunch),
                 role: emp.user.role.name,
-                salaryStructure: emp.salaryStructure ? {
+                payType: effectivePayType,
+                payTypeSource: emp.payTypeSource || 'auto',
+                lastWageRate: showEmpFinancials && latestWage ? latestWage.ratePerDay : null,
+                lastWagePeriodKey: showEmpFinancials && latestWage ? latestWage.periodKey : null,
+                salaryStructure: showEmpFinancials && emp.salaryStructure ? {
                     ...emp.salaryStructure,
                     monthlyCtc: emp.salaryStructure.grossSalary,
                     yearlyCtc: emp.salaryStructure.grossSalary * 12,
@@ -256,6 +277,14 @@ export class EmployeeService {
                     },
                 },
                 salaryStructure: true,
+                payTypeHistories: {
+                    orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                    take: 12,
+                },
+                dailyWageRates: {
+                    orderBy: { periodKey: 'desc' },
+                    take: 6,
+                },
                 shiftRel: true,
                 attendances: { take: 10, orderBy: { date: 'desc' } },
                 leaveBalances: true,
@@ -286,6 +315,14 @@ export class EmployeeService {
                         },
                     },
                     salaryStructure: true,
+                    payTypeHistories: {
+                        orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                        take: 12,
+                    },
+                    dailyWageRates: {
+                        orderBy: { periodKey: 'desc' },
+                        take: 6,
+                    },
                     shiftRel: true,
                     attendances: { take: 10, orderBy: { date: 'desc' } },
                     leaveBalances: true,
@@ -336,6 +373,9 @@ export class EmployeeService {
         else if (emp.user.avatar) {
             profilePhoto = emp.user.avatar;
         }
+        const currentPeriodKey = getCurrentISTPeriodKey();
+        const resolvedPayType = resolveEffectivePayTypeForMonth(emp, currentPeriodKey);
+        const latestRate = emp.dailyWageRates?.[0] || null;
         return {
             id: emp.id,
             employee_code: emp.employeeCode,
@@ -344,6 +384,11 @@ export class EmployeeService {
             avatar: profilePhoto,
             facePhotoUrl,
             hasFaceLinked: hasFace,
+            payType: resolvedPayType,
+            payTypeSource: emp.payTypeSource || 'auto',
+            lastWageRate: canViewFinancials && latestRate ? latestRate.ratePerDay : null,
+            lastWagePeriodKey: canViewFinancials && latestRate ? latestRate.periodKey : null,
+            payTypeHistories: canViewFinancials ? (emp.payTypeHistories || []) : [],
             faceEnrollment: emp.faceEnrollment ? {
                 id: emp.faceEnrollment.id,
                 facePhotoUrl: photoEndpoint,
@@ -422,16 +467,100 @@ export class EmployeeService {
         const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
         let emp = await prisma.employee.findFirst({
             where: lookup.scoped,
-            include: { user: true },
+            include: {
+                user: true,
+                salaryStructure: true,
+                payTypeHistories: {
+                    orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                    take: 10,
+                },
+                payslips: {
+                    where: { status: 'paid' },
+                    orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+                    take: 10,
+                },
+            },
         });
         if (!emp) {
             emp = await prisma.employee.findFirst({
                 where: lookup.fallback,
-                include: { user: true },
+                include: {
+                    user: true,
+                    salaryStructure: true,
+                    payTypeHistories: {
+                        orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                        take: 10,
+                    },
+                    payslips: {
+                        where: { status: 'paid' },
+                        orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+                        take: 10,
+                    },
+                },
             });
         }
         if (!emp)
             throw new Error('EMPLOYEE_NOT_FOUND');
+        const policy = await CompanyPolicyService.getWorkerPolicy(emp.companyId);
+        const currentPeriodKey = getCurrentISTPeriodKey();
+        const paidPeriodKeys = new Set((emp.payslips || []).map((p) => SalaryStructureMonthService.normalizePeriod(p.periodKey || p.month, p.year).periodKey));
+        const defaultEffectiveMonth = paidPeriodKeys.has(currentPeriodKey)
+            ? getNextPeriodKey(currentPeriodKey)
+            : currentPeriodKey;
+        const requestedEffectiveMonth = data.effectiveFromMonth && /^\d{4}-\d{2}$/.test(String(data.effectiveFromMonth).trim())
+            ? String(data.effectiveFromMonth).trim()
+            : defaultEffectiveMonth;
+        const prevPayType = resolveEffectivePayTypeForMonth(emp, currentPeriodKey);
+        const prevPayTypeSource = emp.payTypeSource || 'auto';
+        const nextDesignation = data.designation !== undefined && data.designation !== null
+            ? String(data.designation).trim()
+            : emp.designation;
+        const designationChanged = data.designation !== undefined &&
+            nextDesignation.toLowerCase() !== String(emp.designation || '').trim().toLowerCase();
+        const nextMatchesWorker = doesDesignationMatchWorkerRoles(nextDesignation, policy.WORKER_JOB_ROLES);
+        let nextPayType;
+        let nextPayTypeSource;
+        let payTypeHistoryReason = null;
+        const incomingMonthlyCtc = Number(data.monthlyCtc ?? data.grossSalary ?? 0);
+        if (data.payTypeOverride === 'monthly' || data.payTypeOverride === 'daily_wage') {
+            const targetOv = data.payTypeOverride;
+            const reason = String(data.payTypeChangeReason || data.changeReason || '').trim();
+            if (!reason && (targetOv !== prevPayType || prevPayTypeSource !== 'manual')) {
+                throw new Error('REASON_REQUIRED: A reason is required when manually overriding pay type.');
+            }
+            if (data.effectiveFromMonth && paidPeriodKeys.has(requestedEffectiveMonth)) {
+                throw new Error(`PAID_PAYSLIPS_CONFLICT: Paid payslip exists for ${requestedEffectiveMonth}; select ${getNextPeriodKey(requestedEffectiveMonth)} or later.`);
+            }
+            if (targetOv === 'monthly' && prevPayType === 'daily_wage' && incomingMonthlyCtc <= 0) {
+                throw new Error('CTC_REQUIRED: Monthly CTC is required when switching from daily_wage to monthly.');
+            }
+            nextPayType = targetOv;
+            nextPayTypeSource = 'manual';
+            payTypeHistoryReason = reason || `Manual pay-type override to ${targetOv}`;
+        }
+        else if (designationChanged && nextMatchesWorker && prevPayType !== 'daily_wage') {
+            if (data.effectiveFromMonth && paidPeriodKeys.has(requestedEffectiveMonth)) {
+                throw new Error(`PAID_PAYSLIPS_CONFLICT: Paid payslip exists for ${requestedEffectiveMonth}; select ${getNextPeriodKey(requestedEffectiveMonth)} or later.`);
+            }
+            nextPayType = 'daily_wage';
+            nextPayTypeSource = 'auto';
+            payTypeHistoryReason =
+                String(data.payTypeChangeReason || data.changeReason || '').trim() ||
+                    `Job role changed from "${emp.designation}" to "${nextDesignation}" (daily wage)`;
+        }
+        else if (designationChanged && !nextMatchesWorker && prevPayType === 'daily_wage') {
+            if (incomingMonthlyCtc <= 0) {
+                throw new Error('CTC_REQUIRED: Monthly CTC is required before saving when changing role away from Worker.');
+            }
+            if (data.effectiveFromMonth && paidPeriodKeys.has(requestedEffectiveMonth)) {
+                throw new Error(`PAID_PAYSLIPS_CONFLICT: Paid payslip exists for ${requestedEffectiveMonth}; select ${getNextPeriodKey(requestedEffectiveMonth)} or later.`);
+            }
+            nextPayType = 'monthly';
+            nextPayTypeSource = 'auto';
+            payTypeHistoryReason =
+                String(data.payTypeChangeReason || data.changeReason || '').trim() ||
+                    `Job role changed from "${emp.designation}" to "${nextDesignation}" with monthly CTC ₹${incomingMonthlyCtc.toLocaleString('en-IN')}`;
+        }
         let roleIdToUpdate = undefined;
         if (data.role) {
             const foundRole = await prisma.role.findFirst({
@@ -565,6 +694,8 @@ export class EmployeeService {
             data: {
                 department: data.department !== undefined ? (data.department ? data.department.trim() : undefined) : undefined,
                 designation: data.designation !== undefined ? (data.designation ? data.designation.trim() : undefined) : undefined,
+                ...(nextPayType !== undefined ? { payType: nextPayType } : {}),
+                ...(nextPayTypeSource !== undefined ? { payTypeSource: nextPayTypeSource } : {}),
                 branch: data.branch !== undefined ? (data.branch ? data.branch.trim() : undefined) : undefined,
                 branchId: data.branchId !== undefined ? data.branchId : undefined,
                 weeklyOff: data.weeklyOff !== undefined ? data.weeklyOff : undefined,
@@ -653,6 +784,121 @@ export class EmployeeService {
                     approvedById: updaterId || null,
                 },
             });
+        }
+        if (nextPayType !== undefined) {
+            await prisma.employeePayTypeHistory.create({
+                data: {
+                    companyId: emp.companyId,
+                    employeeId: emp.id,
+                    payType: nextPayType,
+                    payTypeSource: nextPayTypeSource || 'auto',
+                    effectiveFromMonth: requestedEffectiveMonth,
+                    changedById: updaterId || null,
+                    reason: payTypeHistoryReason,
+                },
+            }).catch(() => { });
+            if (nextPayType === 'monthly' && incomingMonthlyCtc > 0) {
+                const calc = calculateCtcStructure({ monthlyCtc: incomingMonthlyCtc });
+                await prisma.salaryStructure.upsert({
+                    where: { employeeId: emp.id },
+                    create: {
+                        companyId: emp.companyId,
+                        employeeId: emp.id,
+                        ctc: calc.yearlyCtc,
+                        grossSalary: calc.grossSalary,
+                        basicSalary: calc.basicDa,
+                        hra: calc.hra,
+                        conveyance: 0,
+                        specialAllowance: 0,
+                        pfApplicable: true,
+                        pfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+                        pfValue: calc.pfEmployee,
+                        employerPfApplicable: true,
+                        employerPfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+                        employerPfValue: calc.pfEmployer,
+                        ptApplicable: true,
+                        ptAmount: calc.pt,
+                        diwaliBonusApplicable: true,
+                        diwaliBonusType: 'percentage',
+                        diwaliBonusValue: 8.33,
+                        diwaliBonusMonthlyDeduction: calc.bonusMonthly,
+                    },
+                    update: {
+                        ctc: calc.yearlyCtc,
+                        grossSalary: calc.grossSalary,
+                        basicSalary: calc.basicDa,
+                        hra: calc.hra,
+                        conveyance: 0,
+                        specialAllowance: 0,
+                        pfApplicable: true,
+                        pfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+                        pfValue: calc.pfEmployee,
+                        employerPfApplicable: true,
+                        employerPfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+                        employerPfValue: calc.pfEmployer,
+                        ptApplicable: true,
+                        ptAmount: calc.pt,
+                        diwaliBonusApplicable: true,
+                        diwaliBonusMonthlyDeduction: calc.bonusMonthly,
+                    },
+                });
+                await prisma.salaryStructureMonth.upsert({
+                    where: { employeeId_periodKey: { employeeId: emp.id, periodKey: requestedEffectiveMonth } },
+                    create: {
+                        companyId: emp.companyId,
+                        employeeId: emp.id,
+                        periodKey: requestedEffectiveMonth,
+                        monthlyCtc: calc.monthlyCtc,
+                        yearlyCtc: calc.yearlyCtc,
+                        basicDa: calc.basicDa,
+                        hra: calc.hra,
+                        grossSalary: calc.grossSalary,
+                        pfEmployee: calc.pfEmployee,
+                        pfEmployer: calc.pfEmployer,
+                        pt: calc.pt,
+                        bonusAnnual: calc.bonusAnnual,
+                        bonusMonthly: calc.bonusMonthly,
+                        employerContribution: calc.employerContribution,
+                        totalDeductions: calc.totalDeductions,
+                        netSalary: calc.netSalary,
+                        source: 'revision',
+                        reason: payTypeHistoryReason || 'Role switched from Worker to Monthly',
+                        createdById: updaterId || null,
+                    },
+                    update: {
+                        monthlyCtc: calc.monthlyCtc,
+                        yearlyCtc: calc.yearlyCtc,
+                        basicDa: calc.basicDa,
+                        hra: calc.hra,
+                        grossSalary: calc.grossSalary,
+                        pfEmployee: calc.pfEmployee,
+                        pfEmployer: calc.pfEmployer,
+                        pt: calc.pt,
+                        bonusAnnual: calc.bonusAnnual,
+                        bonusMonthly: calc.bonusMonthly,
+                        employerContribution: calc.employerContribution,
+                        totalDeductions: calc.totalDeductions,
+                        netSalary: calc.netSalary,
+                        source: 'revision',
+                        reason: payTypeHistoryReason || 'Role switched from Worker to Monthly',
+                    },
+                }).catch(() => { });
+            }
+            await AuditService.record({
+                companyId: emp.companyId,
+                actor: updaterId ? { id: updaterId } : undefined,
+                event: 'employee.pay_type_changed',
+                category: 'payroll',
+                action: 'pay_type_switch',
+                targetType: 'employee',
+                targetId: emp.id,
+                targetName: `${updated.user.name} (${updated.employeeCode})`,
+                summary: `Pay type switched (${prevPayType} -> ${nextPayType}) effective ${requestedEffectiveMonth}`,
+                previousState: { payType: prevPayType, payTypeSource: prevPayTypeSource, designation: emp.designation },
+                newState: { payType: nextPayType, payTypeSource: nextPayTypeSource, designation: updated.designation, effectiveFromMonth: requestedEffectiveMonth },
+                result: 'success',
+                source: 'ui',
+            }).catch(() => { });
         }
         await AuditService.record({
             companyId,
@@ -843,6 +1089,9 @@ export class EmployeeService {
         }
         if (!emp) {
             throw new Error('EMPLOYEE_NOT_FOUND');
+        }
+        if (emp.payType === 'daily_wage' && (data.grossSalary !== undefined || data.monthlyCtc !== undefined || data.ctc !== undefined)) {
+            throw new Error('WORKER_NO_CTC_STRUCTURE: Daily-wage workers do not use a monthly CTC structure. Manage daily wages in Salary Processing.');
         }
         const existing = emp.salaryStructure;
         const gross = data.grossSalary !== undefined ? data.grossSalary : (existing?.grossSalary ?? 45000);

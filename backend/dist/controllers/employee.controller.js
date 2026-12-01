@@ -89,6 +89,15 @@ export class EmployeeController {
             return sendSuccess(res, updated, 'Employee profile updated successfully');
         }
         catch (error) {
+            const msg = String(error?.message || '');
+            if (msg.startsWith('CTC_REQUIRED') ||
+                msg.startsWith('REASON_REQUIRED') ||
+                msg.startsWith('PAID_PAYSLIPS_CONFLICT')) {
+                return sendError(res, msg, 400, msg);
+            }
+            if (msg === 'EMPLOYEE_NOT_FOUND') {
+                return sendNotFound(res, 'Employee not found');
+            }
             return sendError(res, 'Failed to update employee', 500, error.message);
         }
     }

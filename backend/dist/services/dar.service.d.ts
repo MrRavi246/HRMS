@@ -74,6 +74,8 @@ export declare class DARService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            payType: string;
+            payTypeSource: string;
             alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -157,6 +159,8 @@ export declare class DARService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            payType: string;
+            payTypeSource: string;
             alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -238,6 +242,8 @@ export declare class DARService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            payType: string;
+            payTypeSource: string;
             alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;

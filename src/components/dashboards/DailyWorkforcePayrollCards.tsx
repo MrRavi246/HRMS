@@ -393,9 +393,12 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <span className="text-slate-500 dark:text-[var(--color-text-muted)] truncate max-w-[90px]">
               {metrics.workingEmployeesCount} working
             </span>
-            <span className="text-slate-700 dark:text-[var(--color-text-secondary)] flex items-center gap-1">
+            <span
+              className="text-slate-700 dark:text-[var(--color-text-secondary)] flex items-center gap-1"
+              title={metrics.dailyWageNote || 'Daily payroll accrual'}
+            >
               <TrendingUp className="w-3.5 h-3.5 text-slate-500 dark:text-[var(--color-text-muted)]" />
-              Daily Pay
+              {metrics.dailyWageNote ? 'Wage Rate + CTC' : 'Daily Pay'}
             </span>
           </div>
         </div>

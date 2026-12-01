@@ -20,64 +20,70 @@ model Company {
   createdAt               DateTime @default(now())
   updatedAt               DateTime @updatedAt
 
-  users                  User[]
-  notifications          Notification[]
-  pushDevices            PushDevice[]
-  employees              Employee[]
-  departments            Department[]
-  attendances            Attendance[]
-  leaves                 LeaveRequest[]
-  leaveBalances          LeaveBalance[]
-  leaveAccrualLogs       LeaveAccrualLog[]
-  leaveAdjustments       LeaveAdjustment[]
-  bulkLeaveUploads       BulkLeaveUpload[]
-  leaveApprovalSteps     LeaveApprovalStep[]
-  payslips               Payslip[]
-  jobs                   JobOpening[]
-  candidates             Candidate[]
-  expenses               ExpenseClaim[]
-  assets                 Asset[]
-  tasks                  Task[]
-  auditLogs              AuditLog[]
-  loans                  Loan[]
-  projects               Project[]
-  salaryStructures       SalaryStructure[]
-  salaryRevisions        SalaryRevision[]
-  salaryStructureMonths  SalaryStructureMonth[]
-  bulkCtcUploads         BulkCtcUpload[]
-  bulkAttendanceUploads  BulkAttendanceUpload[]
-  ctcChangeHistory       CtcChangeHistory[]
-  branches               Branch[]
-  workingSites           WorkingSite[]
-  designations           Designation[]
-  documents              Document[]
-  documentTypes          DocumentType[]
-  employeeDocuments      EmployeeDocument[]
-  lifecycleEvents        EmployeeLifecycleEvent[]
-  shifts                 Shift[]
-  holidays               Holiday[]
-  dailyActivityReports   DailyActivityReport[]
-  companyEvents          CompanyEvent[]
-  employeeAchievements   EmployeeAchievement[]
-  personalTodos          PersonalTodo[]
-  integrationDevices     AttendanceIntegrationDevice[]
-  syncLogs               AttendanceSyncLog[]
-  syncErrors             AttendanceSyncError[]
-  punchLogs              AttendancePunchLog[]
-  faceEnrollments        FaceEnrollment[]
-  fingerprintEnrollments FingerprintEnrollment[]
-  biometricAuditLogs     BiometricAuditLog[]
-  attendancePermissions  AttendancePermission[]
-  bonusRecords           BonusRecord[]
-  jobApplications        JobApplication[]
-  candidateActivities    CandidateActivity[]
-  interviews             Interview[]
-  interviewPanelists     InterviewPanelist[]
-  interviewFeedbacks     InterviewFeedback[]
-  generatedLetters       GeneratedLetter[]
-  letterSequences        LetterSequence[]
-  reportSchedules        ReportSchedule[]
-  reportRunLogs          ReportRunLog[]
+  users                    User[]
+  notifications            Notification[]
+  pushDevices              PushDevice[]
+  employees                Employee[]
+  departments              Department[]
+  attendances              Attendance[]
+  leaves                   LeaveRequest[]
+  leaveBalances            LeaveBalance[]
+  leaveAccrualLogs         LeaveAccrualLog[]
+  leaveAdjustments         LeaveAdjustment[]
+  bulkLeaveUploads         BulkLeaveUpload[]
+  leaveApprovalSteps       LeaveApprovalStep[]
+  payslips                 Payslip[]
+  jobs                     JobOpening[]
+  candidates               Candidate[]
+  expenses                 ExpenseClaim[]
+  assets                   Asset[]
+  tasks                    Task[]
+  auditLogs                AuditLog[]
+  loans                    Loan[]
+  projects                 Project[]
+  salaryStructures         SalaryStructure[]
+  salaryRevisions          SalaryRevision[]
+  salaryStructureMonths    SalaryStructureMonth[]
+  bulkCtcUploads           BulkCtcUpload[]
+  bulkAttendanceUploads    BulkAttendanceUpload[]
+  ctcChangeHistory         CtcChangeHistory[]
+  branches                 Branch[]
+  workingSites             WorkingSite[]
+  designations             Designation[]
+  documents                Document[]
+  documentTypes            DocumentType[]
+  employeeDocuments        EmployeeDocument[]
+  lifecycleEvents          EmployeeLifecycleEvent[]
+  shifts                   Shift[]
+  holidays                 Holiday[]
+  dailyActivityReports     DailyActivityReport[]
+  companyEvents            CompanyEvent[]
+  employeeAchievements     EmployeeAchievement[]
+  personalTodos            PersonalTodo[]
+  integrationDevices       AttendanceIntegrationDevice[]
+  syncLogs                 AttendanceSyncLog[]
+  syncErrors               AttendanceSyncError[]
+  punchLogs                AttendancePunchLog[]
+  faceEnrollments          FaceEnrollment[]
+  fingerprintEnrollments   FingerprintEnrollment[]
+  biometricAuditLogs       BiometricAuditLog[]
+  attendancePermissions    AttendancePermission[]
+  bonusRecords             BonusRecord[]
+  jobApplications          JobApplication[]
+  candidateActivities      CandidateActivity[]
+  interviews               Interview[]
+  interviewPanelists       InterviewPanelist[]
+  interviewFeedbacks       InterviewFeedback[]
+  generatedLetters         GeneratedLetter[]
+  letterSequences          LetterSequence[]
+  reportSchedules          ReportSchedule[]
+  reportRunLogs            ReportRunLog[]
+  employeePayTypeHistories EmployeePayTypeHistory[]
+  dailyWageRates           DailyWageRate[]
+  workerPayrollOptions     WorkerPayrollOptions[]
+  companySettings          CompanySetting[]
+  bulkDailyWageUploads     BulkDailyWageUpload[]
+  dailyWageAdjustments     DailyWageAdjustment[]
 
   @@map("companies")
 }
@@ -173,6 +179,8 @@ model Employee {
   shift                String     @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
   shiftId              String?
   status               String     @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  payType              String     @default("monthly") @db.VarChar(20) // 'monthly' | 'daily_wage'
+  payTypeSource        String     @default("auto") @db.VarChar(20) // 'auto' | 'manual'
   alwaysPresent        Boolean    @default(false)
   allowMobilePunch     Boolean    @default(false)
   panNumber            String?    @db.VarChar(30)
@@ -233,11 +241,16 @@ model Employee {
   interviewPanelists     InterviewPanelist[]
   interviewFeedbacks     InterviewFeedback[]
   generatedLetters       GeneratedLetter[]
+  payTypeHistories       EmployeePayTypeHistory[]
+  dailyWageRates         DailyWageRate[]
+  workerPayrollOptions   WorkerPayrollOptions[]
+  dailyWageAdjustments   DailyWageAdjustment[]
 
   @@index([companyId])
   @@index([department])
   @@index([status])
   @@index([companyId, status])
+  @@index([companyId, payType])
   @@index([companyId, department])
   @@index([companyId, branchId])
   @@index([companyId, employeeCode])
@@ -532,6 +545,10 @@ model Payslip {
   netSalary            Float    @default(0)
   monthlyCtc           Float?
   periodKey            String?  @db.VarChar(7)
+  payType              String   @default("monthly") @db.VarChar(20) // 'monthly' | 'daily_wage'
+  dailyWageRate        Float?
+  paidDays             Float?
+  payBreakdown         Json?
   workingDays          Int      @default(30)
   unpaidDays           Int      @default(0)
   remarks              String?  @db.Text
@@ -548,6 +565,7 @@ model Payslip {
   @@index([employeeId])
   @@index([status])
   @@index([companyId, status])
+  @@index([companyId, payType])
   @@index([companyId, month, year])
   @@index([companyId, year, month, status])
   @@index([companyId, periodKey])
@@ -751,21 +769,22 @@ model CtcChangeHistory {
 }
 
 model Loan {
-  id            String    @id @default(uuid())
-  companyId     String
-  employeeId    String
-  loanType      String    @default("personal") @db.VarChar(50) // personal, emergency, festival_advance, medical
-  amount        Float // Total principal loan amount
-  monthlyEmi    Float // Monthly EMI to deduct from salary
-  tenureMonths  Int // Total tenure months
-  paidMonths    Int       @default(0)
-  totalPaid     Float     @default(0)
-  balanceAmount Float // Remaining balance
-  status        String    @default("pending") @db.VarChar(50) // pending, active, completed, rejected
-  disbursedDate DateTime? @db.Date
-  reason        String?   @db.Text
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  loanType       String    @default("personal") @db.VarChar(50) // personal, emergency, festival_advance, medical
+  amount         Float // Total principal loan amount
+  monthlyEmi     Float // Monthly EMI to deduct from salary
+  tenureMonths   Int // Total tenure months
+  paidMonths     Int       @default(0)
+  deferredMonths Int       @default(0) // Months deferred when EMI recovery is skipped
+  totalPaid      Float     @default(0)
+  balanceAmount  Float // Remaining balance
+  status         String    @default("pending") @db.VarChar(50) // pending, active, completed, rejected
+  disbursedDate  DateTime? @db.Date
+  reason         String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employee   Employee?       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -783,13 +802,18 @@ model LoanRepayment {
   payslipId     String?
   amount        Float
   deductedMonth String   @db.VarChar(30)
+  periodKey     String?  @db.VarChar(7) // 'YYYY-MM'
+  status        String   @default("recovered") @db.VarChar(20) // 'recovered' | 'reversed'
   createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
 
   loan    Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
   payslip Payslip? @relation(fields: [payslipId], references: [id], onDelete: SetNull)
 
+  @@unique([loanId, periodKey])
   @@index([loanId])
   @@index([payslipId])
+  @@index([periodKey])
   @@map("loan_repayments")
 }
 
@@ -2058,4 +2082,132 @@ model ReportRunLog {
   @@unique([companyId, reportType, reportDate])
   @@index([companyId, reportType, createdAt])
   @@map("report_run_logs")
+}
+
+model EmployeePayTypeHistory {
+  id                 String   @id @default(uuid())
+  companyId          String
+  employeeId         String
+  payType            String   @db.VarChar(20) // 'monthly' | 'daily_wage'
+  payTypeSource      String   @default("auto") @db.VarChar(20) // 'auto' | 'manual'
+  effectiveFromMonth String   @db.VarChar(7) // 'YYYY-MM'
+  changedById        String?  @db.VarChar(191)
+  reason             String?  @db.Text
+  createdAt          DateTime @default(now())
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, employeeId, effectiveFromMonth])
+  @@index([employeeId, effectiveFromMonth])
+  @@map("employee_pay_type_histories")
+}
+
+model DailyWageRate {
+  id         String   @id @default(uuid())
+  companyId  String
+  employeeId String
+  periodKey  String   @db.VarChar(7) // 'YYYY-MM'
+  ratePerDay Float
+  setById    String?  @db.VarChar(191)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, periodKey])
+  @@index([companyId, periodKey])
+  @@index([employeeId])
+  @@map("daily_wage_rates")
+}
+
+model WorkerPayrollOptions {
+  id             String   @id @default(uuid())
+  companyId      String
+  employeeId     String
+  periodKey      String   @db.VarChar(7) // 'YYYY-MM'
+  applyPf        Boolean?
+  applyEsic      Boolean?
+  applyPt        Boolean?
+  recoverLoanEmi Boolean  @default(true)
+  lateHandling   String?  @db.VarChar(20) // null = company default, 'present' | 'half_day' | 'every_n_lates'
+  notes          String?  @db.Text
+  updatedById    String?  @db.VarChar(191)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, periodKey])
+  @@index([companyId, periodKey])
+  @@map("worker_payroll_options")
+}
+
+model CompanySetting {
+  id          String   @id @default(uuid())
+  companyId   String
+  key         String   @db.VarChar(100)
+  value       Json
+  updatedById String?  @db.VarChar(191)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, key])
+  @@index([companyId])
+  @@map("company_settings")
+}
+
+model BulkDailyWageUpload {
+  id               String    @id @default(uuid())
+  companyId        String
+  token            String    @unique @db.VarChar(100)
+  uploadedById     String?   @db.VarChar(191)
+  fileName         String    @db.VarChar(255)
+  periodKey        String    @db.VarChar(7) // 'YYYY-MM'
+  status           String    @default("scanned") @db.VarChar(30) // 'scanned' | 'applied' | 'expired' | 'failed'
+  rowsInFile       Int       @default(0)
+  matchedCount     Int       @default(0)
+  missingCount     Int       @default(0)
+  notInSystemCount Int       @default(0)
+  notWorkerCount   Int       @default(0)
+  errorCount       Int       @default(0)
+  payloadJson      String?   @db.LongText
+  expiresAt        DateTime
+  appliedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  company     Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  adjustments DailyWageAdjustment[]
+
+  @@index([companyId, periodKey])
+  @@index([token])
+  @@map("bulk_daily_wage_uploads")
+}
+
+model DailyWageAdjustment {
+  id           String   @id @default(uuid())
+  companyId    String
+  employeeId   String
+  periodKey    String   @db.VarChar(7)
+  source       String   @default("manual") @db.VarChar(30) // 'bulk_upload' | 'manual' | 'copy_previous'
+  beforeRate   Float?
+  afterRate    Float
+  bulkUploadId String?
+  reason       String?  @db.Text
+  changedById  String?  @db.VarChar(191)
+  createdAt    DateTime @default(now())
+
+  company    Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee   Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  bulkUpload BulkDailyWageUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, periodKey])
+  @@index([employeeId, periodKey])
+  @@index([bulkUploadId])
+  @@map("daily_wage_adjustments")
 }

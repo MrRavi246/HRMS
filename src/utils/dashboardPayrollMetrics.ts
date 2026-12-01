@@ -42,6 +42,8 @@ export interface DailyWorkforcePayrollMetrics {
   totalDailyPayrollBudget: number; // 100% daily theoretical gross payroll
   totalDailyPayrollBudgetFormatted: string;
   avgDailyWage: number;
+  missingDailyWageWorkers?: number;
+  dailyWageNote?: string;
   asOf?: string;
   isWeeklyOff?: boolean;
   isHoliday?: boolean;
@@ -159,11 +161,25 @@ export function calculateDailyWorkforceMetrics(
 
   let calculatedDailyWorkingPayroll = 0;
   let calculatedTotalDailyPayrollBudget = 0;
+  let missingDailyWageWorkers = 0;
+  let hasDailyWageWorkers = false;
 
   activeEmployees.forEach((emp) => {
     const ext = getExtendedEmployeeDetails(emp);
-    const gross = ext.grossSalary || (emp as any).salaryStructure?.grossSalary || 35000;
-    const dailyWage = Math.round(gross / 30);
+    const isDailyWage = (emp as any).payType === 'daily_wage';
+    let dailyWage = 0;
+    if (isDailyWage) {
+      hasDailyWageWorkers = true;
+      const explicitRate = Number((emp as any).lastWageRate ?? 0);
+      if (explicitRate > 0) {
+        dailyWage = Math.round(explicitRate);
+      } else {
+        missingDailyWageWorkers++;
+      }
+    } else {
+      const gross = ext.grossSalary || (emp as any).salaryStructure?.grossSalary || 35000;
+      dailyWage = Math.round(gross / 30);
+    }
     calculatedTotalDailyPayrollBudget += dailyWage;
 
     const leave =
@@ -343,6 +359,12 @@ export function calculateDailyWorkforceMetrics(
     totalDailyPayrollBudget: finalTotalBudget,
     totalDailyPayrollBudgetFormatted: backendStats?.totalDailyPayrollBudgetFormatted || `₹${Math.round(finalTotalBudget).toLocaleString('en-IN')}`,
     avgDailyWage: finalTotal > 0 ? Math.round(finalTotalBudget / finalTotal) : 0,
+    missingDailyWageWorkers: backendStats?.missingDailyWageWorkers ?? missingDailyWageWorkers,
+    dailyWageNote:
+      backendStats?.dailyWageNote ||
+      (hasDailyWageWorkers
+        ? 'Includes active/last daily wage rates for Workers'
+        : undefined),
     asOf: backendStats?.asOf,
     isWeeklyOff: Boolean(finalWeeklyOff > 0 && finalPresent === 0),
     isHoliday: Boolean(finalHoliday > 0 && finalPresent === 0),

@@ -32,6 +32,7 @@ export declare class LoanService {
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
+        deferredMonths: number;
         totalPaid: number;
         balanceAmount: number;
         status: string;
@@ -40,12 +41,15 @@ export declare class LoanService {
         createdAt: string;
         repaymentsCount: number;
         recentRepayments: {
+            status: string;
             createdAt: Date;
             id: string;
+            updatedAt: Date;
             amount: number;
-            loanId: string;
+            periodKey: string | null;
             payslipId: string | null;
             deductedMonth: string;
+            loanId: string;
         }[];
     }[]>;
     /**
@@ -63,19 +67,43 @@ export declare class LoanService {
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
+        deferredMonths: number;
         totalPaid: number;
         balanceAmount: number;
         status: string;
         disbursedDate: string | null;
-        reason: string | null;
+        reason: string;
         createdAt: string;
         repayments: {
             id: string;
             amount: number;
             deductedMonth: string;
+            periodKey: any;
+            status: any;
             payslipId: string | null;
             createdAt: string;
         }[];
+    } | null>;
+    /**
+     * Returns month-by-month loan installment schedule (recovered, deferred, pending, future)
+     * for GET /loans/:id/installments.
+     */
+    static getInstallmentSchedule(companyId: string, loanId: string): Promise<{
+        loanId: string;
+        employeeId: string;
+        employeeCode: string;
+        employeeName: string;
+        loanType: string;
+        amount: number;
+        monthlyEmi: number;
+        tenureMonths: number;
+        paidMonths: number;
+        deferredMonths: number;
+        effectiveTenureMonths: number;
+        totalPaid: number;
+        balanceAmount: number;
+        status: string;
+        installments: import("./payrollLoan.helper.js").LoanInstallmentScheduleItem[];
     } | null>;
     /**
      * Apply for a new loan or salary advance (Issued by HR / Admin)
@@ -109,6 +137,8 @@ export declare class LoanService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            payType: string;
+            payTypeSource: string;
             alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;
@@ -141,6 +171,7 @@ export declare class LoanService {
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
+        deferredMonths: number;
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
@@ -161,6 +192,7 @@ export declare class LoanService {
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
+        deferredMonths: number;
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
@@ -181,6 +213,7 @@ export declare class LoanService {
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
+        deferredMonths: number;
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
@@ -196,12 +229,15 @@ export declare class LoanService {
      */
     static recordManualRepayment(companyId: string, loanId: string, amount: number, note?: string): Promise<{
         repayment: {
+            status: string;
             createdAt: Date;
             id: string;
+            updatedAt: Date;
             amount: number;
-            loanId: string;
+            periodKey: string | null;
             payslipId: string | null;
             deductedMonth: string;
+            loanId: string;
         };
         loan: {
             status: string;
@@ -216,6 +252,7 @@ export declare class LoanService {
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
+            deferredMonths: number;
             totalPaid: number;
             balanceAmount: number;
             disbursedDate: Date | null;
@@ -237,6 +274,7 @@ export declare class LoanService {
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
+        deferredMonths: number;
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
@@ -245,12 +283,15 @@ export declare class LoanService {
      * Record monthly EMI repayment from payroll execution
      */
     static recordRepayment(loanId: string, amount: number, payslipId: string, deductedMonth: string): Promise<{
+        status: string;
         createdAt: Date;
         id: string;
+        updatedAt: Date;
         amount: number;
-        loanId: string;
+        periodKey: string | null;
         payslipId: string | null;
         deductedMonth: string;
+        loanId: string;
     } | null>;
     /**
      * Get overall loans summary and recovery health

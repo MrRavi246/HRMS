@@ -158,6 +158,8 @@ export declare class EmployeeMasterService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        payType: string;
+        payTypeSource: string;
         alwaysPresent: boolean;
         allowMobilePunch: boolean;
         panNumber: string | null;

@@ -9,6 +9,7 @@ router.use(authenticate);
 
 router.get('/', LoanController.getLoans);
 router.get('/summary', authorize(['super_admin', 'hr_manager']), LoanController.getSummary);
+router.get('/:id/installments', LoanController.getInstallments);
 router.get('/:id', LoanController.getLoanById);
 router.post('/apply', authorize(['super_admin', 'hr_manager']), LoanController.apply);
 router.patch('/:id/emi', authorize(['super_admin', 'hr_manager']), LoanController.updateEmi);

@@ -44,6 +44,7 @@ export interface LoanRecord {
   monthlyEmi: number;
   tenureMonths: number;
   paidMonths: number;
+  deferredMonths?: number;
   totalPaid: number;
   balanceAmount: number;
   status: 'active' | 'completed' | 'pending' | 'rejected';
@@ -75,6 +76,13 @@ export const LoansAdvancesView: React.FC = () => {
   const [showIssueModal, setShowIssueModal] = useState<boolean>(false);
   const [showRepayModal, setShowRepayModal] = useState<LoanRecord | null>(null);
   const [showRepayHistoryModal, setShowRepayHistoryModal] = useState<LoanRecord | null>(null);
+  const [installmentModalData, setInstallmentModalData] = useState<{
+    loan: LoanRecord;
+    installments: any[];
+    deferredMonths: number;
+    effectiveTotalMonths: number;
+  } | null>(null);
+  const [isLoadingSchedule, setIsLoadingSchedule] = useState<boolean>(false);
   const [repayAmount, setRepayAmount] = useState<number>(0);
   const [repayNote, setRepayNote] = useState<string>('');
 
@@ -204,6 +212,28 @@ export const LoansAdvancesView: React.FC = () => {
       }
     } catch (err: any) {
       showToast('Failed to delete loan: ' + (err.response?.data?.message || err.message));
+    }
+  };
+
+  const handleOpenInstallments = async (loan: LoanRecord) => {
+    setIsLoadingSchedule(true);
+    try {
+      const res = await loanService.getInstallments(loan.id);
+      if (res?.success && res.data) {
+        setInstallmentModalData({
+          loan,
+          installments: res.data.installments || [],
+          deferredMonths: res.data.deferredMonths || 0,
+          effectiveTotalMonths:
+            res.data.effectiveTenureMonths || res.data.effectiveTotalMonths || loan.tenureMonths,
+        });
+      } else {
+        showToast(res?.message || 'Unable to load loan installment schedule');
+      }
+    } catch (err: any) {
+      showToast('Failed to load schedule: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setIsLoadingSchedule(false);
     }
   };
 
@@ -603,7 +633,14 @@ export const LoansAdvancesView: React.FC = () => {
                       {/* Repayment Progress */}
                       <td className="py-3 px-3.5 min-w-[140px]">
                         <div className="flex justify-between text-[10px] text-slate-500 font-medium mb-1">
-                          <span>{l.paidMonths}/{l.tenureMonths} mos</span>
+                          <span>
+                            {l.paidMonths}/{l.tenureMonths} mos
+                            {(l.deferredMonths || 0) > 0 && (
+                              <span className="ml-1 text-amber-600 dark:text-amber-400 font-semibold">
+                                (+{l.deferredMonths} def)
+                              </span>
+                            )}
+                          </span>
                           <span className="font-bold">{progressPct}%</span>
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
@@ -644,6 +681,16 @@ export const LoansAdvancesView: React.FC = () => {
                       {/* Action Menu */}
                       <td className="py-3 px-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenInstallments(l)}
+                            disabled={isLoadingSchedule}
+                            className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-zinc-800 dark:text-slate-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                            title="View month-by-month EMI & deferral schedule"
+                          >
+                            Schedule
+                          </button>
+
                           {isPending && isHRorAdmin && (
                             <button
                               onClick={() => handleUpdateStatus(l.id, 'active')}
@@ -1006,6 +1053,115 @@ export const LoansAdvancesView: React.FC = () => {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 7. MODAL: INSTALLMENT & DEFERRED TENURE SCHEDULE          */}
+      {/* ========================================================= */}
+      {installmentModalData && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 max-w-2xl w-full shadow-2xl border border-slate-200/90 dark:border-zinc-800 space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-purple-600" />
+                  <span>Installment Schedule — {installmentModalData.loan.employeeName}</span>
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Principal ₹{installmentModalData.loan.amount.toLocaleString('en-IN')} • EMI ₹{installmentModalData.loan.monthlyEmi.toLocaleString('en-IN')}/mo • Tenure {installmentModalData.loan.tenureMonths} mos
+                  {installmentModalData.deferredMonths > 0
+                    ? ` + ${installmentModalData.deferredMonths} deferred (${installmentModalData.effectiveTotalMonths} effective mos)`
+                    : ''}
+                </p>
+              </div>
+              <button
+                onClick={() => setInstallmentModalData(null)}
+                className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-xs font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="overflow-y-auto rounded-xl border border-slate-200 dark:border-zinc-800 flex-1">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-slate-50 dark:bg-zinc-800/80 text-[10px] font-bold uppercase text-slate-500">
+                  <tr>
+                    <th className="py-2.5 px-3">#</th>
+                    <th className="py-2.5 px-3">Month</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Amount</th>
+                    <th className="py-2.5 px-3">Note</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {installmentModalData.installments.map((row: any, idx: number) => {
+                    const instNo = row.installmentNumber ?? row.installmentNo ?? idx + 1;
+                    const mLabel = row.monthLabel || row.periodLabel || row.periodKey || '—';
+                    const statusBadge =
+                      row.status === 'recovered'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        : row.status === 'deferred'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300'
+                        : row.status === 'pending'
+                        ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300'
+                        : row.status === 'reversed'
+                        ? 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-zinc-800 dark:text-slate-400'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-zinc-800/60 dark:text-slate-300';
+                    const statusLabel =
+                      row.label ||
+                      (row.status === 'recovered'
+                        ? `Recovered in ${mLabel}`
+                        : row.status === 'deferred'
+                        ? `Deferred (${mLabel} — extended +1 mo)`
+                        : row.status === 'pending'
+                        ? 'Pending'
+                        : row.status === 'reversed'
+                        ? 'Reversed'
+                        : 'Scheduled');
+                    return (
+                      <tr key={`${row.periodKey || idx}-${instNo}`}>
+                        <td className="py-2 px-3 font-mono text-slate-500">{instNo}</td>
+                        <td className="py-2 px-3 font-medium text-slate-800 dark:text-slate-200">
+                          {mLabel}
+                        </td>
+                        <td className="py-2 px-3">
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusBadge}`}>
+                            {statusLabel}
+                          </span>
+                        </td>
+                        <td className="py-2 px-3 text-right font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
+                          ₹{Number(row.amount || 0).toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-2 px-3 text-[11px] text-slate-500 dark:text-slate-400">
+                          {row.note || row.label || '—'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {installmentModalData.installments.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-slate-400">
+                        No installments scheduled yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setInstallmentModalData(null)}
+                className="rounded-xl text-xs"
+              >
+                Close Schedule
+              </Button>
+            </div>
           </div>
         </div>
       )}

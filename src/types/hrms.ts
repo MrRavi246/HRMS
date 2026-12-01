@@ -322,11 +322,20 @@ export interface PayslipItem {
   panNumber?: string;
   paidDays?: number;
   presentDays?: number;
+  halfDays?: number;
+  lateMarks?: number;
+  latePenaltyDays?: number;
+  workedOnHoliday?: number;
+  workedOnWeeklyOff?: number;
+  missedPunchOutCount?: number;
   weeklyOffDays?: number;
   paidOffDays?: number;
   lwpDays?: number;
   plDays?: number;
   balPlDays?: number;
+  payType?: 'monthly' | 'daily_wage';
+  dailyWageRate?: number | null;
+  payBreakdown?: any;
 }
 
 export interface SalaryStructureItem {
