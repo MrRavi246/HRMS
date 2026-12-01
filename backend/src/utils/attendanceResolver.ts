@@ -204,9 +204,29 @@ export function isHolidayForEmployee(
 }
 
 /**
- * Computes an employee's daily wage for payroll projections (grossSalary / 30)
+ * Computes an employee's daily wage for payroll projections (grossSalary / 30),
+ * or returns the active/last-known daily wage rate for daily-wage workers (never inventing a CTC fallback).
  */
-export function getEmployeeDailyWage(emp: { designation?: string | null; salaryStructure?: { grossSalary?: number | null } | null }): number {
+export function getEmployeeDailyWage(
+  emp: {
+    id?: string;
+    payType?: string | null;
+    designation?: string | null;
+    activeDailyWageRate?: number | null;
+    salaryStructure?: { grossSalary?: number | null } | null;
+  },
+  dailyWageMap?: Map<string, number>
+): number {
+  if (emp.payType === 'daily_wage') {
+    if (typeof emp.activeDailyWageRate === 'number' && emp.activeDailyWageRate > 0) {
+      return Math.round(emp.activeDailyWageRate);
+    }
+    if (emp.id && dailyWageMap?.has(emp.id)) {
+      return Math.round(dailyWageMap.get(emp.id)!);
+    }
+    return 0;
+  }
+
   let gross = emp.salaryStructure?.grossSalary;
   if (!gross || gross <= 0) {
     const des = (emp.designation || '').toLowerCase();
@@ -782,6 +802,8 @@ export interface AttendanceSnapshot {
   dailyWorkingPayrollFormatted: string;
   totalDailyPayrollBudget: number;
   totalDailyPayrollBudgetFormatted: string;
+  missingDailyWageWorkers?: number;
+  dailyWageNote?: string;
   // Compatibility fields
   totalEmployees: number;
   presentCount: number;
@@ -807,6 +829,7 @@ export interface ComputeSnapshotInput {
   weeklyOff?: boolean | ((emp: any, dateStr: string) => boolean);
   nowIst?: Date | string; // Injectable clock
   pendingRegularizations?: number;
+  dailyWageMap?: Map<string, number>;
 }
 
 /**
@@ -824,6 +847,7 @@ export function computeAttendanceSnapshot(input: ComputeSnapshotInput): Attendan
     weeklyOff,
     nowIst,
     pendingRegularizations = 0,
+    dailyWageMap,
   } = input;
 
   const clock = nowIst ? (nowIst instanceof Date ? nowIst : new Date(nowIst)) : new Date();
@@ -878,6 +902,8 @@ export function computeAttendanceSnapshot(input: ComputeSnapshotInput): Attendan
   let noShiftAssigned = 0;
   let dailyWorkingPayroll = 0;
   let totalDailyPayrollBudget = 0;
+  let missingDailyWageWorkers = 0;
+  let includesDailyWageWorkers = false;
 
   // Evaluate weekly-off default (Sunday in IST)
   const dObj = getISTDate(clock);
@@ -896,7 +922,13 @@ export function computeAttendanceSnapshot(input: ComputeSnapshotInput): Attendan
 
     expected++;
 
-    const dailyWage = getEmployeeDailyWage(emp);
+    const dailyWage = getEmployeeDailyWage(emp, dailyWageMap);
+    if (emp.payType === 'daily_wage') {
+      includesDailyWageWorkers = true;
+      if (dailyWage <= 0) {
+        missingDailyWageWorkers++;
+      }
+    }
     totalDailyPayrollBudget += dailyWage;
 
     // 2. Shift resolution & tracking
@@ -997,6 +1029,15 @@ export function computeAttendanceSnapshot(input: ComputeSnapshotInput): Attendan
     dailyWorkingPayrollFormatted: `₹${Math.round(dailyWorkingPayroll).toLocaleString('en-IN')}`,
     totalDailyPayrollBudget,
     totalDailyPayrollBudgetFormatted: `₹${Math.round(totalDailyPayrollBudget).toLocaleString('en-IN')}`,
+    missingDailyWageWorkers,
+    ...(includesDailyWageWorkers
+      ? {
+          dailyWageNote:
+            missingDailyWageWorkers > 0
+              ? `Uses active daily wage rate (fallback to last known rate); ${missingDailyWageWorkers} worker(s) missing wage counted as ₹0.`
+              : 'Uses active month daily wage rate (or last known rate) for daily-wage workers.',
+        }
+      : {}),
     // Compatibility fields
     totalEmployees: expected,
     presentCount: present,

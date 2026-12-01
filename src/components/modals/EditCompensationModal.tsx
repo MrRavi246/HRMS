@@ -49,9 +49,19 @@ export const EditCompensationModal: React.FC = () => {
     updateEmployeeWorkingSite,
     selectedEmployee,
     showToast,
+    setActiveTab,
   } = useHRMS();
 
   const emp = modalState.editCompensation || selectedEmployee;
+  const [workerCompensationInfo, setWorkerCompensationInfo] = useState<{
+    isDailyWage: boolean;
+    lastWageRate: number | null;
+    lastWagePeriodKey: string | null;
+  }>({
+    isDailyWage: (emp as any)?.payType === 'daily_wage',
+    lastWageRate: (emp as any)?.lastWageRate ?? null,
+    lastWagePeriodKey: (emp as any)?.lastWagePeriodKey ?? null,
+  });
 
   // Active Navigation Tab for clean, focused workflow
   const [activeSection, setActiveSection] = useState<'wages' | 'deductions' | 'loans_site' | 'all'>('wages');
@@ -163,6 +173,11 @@ export const EditCompensationModal: React.FC = () => {
       .then((res) => {
         if (!isMounted) return;
         const freshEmp: any = res?.success && res.data ? res.data : emp;
+        setWorkerCompensationInfo({
+          isDailyWage: freshEmp?.payType === 'daily_wage',
+          lastWageRate: freshEmp?.lastWageRate ?? null,
+          lastWagePeriodKey: freshEmp?.lastWagePeriodKey ?? null,
+        });
         const struct = freshEmp.salaryStructure || emp.salaryStructure;
         const gross = struct?.grossSalary || freshEmp.grossSalary || emp.grossSalary || 45000;
         let basic = struct?.basicSalary;
@@ -687,6 +702,100 @@ export const EditCompensationModal: React.FC = () => {
   };
 
   const isOpen = Boolean(modalState.editCompensation);
+
+  if (isOpen && workerCompensationInfo.isDailyWage) {
+    return (
+      <MasterModal
+        isOpen={isOpen}
+        onClose={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
+        width="lg"
+        leadIcon={
+          <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/50 flex items-center justify-center">
+            <Coins className="w-5 h-5" />
+          </div>
+        }
+        title="Daily-Wage Worker Compensation"
+        description={`${emp?.name || 'Worker'} (${emp?.employee_code || ''}) · ${emp?.designation || 'Worker'}`}
+        footerRight={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
+              className="h-9 px-4 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem('cmk_payroll_subtab', 'workers');
+                } catch {}
+                setModalState((prev) => ({ ...prev, editCompensation: null }));
+                setActiveTab('payroll');
+              }}
+              className="h-9 px-4 text-xs font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 text-white cursor-pointer flex items-center gap-1.5"
+            >
+              <span>Open in Salary Processing</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4 text-xs">
+          {isLoadingRecord && (
+            <ModalLoader
+              text="Loading worker pay profile..."
+              subtext="Checking latest daily wage rate"
+            />
+          )}
+          <div className="p-4 rounded-2xl border border-teal-200 dark:border-teal-800/50 bg-teal-50/70 dark:bg-teal-950/25 space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200">
+                Daily Wage Pay System
+              </span>
+              <span className="text-[11px] text-teal-800 dark:text-teal-300 font-medium">
+                Monthly CTC Structure Not Applicable
+              </span>
+            </div>
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+              This employee is on daily-wage payroll based on their job role. Daily wages and optional PF / ESIC / PT / Loan EMI deductions are configured per month in <strong>Salary Processing → Daily Wage Workers</strong>.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60">
+              <span className="text-[10px] uppercase font-bold text-slate-500">
+                Latest Saved Daily Wage Rate
+              </span>
+              <p className="text-2xl font-mono font-bold text-slate-900 dark:text-white mt-1">
+                {workerCompensationInfo.lastWageRate
+                  ? `₹${workerCompensationInfo.lastWageRate.toLocaleString('en-IN')} / day`
+                  : 'Not Set Yet'}
+              </p>
+              <span className="text-[11px] text-slate-500">
+                {workerCompensationInfo.lastWagePeriodKey
+                  ? `Month: ${workerCompensationInfo.lastWagePeriodKey}`
+                  : 'Enter rate for the active payroll month in Salary Processing'}
+              </span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60">
+              <span className="text-[10px] uppercase font-bold text-slate-500">
+                Working Site & Weekly Off
+              </span>
+              <p className="text-sm font-bold text-slate-900 dark:text-white mt-1">
+                {emp?.workingSite || emp?.branch || 'Plant / Head Office'}
+              </p>
+              <span className="text-[11px] text-slate-500">
+                Weekly off: {(emp as any)?.weeklyOff || 'Per site/branch rule'} (unpaid unless worked)
+              </span>
+            </div>
+          </div>
+        </div>
+      </MasterModal>
+    );
+  }
 
   return (
     <MasterModal

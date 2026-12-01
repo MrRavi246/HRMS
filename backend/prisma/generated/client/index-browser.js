@@ -195,6 +195,8 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   shift: 'shift',
   shiftId: 'shiftId',
   status: 'status',
+  payType: 'payType',
+  payTypeSource: 'payTypeSource',
   alwaysPresent: 'alwaysPresent',
   allowMobilePunch: 'allowMobilePunch',
   panNumber: 'panNumber',
@@ -421,6 +423,10 @@ exports.Prisma.PayslipScalarFieldEnum = {
   netSalary: 'netSalary',
   monthlyCtc: 'monthlyCtc',
   periodKey: 'periodKey',
+  payType: 'payType',
+  dailyWageRate: 'dailyWageRate',
+  paidDays: 'paidDays',
+  payBreakdown: 'payBreakdown',
   workingDays: 'workingDays',
   unpaidDays: 'unpaidDays',
   remarks: 'remarks',
@@ -589,6 +595,7 @@ exports.Prisma.LoanScalarFieldEnum = {
   monthlyEmi: 'monthlyEmi',
   tenureMonths: 'tenureMonths',
   paidMonths: 'paidMonths',
+  deferredMonths: 'deferredMonths',
   totalPaid: 'totalPaid',
   balanceAmount: 'balanceAmount',
   status: 'status',
@@ -604,7 +611,10 @@ exports.Prisma.LoanRepaymentScalarFieldEnum = {
   payslipId: 'payslipId',
   amount: 'amount',
   deductedMonth: 'deductedMonth',
-  createdAt: 'createdAt'
+  periodKey: 'periodKey',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.JobOpeningScalarFieldEnum = {
@@ -1466,6 +1476,90 @@ exports.Prisma.ReportRunLogScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.EmployeePayTypeHistoryScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  payType: 'payType',
+  payTypeSource: 'payTypeSource',
+  effectiveFromMonth: 'effectiveFromMonth',
+  changedById: 'changedById',
+  reason: 'reason',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DailyWageRateScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  periodKey: 'periodKey',
+  ratePerDay: 'ratePerDay',
+  setById: 'setById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WorkerPayrollOptionsScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  periodKey: 'periodKey',
+  applyPf: 'applyPf',
+  applyEsic: 'applyEsic',
+  applyPt: 'applyPt',
+  recoverLoanEmi: 'recoverLoanEmi',
+  lateHandling: 'lateHandling',
+  notes: 'notes',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CompanySettingScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  key: 'key',
+  value: 'value',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BulkDailyWageUploadScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  token: 'token',
+  uploadedById: 'uploadedById',
+  fileName: 'fileName',
+  periodKey: 'periodKey',
+  status: 'status',
+  rowsInFile: 'rowsInFile',
+  matchedCount: 'matchedCount',
+  missingCount: 'missingCount',
+  notInSystemCount: 'notInSystemCount',
+  notWorkerCount: 'notWorkerCount',
+  errorCount: 'errorCount',
+  payloadJson: 'payloadJson',
+  expiresAt: 'expiresAt',
+  appliedAt: 'appliedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DailyWageAdjustmentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  periodKey: 'periodKey',
+  source: 'source',
+  beforeRate: 'beforeRate',
+  afterRate: 'afterRate',
+  bulkUploadId: 'bulkUploadId',
+  reason: 'reason',
+  changedById: 'changedById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1561,7 +1655,13 @@ exports.Prisma.ModelName = {
   BonusRecord: 'BonusRecord',
   AppVersion: 'AppVersion',
   ReportSchedule: 'ReportSchedule',
-  ReportRunLog: 'ReportRunLog'
+  ReportRunLog: 'ReportRunLog',
+  EmployeePayTypeHistory: 'EmployeePayTypeHistory',
+  DailyWageRate: 'DailyWageRate',
+  WorkerPayrollOptions: 'WorkerPayrollOptions',
+  CompanySetting: 'CompanySetting',
+  BulkDailyWageUpload: 'BulkDailyWageUpload',
+  DailyWageAdjustment: 'DailyWageAdjustment'
 };
 
 /**

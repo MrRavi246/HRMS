@@ -15,6 +15,8 @@ export declare class AdminService {
         department: string;
         designation: string;
         employee_code: string;
+        payType: any;
+        payTypeSource: any;
         created_at: string;
     }[]>;
     static createUser(companyId: string, payload: {
@@ -32,6 +34,11 @@ export declare class AdminService {
         reportingManagerId?: string;
         reporting_manager_id?: string;
         allowMobilePunch?: boolean;
+        effectiveFromMonth?: string;
+        monthlyCtc?: number;
+        grossSalary?: number;
+        payTypeOverride?: 'monthly' | 'daily_wage';
+        payTypeChangeReason?: string;
     }, adminUser: {
         id: string;
         email: string;
@@ -77,6 +84,8 @@ export declare class AdminService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            payType: string;
+            payTypeSource: string;
             alwaysPresent: boolean;
             allowMobilePunch: boolean;
             panNumber: string | null;

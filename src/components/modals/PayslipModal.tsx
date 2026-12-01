@@ -49,51 +49,73 @@ export const PayslipModal: React.FC = () => {
   };
   const displayMonthYear = formatMonthYear(payslip.month, payslip.year);
 
-  // Attendance metrics matching the template
+  const isDailyWage = payslip.payType === 'daily_wage' || (payslip.dailyWageRate !== undefined && payslip.dailyWageRate !== null);
+  const dwBreakdown = payslip.payBreakdown || {};
+  const dwRate = payslip.dailyWageRate ?? 0;
+
+  // Attendance metrics matching the template (with true worker breakdown when daily_wage)
   const totalDaysInMonth = payslip.workingDays || 31;
   const unpaidDays = payslip.unpaidDays || 0;
   const paidDaysVal = payslip.paidDays !== undefined
     ? payslip.paidDays
     : (payslip.payableDays !== undefined ? payslip.payableDays : (totalDaysInMonth - unpaidDays));
   const paidDayStr = Number(paidDaysVal).toFixed(2);
-  const presentStr = (payslip.presentDays !== undefined
-    ? payslip.presentDays
-    : Math.max(0, paidDaysVal - 6)).toFixed(2);
-  const wOffStr = (payslip.weeklyOffDays !== undefined ? payslip.weeklyOffDays : 5.0).toFixed(2);
-  const pdOffStr = (payslip.paidOffDays !== undefined ? payslip.paidOffDays : 1.0).toFixed(2);
-  const lwpAbsStr = payslip.lwpDays !== undefined
-    ? `${payslip.lwpDays.toFixed(2)} / ${(payslip.unpaidDays || 0).toFixed(2)}`
-    : (unpaidDays > 0 ? `${Number(unpaidDays).toFixed(2)} / ${Number(unpaidDays).toFixed(2)}` : '0.00 / 0.00');
+  const presentStr = isDailyWage
+    ? Number((dwBreakdown.present ?? 0) + (dwBreakdown.late ?? 0)).toFixed(2)
+    : (payslip.presentDays !== undefined
+        ? payslip.presentDays
+        : Math.max(0, paidDaysVal - 6)).toFixed(2);
+  const wOffStr = isDailyWage
+    ? Number(dwBreakdown.weeklyOffs ?? 0).toFixed(2)
+    : (payslip.weeklyOffDays !== undefined ? payslip.weeklyOffDays : 5.0).toFixed(2);
+  const pdOffStr = isDailyWage
+    ? Number(dwBreakdown.holidays ?? 0).toFixed(2)
+    : (payslip.paidOffDays !== undefined ? payslip.paidOffDays : 1.0).toFixed(2);
+  const lwpAbsStr = isDailyWage
+    ? `${Number(dwBreakdown.leave ?? 0).toFixed(2)} / ${Number(dwBreakdown.absent ?? 0).toFixed(2)}`
+    : payslip.lwpDays !== undefined
+      ? `${payslip.lwpDays.toFixed(2)} / ${(payslip.unpaidDays || 0).toFixed(2)}`
+      : (unpaidDays > 0 ? `${Number(unpaidDays).toFixed(2)} / ${Number(unpaidDays).toFixed(2)}` : '0.00 / 0.00');
   const plStr = (payslip.plDays !== undefined ? payslip.plDays : 0.0).toFixed(2);
   const balPlStr = (payslip.balPlDays !== undefined ? payslip.balPlDays : 5.0).toFixed(2);
 
   // Earnings items
   const earningsList: { name: string; amount: number }[] = [];
-  earningsList.push({ name: 'Basic', amount: payslip.basicSalary || 0 });
-  earningsList.push({ name: 'H.R.A', amount: payslip.hra || 0 });
-  if (payslip.advanceBonus && payslip.advanceBonus > 0) {
-    earningsList.push({ name: 'Advance Bonus', amount: payslip.advanceBonus });
-  }
-  if (payslip.conveyance && payslip.conveyance > 0) {
-    earningsList.push({ name: 'Conveyance', amount: payslip.conveyance });
-  }
-  if (payslip.specialAllowance && payslip.specialAllowance > 0) {
-    earningsList.push({ name: 'Special Allowance', amount: payslip.specialAllowance });
-  }
-  if (payslip.overtimePay && payslip.overtimePay > 0) {
-    earningsList.push({ name: 'Overtime', amount: payslip.overtimePay });
+  if (isDailyWage) {
+    earningsList.push({
+      name: `Daily Wage Earnings (₹${Number(dwRate).toLocaleString('en-IN')}/day × ${Number(paidDaysVal)} days)`,
+      amount: payslip.grossSalary || 0,
+    });
+    if (payslip.overtimePay && payslip.overtimePay > 0) {
+      earningsList.push({ name: 'Overtime', amount: payslip.overtimePay });
+    }
+  } else {
+    earningsList.push({ name: 'Basic', amount: payslip.basicSalary || 0 });
+    earningsList.push({ name: 'H.R.A', amount: payslip.hra || 0 });
+    if (payslip.advanceBonus && payslip.advanceBonus > 0) {
+      earningsList.push({ name: 'Advance Bonus', amount: payslip.advanceBonus });
+    }
+    if (payslip.conveyance && payslip.conveyance > 0) {
+      earningsList.push({ name: 'Conveyance', amount: payslip.conveyance });
+    }
+    if (payslip.specialAllowance && payslip.specialAllowance > 0) {
+      earningsList.push({ name: 'Special Allowance', amount: payslip.specialAllowance });
+    }
+    if (payslip.overtimePay && payslip.overtimePay > 0) {
+      earningsList.push({ name: 'Overtime', amount: payslip.overtimePay });
+    }
   }
 
-  // Employer contributions (not deducted from employee's net take-home pay)
-  const erPf = payslip.employerPf || 0;
-  const erBonusProvision = payslip.bonusProvision || 0;
-  const erEsic = payslip.employerEsic || 0;
-  const totalErContribution = payslip.employerContribution || (erPf + erBonusProvision + erEsic);
-  const monthlyCtcVal = payslip.monthlyCtc || payslip.grossSalary;
-  const yearlyCtcVal = payslip.yearlyCtc || (monthlyCtcVal * 12);
+  // Employer contributions (only for monthly CTC staff, never shown for daily-wage workers)
+  const erPf = isDailyWage ? 0 : (payslip.employerPf || 0);
+  const erBonusProvision = isDailyWage ? 0 : (payslip.bonusProvision || 0);
+  const erEsic = isDailyWage ? 0 : (payslip.employerEsic || 0);
+  const totalErContribution = isDailyWage ? 0 : (payslip.employerContribution || (erPf + erBonusProvision + erEsic));
+  const monthlyCtcVal = isDailyWage ? 0 : (payslip.monthlyCtc || payslip.grossSalary);
+  const yearlyCtcVal = isDailyWage ? 0 : (payslip.yearlyCtc || (monthlyCtcVal * 12));
 
   // Check if legacy payslip where employerPf was counted as an employee deduction
-  const isLegacyDeductedErPf = Boolean(
+  const isLegacyDeductedErPf = !isDailyWage && Boolean(
     payslip.employerPf &&
     payslip.employerPf > 0 &&
     payslip.totalDeductions !== undefined &&
@@ -102,30 +124,44 @@ export const PayslipModal: React.FC = () => {
     !payslip.employerContribution
   );
 
-  // Deductions items
+  // Deductions items (for daily-wage workers, show ONLY deductions actually applied)
   const deductionsList: { name: string; amount: number }[] = [];
-  deductionsList.push({ name: 'PROV.FUND (EE)', amount: payslip.pf || 0 });
-  if (isLegacyDeductedErPf) {
-    deductionsList.push({ name: 'EMPLOYER PF (ER)', amount: payslip.employerPf! });
-  }
-  deductionsList.push({ name: 'P.Tax', amount: payslip.pt || 0 });
-  if (payslip.esic && payslip.esic > 0) {
-    deductionsList.push({ name: 'ESIC', amount: payslip.esic });
-  }
-  if (payslip.employerEsic && payslip.employerEsic > 0) {
-    deductionsList.push({ name: 'EMPLOYER ESIC', amount: payslip.employerEsic });
-  }
-  if (payslip.tds && payslip.tds > 0) {
-    deductionsList.push({ name: 'TDS', amount: payslip.tds });
-  }
-  if (payslip.loanEmi && payslip.loanEmi > 0) {
-    deductionsList.push({ name: 'Loan Recovery', amount: payslip.loanEmi });
-  }
-  if (payslip.diwaliBonusDeduction && payslip.diwaliBonusDeduction > 0) {
-    deductionsList.push({ name: 'Diwali Bonus', amount: payslip.diwaliBonusDeduction });
-  }
-  if (payslip.lopDeduction && payslip.lopDeduction > 0) {
-    deductionsList.push({ name: 'LWP / LOP', amount: payslip.lopDeduction });
+  if (isDailyWage) {
+    if (payslip.pf && payslip.pf > 0) deductionsList.push({ name: 'PROV.FUND (EE)', amount: payslip.pf });
+    if (payslip.esic && payslip.esic > 0) deductionsList.push({ name: 'ESIC (0.75%)', amount: payslip.esic });
+    if (payslip.pt && payslip.pt > 0) deductionsList.push({ name: 'P.Tax', amount: payslip.pt });
+    if (payslip.tds && payslip.tds > 0) deductionsList.push({ name: 'TDS', amount: payslip.tds });
+    if (payslip.loanEmi && payslip.loanEmi > 0) deductionsList.push({ name: 'Loan Recovery', amount: payslip.loanEmi });
+    if (payslip.diwaliBonusDeduction && payslip.diwaliBonusDeduction > 0) {
+      deductionsList.push({ name: 'Diwali Bonus', amount: payslip.diwaliBonusDeduction });
+    }
+    if (deductionsList.length === 0) {
+      deductionsList.push({ name: 'No Deductions Applied', amount: 0 });
+    }
+  } else {
+    deductionsList.push({ name: 'PROV.FUND (EE)', amount: payslip.pf || 0 });
+    if (isLegacyDeductedErPf) {
+      deductionsList.push({ name: 'EMPLOYER PF (ER)', amount: payslip.employerPf! });
+    }
+    deductionsList.push({ name: 'P.Tax', amount: payslip.pt || 0 });
+    if (payslip.esic && payslip.esic > 0) {
+      deductionsList.push({ name: 'ESIC', amount: payslip.esic });
+    }
+    if (payslip.employerEsic && payslip.employerEsic > 0) {
+      deductionsList.push({ name: 'EMPLOYER ESIC', amount: payslip.employerEsic });
+    }
+    if (payslip.tds && payslip.tds > 0) {
+      deductionsList.push({ name: 'TDS', amount: payslip.tds });
+    }
+    if (payslip.loanEmi && payslip.loanEmi > 0) {
+      deductionsList.push({ name: 'Loan Recovery', amount: payslip.loanEmi });
+    }
+    if (payslip.diwaliBonusDeduction && payslip.diwaliBonusDeduction > 0) {
+      deductionsList.push({ name: 'Diwali Bonus', amount: payslip.diwaliBonusDeduction });
+    }
+    if (payslip.lopDeduction && payslip.lopDeduction > 0) {
+      deductionsList.push({ name: 'LWP / LOP', amount: payslip.lopDeduction });
+    }
   }
 
   const earningsTotal = payslip.grossSalary || earningsList.reduce((s, e) => s + e.amount, 0);
@@ -360,6 +396,21 @@ export const PayslipModal: React.FC = () => {
 
   <!-- Attendance Grid (2 Rows) -->
   <table class="att-tbl">
+    ${isDailyWage ? `
+    <tr>
+      <td><span class="bold-lbl">Pay System :</span> Daily Wage (₹${Number(dwRate).toLocaleString('en-IN')}/day)</td>
+      <td><span class="bold-lbl">Paid Days :</span> <span class="paid-day-highlight">${paidDayStr}</span></td>
+      <td><span class="bold-lbl">Present :</span> ${Number(dwBreakdown.present ?? 0)}</td>
+      <td><span class="bold-lbl">Half-Day :</span> ${Number(dwBreakdown.halfDays ?? 0)}</td>
+      <td><span class="bold-lbl">Absent :</span> ${Number(dwBreakdown.absent ?? 0)}</td>
+    </tr>
+    <tr>
+      <td><span class="bold-lbl">Holidays (Unpaid) :</span> ${Number(dwBreakdown.holidays ?? 0)}</td>
+      <td><span class="bold-lbl">Worked Holiday :</span> ${Number(dwBreakdown.workedOnHoliday ?? 0)}</td>
+      <td><span class="bold-lbl">Weekly Offs :</span> ${Number(dwBreakdown.weeklyOffs ?? 0)}</td>
+      <td><span class="bold-lbl">Leave :</span> ${Number(dwBreakdown.leave ?? 0)}</td>
+      <td><span class="bold-lbl">Late Penalty :</span> ${(dwBreakdown.lateMarks ?? 0)} late(s) = -${(dwBreakdown.latePenaltyDays ?? 0)}d</td>
+    </tr>` : `
     <tr>
       <td><span class="bold-lbl">Paid Day :</span> <span class="paid-day-highlight">${paidDayStr}</span></td>
       <td><span class="bold-lbl">Present :</span> ${presentStr}</td>
@@ -370,7 +421,7 @@ export const PayslipModal: React.FC = () => {
     <tr>
       <td><span class="bold-lbl">PL :</span> ${plStr}</td>
       <td colspan="4"><span class="bold-lbl">Bal. PL :</span> ${balPlStr}</td>
-    </tr>
+    </tr>`}
   </table>
 
   <!-- Earnings & Deductions Table -->
@@ -623,40 +674,91 @@ export const PayslipModal: React.FC = () => {
             </table>
 
             {/* Attendance Grid (2 Rows) */}
-            <div className="border-y border-[#dddddd] my-2.5 py-1 text-[11px]">
-              <div className="grid grid-cols-5 gap-1 py-0.5">
-                <div>
-                  <span className="font-bold text-[#333333]">Paid Day : </span>
-                  <span style={{ color: '#3c763d' }} className="font-normal">{paidDayStr}</span>
+            {isDailyWage ? (
+              <div className="border-y border-[#dddddd] my-2.5 py-1.5 text-[11px] space-y-1">
+                <div className="grid grid-cols-5 gap-1">
+                  <div>
+                    <span className="font-bold text-[#333333]">Daily Rate : </span>
+                    <span className="font-semibold text-[#18191E]">₹{Number(dwRate).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Paid Days : </span>
+                    <span style={{ color: '#3c763d' }} className="font-bold">{paidDayStr}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Present : </span>
+                    <span>{Number(dwBreakdown.present ?? 0)}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Half-Day : </span>
+                    <span>{Number(dwBreakdown.halfDays ?? 0)}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Absent : </span>
+                    <span>{Number(dwBreakdown.absent ?? 0)}</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="font-bold text-[#333333]">Present : </span>
-                  <span className="font-normal">{presentStr}</span>
-                </div>
-                <div>
-                  <span className="font-bold text-[#333333]">W.Off : </span>
-                  <span className="font-normal">{wOffStr}</span>
-                </div>
-                <div>
-                  <span className="font-bold text-[#333333]">Pd.Off : </span>
-                  <span className="font-normal">{pdOffStr}</span>
-                </div>
-                <div>
-                  <span className="font-bold text-[#333333]">LWP/Abs : </span>
-                  <span className="font-normal">{lwpAbsStr}</span>
+                <div className="grid grid-cols-5 gap-1">
+                  <div>
+                    <span className="font-bold text-[#333333]">Hol (Unpaid) : </span>
+                    <span>{Number(dwBreakdown.holidays ?? 0)}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Worked Hol : </span>
+                    <span>{Number(dwBreakdown.workedOnHoliday ?? 0)}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Weekly Off : </span>
+                    <span>{Number(dwBreakdown.weeklyOffs ?? 0)}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Leave : </span>
+                    <span>{Number(dwBreakdown.leave ?? 0)}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Late Cut : </span>
+                    <span className={Number(dwBreakdown.latePenaltyDays ?? 0) > 0 ? 'text-rose-700 font-semibold' : ''}>
+                      {Number(dwBreakdown.lateMarks ?? 0)} late = -{Number(dwBreakdown.latePenaltyDays ?? 0)}d
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div className="grid grid-cols-5 gap-1 py-0.5">
-                <div>
-                  <span className="font-bold text-[#333333]">PL : </span>
-                  <span className="font-normal">{plStr}</span>
+            ) : (
+              <div className="border-y border-[#dddddd] my-2.5 py-1 text-[11px]">
+                <div className="grid grid-cols-5 gap-1 py-0.5">
+                  <div>
+                    <span className="font-bold text-[#333333]">Paid Day : </span>
+                    <span style={{ color: '#3c763d' }} className="font-normal">{paidDayStr}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Present : </span>
+                    <span className="font-normal">{presentStr}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">W.Off : </span>
+                    <span className="font-normal">{wOffStr}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">Pd.Off : </span>
+                    <span className="font-normal">{pdOffStr}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#333333]">LWP/Abs : </span>
+                    <span className="font-normal">{lwpAbsStr}</span>
+                  </div>
                 </div>
-                <div className="col-span-4">
-                  <span className="font-bold text-[#333333]">Bal. PL : </span>
-                  <span className="font-normal">{balPlStr}</span>
+                <div className="grid grid-cols-5 gap-1 py-0.5">
+                  <div>
+                    <span className="font-bold text-[#333333]">PL : </span>
+                    <span className="font-normal">{plStr}</span>
+                  </div>
+                  <div className="col-span-4">
+                    <span className="font-bold text-[#333333]">Bal. PL : </span>
+                    <span className="font-normal">{balPlStr}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Earnings & Deductions Table */}
             <table className="w-full border-collapse border border-[#dddddd] text-[11px] mt-3">

@@ -4,7 +4,7 @@ import { PayrollConfigService } from './payrollConfig.service.js';
 import { PayrollService } from './payroll.service.js';
 import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
-import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo, normalizeToISTMidnight } from '../utils/employmentWindow.js';
+import { isEmployedOn, isEmployedInMonth, getEmploymentWindowForMonth, resolveEmployeeExitInfo, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 import { SocketService } from './socket.service.js';
 import { NotificationService } from './notification.service.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weeklyOff.js';
@@ -25,6 +25,12 @@ import { resolveDayStatus,
 import { canUseMobilePunch } from '../utils/punchPermission.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
 import { sanitizeAvatarUrl } from '../utils/avatar.js';
+import { CompanyPolicyService, isSchemaNotPatchedError } from './companyPolicy.service.js';
+import {
+  calculateDailyWagePay,
+  getCurrentISTPeriodKey,
+  resolveEffectivePayTypeForMonth,
+} from '../utils/workerPolicy.js';
 
 export interface AttendancePunchSession {
   in: string;
@@ -660,10 +666,10 @@ export class AttendanceService {
     filters?: { month?: string | number; year?: number; department?: string; employeeId?: string; search?: string },
     scope?: AuthorizedScope
   ) {
-    const targetYear = filters?.year || new Date().getFullYear();
+    const targetYear = filters?.year || this.getISTDate().getUTCFullYear();
     let monthIdx = this.parseMonthIndex(filters?.month);
     if (monthIdx === null) {
-      monthIdx = new Date().getMonth();
+      monthIdx = this.getISTDate().getUTCMonth();
     }
 
     const monthNames = [
@@ -756,6 +762,10 @@ export class AttendanceService {
           lifecycleEvents: true,
           shiftRel: { select: { name: true, inTime: true, outTime: true, workingHours: true } },
           branchRel: true,
+          payTypeHistories: {
+            orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+            take: 3,
+          },
           leaveRequests: {
             where: {
               status: 'approved',
@@ -807,6 +817,25 @@ export class AttendanceService {
 
     // Filter employees to only those employed during this cycle month
     employees = employees.filter((emp) => isEmployedInMonth(emp, monthIdx, targetYear));
+
+    const targetPeriodKey = `${targetYear}-${String(monthIdx + 1).padStart(2, '0')}`;
+    const dwPolicy = await CompanyPolicyService.getWorkerPolicy(companyId);
+    const dwEmpIds = employees
+      .filter((emp) => resolveEffectivePayTypeForMonth(emp as any, targetPeriodKey) === 'daily_wage')
+      .map((emp) => emp.id);
+    const [dwRatesList, dwOptsList] =
+      dwEmpIds.length > 0
+        ? await Promise.all([
+            prisma.dailyWageRate
+              .findMany({ where: { companyId, periodKey: targetPeriodKey, employeeId: { in: dwEmpIds } } })
+              .catch(() => [] as any[]),
+            prisma.workerPayrollOptions
+              .findMany({ where: { companyId, periodKey: targetPeriodKey, employeeId: { in: dwEmpIds } } })
+              .catch(() => [] as any[]),
+          ])
+        : [[], []];
+    const dwRateMap = new Map<string, number>(dwRatesList.map((r: any) => [r.employeeId, r.ratePerDay]));
+    const dwOptMap = new Map<string, any>(dwOptsList.map((o: any) => [o.employeeId, o]));
 
     const todayISTStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
@@ -1108,12 +1137,29 @@ export class AttendanceService {
         ? Math.min(100, Math.round(((workingDays + leaveDaysCount) / pastWorkdaysInMonth) * 100))
         : 100;
 
+      const isDailyWage = resolveEffectivePayTypeForMonth(emp as any, targetPeriodKey) === 'daily_wage';
+      const dwCalc = isDailyWage
+        ? calculateDailyWagePay({
+            employee: emp as any,
+            periodKey: targetPeriodKey,
+            attendanceRows: emp.attendances || [],
+            holidays: holidaysInMonth,
+            approvedLeaves: emp.leaveRequests || [],
+            approvedPermissions: (emp.attendancePermissions || []).filter((p: any) => p.status === 'approved'),
+            exitWindow: getEmploymentWindowForMonth(emp, monthIdx, targetYear),
+            ratePerDay: dwRateMap.get(emp.id) ?? null,
+            policy: dwPolicy,
+            options: dwOptMap.get(emp.id) || null,
+          })
+        : null;
+
       return {
         id: emp.id,
         employeeCode: emp.employeeCode,
         name: emp.user.name,
         department: emp.department,
         designation: emp.designation,
+        payType: isDailyWage ? 'daily_wage' : 'monthly',
         branch: emp.branch,
         shift: emp.shift,
         avatar: sanitizeAvatarUrl(emp.user.avatar, emp.id, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'),
@@ -1125,11 +1171,15 @@ export class AttendanceService {
           absent: absentCount,
           weeklyOff: weeklyOffCount,
           holiday: holidayCount,
+          workedOnHoliday: dwCalc?.breakdown.workedOnHoliday ?? 0,
+          workedOnWeeklyOff: dwCalc?.breakdown.workedOnWeeklyOff ?? 0,
+          missedPunchOut: dwCalc?.breakdown.missedPunchOut ?? 0,
           biometricPunches: biometricCount,
           mobilePunches: mobileCount,
           webPunches: webCount,
           workingHours: workingHoursStr,
-          payableDays,
+          payableDays: dwCalc ? dwCalc.paidDays : payableDays,
+          paidDays: dwCalc ? dwCalc.paidDays : payableDays,
           attendanceRate,
           earlyGoingUsed: earlyGoingUsedCount,
           lateComingUsed: lateComingUsedCount,
@@ -1929,15 +1979,31 @@ export class AttendanceService {
     const daysInMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
 
     // Fetch employee details and lifecycle events early
-    const employee = await prisma.employee.findUnique({
-      where: { id: employeeId },
-      include: {
-        salaryStructure: true,
-        lifecycleEvents: true,
-        shiftRel: true,
-        user: { select: { name: true, email: true, avatar: true } },
-      },
-    });
+    let employee: any = null;
+    try {
+      employee = await prisma.employee.findUnique({
+        where: { id: employeeId },
+        include: {
+          salaryStructure: true,
+          lifecycleEvents: true,
+          shiftRel: true,
+          payTypeHistories: {
+            orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+          },
+          user: { select: { name: true, email: true, avatar: true } },
+        },
+      });
+    } catch {
+      employee = await prisma.employee.findUnique({
+        where: { id: employeeId },
+        include: {
+          salaryStructure: true,
+          lifecycleEvents: true,
+          shiftRel: true,
+          user: { select: { name: true, email: true, avatar: true } },
+        },
+      });
+    }
 
     // Elapsed days in month (capped at today if current month)
     let daysElapsed = daysInMonth;
@@ -2104,7 +2170,128 @@ export class AttendanceService {
       },
     });
 
-    // 4. Fetch or build salary structure for this employee
+    const targetPeriodKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+    const isDailyWageWorker =
+      employee && resolveEffectivePayTypeForMonth(employee, targetPeriodKey) === 'daily_wage';
+
+    if (isDailyWageWorker) {
+      // Never auto-create SalaryStructure on read for daily-wage workers!
+      const [dwPolicy, rateRow, optsRow, monthHolidays, empLoans] = await Promise.all([
+        CompanyPolicyService.getWorkerPolicy(companyId),
+        prisma.dailyWageRate
+          .findUnique({ where: { employeeId_periodKey: { employeeId, periodKey: targetPeriodKey } } })
+          .catch(() => null),
+        prisma.workerPayrollOptions
+          .findUnique({ where: { employeeId_periodKey: { employeeId, periodKey: targetPeriodKey } } })
+          .catch(() => null),
+        prisma.holiday.findMany({
+          where: { companyId, status: 'active', date: { gte: startOfMonth, lte: endOfMonth } },
+        }),
+        prisma.loan.findMany({
+          where: { companyId, employeeId, status: 'active', balanceAmount: { gt: 0 } },
+        }),
+      ]);
+
+      const dwCalc = calculateDailyWagePay({
+        employee,
+        periodKey: targetPeriodKey,
+        attendanceRows: records,
+        holidays: monthHolidays,
+        approvedLeaves,
+        approvedPermissions: approvedPerms,
+        ratePerDay: rateRow?.ratePerDay ?? null,
+        policy: dwPolicy,
+        options: optsRow
+          ? {
+              applyPf: optsRow.applyPf,
+              applyEsic: optsRow.applyEsic,
+              applyPt: optsRow.applyPt,
+              recoverLoanEmi: optsRow.recoverLoanEmi,
+              lateHandling: (optsRow.lateHandling as any) || 'company_default',
+            }
+          : null,
+        loans: empLoans,
+        clock: today,
+      });
+
+      const attendanceLogs = records.map((r) => {
+        const dateStr = r.date instanceof Date ? r.date.toISOString().split('T')[0] : String(r.date).split('T')[0];
+        return {
+          id: r.id,
+          date: dateStr,
+          punchIn: r.punchIn || '--:--',
+          punchOut: r.punchOut || '--:--',
+          workingHours: r.workingHours || '0 hrs',
+          status: resolveEffectiveRecStatus(r),
+          location: r.location,
+          regularizationStatus: r.regularizationStatus,
+          regularizationReason: r.regularizationReason,
+        };
+      });
+
+      return {
+        currentMonthName,
+        payType: 'daily_wage',
+        dailyWageRate: rateRow?.ratePerDay ?? null,
+        wageMissing: dwCalc.wageMissing,
+        dailyWageBreakdown: dwCalc.breakdown,
+        totalMonthDays: daysInMonth,
+        daysInMonth,
+        daysElapsed,
+        daysPresent,
+        lateDays,
+        halfDays,
+        totalWorkingDays: dwCalc.paidDays,
+        weeklyOffDays: dwCalc.breakdown.weeklyOffs,
+        leaveDays: dwCalc.breakdown.leave,
+        offDays: dwCalc.breakdown.weeklyOffs + dwCalc.breakdown.holidays,
+        absentDays: dwCalc.breakdown.absent,
+        payableDays: dwCalc.paidDays,
+        paidDays: dwCalc.paidDays,
+        workingHoursThisMonth,
+        pendingRegularizations,
+        liveAccruedDays: dwCalc.paidDays,
+        liveAccruedGross: dwCalc.earned,
+        liveAccruedNet: dwCalc.net,
+        shift: employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+        attendanceLogs,
+        salary: {
+          payType: 'daily_wage',
+          dailyWageRate: rateRow?.ratePerDay ?? null,
+          wageMissing: dwCalc.wageMissing,
+          grossSalary: dwCalc.earned,
+          basicSalary: dwCalc.earned,
+          hra: 0,
+          conveyance: 0,
+          specialAllowance: 0,
+          dailyWage: rateRow?.ratePerDay ?? 0,
+          payableDays: dwCalc.paidDays,
+          paidDays: dwCalc.paidDays,
+          unpaidDays: dwCalc.breakdown.absent + dwCalc.breakdown.latePenaltyDays,
+          lopDeduction: 0,
+          earnedGross: dwCalc.earned,
+          pfDeduction: dwCalc.pf,
+          employerPfDeduction: 0,
+          esicDeduction: dwCalc.esic,
+          ptDeduction: dwCalc.pt,
+          tdsMonthly: 0,
+          diwaliBonusDeduction: dwCalc.diwaliBonusDeduction,
+          otherDeductions: 0,
+          totalDeductions: dwCalc.totalDeductions,
+          netSalary: dwCalc.net,
+          liveAccruedDays: dwCalc.paidDays,
+          liveAccruedGross: dwCalc.earned,
+          liveAccruedNet: dwCalc.net,
+          bankName: employee?.salaryStructure?.bankName || null,
+          accountNumber: employee?.salaryStructure?.accountNumber ? `••••${employee.salaryStructure.accountNumber.slice(-4)}` : null,
+          ifscCode: employee?.salaryStructure?.ifscCode || null,
+          currency: 'INR',
+          currencySymbol: '₹',
+        },
+      };
+    }
+
+    // 4. Fetch or build salary structure for this employee (monthly staff)
     let struct = employee?.salaryStructure;
     if (!struct) {
       const defaults = PayrollService.getDefaultSalaryForDesignation(
@@ -2318,7 +2505,7 @@ export class AttendanceService {
       }
     }
 
-    const [employees, rowsForDate, approvedLeaves, holidays, pendingRegularizations, approvedPermissions] = await Promise.all([
+    const [employees, rowsForDate, approvedLeaves, holidays, pendingRegularizations, approvedPermissions, recentRates] = await Promise.all([
       prisma.employee.findMany({
         where: empWhere,
         include: {
@@ -2326,8 +2513,22 @@ export class AttendanceService {
           lifecycleEvents: true,
           shiftRel: true,
           branchRel: true,
+          payTypeHistories: {
+            orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+            take: 3,
+          },
         },
-      }),
+      }).catch(() =>
+        prisma.employee.findMany({
+          where: empWhere,
+          include: {
+            salaryStructure: true,
+            lifecycleEvents: true,
+            shiftRel: true,
+            branchRel: true,
+          },
+        })
+      ),
       prisma.attendance.findMany({
         where: attWhere,
       }),
@@ -2353,17 +2554,37 @@ export class AttendanceService {
         },
         select: { employeeId: true, type: true, durationMinutes: true, status: true },
       }).catch(() => [] as any[]),
+      prisma.dailyWageRate.findMany({
+        where: {
+          companyId,
+          periodKey: { lte: getCurrentISTPeriodKey(clock) },
+        },
+        orderBy: [{ periodKey: 'desc' }, { updatedAt: 'desc' }],
+      }).catch(() => [] as any[]),
     ]);
+
+    const currentISTPeriod = getCurrentISTPeriodKey(clock);
+    const dailyWageMap = new Map<string, number>();
+    for (const r of recentRates) {
+      if (!dailyWageMap.has(r.employeeId)) {
+        dailyWageMap.set(r.employeeId, r.ratePerDay);
+      }
+    }
+    const normalizedEmps = employees.map((e: any) => ({
+      ...e,
+      payType: resolveEffectivePayTypeForMonth(e, currentISTPeriod),
+    }));
 
     return computeAttendanceSnapshot({
       companyId,
-      employees,
+      employees: normalizedEmps,
       rowsForDate,
       leaves: approvedLeaves,
       holidays,
       permissions: approvedPermissions,
       nowIst: clock,
       pendingRegularizations,
+      dailyWageMap,
     });
   }
 

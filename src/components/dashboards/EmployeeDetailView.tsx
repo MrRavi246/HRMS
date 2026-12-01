@@ -1040,8 +1040,13 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   </button>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
-                {details.designation} · {details.branch || 'Head Office'}
+              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal mt-0.5 flex items-center gap-2 flex-wrap">
+                <span>{details.designation} · {details.branch || 'Head Office'}</span>
+                {(employee as any).payType === 'daily_wage' && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800/50">
+                    Daily Wage
+                  </span>
+                )}
               </p>
             </div>
           </div>

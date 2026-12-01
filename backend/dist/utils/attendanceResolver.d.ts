@@ -51,14 +51,18 @@ export declare function isHolidayForEmployee(holiday: {
     branchId?: string | null;
 }): boolean;
 /**
- * Computes an employee's daily wage for payroll projections (grossSalary / 30)
+ * Computes an employee's daily wage for payroll projections (grossSalary / 30),
+ * or returns the active/last-known daily wage rate for daily-wage workers (never inventing a CTC fallback).
  */
 export declare function getEmployeeDailyWage(emp: {
+    id?: string;
+    payType?: string | null;
     designation?: string | null;
+    activeDailyWageRate?: number | null;
     salaryStructure?: {
         grossSalary?: number | null;
     } | null;
-}): number;
+}, dailyWageMap?: Map<string, number>): number;
 /**
  * Whitelist of employee codes that are strictly always counted as present (30/30 days):
  * 1001, 1101, 10022, 112, 111 (including DIR-111 and DIR-112).
@@ -214,6 +218,8 @@ export interface AttendanceSnapshot {
     dailyWorkingPayrollFormatted: string;
     totalDailyPayrollBudget: number;
     totalDailyPayrollBudgetFormatted: string;
+    missingDailyWageWorkers?: number;
+    dailyWageNote?: string;
     totalEmployees: number;
     presentCount: number;
     lateCount: number;
@@ -239,6 +245,7 @@ export interface ComputeSnapshotInput {
     weeklyOff?: boolean | ((emp: any, dateStr: string) => boolean);
     nowIst?: Date | string;
     pendingRegularizations?: number;
+    dailyWageMap?: Map<string, number>;
 }
 /**
  * Shared shift-aware snapshot generator with an injectable clock.

@@ -2,6 +2,9 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { AuditService, AuditLogOptions } from './audit.service.js';
 import { sanitizeAvatarUrl } from '../utils/avatar.js';
+import { CompanyPolicyService } from './companyPolicy.service.js';
+import { doesDesignationMatchWorkerRoles, getCurrentISTPeriodKey } from '../utils/workerPolicy.js';
+import { calculateCtcStructure } from './ctcCalculator.service.js';
 
 export class AdminService {
   static async getUsers(companyId: string) {
@@ -29,6 +32,8 @@ export class AdminService {
       department: u.employee?.department || 'Administration',
       designation: u.employee?.designation || u.role.displayName,
       employee_code: u.employee?.employeeCode || 'N/A',
+      payType: (u.employee as any)?.payType || 'monthly',
+      payTypeSource: (u.employee as any)?.payTypeSource || 'auto',
       created_at: u.createdAt.toISOString(),
     }));
   }
@@ -50,6 +55,11 @@ export class AdminService {
       reportingManagerId?: string;
       reporting_manager_id?: string;
       allowMobilePunch?: boolean;
+      effectiveFromMonth?: string;
+      monthlyCtc?: number;
+      grossSalary?: number;
+      payTypeOverride?: 'monthly' | 'daily_wage';
+      payTypeChangeReason?: string;
     },
     adminUser: { id: string; email: string },
     meta: { ipAddress?: string; userAgent?: string }
@@ -68,6 +78,15 @@ export class AdminService {
 
     const hashedPassword = await bcrypt.hash(payload.password, 10);
     const empCode = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
+    const policy = await CompanyPolicyService.getWorkerPolicy(companyId);
+    const resolvedDesignation = payload.designation || (role ? role.displayName : 'Employee');
+    const matchesWorker = doesDesignationMatchWorkerRoles(resolvedDesignation, policy.WORKER_JOB_ROLES);
+    const effectivePayType = payload.payTypeOverride || (matchesWorker ? 'daily_wage' : 'monthly');
+    const effectivePayTypeSource = payload.payTypeOverride ? 'manual' : 'auto';
+    const effectiveFromMonth =
+      payload.effectiveFromMonth && /^\d{4}-\d{2}$/.test(payload.effectiveFromMonth)
+        ? payload.effectiveFromMonth
+        : getCurrentISTPeriodKey();
 
     const result = await prisma.$transaction(async (tx) => {
       const newUser = await tx.user.create({
@@ -89,7 +108,9 @@ export class AdminService {
           userId: newUser.id,
           employeeCode: empCode,
           department: payload.department || 'Engineering & Architecture',
-          designation: payload.designation || (role ? role.displayName : 'Employee'),
+          designation: resolvedDesignation,
+          payType: effectivePayType,
+          payTypeSource: effectivePayTypeSource,
           branch: payload.branch || 'Bengaluru Tech Park (HQ)',
           reportingManagerName: payload.reporting_manager || payload.reportingManager || payload.reportingManagerName || 'Rohan Mehra',
           reportingManagerId: payload.reportingManagerId || payload.reporting_manager_id || undefined,
@@ -99,6 +120,51 @@ export class AdminService {
           allowMobilePunch: Boolean(payload.allowMobilePunch),
         },
       });
+
+      if (effectivePayType === 'daily_wage' || effectivePayTypeSource === 'manual') {
+        await tx.employeePayTypeHistory.create({
+          data: {
+            companyId,
+            employeeId: newEmp.id,
+            payType: effectivePayType,
+            payTypeSource: effectivePayTypeSource,
+            effectiveFromMonth,
+            changedById: adminUser.id,
+            reason:
+              payload.payTypeChangeReason ||
+              `Initial pay type (${effectivePayType}) set for designation "${resolvedDesignation}"`,
+          },
+        }).catch(() => {});
+      } else {
+        const monthlyCtcVal = Number(payload.monthlyCtc ?? payload.grossSalary ?? 0);
+        if (monthlyCtcVal > 0) {
+          const calc = calculateCtcStructure({ monthlyCtc: monthlyCtcVal });
+          await tx.salaryStructure.create({
+            data: {
+              companyId,
+              employeeId: newEmp.id,
+              ctc: calc.yearlyCtc,
+              grossSalary: calc.grossSalary,
+              basicSalary: calc.basicDa,
+              hra: calc.hra,
+              conveyance: 0,
+              specialAllowance: 0,
+              pfApplicable: true,
+              pfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+              pfValue: calc.pfEmployee,
+              employerPfApplicable: true,
+              employerPfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+              employerPfValue: calc.pfEmployer,
+              ptApplicable: true,
+              ptAmount: calc.pt,
+              diwaliBonusApplicable: true,
+              diwaliBonusType: 'percentage',
+              diwaliBonusValue: 8.33,
+              diwaliBonusMonthlyDeduction: calc.bonusMonthly,
+            },
+          });
+        }
+      }
 
       await AuditService.record({
         tx,
@@ -110,7 +176,7 @@ export class AdminService {
         targetType: 'user',
         targetId: newUser.id,
         targetName: newUser.name,
-        summary: `Created employee user account for ${newUser.name} (${empCode})`,
+        summary: `Created employee user account for ${newUser.name} (${empCode}) [${effectivePayType}]`,
         result: 'success',
         source: 'ui',
         ipAddress: meta.ipAddress,
@@ -120,6 +186,8 @@ export class AdminService {
           email: newUser.email,
           role: payload.role_name,
           employee_code: empCode,
+          designation: resolvedDesignation,
+          payType: effectivePayType,
         },
       });
 
@@ -153,6 +221,8 @@ export class AdminService {
   ) {
     let createdCount = 0;
     const errors: Array<{ email: string; reason: string }> = [];
+    const policy = await CompanyPolicyService.getWorkerPolicy(companyId);
+    const currentPeriod = getCurrentISTPeriodKey();
 
     for (const emp of employees) {
       try {
@@ -175,6 +245,9 @@ export class AdminService {
         const roleId = role ? role.id : 4;
         const hashedPassword = await bcrypt.hash(emp.password || 'Employee@123', 10);
         const empCode = emp.employee_code || ('EMP-' + Math.floor(1000 + Math.random() * 9000));
+        const resolvedDes = emp.designation || (role ? role.displayName : 'Staff Specialist');
+        const isWorker = doesDesignationMatchWorkerRoles(resolvedDes, policy.WORKER_JOB_ROLES);
+        const empPayType = isWorker ? 'daily_wage' : 'monthly';
 
         await prisma.$transaction(async (tx) => {
           const newUser = await tx.user.create({
@@ -190,13 +263,15 @@ export class AdminService {
             },
           });
 
-          await tx.employee.create({
+          const createdEmp = await tx.employee.create({
             data: {
               companyId,
               userId: newUser.id,
               employeeCode: empCode,
               department: emp.department || 'Engineering & Architecture',
-              designation: emp.designation || (role ? role.displayName : 'Staff Specialist'),
+              designation: resolvedDes,
+              payType: empPayType,
+              payTypeSource: 'auto',
               branch: emp.branch || 'Bengaluru Tech Park (HQ)',
               reportingManagerName: emp.reporting_manager || emp.reportingManager || emp.reportingManagerName || 'Ghanshyambhai Chovatiya',
               reportingManagerId: emp.reportingManagerId || emp.reporting_manager_id || undefined,
@@ -206,6 +281,20 @@ export class AdminService {
               allowMobilePunch: Boolean(emp.allowMobilePunch),
             },
           });
+
+          if (empPayType === 'daily_wage') {
+            await tx.employeePayTypeHistory.create({
+              data: {
+                companyId,
+                employeeId: createdEmp.id,
+                payType: 'daily_wage',
+                payTypeSource: 'auto',
+                effectiveFromMonth: currentPeriod,
+                changedById: adminUser.id,
+                reason: `Bulk import initial pay type for designation "${resolvedDes}"`,
+              },
+            }).catch(() => {});
+          }
         });
 
         createdCount++;
@@ -1191,8 +1280,15 @@ export class AdminService {
   private static settingsStore: Record<string, any> = {};
 
   static async getSettings(companyId: string) {
+    const persisted = await CompanyPolicyService.getSettingValue<any>(companyId, 'SYSTEM_ADMIN_SETTINGS');
+    const workerPolicy = await CompanyPolicyService.getWorkerPolicy(companyId);
+    if (persisted) {
+      const merged = { ...persisted, workerPolicy };
+      this.settingsStore[companyId] = merged;
+      return merged;
+    }
     if (this.settingsStore[companyId]) {
-      return this.settingsStore[companyId];
+      return { ...this.settingsStore[companyId], workerPolicy };
     }
     const company = await prisma.company.findUnique({ where: { id: companyId } });
     const defaults = {
@@ -1231,16 +1327,37 @@ export class AdminService {
         broadcastWorkAnniversaries: true,
         notifyLateMarks: true,
       },
+      workerPolicy,
     };
     this.settingsStore[companyId] = defaults;
     return defaults;
   }
 
   static async updateSettings(companyId: string, settings: any, adminUser?: { id: string; email: string }) {
-    this.settingsStore[companyId] = {
-      ...(this.settingsStore[companyId] || {}),
-      ...settings,
+    const existing = await this.getSettings(companyId);
+    const { workerPolicy: workerPolicyPatch, ...otherSettings } = settings || {};
+    const nextAdminSettings = {
+      ...existing,
+      ...otherSettings,
     };
+    delete nextAdminSettings.workerPolicy;
+
+    this.settingsStore[companyId] = nextAdminSettings;
+    await CompanyPolicyService.setSettingValue(
+      companyId,
+      'SYSTEM_ADMIN_SETTINGS',
+      nextAdminSettings,
+      adminUser?.id
+    ).catch(() => {});
+
+    let updatedWorkerPolicy = existing.workerPolicy;
+    if (workerPolicyPatch && typeof workerPolicyPatch === 'object') {
+      updatedWorkerPolicy = await CompanyPolicyService.updateWorkerPolicy(
+        companyId,
+        workerPolicyPatch,
+        adminUser
+      );
+    }
 
     if (settings.generalConfig?.companyName) {
       await prisma.company.update({
@@ -1266,7 +1383,10 @@ export class AdminService {
       }).catch(() => {});
     }
 
-    return this.settingsStore[companyId];
+    return {
+      ...nextAdminSettings,
+      workerPolicy: updatedWorkerPolicy,
+    };
   }
 }
 

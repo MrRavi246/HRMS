@@ -19,10 +19,12 @@ import {
 import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
 import { ModalLoader } from '../common/Loader';
-import { BackendEmployee, employeeService, adminService } from '../../services/api';
+import { BackendEmployee, employeeService, adminService, dailyWageService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { BranchItem } from '../../types/hrms';
 import { getDiffPayload } from '../../utils/partialUpdate';
+import { DEFAULT_WORKER_JOB_ROLES, doesDesignationMatchWorkerRoles } from '../../utils/workerRoleMatch';
+import { generateAvailablePeriods, getISTCurrentPeriodKey } from '../../utils/istDate';
 
 export interface EditJobHierarchyModalProps {
   isOpen: boolean;
@@ -134,6 +136,14 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
   const [joiningDate, setJoiningDate] = useState('');
   const [role, setRole] = useState('employee');
   const [allowMobilePunch, setAllowMobilePunch] = useState(false);
+
+  // Worker Pay Type Switching State
+  const [workerRoles, setWorkerRoles] = useState<string[]>(DEFAULT_WORKER_JOB_ROLES);
+  const [switchMonthlyCtc, setSwitchMonthlyCtc] = useState<string>('');
+  const [effectiveFromMonth, setEffectiveFromMonth] = useState<string>(getISTCurrentPeriodKey());
+  const [payTypeOverride, setPayTypeOverride] = useState<'' | 'monthly' | 'daily_wage'>('');
+  const [payTypeChangeReason, setPayTypeChangeReason] = useState<string>('');
+  const availablePeriods = useMemo(() => generateAvailablePeriods('2026-01'), []);
 
   // UI state
   const [isSaving, setIsSaving] = useState(false);
@@ -329,6 +339,24 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
     }
   };
 
+  const isCurrentlyDailyWage = (employee as any)?.payType === 'daily_wage';
+  const nextMatchesWorker = doesDesignationMatchWorkerRoles(designation, workerRoles);
+  const willSwitchToMonthly =
+    (isCurrentlyDailyWage && !nextMatchesWorker && payTypeOverride !== 'daily_wage') ||
+    (payTypeOverride === 'monthly' && isCurrentlyDailyWage);
+  const willSwitchToDailyWage =
+    (!isCurrentlyDailyWage && nextMatchesWorker && payTypeOverride !== 'monthly') ||
+    (payTypeOverride === 'daily_wage' && !isCurrentlyDailyWage);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    dailyWageService.getPolicy().then((r) => {
+      if (r?.success && Array.isArray(r.data?.WORKER_JOB_ROLES)) {
+        setWorkerRoles(r.data.WORKER_JOB_ROLES);
+      }
+    }).catch(() => {});
+  }, [isOpen]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!employee?.id) return;
@@ -340,6 +368,16 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
 
     if (!designation.trim()) {
       setErrorMessage('Corporate Designation is required.');
+      return;
+    }
+
+    if (willSwitchToMonthly && !(Number(switchMonthlyCtc) > 0)) {
+      setErrorMessage('Monthly CTC (₹) is required before switching an employee away from Worker / Daily Wage.');
+      return;
+    }
+
+    if (payTypeOverride && !payTypeChangeReason.trim()) {
+      setErrorMessage('Reason is required when manually overriding pay type.');
       return;
     }
 
@@ -367,6 +405,18 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
       const diffPayload = originalSnapshot
         ? getDiffPayload(payload, originalSnapshot)
         : payload;
+
+      if (willSwitchToMonthly) {
+        diffPayload.monthlyCtc = Number(switchMonthlyCtc);
+        diffPayload.effectiveFromMonth = effectiveFromMonth;
+      } else if (willSwitchToDailyWage) {
+        diffPayload.effectiveFromMonth = effectiveFromMonth;
+      }
+      if (payTypeOverride) {
+        diffPayload.payTypeOverride = payTypeOverride;
+        diffPayload.payTypeChangeReason = payTypeChangeReason.trim();
+        diffPayload.effectiveFromMonth = effectiveFromMonth;
+      }
 
       if (Object.keys(diffPayload).length === 0) {
         showToast('ℹ️ No changes were made to save');
@@ -522,17 +572,97 @@ export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
                 {/* Suggestions chip row */}
                 <div className="flex flex-wrap items-center gap-1 mt-1.5">
                   <span className="text-[10px] text-slate-400">Suggestions:</span>
-                  {DESIGNATION_SUGGESTIONS.slice(0, 4).map((sug) => (
+                  {['Worker', ...DESIGNATION_SUGGESTIONS.slice(0, 4)].map((sug) => (
                     <button
                       key={sug}
                       type="button"
                       onClick={() => setDesignation(sug)}
-                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                     >
                       {sug}
                     </button>
                   ))}
                 </div>
+
+                {/* Daily Wage <-> Monthly Auto-Switch Notice & Required CTC Prompt */}
+                {(willSwitchToDailyWage || willSwitchToMonthly || isCurrentlyDailyWage) && (
+                  <div className="mt-3 p-3 rounded-xl border border-teal-200 dark:border-teal-800/50 bg-teal-50/60 dark:bg-teal-950/20 space-y-2.5 text-xs">
+                    {willSwitchToDailyWage || (isCurrentlyDailyWage && nextMatchesWorker && !willSwitchToMonthly) ? (
+                      <p className="text-[11px] font-semibold text-teal-800 dark:text-teal-200">
+                        Daily wage worker: wage is entered per month in Salary Processing (monthly CTC structure is omitted).
+                      </p>
+                    ) : null}
+
+                    {willSwitchToMonthly && (
+                      <div className="space-y-2">
+                        <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                          Switching to Monthly Salaried: enter Monthly CTC below before saving.
+                        </p>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            Monthly CTC / Gross Salary (₹) <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            value={switchMonthlyCtc}
+                            onChange={(e) => setSwitchMonthlyCtc(e.target.value)}
+                            placeholder="e.g. 26000"
+                            className="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          Effective From Month
+                        </label>
+                        <select
+                          value={effectiveFromMonth}
+                          onChange={(e) => setEffectiveFromMonth(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]"
+                        >
+                          {availablePeriods.map((p) => (
+                            <option key={p.key} value={p.key}>
+                              {p.label} ({p.key})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          Manual Pay-Type Override
+                        </label>
+                        <select
+                          value={payTypeOverride}
+                          onChange={(e) => setPayTypeOverride(e.target.value as any)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]"
+                        >
+                          <option value="">Auto (Follow Job Role)</option>
+                          <option value="daily_wage">Force Daily Wage</option>
+                          <option value="monthly">Force Monthly CTC</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {payTypeOverride && (
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          Override Reason <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={payTypeChangeReason}
+                          onChange={(e) => setPayTypeChangeReason(e.target.value)}
+                          placeholder="Reason for manual exception..."
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

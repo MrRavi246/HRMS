@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { adminService } from '../../services/api';
+import { adminService, dailyWageService } from '../../services/api';
+import { DEFAULT_WORKER_JOB_ROLES, doesDesignationMatchWorkerRoles } from '../../utils/workerRoleMatch';
 import {
   UserPlus,
   FileSpreadsheet,
@@ -55,6 +56,7 @@ export const AddEmployeeModal: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   // Single UI Form State
+  const [workerRoles, setWorkerRoles] = useState<string[]>(DEFAULT_WORKER_JOB_ROLES);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -66,7 +68,21 @@ export const AddEmployeeModal: React.FC = () => {
     phone: '+91 98765 43210',
     reporting_manager: 'Ghanshyambhai Chovatiya',
     allowMobilePunch: false,
+    monthlyCtc: '',
   });
+
+  useEffect(() => {
+    if (!modalState.addEmployee) return;
+    dailyWageService.getPolicy()
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data?.WORKER_JOB_ROLES)) {
+          setWorkerRoles(res.data.WORKER_JOB_ROLES);
+        }
+      })
+      .catch(() => {});
+  }, [modalState.addEmployee]);
+
+  const isWorkerDesignation = doesDesignationMatchWorkerRoles(formData.designation, workerRoles);
 
   // Bulk Excel/CSV State
   const [parsedRows, setParsedRows] = useState<ParsedEmployeeRow[]>([]);
@@ -200,6 +216,9 @@ export const AddEmployeeModal: React.FC = () => {
         phone: formData.phone,
         reporting_manager: formData.reporting_manager,
         allowMobilePunch: formData.allowMobilePunch,
+        ...(!isWorkerDesignation && Number(formData.monthlyCtc) > 0
+          ? { monthlyCtc: Number(formData.monthlyCtc) }
+          : {}),
       });
 
       if (res && res.success) {
@@ -425,12 +444,49 @@ export const AddEmployeeModal: React.FC = () => {
               </label>
               <Input
                 type="text"
-                placeholder="e.g. Senior Executive"
+                placeholder="e.g. Senior Executive or Worker"
                 value={formData.designation}
                 onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                 className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium"
               />
+              <div className="flex items-center gap-1.5 mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, designation: 'Worker' })}
+                  className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-semibold hover:bg-emerald-100 cursor-pointer"
+                >
+                  Set "Worker" (Daily Wage)
+                </button>
+              </div>
             </div>
+
+            {isWorkerDesignation ? (
+              <div className="sm:col-span-2 p-3 rounded-[8px] border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/70 dark:bg-emerald-950/25 flex items-start gap-2.5 text-xs">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-emerald-900 dark:text-emerald-200">
+                    Daily Wage Worker Mode Active
+                  </p>
+                  <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/80 mt-0.5">
+                    Daily wage worker: wage is entered per month in Salary Processing. Monthly CTC structure will not be created.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                  Initial Monthly CTC (₹ Optional)
+                </label>
+                <Input
+                  type="number"
+                  min={0}
+                  placeholder="e.g. 45000"
+                  value={formData.monthlyCtc}
+                  onChange={(e) => setFormData({ ...formData, monthlyCtc: e.target.value })}
+                  className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-mono"
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">

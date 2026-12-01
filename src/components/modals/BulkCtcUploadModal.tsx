@@ -525,6 +525,20 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                 </div>
               </div>
 
+              {(summary.skippedWorkersCount ?? 0) > 0 && (
+                <div className="p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/25 border border-teal-200 dark:border-teal-800/40 text-xs text-teal-900 dark:text-teal-200 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">
+                      {summary.skippedWorkersCount} Daily-Wage Worker Row(s) Skipped Automatically
+                    </p>
+                    <p className="text-[11px] text-teal-800/90 dark:text-teal-300/80 mt-0.5">
+                      Daily-wage workers do not use monthly CTC structures ({(scanResult?.skippedWorkers || []).slice(0, 6).map((w: any) => `#${w.code}`).join(', ')}). Manage their daily rates in Salary Processing → Daily Wage Workers.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Sub-tabs Navigation */}
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-2">

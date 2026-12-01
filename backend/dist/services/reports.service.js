@@ -7,6 +7,8 @@ import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { resolveStructureComponents } from './ctcCalculator.service.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { AttendanceService } from './attendance.service.js';
+import { DailyWagePayrollService } from './dailyWagePayroll.service.js';
+import { resolveEffectivePayTypeForMonth } from '../utils/workerPolicy.js';
 export const REPORT_CATALOG = [
     // --- Category 1: Employee Reports (8) ---
     {
@@ -403,6 +405,9 @@ export const REPORT_CATALOG = [
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
             { key: 'branch', label: 'Branch' },
+            { key: 'payType', label: 'Pay Type' },
+            { key: 'dailyWageRate', label: 'Daily Rate', type: 'currency' },
+            { key: 'paidDays', label: 'Paid Days', type: 'number' },
             { key: 'month', label: 'Cycle' },
             { key: 'monthlyCtc', label: 'Monthly CTC', type: 'currency' },
             { key: 'basicSalary', label: 'Basic Pay', type: 'currency' },
@@ -438,6 +443,9 @@ export const REPORT_CATALOG = [
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
             { key: 'branch', label: 'Branch' },
+            { key: 'payType', label: 'Pay Type' },
+            { key: 'dailyWageRate', label: 'Daily Rate', type: 'currency' },
+            { key: 'paidDays', label: 'Paid Days', type: 'number' },
             { key: 'basicSalary', label: 'Basic Pay', type: 'currency' },
             { key: 'hra', label: 'HRA', type: 'currency' },
             { key: 'conveyance', label: 'Conveyance', type: 'currency' },
@@ -957,11 +965,27 @@ export class ReportsService {
         const mIdx = istParts[1] ? istParts[1] - 1 : new Date().getMonth();
         const periodKey = `${y}-${String(mIdx + 1).padStart(2, '0')}`;
         const empIds = employees.map((e) => e.id);
-        const monthStructMap = await SalaryStructureMonthService.getBatchStructuresForMonth(companyId, empIds, periodKey)
-            .catch(() => new Map());
+        const [monthStructMap, dailyRateRows] = await Promise.all([
+            SalaryStructureMonthService.getBatchStructuresForMonth(companyId, empIds, periodKey).catch(() => new Map()),
+            prisma.dailyWageRate.findMany({
+                where: { companyId, employeeId: { in: empIds }, periodKey: { lte: periodKey } },
+                orderBy: [{ periodKey: 'desc' }, { updatedAt: 'desc' }],
+            }).catch(() => []),
+        ]);
+        const rateByEmp = new Map();
+        for (const r of dailyRateRows) {
+            if (!rateByEmp.has(r.employeeId))
+                rateByEmp.set(r.employeeId, r.ratePerDay);
+        }
         for (const e of employees) {
-            const resolved = resolveStructureComponents(e.salaryStructure, monthStructMap.get(e.id));
-            salaryMap.set(e.id, resolved.grossSalary);
+            if (e.payType === 'daily_wage') {
+                const rate = rateByEmp.get(e.id) || 0;
+                salaryMap.set(e.id, Math.round(rate * 26));
+            }
+            else {
+                const resolved = resolveStructureComponents(e.salaryStructure, monthStructMap.get(e.id));
+                salaryMap.set(e.id, resolved.grossSalary);
+            }
         }
         return salaryMap;
     }
@@ -996,6 +1020,9 @@ export class ReportsService {
                 departmentRel: true,
                 branchRel: true,
                 designationRel: true,
+                payTypeHistories: {
+                    orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+                },
             },
             orderBy: { employeeCode: 'asc' },
         });
@@ -1049,6 +1076,11 @@ export class ReportsService {
             }),
             AttendanceService.getMonthlySummary(companyId, { month: monthName, year }).catch(() => null),
         ]);
+        const hasDailyWageEmployees = eligibleEmployees.some((e) => resolveEffectivePayTypeForMonth(e, periodKey) === 'daily_wage');
+        const dwPreview = hasDailyWageEmployees
+            ? await DailyWagePayrollService.getDailyWagePreview(companyId, periodKey).catch(() => null)
+            : null;
+        const dwRowByEmp = new Map((dwPreview?.workers || []).map((w) => [w.employeeId, w]));
         const payslipByEmp = new Map();
         for (const p of payslips) {
             if (!payslipByEmp.has(p.employeeId)) {
@@ -1065,9 +1097,131 @@ export class ReportsService {
             attByEmp.set(empAtt.id, empAtt);
         }
         const rows = eligibleEmployees.map((emp) => {
+            const effectivePayType = resolveEffectivePayTypeForMonth(emp, periodKey);
+            const deptName = emp.departmentRel?.name || emp.department || '—';
+            const branchName = emp.branchRel?.name || emp.branch || 'Head Office';
+            const designation = emp.designationRel?.title || emp.designation || 'Staff';
+            const p = payslipByEmp.get(emp.id);
+            // Daily-wage worker row path (uses stored daily-wage payslip or live DailyWagePayrollService preview)
+            if (effectivePayType === 'daily_wage') {
+                const ss = emp.salaryStructure;
+                const dwLive = dwRowByEmp.get(emp.id);
+                if (p && (p.payType === 'daily_wage' || !dwLive)) {
+                    const bd = p.payBreakdown || {};
+                    const grossSalary = Number(p.grossSalary || 0);
+                    const basicSalary = Number(p.basicSalary || grossSalary);
+                    const pf = Number(p.pf || 0);
+                    const esic = Number(p.esic || 0);
+                    const pt = Number(p.pt || 0);
+                    const bonusMonthly = Number(p.diwaliBonusDeduction || 0);
+                    const loanEmi = Number(p.loanEmi || 0);
+                    const totalDeductions = Number(p.totalDeductions || (pf + esic + pt + bonusMonthly + loanEmi));
+                    const netSalary = Number(p.netSalary ?? Math.max(0, grossSalary - totalDeductions));
+                    return {
+                        employeeId: emp.id,
+                        employeeCode: emp.employeeCode,
+                        name: emp.user?.name || emp.employeeCode,
+                        department: deptName,
+                        branch: branchName,
+                        designation,
+                        payType: 'daily_wage',
+                        dailyWageRate: p.dailyWageRate ?? dwLive?.ratePerDay ?? 0,
+                        paidDays: p.paidDays ?? dwLive?.calculation?.paidDays ?? 0,
+                        payBreakdown: bd,
+                        month: p.month || formattedMonth,
+                        year,
+                        periodKey,
+                        monthlyCtc: null,
+                        basicSalary,
+                        hra: 0,
+                        advanceBonus: 0,
+                        conveyance: 0,
+                        specialAllowanceOnly: 0,
+                        specialAllowance: 0,
+                        grossSalary,
+                        overtimePay: Number(p.overtimePay || 0),
+                        diwaliBonusPayout: Number(p.diwaliBonusPayout || 0),
+                        pf,
+                        employerPf: 0,
+                        esic,
+                        employerEsic: 0,
+                        pt,
+                        tds: 0,
+                        bonusMonthly,
+                        otherDeductions: 0,
+                        loanEmi,
+                        unpaidDays: Number(p.unpaidDays || 0),
+                        lopDeduction: 0,
+                        totalDeductions,
+                        netSalary,
+                        status: p.status,
+                        paidOn: p.paidOn ? formatDateIST(p.paidOn) : 'Pending',
+                        remarks: p.remarks || 'Daily wage payroll',
+                        hasPayslip: true,
+                        bankName: ss?.bankName || 'HDFC Bank',
+                        bankAccountNumber: ss?.accountNumber || null,
+                        bankIfsc: ss?.ifscCode || 'HDFC0001234',
+                    };
+                }
+                const calc = dwLive?.calculation;
+                const grossSalary = calc?.earned || 0;
+                const pf = calc?.pf || 0;
+                const esic = calc?.esic || 0;
+                const pt = calc?.pt || 0;
+                const bonusMonthly = calc?.diwaliBonusDeduction || 0;
+                const loanEmi = calc?.loanEmi || 0;
+                const totalDeductions = calc?.totalDeductions || 0;
+                const netSalary = calc?.net || 0;
+                return {
+                    employeeId: emp.id,
+                    employeeCode: emp.employeeCode,
+                    name: emp.user?.name || emp.employeeCode,
+                    department: deptName,
+                    branch: branchName,
+                    designation,
+                    payType: 'daily_wage',
+                    dailyWageRate: dwLive?.ratePerDay ?? 0,
+                    paidDays: calc?.paidDays ?? 0,
+                    payBreakdown: calc?.breakdown ?? null,
+                    month: formattedMonth,
+                    year,
+                    periodKey,
+                    monthlyCtc: null,
+                    basicSalary: grossSalary,
+                    hra: 0,
+                    advanceBonus: 0,
+                    conveyance: 0,
+                    specialAllowanceOnly: 0,
+                    specialAllowance: 0,
+                    grossSalary,
+                    overtimePay: 0,
+                    diwaliBonusPayout: 0,
+                    pf,
+                    employerPf: 0,
+                    esic,
+                    employerEsic: 0,
+                    pt,
+                    tds: 0,
+                    bonusMonthly,
+                    otherDeductions: 0,
+                    loanEmi,
+                    unpaidDays: calc ? Math.round(calc.breakdown.absent + calc.breakdown.latePenaltyDays) : 0,
+                    lopDeduction: 0,
+                    totalDeductions,
+                    netSalary,
+                    status: dwLive?.wageMissing ? 'wage_missing' : 'calculated',
+                    paidOn: 'Pending',
+                    remarks: dwLive?.wageMissing
+                        ? `Daily wage missing for ${formattedMonth}`
+                        : `Daily wage ₹${dwLive?.ratePerDay || 0}/day × ${calc?.paidDays || 0} paid days`,
+                    hasPayslip: false,
+                    bankName: ss?.bankName || 'HDFC Bank',
+                    bankAccountNumber: ss?.accountNumber || null,
+                    bankIfsc: ss?.ifscCode || 'HDFC0001234',
+                };
+            }
             const ss = emp.salaryStructure;
             const monthStruct = monthStructMap.get(emp.id);
-            const p = payslipByEmp.get(emp.id);
             const live = resolveStructureComponents(ss, monthStruct);
             const empAtt = attByEmp.get(emp.id);
             const stats = empAtt?.stats;
@@ -1088,9 +1242,6 @@ export class ReportsService {
                     Math.abs(live.pt - Number(p.pt || 0)) > 1 ||
                     Math.abs(live.tds - Number(p.tds || 0)) > 1 ||
                     Math.abs(live.bonusMonthly - Number(p.diwaliBonusDeduction || 0)) > 1));
-            const deptName = emp.departmentRel?.name || emp.department || '—';
-            const branchName = emp.branchRel?.name || emp.branch || 'Head Office';
-            const designation = emp.designationRel?.title || emp.designation || 'Staff';
             if (p && !hasCompensationRevised) {
                 const basicSalary = Number(p.basicSalary || 0);
                 const hra = Number(p.hra || 0);
@@ -2406,8 +2557,9 @@ export class ReportsService {
                     const standardHours = 9.0;
                     if (totalH > standardHours) {
                         const otHours = Math.round((totalH - standardHours) * 10) / 10;
-                        const basic = a.employee.salaryStructure?.basicSalary || 15000;
-                        const hourlyRate = (basic / 26) / 8;
+                        const isDwEmp = a.employee.payType === 'daily_wage';
+                        const basic = isDwEmp ? 0 : (a.employee.salaryStructure?.basicSalary || 15000);
+                        const hourlyRate = isDwEmp ? 0 : ((basic / 26) / 8);
                         const overtimePay = Math.round(otHours * hourlyRate * 1.5);
                         rows.push({
                             date: formatDateIST(a.date),
@@ -2751,6 +2903,9 @@ export class ReportsService {
                     name: r.name,
                     department: r.department,
                     branch: r.branch,
+                    payType: r.payType === 'daily_wage' ? 'Daily Wage' : 'Monthly',
+                    dailyWageRate: r.payType === 'daily_wage' ? (r.dailyWageRate ?? 0) : null,
+                    paidDays: r.paidDays ?? null,
                     month: r.month,
                     monthlyCtc: r.monthlyCtc,
                     basicSalary: r.basicSalary,
@@ -2793,6 +2948,9 @@ export class ReportsService {
                     name: r.name,
                     department: r.department,
                     branch: r.branch,
+                    payType: r.payType === 'daily_wage' ? 'Daily Wage' : 'Monthly',
+                    dailyWageRate: r.payType === 'daily_wage' ? (r.dailyWageRate ?? 0) : null,
+                    paidDays: r.paidDays ?? null,
                     basicSalary: r.basicSalary,
                     hra: r.hra,
                     conveyance: r.conveyance,

@@ -502,6 +502,11 @@ export const EmployeeMasterTrackerView: React.FC = () => {
                               <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                                 {emp.employeeCode}
                               </span>
+                              {(emp as any).payType === 'daily_wage' && (
+                                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                  Daily wage
+                                </span>
+                              )}
                             </p>
                             <p className="text-[11px] text-slate-500 truncate">
                               {emp.designation} • <span className="font-semibold text-slate-600 dark:text-slate-400">{emp.department}</span>

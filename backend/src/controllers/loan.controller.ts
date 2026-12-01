@@ -46,6 +46,26 @@ export class LoanController {
     }
   }
 
+  static async getInstallments(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const loanId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const schedule = await LoanService.getInstallmentSchedule(companyId, loanId);
+
+      if (!schedule) {
+        return sendError(res, 'Loan record not found', 404);
+      }
+
+      if (req.user!.role === 'employee' && schedule.employeeId !== req.user!.employee?.id) {
+        return sendError(res, 'Access denied', 403);
+      }
+
+      return sendSuccess(res, schedule, 'Loan installment schedule retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch loan installment schedule', 500, error.message);
+    }
+  }
+
   static async apply(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;

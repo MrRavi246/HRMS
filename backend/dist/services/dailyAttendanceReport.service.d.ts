@@ -28,6 +28,7 @@ export declare class DailyAttendanceReportService {
         companyId: string;
         updatedAt: Date;
         timezone: string;
+        updatedById: string | null;
         enabled: boolean;
         mode: string;
         reportType: string;
@@ -35,7 +36,6 @@ export declare class DailyAttendanceReportService {
         toEmails: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         ccEmails: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         sendOnHolidays: boolean;
-        updatedById: string | null;
     }>;
     /**
      * Updates schedule settings for daily attendance report
@@ -46,6 +46,7 @@ export declare class DailyAttendanceReportService {
         companyId: string;
         updatedAt: Date;
         timezone: string;
+        updatedById: string | null;
         enabled: boolean;
         mode: string;
         reportType: string;
@@ -53,7 +54,6 @@ export declare class DailyAttendanceReportService {
         toEmails: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         ccEmails: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         sendOnHolidays: boolean;
-        updatedById: string | null;
     }>;
     /**
      * Retrieves execution history logs

@@ -168,9 +168,19 @@ export function isHolidayForEmployee(holiday, employee) {
     return false;
 }
 /**
- * Computes an employee's daily wage for payroll projections (grossSalary / 30)
+ * Computes an employee's daily wage for payroll projections (grossSalary / 30),
+ * or returns the active/last-known daily wage rate for daily-wage workers (never inventing a CTC fallback).
  */
-export function getEmployeeDailyWage(emp) {
+export function getEmployeeDailyWage(emp, dailyWageMap) {
+    if (emp.payType === 'daily_wage') {
+        if (typeof emp.activeDailyWageRate === 'number' && emp.activeDailyWageRate > 0) {
+            return Math.round(emp.activeDailyWageRate);
+        }
+        if (emp.id && dailyWageMap?.has(emp.id)) {
+            return Math.round(dailyWageMap.get(emp.id));
+        }
+        return 0;
+    }
     let gross = emp.salaryStructure?.grossSalary;
     if (!gross || gross <= 0) {
         const des = (emp.designation || '').toLowerCase();
@@ -579,7 +589,7 @@ export function resolveDayStatus(input) {
  * Used by GET /attendance/stats, /dashboard/overview, /dashboard/manager and socket broadcast.
  */
 export function computeAttendanceSnapshot(input) {
-    const { employees, rowsForDate, leaves = [], outdoorDuty = [], holidays = [], permissions = [], weeklyOff, nowIst, pendingRegularizations = 0, } = input;
+    const { employees, rowsForDate, leaves = [], outdoorDuty = [], holidays = [], permissions = [], weeklyOff, nowIst, pendingRegularizations = 0, dailyWageMap, } = input;
     const clock = nowIst ? (nowIst instanceof Date ? nowIst : new Date(nowIst)) : new Date();
     const dateStr = getISTDateString(clock);
     const asOf = getISTTimeString(clock);
@@ -627,6 +637,8 @@ export function computeAttendanceSnapshot(input) {
     let noShiftAssigned = 0;
     let dailyWorkingPayroll = 0;
     let totalDailyPayrollBudget = 0;
+    let missingDailyWageWorkers = 0;
+    let includesDailyWageWorkers = false;
     // Evaluate weekly-off default (Sunday in IST)
     const dObj = getISTDate(clock);
     const defaultIsSunday = dObj.getUTCDay() === 0;
@@ -640,7 +652,13 @@ export function computeAttendanceSnapshot(input) {
             continue;
         }
         expected++;
-        const dailyWage = getEmployeeDailyWage(emp);
+        const dailyWage = getEmployeeDailyWage(emp, dailyWageMap);
+        if (emp.payType === 'daily_wage') {
+            includesDailyWageWorkers = true;
+            if (dailyWage <= 0) {
+                missingDailyWageWorkers++;
+            }
+        }
         totalDailyPayrollBudget += dailyWage;
         // 2. Shift resolution & tracking
         const shift = resolveEmployeeShift(emp.shiftRel, emp.shift);
@@ -733,6 +751,14 @@ export function computeAttendanceSnapshot(input) {
         dailyWorkingPayrollFormatted: `₹${Math.round(dailyWorkingPayroll).toLocaleString('en-IN')}`,
         totalDailyPayrollBudget,
         totalDailyPayrollBudgetFormatted: `₹${Math.round(totalDailyPayrollBudget).toLocaleString('en-IN')}`,
+        missingDailyWageWorkers,
+        ...(includesDailyWageWorkers
+            ? {
+                dailyWageNote: missingDailyWageWorkers > 0
+                    ? `Uses active daily wage rate (fallback to last known rate); ${missingDailyWageWorkers} worker(s) missing wage counted as ₹0.`
+                    : 'Uses active month daily wage rate (or last known rate) for daily-wage workers.',
+            }
+            : {}),
         // Compatibility fields
         totalEmployees: expected,
         presentCount: present,

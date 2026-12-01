@@ -103,6 +103,9 @@ export class ExportService {
       'Employee Name',
       'Department',
       'Designation',
+      'Pay Type',
+      'Daily Wage Rate',
+      'Paid Days',
       'Month',
       'Year',
       'Basic Salary',
@@ -127,12 +130,15 @@ export class ExportService {
       'Disbursement Date',
     ];
 
-    const rows = cycleRows.map((r, idx) => [
+    const rows = cycleRows.map((r: any, idx) => [
       idx + 1,
       r.employeeCode,
       r.name,
       r.department,
       r.designation,
+      r.payType === 'daily_wage' ? 'Daily Wage' : 'Monthly',
+      r.payType === 'daily_wage' ? (r.dailyWageRate ?? 0) : '',
+      r.paidDays ?? '',
       r.month,
       year,
       r.basicSalary,

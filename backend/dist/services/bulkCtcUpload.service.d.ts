@@ -81,12 +81,19 @@ export interface BulkCtcScanResult {
         matchedCount: number;
         missingFromCount: number;
         notInSystemCount: number;
+        skippedWorkersCount?: number;
         errorCount: number;
         warningCount: number;
     };
     matched: MatchedRow[];
     missingFrom: MissingEmployee[];
     notInSystem: NotInSystemRow[];
+    skippedWorkers?: Array<{
+        code: string;
+        name: string;
+        designation: string;
+        reason: string;
+    }>;
     issues: RowIssue[];
     expiresAt: string;
 }

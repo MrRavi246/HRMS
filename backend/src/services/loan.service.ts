@@ -1,5 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
+import { buildLoanInstallmentSchedule } from './payrollLoan.helper.js';
+import { getCurrentISTPeriodKey } from '../utils/workerPolicy.js';
 
 export interface ApplyLoanInput {
   employeeId: string;
@@ -98,6 +100,7 @@ export class LoanService {
           monthlyEmi: Number(l.monthlyEmi || 0),
           tenureMonths: Number(l.tenureMonths || 0),
           paidMonths: Number(l.paidMonths || 0),
+          deferredMonths: Number((l as any).deferredMonths || 0),
           totalPaid: Number(l.totalPaid || 0),
           balanceAmount: Number(l.balanceAmount !== undefined && l.balanceAmount !== null ? l.balanceAmount : Math.max(0, Number(l.amount || 0) - Number(l.totalPaid || 0))),
           status: l.status || 'pending',
@@ -146,19 +149,65 @@ export class LoanService {
       monthlyEmi: Number(loan.monthlyEmi),
       tenureMonths: Number(loan.tenureMonths),
       paidMonths: Number(loan.paidMonths),
+      deferredMonths: Number((loan as any).deferredMonths || 0),
       totalPaid: Number(loan.totalPaid),
       balanceAmount: Number(loan.balanceAmount),
       status: loan.status,
       disbursedDate: loan.disbursedDate ? new Date(loan.disbursedDate).toISOString().split('T')[0] : null,
-      reason: loan.reason,
-      createdAt: loan.createdAt.toISOString(),
+      reason: loan.reason || '',
+      createdAt: loan.createdAt ? new Date(loan.createdAt).toISOString() : new Date().toISOString(),
       repayments: loan.repayments.map((r) => ({
         id: r.id,
         amount: Number(r.amount),
         deductedMonth: r.deductedMonth,
+        periodKey: (r as any).periodKey || null,
+        status: (r as any).status || 'recovered',
         payslipId: r.payslipId,
         createdAt: r.createdAt.toISOString(),
       })),
+    };
+  }
+
+  /**
+   * Returns month-by-month loan installment schedule (recovered, deferred, pending, future)
+   * for GET /loans/:id/installments.
+   */
+  static async getInstallmentSchedule(companyId: string, loanId: string) {
+    const loan = await prisma.loan.findFirst({
+      where: { id: loanId, companyId },
+      include: {
+        employee: {
+          include: {
+            user: { select: { name: true, email: true } },
+          },
+        },
+        repayments: {
+          orderBy: [{ periodKey: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+    });
+
+    if (!loan) return null;
+
+    const currentPeriod = getCurrentISTPeriodKey();
+    const schedule = buildLoanInstallmentSchedule(loan as any, currentPeriod);
+
+    return {
+      loanId: loan.id,
+      employeeId: loan.employeeId,
+      employeeCode: loan.employee?.employeeCode || 'N/A',
+      employeeName: loan.employee?.user?.name || 'Employee',
+      loanType: loan.loanType,
+      amount: Number(loan.amount),
+      monthlyEmi: Number(loan.monthlyEmi),
+      tenureMonths: Number(loan.tenureMonths),
+      paidMonths: Number(loan.paidMonths),
+      deferredMonths: schedule.deferredMonths,
+      effectiveTenureMonths: schedule.effectiveTenureMonths,
+      totalPaid: Number(loan.totalPaid),
+      balanceAmount: Number(loan.balanceAmount),
+      status: loan.status,
+      installments: schedule.installments,
     };
   }
 

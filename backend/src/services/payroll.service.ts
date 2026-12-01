@@ -3,17 +3,25 @@ import { AuditService } from './audit.service.js';
 import { LoanService } from './loan.service.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
-import { isDirectorOrCeo } from '../utils/attendanceResolver.js';
+import { isDirectorOrCeo, getISTDate } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { calculateCtcStructure, resolveStructureComponents } from './ctcCalculator.service.js';
 import { sanitizeAvatarUrl } from '../utils/avatar.js';
+import { DailyWagePayrollService } from './dailyWagePayroll.service.js';
+import { reconcileLoanRepaymentForPayslip } from './payrollLoan.helper.js';
+import {
+  getCurrentISTPeriodKey,
+  resolveEffectivePayTypeForMonth,
+} from '../utils/workerPolicy.js';
 
 export interface GeneratePayrollParams {
   month?: string; // e.g. "September" or "September 2026"
   year?: number;  // e.g. 2026
   period?: string; // e.g. "2026-11"
+  scope?: 'all' | 'monthly' | 'daily_wage';
+  employeeIds?: string[];
   confirmInProgress?: boolean;
   diwaliBonusPercent?: number; // e.g. 8.33
   diwaliBonusFixedCut?: number; // e.g. 1500
@@ -111,7 +119,12 @@ export class PayrollService {
     if (!structure) {
       const employee = await prisma.employee.findUnique({
         where: { id: employeeId },
+        include: { payTypeHistories: true },
       });
+
+      if (employee && resolveEffectivePayTypeForMonth(employee as any, getCurrentISTPeriodKey()) === 'daily_wage') {
+        throw new Error('WORKER_NO_CTC_STRUCTURE: Daily-wage workers do not use a monthly CTC structure.');
+      }
 
       const defaults = this.getDefaultSalaryForDesignation(
         employee?.designation || '',
@@ -134,6 +147,14 @@ export class PayrollService {
    * Update salary structure
    */
   static async updateSalaryStructure(companyId: string, employeeId: string, data: any) {
+    const employee = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      include: { payTypeHistories: true },
+    });
+    if (employee && resolveEffectivePayTypeForMonth(employee as any, getCurrentISTPeriodKey()) === 'daily_wage') {
+      throw new Error('WORKER_NO_CTC_STRUCTURE: Daily-wage workers do not use a monthly CTC structure.');
+    }
+
     const existing = await prisma.salaryStructure.findUnique({
       where: { employeeId },
     });
@@ -346,17 +367,24 @@ export class PayrollService {
    * Guarantees atomic transaction boundaries to prevent partial execution.
    */
   static async generateMonthlyPayroll(companyId: string, params: GeneratePayrollParams) {
-    const { diwaliBonusPercent = 8.33, diwaliBonusFixedCut, disburseNow = false, confirmInProgress = false } = params;
+    const {
+      diwaliBonusPercent = 8.33,
+      diwaliBonusFixedCut,
+      disburseNow = false,
+      confirmInProgress = false,
+      scope = 'all',
+      employeeIds: requestedEmployeeIds,
+    } = params;
     
     // Normalize period / month / year
     const normalized = SalaryStructureMonthService.normalizePeriod(params.period || params.month || '', params.year);
     const { periodKey, monthName, year, monthIdx } = normalized;
     const formattedMonth = `${monthName} ${year}`;
 
-    // Cycle timeframe validation
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonthIdx = now.getMonth();
+    // Cycle timeframe validation in IST
+    const nowIST = getISTDate();
+    const currentYear = nowIST.getUTCFullYear();
+    const currentMonthIdx = nowIST.getUTCMonth();
     const isFutureCycle = (year > currentYear) || (year === currentYear && monthIdx > currentMonthIdx);
     const isCurrentCycle = (year === currentYear) && (monthIdx === currentMonthIdx);
 
@@ -368,30 +396,11 @@ export class PayrollService {
       throw new Error(`The payroll cycle for ${monthName} ${year} is currently in progress. Please confirm to generate before month end.`);
     }
 
-    // Guard: Prevent running payroll if payslips have already been generated for this cycle
-    const existingPayslipsCount = await prisma.payslip.count({
-      where: {
-        companyId,
-        year,
-        OR: [
-          { month: formattedMonth },
-          { month: monthName },
-          { periodKey },
-        ],
-      },
-    });
-
-    if (existingPayslipsCount > 0) {
-      throw new Error(
-        `Cannot run payroll for ${monthName} ${year}: Payslips have already been generated for this cycle (${existingPayslipsCount} payslips exist). Re-running payroll is blocked while payslips exist. Please reset or clear payslips first if you need to regenerate.`
-      );
-    }
-
     const startOfMonth = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0));
     const endOfMonth = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
     const totalDaysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
 
-    // 1. Fetch all active and exited employees for employment window verification
+    // 1. Fetch all active and exited employees for employment window + pay-type verification
     const allEmployees = await prisma.employee.findMany({
       where: {
         companyId,
@@ -403,6 +412,9 @@ export class PayrollService {
       include: {
         user: { select: { name: true, email: true, role: true } },
         lifecycleEvents: true,
+        payTypeHistories: {
+          orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+        },
       },
     });
 
@@ -414,6 +426,33 @@ export class PayrollService {
         employees.push(emp);
       } else {
         skippedEmployees.push(emp);
+      }
+    }
+
+    // Partition by payType effective for this YYYY-MM month
+    const monthlyEmployeesAll = employees.filter(
+      (e) => resolveEffectivePayTypeForMonth(e, periodKey) !== 'daily_wage'
+    );
+    const monthlyEmployees =
+      scope === 'daily_wage'
+        ? []
+        : requestedEmployeeIds?.length
+        ? monthlyEmployeesAll.filter((e) => requestedEmployeeIds.includes(e.id))
+        : monthlyEmployeesAll;
+
+    // Precompute daily-wage workers preview (read-only) when scope includes daily_wage
+    let dailyWagePreview: Awaited<ReturnType<typeof DailyWagePayrollService.getDailyWagePreview>> | null = null;
+    if (scope !== 'monthly') {
+      dailyWagePreview = await DailyWagePayrollService.getDailyWagePreview(companyId, periodKey);
+      const targetWorkers = requestedEmployeeIds?.length
+        ? dailyWagePreview.workers.filter((w) => requestedEmployeeIds.includes(w.employeeId))
+        : dailyWagePreview.workers;
+      const missingUnpaidWorkers = targetWorkers.filter((w) => !w.isPaidLocked && !w.canGenerate);
+      if (missingUnpaidWorkers.length > 0) {
+        const codes = missingUnpaidWorkers.slice(0, 10).map((w) => w.employeeCode).join(', ');
+        throw new Error(
+          `MISSING_WORKER_WAGE: ${missingUnpaidWorkers.length} daily-wage worker(s) are missing a daily wage for ${formattedMonth} (${codes}${missingUnpaidWorkers.length > 10 ? ', ...' : ''}).`
+        );
       }
     }
 
@@ -475,7 +514,7 @@ export class PayrollService {
       }));
     }
 
-    const empIds = employees.map((e) => e.id);
+    const empIds = monthlyEmployees.map((e) => e.id);
 
     // 2. Count Sundays and holidays in the month
     let weeklyOffDays = 0;
@@ -484,55 +523,75 @@ export class PayrollService {
       if (dt.getUTCDay() === 0) weeklyOffDays++;
     }
 
-    // 3. Batch pre-fetch salary structures, active loans, attendances, approved leaves, existing payslips, holidays, and recorded loan repayments
-    const [monthStructureMap, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays, monthRepayments] = await Promise.all([
-      SalaryStructureMonthService.getBatchStructuresForMonth(companyId, empIds, periodKey),
-      prisma.loan.findMany({
-        where: { companyId, status: 'active', balanceAmount: { gt: 0 } },
-      }),
-      prisma.attendance.findMany({
-        where: {
-          companyId,
-          date: { gte: startOfMonth, lte: endOfMonth },
-          employeeId: { in: empIds },
-        },
-      }),
-      prisma.leaveRequest.findMany({
-        where: {
-          companyId,
-          status: 'approved',
-          employeeId: { in: empIds },
-          OR: [
-            { startDate: { gte: startOfMonth, lte: endOfMonth } },
-            { endDate: { gte: startOfMonth, lte: endOfMonth } },
-            { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] },
-          ],
-        },
-      }),
-      prisma.payslip.findMany({
-        where: {
-          companyId,
-          year,
-          OR: [
-            { month: formattedMonth },
-            { periodKey },
-          ],
-          employeeId: { in: empIds },
-        },
-      }),
-      prisma.holiday.findMany({
-        where: {
-          companyId,
-          status: 'active',
-          date: { gte: startOfMonth, lte: endOfMonth },
-        },
-      }),
-      prisma.loanRepayment.findMany({
-        where: {
-          deductedMonth: formattedMonth,
-        },
-      }),
-    ]);
+    // 3. Batch pre-fetch salary structures, active/period loans, attendances, approved leaves, existing payslips, holidays, and recorded loan repayments
+    const [monthStructureMap, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays, monthRepayments] =
+      empIds.length > 0
+        ? await Promise.all([
+            SalaryStructureMonthService.getBatchStructuresForMonth(companyId, empIds, periodKey),
+            prisma.loan.findMany({
+              where: {
+                companyId,
+                employeeId: { in: empIds },
+                OR: [
+                  { status: 'active', balanceAmount: { gt: 0 } },
+                  {
+                    repayments: {
+                      some: {
+                        OR: [{ periodKey }, { deductedMonth: formattedMonth }],
+                      },
+                    },
+                  },
+                ],
+              },
+            }),
+            prisma.attendance.findMany({
+              where: {
+                companyId,
+                date: { gte: startOfMonth, lte: endOfMonth },
+                employeeId: { in: empIds },
+              },
+            }),
+            prisma.leaveRequest.findMany({
+              where: {
+                companyId,
+                status: 'approved',
+                employeeId: { in: empIds },
+                OR: [
+                  { startDate: { gte: startOfMonth, lte: endOfMonth } },
+                  { endDate: { gte: startOfMonth, lte: endOfMonth } },
+                  { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] },
+                ],
+              },
+            }),
+            prisma.payslip.findMany({
+              where: {
+                companyId,
+                year,
+                OR: [
+                  { month: formattedMonth },
+                  { periodKey },
+                ],
+                employeeId: { in: empIds },
+              },
+            }),
+            prisma.holiday.findMany({
+              where: {
+                companyId,
+                status: 'active',
+                date: { gte: startOfMonth, lte: endOfMonth },
+              },
+            }),
+            prisma.loanRepayment.findMany({
+              where: {
+                loan: { companyId },
+                OR: [
+                  { periodKey },
+                  { deductedMonth: formattedMonth, periodKey: null },
+                ],
+              },
+            }),
+          ])
+        : [new Map(), [], [], [], [], [], []];
 
     // Set of holiday dates in this month
     const holidayDateSet = new Set<string>();
@@ -565,8 +624,17 @@ export class PayrollService {
     const result = await prisma.$transaction(async (tx) => {
       const generatedPayslips = [];
       const loanDeductionsProcessed: any[] = [];
+      let skippedPaidCount = 0;
 
-      for (const emp of employees) {
+      for (const emp of monthlyEmployees) {
+        // Check if payslip is already paid (strict immutability — never overwrite paid payslips)
+        const existingSlip = payslipMap.get(emp.id);
+        if (existingSlip && existingSlip.status === 'paid') {
+          skippedPaidCount++;
+          generatedPayslips.push(existingSlip);
+          continue;
+        }
+
         // Resolve structure for month via monthStructureMap or fallback resolver
         let structure = monthStructureMap.get(emp.id);
         if (!structure) {
@@ -583,13 +651,6 @@ export class PayrollService {
             });
             structure = await SalaryStructureMonthService.getStructureForMonth(companyId, emp.id, periodKey);
           }
-        }
-
-        // Check if payslip is already locked/paid (respect immutability)
-        const existingSlip = payslipMap.get(emp.id);
-        if (existingSlip && existingSlip.status === 'paid' && !disburseNow) {
-          generatedPayslips.push(existingSlip);
-          continue;
         }
 
         // Employment period window calculation (joiners, exits, and join+exit in same month)
@@ -685,12 +746,8 @@ export class PayrollService {
         let unpaidDays = 0;
 
         const isExec = isDirectorOrCeo(emp);
-        const now = new Date();
-        const isFutureCycle = (year > now.getFullYear()) ||
-          (year === now.getFullYear() && monthIdx > now.getMonth());
-        const isCurrentCycle = (year === now.getFullYear()) && (monthIdx === now.getMonth());
         const daysElapsed = isCurrentCycle
-          ? Math.min(totalDaysInMonth, now.getDate())
+          ? Math.min(totalDaysInMonth, nowIST.getUTCDate())
           : totalDaysInMonth;
 
         if (isExec) {
@@ -766,13 +823,13 @@ export class PayrollService {
 
         for (const l of empActiveLoans) {
           const existingRepayment = loanRepaymentMap.get(l.id);
-          if (existingRepayment) {
-            // If repayment was already recorded in this cycle, preserve it
-            loanEmi += existingRepayment.amount;
-            remainingDisposable = Math.max(0, remainingDisposable - existingRepayment.amount);
-            plannedLoanDeductions.push({ loan: l, emi: existingRepayment.amount });
-          } else if (l.balanceAmount > 0 && remainingDisposable > 0) {
-            const emiToCut = Math.min(l.monthlyEmi, l.balanceAmount, remainingDisposable);
+          const prevRecovered =
+            existingRepayment && ((existingRepayment as any).status || 'recovered') === 'recovered'
+              ? Number(existingRepayment.amount || 0)
+              : 0;
+          const effectiveBalance = Math.max(0, Number(l.balanceAmount || 0) + prevRecovered);
+          if (effectiveBalance > 0 && remainingDisposable > 0) {
+            const emiToCut = Math.min(l.monthlyEmi, effectiveBalance, remainingDisposable);
             loanEmi += emiToCut;
             remainingDisposable = Math.max(0, remainingDisposable - emiToCut);
             plannedLoanDeductions.push({ loan: l, emi: emiToCut });
@@ -856,57 +913,51 @@ export class PayrollService {
           });
         }
 
-        // Idempotent Loan Repayment deductions (prevent duplicate deductions on re-run)
+        // Idempotent Loan Repayment reconciliation by (loanId, periodKey)
         for (const plan of plannedLoanDeductions) {
-          if (plan.emi <= 0) continue;
           const l = plan.loan;
-          const existingRepayment = await tx.loanRepayment.findFirst({
-            where: {
-              loanId: l.id,
-              deductedMonth: formattedMonth,
-            },
+          const outcome = await reconcileLoanRepaymentForPayslip({
+            tx,
+            loan: l,
+            payslipId: payslip.id,
+            periodKey,
+            formattedMonth,
+            desiredAction: plan.emi > 0 ? 'recover' : 'skip_zero_earned',
+            desiredAmount: plan.emi,
           });
-
-          if (!existingRepayment) {
-            await tx.loanRepayment.create({
-              data: {
-                loanId: l.id,
-                payslipId: payslip.id,
-                amount: plan.emi,
-                deductedMonth: formattedMonth,
-              },
-            });
-
-            const newBalance = Math.max(0, l.balanceAmount - plan.emi);
-            const newPaidMonths = l.paidMonths + 1;
-            const newStatus = newBalance === 0 ? 'completed' : 'active';
-
-            await tx.loan.update({
-              where: { id: l.id },
-              data: {
-                balanceAmount: newBalance,
-                totalPaid: l.totalPaid + plan.emi,
-                paidMonths: newPaidMonths,
-                status: newStatus,
-              },
-            });
-
+          l.balanceAmount = outcome.newBalance;
+          if (outcome.recoveredAmount > 0 && outcome.action !== 'unchanged') {
             loanDeductionsProcessed.push({
               employeeName: emp.user.name,
               employeeCode: emp.employeeCode,
               loanId: l.id,
-              deductedEmi: plan.emi,
-              remainingBalance: newBalance,
-            });
-          } else if (existingRepayment.payslipId !== payslip.id) {
-            await tx.loanRepayment.update({
-              where: { id: existingRepayment.id },
-              data: { payslipId: payslip.id },
+              deductedEmi: outcome.recoveredAmount,
+              remainingBalance: outcome.newBalance,
             });
           }
         }
 
         generatedPayslips.push(payslip);
+      }
+
+      // Generate daily-wage worker payslips inside the same atomic transaction when in scope
+      let dailyWageProcessedCount = 0;
+      if (dailyWagePreview && dailyWagePreview.workers.length > 0) {
+        const dwResult = await DailyWagePayrollService.generateDailyWagePayslipsTx({
+          tx,
+          companyId,
+          workerRows: dailyWagePreview.workers,
+          periodKey,
+          formattedMonth,
+          year,
+          disburseNow,
+          confirmInProgress,
+          employeeIds: requestedEmployeeIds,
+        });
+        generatedPayslips.push(...dwResult.payslips);
+        loanDeductionsProcessed.push(...dwResult.loanDeductionsProcessed);
+        skippedPaidCount += dwResult.skippedPaidCount;
+        dailyWageProcessedCount = dwResult.payslips.length;
       }
 
       // Refresh exited employees with active loans (both skipped employees and employees who exited in this cycle month)
@@ -944,7 +995,11 @@ export class PayrollService {
       return {
         month: formattedMonth,
         year,
+        periodKey,
         processedEmployeesCount: generatedPayslips.length,
+        monthlyProcessedCount: generatedPayslips.length - dailyWageProcessedCount,
+        dailyWageProcessedCount,
+        skippedPaidCount,
         skippedExitedCount,
         staleExitedPayslips,
         exitedEmployeesWithActiveLoan,
@@ -960,14 +1015,18 @@ export class PayrollService {
       category: 'payroll',
       action: 'generate',
       targetType: 'payroll_batch',
-      targetName: `${params.month} ${params.year}`,
-      summary: `Generated monthly payroll for ${params.month} ${params.year}: ${result.processedEmployeesCount} payslips processed`,
+      targetName: formattedMonth,
+      summary: `Generated payroll for ${formattedMonth}: ${result.processedEmployeesCount} payslips (${result.dailyWageProcessedCount || 0} daily-wage, ${result.skippedPaidCount || 0} paid immutable)`,
       result: 'success',
       source: 'ui',
       payload: {
-        month: params.month,
-        year: params.year,
+        month: monthName,
+        year,
+        periodKey,
         processedEmployeesCount: result.processedEmployeesCount,
+        monthlyProcessedCount: result.monthlyProcessedCount,
+        dailyWageProcessedCount: result.dailyWageProcessedCount,
+        skippedPaidCount: result.skippedPaidCount,
         status: result.status,
       },
     }).catch(() => {});
@@ -1061,100 +1120,123 @@ export class PayrollService {
 
     const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee as any, p.month, p.year));
 
-    const formattedSlips = validPayslips.map((p) => ({
-      id: p.id,
-      employeeId: p.employeeId,
-      employeeName: p.employee.user.name,
-      employeeCode: p.employee.employeeCode,
-      department: p.employee.department,
-      designation: p.employee.designation,
-      avatar: sanitizeAvatarUrl(p.employee.user.avatar, p.employeeId),
-      month: p.month,
-      year: p.year,
-      grossSalary: p.grossSalary,
-      basicSalary: p.basicSalary,
-      hra: p.hra,
-      advanceBonus: (p as any).advanceBonus || 0,
-      conveyance: p.conveyance,
-      specialAllowance: p.specialAllowance,
-      overtimePay: p.overtimePay,
-      totalEarnings: p.totalEarnings,
-      pf: p.pf,
-      employerPf: p.employerPf || 0,
-      esic: p.esic,
-      pt: p.pt,
-      tds: p.tds,
-      otherDeductions: p.employee.salaryStructure?.otherDeductions || 0,
-      loanEmi: p.loanEmi,
-      diwaliBonusDeduction: p.diwaliBonusDeduction,
-      lopDeduction: p.lopDeduction,
-      totalDeductions: p.totalDeductions,
-      netSalary: p.netSalary,
-      bonusProvision: (p as any).bonusProvision || 0,
-      employerEsic: (p as any).employerEsic || 0,
-      monthlyCtc: (p as any).monthlyCtc || p.grossSalary,
-      yearlyCtc: ((p as any).monthlyCtc ? (p as any).monthlyCtc * 12 : p.grossSalary * 12),
-      employerContribution: (p.employerPf || 0) + ((p as any).bonusProvision || 0) + ((p as any).employerEsic || 0),
-      periodKey: (p as any).periodKey || `${p.year}-${String(PayrollService.parseMonthIndex(p.month) + 1).padStart(2, '0')}`,
-      workingDays: p.workingDays,
-      unpaidDays: p.unpaidDays,
-      payableDays: (p.workingDays || 30) - (p.unpaidDays || 0),
-      attendanceRate: p.workingDays ? Math.round((((p.workingDays - (p.unpaidDays || 0)) / p.workingDays) * 100)) : 100,
-      annualCtc: p.employee.salaryStructure?.ctc || ((p.grossSalary + (p.employerPf || 0)) * 12),
-      grade: p.employee.master?.grade || 'STAFF',
-      branch: p.employee.branch || 'Head Office',
-      division: p.employee.master?.division || 'Staff Bank Salary',
-      uanNumber: p.employee.uanNumber || '',
-      pfNumber: '',
-      panNumber: p.employee.panNumber ? ('XXXXXX' + p.employee.panNumber.slice(-4)) : '',
-      paidDays: (p.workingDays || 30) - (p.unpaidDays || 0),
-      presentDays: (p.workingDays || 30) - (p.unpaidDays || 0),
-      weeklyOffDays: Math.floor((p.workingDays || 30) / 7),
-      paidOffDays: 0,
-      lwpDays: p.unpaidDays || 0,
-      plDays: 0,
-      balPlDays: 0,
-      salaryStructure: p.employee.salaryStructure ? {
-        ctc: p.employee.salaryStructure.ctc,
-        grossSalary: p.employee.salaryStructure.grossSalary,
-        basicSalary: p.employee.salaryStructure.basicSalary,
-        hra: p.employee.salaryStructure.hra,
-        conveyance: p.employee.salaryStructure.conveyance,
-        specialAllowance: p.employee.salaryStructure.specialAllowance,
-        pfApplicable: p.employee.salaryStructure.pfApplicable,
-        pfType: p.employee.salaryStructure.pfType,
-        pfValue: p.employee.salaryStructure.pfValue,
-        employerPfApplicable: p.employee.salaryStructure.employerPfApplicable,
-        employerPfType: p.employee.salaryStructure.employerPfType,
-        employerPfValue: p.employee.salaryStructure.employerPfValue,
-        esicApplicable: p.employee.salaryStructure.esicApplicable,
-        esicType: p.employee.salaryStructure.esicType,
-        esicValue: p.employee.salaryStructure.esicValue,
-        employerEsicApplicable: p.employee.salaryStructure.employerEsicApplicable,
-        employerEsicType: p.employee.salaryStructure.employerEsicType,
-        employerEsicValue: p.employee.salaryStructure.employerEsicValue,
-        advanceBonusApplicable: p.employee.salaryStructure.advanceBonusApplicable,
-        advanceBonusAmount: p.employee.salaryStructure.advanceBonusAmount,
-        ptApplicable: p.employee.salaryStructure.ptApplicable,
-        ptAmount: p.employee.salaryStructure.ptAmount,
-        tdsMonthly: p.employee.salaryStructure.tdsMonthly,
-        otherDeductions: p.employee.salaryStructure.otherDeductions,
-        diwaliBonusApplicable: p.employee.salaryStructure.diwaliBonusApplicable,
-        diwaliBonusType: p.employee.salaryStructure.diwaliBonusType,
-        diwaliBonusValue: p.employee.salaryStructure.diwaliBonusValue,
-        diwaliBonusMonthlyDeduction: p.employee.salaryStructure.diwaliBonusMonthlyDeduction,
-        bankName: p.employee.salaryStructure.bankName,
-        accountNumber: p.employee.salaryStructure.accountNumber,
-        ifscCode: p.employee.salaryStructure.ifscCode,
-      } : null,
-      remarks: p.remarks,
-      exitDate: getExitDate(p.employee as any) ? getExitDate(p.employee as any)!.toISOString().split('T')[0] : null,
-      status: p.status,
-      paidOn: p.paidOn || (p.status === 'paid' ? '2026-08-31' : 'Pending'),
-      bankAccount: p.employee.salaryStructure?.accountNumber
-        ? `${p.employee.salaryStructure.bankName || 'Bank'} •••• ${p.employee.salaryStructure.accountNumber.slice(-4)}`
-        : 'Bank Account Verified',
-    }));
+    const formattedSlips = validPayslips.map((p) => {
+      const rawP = p as any;
+      const isDailyWage = rawP.payType === 'daily_wage';
+      const breakdown = rawP.payBreakdown || null;
+      const resolvedPaidDays =
+        rawP.paidDays !== undefined && rawP.paidDays !== null
+          ? Number(rawP.paidDays)
+          : (p.workingDays || 30) - (p.unpaidDays || 0);
+      const resolvedPresentDays =
+        breakdown?.present !== undefined
+          ? Number(breakdown.present) + Number(breakdown.late || 0)
+          : (p.workingDays || 30) - (p.unpaidDays || 0);
+
+      return {
+        id: p.id,
+        employeeId: p.employeeId,
+        employeeName: p.employee.user.name,
+        employeeCode: p.employee.employeeCode,
+        department: p.employee.department,
+        designation: p.employee.designation,
+        avatar: sanitizeAvatarUrl(p.employee.user.avatar, p.employeeId),
+        month: p.month,
+        year: p.year,
+        payType: rawP.payType || (p.employee as any).payType || 'monthly',
+        dailyWageRate: rawP.dailyWageRate ?? null,
+        payBreakdown: breakdown,
+        grossSalary: p.grossSalary,
+        basicSalary: p.basicSalary,
+        hra: p.hra,
+        advanceBonus: rawP.advanceBonus || 0,
+        conveyance: p.conveyance,
+        specialAllowance: p.specialAllowance,
+        overtimePay: p.overtimePay,
+        totalEarnings: p.totalEarnings,
+        pf: p.pf,
+        employerPf: p.employerPf || 0,
+        esic: p.esic,
+        pt: p.pt,
+        tds: p.tds,
+        otherDeductions: isDailyWage ? 0 : (p.employee.salaryStructure?.otherDeductions || 0),
+        loanEmi: p.loanEmi,
+        diwaliBonusDeduction: p.diwaliBonusDeduction,
+        lopDeduction: p.lopDeduction,
+        totalDeductions: p.totalDeductions,
+        netSalary: p.netSalary,
+        bonusProvision: rawP.bonusProvision || 0,
+        employerEsic: rawP.employerEsic || 0,
+        monthlyCtc: isDailyWage ? null : (rawP.monthlyCtc || p.grossSalary),
+        yearlyCtc: isDailyWage ? null : (rawP.monthlyCtc ? rawP.monthlyCtc * 12 : p.grossSalary * 12),
+        employerContribution: (p.employerPf || 0) + (rawP.bonusProvision || 0) + (rawP.employerEsic || 0),
+        periodKey: rawP.periodKey || `${p.year}-${String(PayrollService.parseMonthIndex(p.month) + 1).padStart(2, '0')}`,
+        workingDays: p.workingDays,
+        unpaidDays: p.unpaidDays,
+        payableDays: resolvedPaidDays,
+        attendanceRate: p.workingDays ? Math.round(((resolvedPaidDays / p.workingDays) * 100)) : 100,
+        annualCtc: isDailyWage ? 0 : (p.employee.salaryStructure?.ctc || ((p.grossSalary + (p.employerPf || 0)) * 12)),
+        grade: isDailyWage ? 'DAILY WAGE' : (p.employee.master?.grade || 'STAFF'),
+        branch: p.employee.branch || 'Head Office',
+        division: isDailyWage ? 'Daily Wage Payroll' : (p.employee.master?.division || 'Staff Bank Salary'),
+        uanNumber: p.employee.uanNumber || '',
+        pfNumber: '',
+        panNumber: p.employee.panNumber ? ('XXXXXX' + p.employee.panNumber.slice(-4)) : '',
+        paidDays: resolvedPaidDays,
+        presentDays: resolvedPresentDays,
+        halfDays: breakdown?.halfDays ?? 0,
+        lateMarks: breakdown?.lateMarks ?? 0,
+        latePenaltyDays: breakdown?.latePenaltyDays ?? 0,
+        weeklyOffDays: breakdown?.weeklyOffs ?? Math.floor((p.workingDays || 30) / 7),
+        paidOffDays: breakdown?.holidays ?? 0,
+        workedOnHoliday: breakdown?.workedOnHoliday ?? 0,
+        workedOnWeeklyOff: breakdown?.workedOnWeeklyOff ?? 0,
+        missedPunchOutCount: breakdown?.missedPunchOut ?? 0,
+        lwpDays: breakdown?.leave ?? (p.unpaidDays || 0),
+        plDays: 0,
+        balPlDays: 0,
+        salaryStructure: !isDailyWage && p.employee.salaryStructure ? {
+          ctc: p.employee.salaryStructure.ctc,
+          grossSalary: p.employee.salaryStructure.grossSalary,
+          basicSalary: p.employee.salaryStructure.basicSalary,
+          hra: p.employee.salaryStructure.hra,
+          conveyance: p.employee.salaryStructure.conveyance,
+          specialAllowance: p.employee.salaryStructure.specialAllowance,
+          pfApplicable: p.employee.salaryStructure.pfApplicable,
+          pfType: p.employee.salaryStructure.pfType,
+          pfValue: p.employee.salaryStructure.pfValue,
+          employerPfApplicable: p.employee.salaryStructure.employerPfApplicable,
+          employerPfType: p.employee.salaryStructure.employerPfType,
+          employerPfValue: p.employee.salaryStructure.employerPfValue,
+          esicApplicable: p.employee.salaryStructure.esicApplicable,
+          esicType: p.employee.salaryStructure.esicType,
+          esicValue: p.employee.salaryStructure.esicValue,
+          employerEsicApplicable: p.employee.salaryStructure.employerEsicApplicable,
+          employerEsicType: p.employee.salaryStructure.employerEsicType,
+          employerEsicValue: p.employee.salaryStructure.employerEsicValue,
+          advanceBonusApplicable: p.employee.salaryStructure.advanceBonusApplicable,
+          advanceBonusAmount: p.employee.salaryStructure.advanceBonusAmount,
+          ptApplicable: p.employee.salaryStructure.ptApplicable,
+          ptAmount: p.employee.salaryStructure.ptAmount,
+          tdsMonthly: p.employee.salaryStructure.tdsMonthly,
+          otherDeductions: p.employee.salaryStructure.otherDeductions,
+          diwaliBonusApplicable: p.employee.salaryStructure.diwaliBonusApplicable,
+          diwaliBonusType: p.employee.salaryStructure.diwaliBonusType,
+          diwaliBonusValue: p.employee.salaryStructure.diwaliBonusValue,
+          diwaliBonusMonthlyDeduction: p.employee.salaryStructure.diwaliBonusMonthlyDeduction,
+          bankName: p.employee.salaryStructure.bankName,
+          accountNumber: p.employee.salaryStructure.accountNumber,
+          ifscCode: p.employee.salaryStructure.ifscCode,
+        } : null,
+        remarks: p.remarks,
+        exitDate: getExitDate(p.employee as any) ? getExitDate(p.employee as any)!.toISOString().split('T')[0] : null,
+        status: p.status,
+        paidOn: p.paidOn || (p.status === 'paid' ? '2026-08-31' : 'Pending'),
+        bankAccount: p.employee.salaryStructure?.accountNumber
+          ? `${p.employee.salaryStructure.bankName || 'Bank'} •••• ${p.employee.salaryStructure.accountNumber.slice(-4)}`
+          : 'Bank Account Verified',
+      };
+    });
 
     if (isPaginated) {
       return {
@@ -1192,14 +1274,19 @@ export class PayrollService {
     }
 
     const rawP = payslip as any;
-    const monthlyCtc = rawP.monthlyCtc || payslip.grossSalary;
+    const isDailyWage = rawP.payType === 'daily_wage';
+    const monthlyCtc = isDailyWage ? null : (rawP.monthlyCtc || payslip.grossSalary);
 
     return {
       ...payslip,
+      payType: rawP.payType || 'monthly',
+      dailyWageRate: rawP.dailyWageRate ?? null,
+      paidDays: rawP.paidDays ?? ((payslip.workingDays || 30) - (payslip.unpaidDays || 0)),
+      payBreakdown: rawP.payBreakdown ?? null,
       bonusProvision: rawP.bonusProvision || 0,
       employerEsic: rawP.employerEsic || 0,
       monthlyCtc,
-      yearlyCtc: monthlyCtc * 12,
+      yearlyCtc: monthlyCtc ? monthlyCtc * 12 : null,
       employerContribution: (payslip.employerPf || 0) + (rawP.bonusProvision || 0) + (rawP.employerEsic || 0),
       periodKey: rawP.periodKey || `${payslip.year}-${String(PayrollService.parseMonthIndex(payslip.month) + 1).padStart(2, '0')}`,
     };
@@ -1277,10 +1364,16 @@ export class PayrollService {
     const totalLoanEmi = validPayslips.reduce((sum, p) => sum + p.loanEmi, 0);
     const totalDiwaliBonusDeductions = validPayslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
     const totalLopDeductions = validPayslips.reduce((sum, p) => sum + p.lopDeduction, 0);
+    const dailyWageSlips = validPayslips.filter((p: any) => p.payType === 'daily_wage');
+    const monthlySlips = validPayslips.filter((p: any) => p.payType !== 'daily_wage');
 
     return {
       month: month || 'Current Cycle',
       totalEmployees: validPayslips.length,
+      monthlyEmployeesCount: monthlySlips.length,
+      dailyWageWorkersCount: dailyWageSlips.length,
+      dailyWageTotalGross: dailyWageSlips.reduce((s, p) => s + p.grossSalary, 0),
+      dailyWageTotalNet: dailyWageSlips.reduce((s, p) => s + p.netSalary, 0),
       totalGross,
       totalNet,
       statutoryEscrow: {
@@ -1337,22 +1430,36 @@ export class PayrollService {
       orderBy: { employeeCode: 'asc' },
     });
 
-    const eligibleEmployees = employees.filter((emp) => {
+    const eligibleEmployees = employees.filter((emp: any) => {
+      let inYear = false;
       for (let m = 0; m < 12; m++) {
-        if (isEmployedInMonth(emp, m, year)) return true;
+        if (isEmployedInMonth(emp, m, year)) {
+          inYear = true;
+          break;
+        }
       }
-      return false;
+      if (!inYear) return false;
+      if (emp.payType === 'daily_wage') {
+        const hasBonus =
+          Boolean(emp.bonusRecords?.length) ||
+          emp.salaryStructure?.diwaliBonusApplicable === true ||
+          emp.payslips.some((p: any) => Number(p.diwaliBonusDeduction || 0) > 0);
+        return hasBonus;
+      }
+      return true;
     });
 
-    const list = eligibleEmployees.map((emp) => {
+    const list = eligibleEmployees.map((emp: any) => {
       const bonusRec = emp.bonusRecords?.[0];
-      const payslipAccumulated = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction + ((p as any).bonusProvision || 0), 0);
-      const totalDisbursed = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusPayout, 0);
+      const payslipAccumulated = emp.payslips.reduce((sum: number, p: any) => sum + p.diwaliBonusDeduction + (p.bonusProvision || 0), 0);
+      const totalDisbursed = emp.payslips.reduce((sum: number, p: any) => sum + p.diwaliBonusPayout, 0);
 
       // Prioritize uploaded bonus record total, else fallback to payslip deductions
       const totalAccumulated = bonusRec ? bonusRec.totalAmount : payslipAccumulated;
       const currentBalance = totalAccumulated - totalDisbursed;
-      const isDiwaliApplicable = emp.salaryStructure?.diwaliBonusApplicable !== false;
+      const isDiwaliApplicable = emp.payType === 'daily_wage'
+        ? emp.salaryStructure?.diwaliBonusApplicable === true
+        : emp.salaryStructure?.diwaliBonusApplicable !== false;
       const monthlyDeduction = bonusRec
         ? Math.round(bonusRec.totalAmount / 12)
         : !isDiwaliApplicable
