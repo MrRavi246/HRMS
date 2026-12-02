@@ -1073,6 +1073,29 @@ export const payrollService = {
     const response = await api.post<ApiResponse<any>>('/payroll/structures/recalculate', payload);
     return response.data;
   },
+
+  async previewSpineReconciliation(formData: FormData): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/reconcile/preview', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  async applySpineReconciliation(payload: {
+    periodKey: string;
+    rows: any[];
+    sourceFilename?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/reconcile/apply', payload);
+    return response.data;
+  },
+
+  async getReconciliationOverrides(periodKey: string): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/payroll/reconcile/overrides', {
+      params: { periodKey },
+    });
+    return response.data;
+  },
 };
 
 export const dailyWageService = {

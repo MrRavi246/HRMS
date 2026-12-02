@@ -565,6 +565,7 @@ export declare class EmployeeService {
             hra: number;
             conveyance: number;
             specialAllowance: number;
+            otherDeductions: number;
             periodKey: string | null;
             advanceBonus: number;
             grossSalary: number;
@@ -582,6 +583,7 @@ export declare class EmployeeService {
             employerPf: number;
             esic: number;
             loanEmi: number;
+            salaryAdvance: number;
             diwaliBonusDeduction: number;
             bonusProvision: number;
             lopDeduction: number;

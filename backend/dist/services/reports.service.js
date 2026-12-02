@@ -410,7 +410,9 @@ export const REPORT_CATALOG = [
             { key: 'branch', label: 'Branch' },
             { key: 'payType', label: 'Pay Type' },
             { key: 'dailyWageRate', label: 'Daily Rate', type: 'currency' },
+            { key: 'workingDays', label: 'Working Days', type: 'number' },
             { key: 'paidDays', label: 'Paid Days', type: 'number' },
+            { key: 'absentDays', label: 'Absent Days', type: 'number' },
             { key: 'month', label: 'Cycle' },
             { key: 'monthlyCtc', label: 'Monthly CTC', type: 'currency' },
             { key: 'basicSalary', label: 'Basic Pay', type: 'currency' },
@@ -427,6 +429,7 @@ export const REPORT_CATALOG = [
             { key: 'tds', label: 'TDS (Tax)', type: 'currency' },
             { key: 'bonusMonthly', label: 'Diwali Bonus Cut', type: 'currency' },
             { key: 'otherDeductions', label: 'Other Deductions', type: 'currency' },
+            { key: 'salaryAdvance', label: 'Salary Advance', type: 'currency' },
             { key: 'loanEmi', label: 'Loan EMI', type: 'currency' },
             { key: 'lopDeduction', label: 'LOP Cut', type: 'currency' },
             { key: 'totalDeductions', label: 'Total Deductions', type: 'currency' },
@@ -464,6 +467,7 @@ export const REPORT_CATALOG = [
             { key: 'tds', label: 'TDS (Tax)', type: 'currency' },
             { key: 'diwaliCut', label: 'Diwali Bonus Cut', type: 'currency' },
             { key: 'otherDeductions', label: 'Other Deductions', type: 'currency' },
+            { key: 'salaryAdvance', label: 'Salary Advance', type: 'currency' },
             { key: 'loanEmi', label: 'Loan EMI', type: 'currency' },
             { key: 'lopDeduction', label: 'LOP Cut', type: 'currency' },
             { key: 'totalDeductions', label: 'Total Deductions', type: 'currency' },
@@ -1106,7 +1110,7 @@ export class ReportsService {
         if (empIds.length === 0) {
             return { monthName, monthIndex, year, formattedMonth, periodKey, rows: [] };
         }
-        const [payslips, monthStructMap, activeLoans, attendanceSummary] = await Promise.all([
+        const [payslips, monthStructMap, activeLoans, attendanceSummary, periodOverrides] = await Promise.all([
             prisma.payslip.findMany({
                 where: {
                     companyId,
@@ -1131,7 +1135,11 @@ export class ReportsService {
                 },
             }),
             AttendanceService.getMonthlySummary(companyId, { month: monthName, year }).catch(() => null),
+            prisma.payrollPeriodOverride.findMany({
+                where: { companyId, periodKey, employeeId: { in: empIds } },
+            }).catch(() => []),
         ]);
+        const overrideByEmp = new Map(periodOverrides.map((o) => [o.employeeId, o]));
         const hasDailyWageEmployees = eligibleEmployees.some((e) => resolveEffectivePayTypeForMonth(e, periodKey) === 'daily_wage');
         const dwPreview = hasDailyWageEmployees
             ? await DailyWagePayrollService.getDailyWagePreview(companyId, periodKey).catch(() => null)
@@ -1158,6 +1166,68 @@ export class ReportsService {
             const branchName = emp.branchRel?.name || emp.branch || 'Head Office';
             const designation = emp.designationRel?.title || emp.designation || 'Staff';
             const p = payslipByEmp.get(emp.id);
+            const ov = overrideByEmp.get(emp.id);
+            // Approved PayrollPeriodOverride (e.g., reconciled from authoritative Staff/Worker Spine)
+            if (ov) {
+                const ss = emp.salaryStructure;
+                return {
+                    employeeId: emp.id,
+                    employeeCode: emp.employeeCode,
+                    name: emp.user?.name || emp.employeeCode,
+                    department: deptName,
+                    branch: branchName,
+                    designation,
+                    payType: ov.payType,
+                    dailyWageRate: ov.dailyWageRate,
+                    workingDays: ov.workingDays,
+                    paidDays: ov.paidDays,
+                    absentDays: ov.absentDays,
+                    payBreakdown: p?.payBreakdown || {
+                        present: ov.presentDays,
+                        paidLeave: ov.paidLeaveDays,
+                        unpaidLeave: ov.unpaidLeaveDays,
+                        weeklyOffs: ov.weeklyOffDays,
+                        holidays: ov.holidayDays,
+                        absent: ov.absentDays,
+                        paidDays: ov.paidDays,
+                        source: ov.sourceType,
+                    },
+                    month: formattedMonth,
+                    year,
+                    periodKey,
+                    monthlyCtc: ov.monthlyCtc,
+                    basicSalary: ov.basicSalary,
+                    hra: ov.hra,
+                    advanceBonus: ov.advanceBonus,
+                    conveyance: 0,
+                    specialAllowanceOnly: ov.otherAllowance,
+                    specialAllowance: ov.otherAllowance,
+                    grossSalary: ov.grossSalary,
+                    overtimePay: 0,
+                    diwaliBonusPayout: 0,
+                    pf: ov.pf,
+                    employerPf: ov.employerPf,
+                    esic: ov.esic,
+                    employerEsic: ov.employerEsic,
+                    pt: ov.pt,
+                    tds: ov.tds,
+                    bonusMonthly: 0,
+                    otherDeductions: ov.otherDeductions,
+                    salaryAdvance: ov.salaryAdvance,
+                    loanEmi: ov.loanEmi,
+                    unpaidDays: ov.absentDays + ov.unpaidLeaveDays,
+                    lopDeduction: 0,
+                    totalDeductions: ov.totalDeductions,
+                    netSalary: ov.netSalary,
+                    status: p?.status || 'processed',
+                    paidOn: p?.paidOn ? formatDateIST(p.paidOn) : 'Pending',
+                    remarks: `Reconciled (${ov.sourceType === 'staff_spine' ? 'Staff Spine' : 'Worker Spine'})`,
+                    hasPayslip: Boolean(p),
+                    bankName: ss?.bankName || 'HDFC Bank',
+                    bankAccountNumber: ss?.accountNumber || null,
+                    bankIfsc: ss?.ifscCode || 'HDFC0001234',
+                };
+            }
             // Daily-wage worker row path (uses stored daily-wage payslip or live DailyWagePayrollService preview)
             if (effectivePayType === 'daily_wage') {
                 const ss = emp.salaryStructure;

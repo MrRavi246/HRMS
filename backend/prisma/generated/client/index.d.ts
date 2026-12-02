@@ -84,6 +84,11 @@ export type LeaveAdjustment = $Result.DefaultSelection<Prisma.$LeaveAdjustmentPa
  */
 export type Payslip = $Result.DefaultSelection<Prisma.$PayslipPayload>
 /**
+ * Model PayrollPeriodOverride
+ * 
+ */
+export type PayrollPeriodOverride = $Result.DefaultSelection<Prisma.$PayrollPeriodOverridePayload>
+/**
  * Model SalaryStructure
  * 
  */
@@ -652,6 +657,16 @@ export class PrismaClient<
     * ```
     */
   get payslip(): Prisma.PayslipDelegate<ExtArgs>;
+
+  /**
+   * `prisma.payrollPeriodOverride`: Exposes CRUD operations for the **PayrollPeriodOverride** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PayrollPeriodOverrides
+    * const payrollPeriodOverrides = await prisma.payrollPeriodOverride.findMany()
+    * ```
+    */
+  get payrollPeriodOverride(): Prisma.PayrollPeriodOverrideDelegate<ExtArgs>;
 
   /**
    * `prisma.salaryStructure`: Exposes CRUD operations for the **SalaryStructure** model.
@@ -1717,6 +1732,7 @@ export namespace Prisma {
     BulkLeaveUpload: 'BulkLeaveUpload',
     LeaveAdjustment: 'LeaveAdjustment',
     Payslip: 'Payslip',
+    PayrollPeriodOverride: 'PayrollPeriodOverride',
     SalaryStructure: 'SalaryStructure',
     SalaryRevision: 'SalaryRevision',
     SalaryStructureMonth: 'SalaryStructureMonth',
@@ -1793,7 +1809,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveApprovalStep" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "documentType" | "employeeDocument" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord" | "appVersion" | "reportSchedule" | "reportRunLog" | "employeePayTypeHistory" | "dailyWageRate" | "workerPayrollOptions" | "companySetting" | "bulkDailyWageUpload" | "dailyWageAdjustment"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "attendancePermission" | "leaveBalance" | "leaveRequest" | "leaveApprovalStep" | "leaveAccrualLog" | "bulkLeaveUpload" | "leaveAdjustment" | "payslip" | "payrollPeriodOverride" | "salaryStructure" | "salaryRevision" | "salaryStructureMonth" | "bulkCtcUpload" | "bulkAttendanceUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "jobApplication" | "candidateActivity" | "interview" | "interviewPanelist" | "interviewFeedback" | "generatedLetter" | "letterSequence" | "expenseClaim" | "asset" | "task" | "project" | "projectMember" | "taskAssignee" | "subtask" | "auditLog" | "notification" | "pushDevice" | "notificationPreference" | "appReleaseConfig" | "branch" | "workingSite" | "designation" | "document" | "documentType" | "employeeDocument" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment" | "fingerprintEnrollment" | "biometricAuditLog" | "bonusRecord" | "appVersion" | "reportSchedule" | "reportRunLog" | "employeePayTypeHistory" | "dailyWageRate" | "workerPayrollOptions" | "companySetting" | "bulkDailyWageUpload" | "dailyWageAdjustment"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2718,6 +2734,72 @@ export namespace Prisma {
           count: {
             args: Prisma.PayslipCountArgs<ExtArgs>
             result: $Utils.Optional<PayslipCountAggregateOutputType> | number
+          }
+        }
+      }
+      PayrollPeriodOverride: {
+        payload: Prisma.$PayrollPeriodOverridePayload<ExtArgs>
+        fields: Prisma.PayrollPeriodOverrideFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PayrollPeriodOverrideFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PayrollPeriodOverrideFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>
+          }
+          findFirst: {
+            args: Prisma.PayrollPeriodOverrideFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PayrollPeriodOverrideFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>
+          }
+          findMany: {
+            args: Prisma.PayrollPeriodOverrideFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>[]
+          }
+          create: {
+            args: Prisma.PayrollPeriodOverrideCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>
+          }
+          createMany: {
+            args: Prisma.PayrollPeriodOverrideCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PayrollPeriodOverrideDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>
+          }
+          update: {
+            args: Prisma.PayrollPeriodOverrideUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>
+          }
+          deleteMany: {
+            args: Prisma.PayrollPeriodOverrideDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PayrollPeriodOverrideUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PayrollPeriodOverrideUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PayrollPeriodOverridePayload>
+          }
+          aggregate: {
+            args: Prisma.PayrollPeriodOverrideAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePayrollPeriodOverride>
+          }
+          groupBy: {
+            args: Prisma.PayrollPeriodOverrideGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PayrollPeriodOverrideGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PayrollPeriodOverrideCountArgs<ExtArgs>
+            result: $Utils.Optional<PayrollPeriodOverrideCountAggregateOutputType> | number
           }
         }
       }
@@ -6972,6 +7054,7 @@ export namespace Prisma {
     companySettings: number
     bulkDailyWageUploads: number
     dailyWageAdjustments: number
+    payrollPeriodOverrides: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7039,6 +7122,7 @@ export namespace Prisma {
     companySettings?: boolean | CompanyCountOutputTypeCountCompanySettingsArgs
     bulkDailyWageUploads?: boolean | CompanyCountOutputTypeCountBulkDailyWageUploadsArgs
     dailyWageAdjustments?: boolean | CompanyCountOutputTypeCountDailyWageAdjustmentsArgs
+    payrollPeriodOverrides?: boolean | CompanyCountOutputTypeCountPayrollPeriodOverridesArgs
   }
 
   // Custom InputTypes
@@ -7500,6 +7584,13 @@ export namespace Prisma {
     where?: DailyWageAdjustmentWhereInput
   }
 
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountPayrollPeriodOverridesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayrollPeriodOverrideWhereInput
+  }
+
 
   /**
    * Count Type RoleCountOutputType
@@ -7687,6 +7778,7 @@ export namespace Prisma {
     dailyWageRates: number
     workerPayrollOptions: number
     dailyWageAdjustments: number
+    payrollPeriodOverrides: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7724,6 +7816,7 @@ export namespace Prisma {
     dailyWageRates?: boolean | EmployeeCountOutputTypeCountDailyWageRatesArgs
     workerPayrollOptions?: boolean | EmployeeCountOutputTypeCountWorkerPayrollOptionsArgs
     dailyWageAdjustments?: boolean | EmployeeCountOutputTypeCountDailyWageAdjustmentsArgs
+    payrollPeriodOverrides?: boolean | EmployeeCountOutputTypeCountPayrollPeriodOverridesArgs
   }
 
   // Custom InputTypes
@@ -7973,6 +8066,13 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountDailyWageAdjustmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DailyWageAdjustmentWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountPayrollPeriodOverridesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayrollPeriodOverrideWhereInput
   }
 
 
@@ -8950,6 +9050,7 @@ export namespace Prisma {
     companySettings?: boolean | Company$companySettingsArgs<ExtArgs>
     bulkDailyWageUploads?: boolean | Company$bulkDailyWageUploadsArgs<ExtArgs>
     dailyWageAdjustments?: boolean | Company$dailyWageAdjustmentsArgs<ExtArgs>
+    payrollPeriodOverrides?: boolean | Company$payrollPeriodOverridesArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -9031,6 +9132,7 @@ export namespace Prisma {
     companySettings?: boolean | Company$companySettingsArgs<ExtArgs>
     bulkDailyWageUploads?: boolean | Company$bulkDailyWageUploadsArgs<ExtArgs>
     dailyWageAdjustments?: boolean | Company$dailyWageAdjustmentsArgs<ExtArgs>
+    payrollPeriodOverrides?: boolean | Company$payrollPeriodOverridesArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -9101,6 +9203,7 @@ export namespace Prisma {
       companySettings: Prisma.$CompanySettingPayload<ExtArgs>[]
       bulkDailyWageUploads: Prisma.$BulkDailyWageUploadPayload<ExtArgs>[]
       dailyWageAdjustments: Prisma.$DailyWageAdjustmentPayload<ExtArgs>[]
+      payrollPeriodOverrides: Prisma.$PayrollPeriodOverridePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -9516,6 +9619,7 @@ export namespace Prisma {
     companySettings<T extends Company$companySettingsArgs<ExtArgs> = {}>(args?: Subset<T, Company$companySettingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanySettingPayload<ExtArgs>, T, "findMany"> | Null>
     bulkDailyWageUploads<T extends Company$bulkDailyWageUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkDailyWageUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkDailyWageUploadPayload<ExtArgs>, T, "findMany"> | Null>
     dailyWageAdjustments<T extends Company$dailyWageAdjustmentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$dailyWageAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyWageAdjustmentPayload<ExtArgs>, T, "findMany"> | Null>
+    payrollPeriodOverrides<T extends Company$payrollPeriodOverridesArgs<ExtArgs> = {}>(args?: Subset<T, Company$payrollPeriodOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11130,6 +11234,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DailyWageAdjustmentScalarFieldEnum | DailyWageAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * Company.payrollPeriodOverrides
+   */
+  export type Company$payrollPeriodOverridesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    where?: PayrollPeriodOverrideWhereInput
+    orderBy?: PayrollPeriodOverrideOrderByWithRelationInput | PayrollPeriodOverrideOrderByWithRelationInput[]
+    cursor?: PayrollPeriodOverrideWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PayrollPeriodOverrideScalarFieldEnum | PayrollPeriodOverrideScalarFieldEnum[]
   }
 
   /**
@@ -14872,6 +14996,7 @@ export namespace Prisma {
     dailyWageRates?: boolean | Employee$dailyWageRatesArgs<ExtArgs>
     workerPayrollOptions?: boolean | Employee$workerPayrollOptionsArgs<ExtArgs>
     dailyWageAdjustments?: boolean | Employee$dailyWageAdjustmentsArgs<ExtArgs>
+    payrollPeriodOverrides?: boolean | Employee$payrollPeriodOverridesArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -14967,6 +15092,7 @@ export namespace Prisma {
     dailyWageRates?: boolean | Employee$dailyWageRatesArgs<ExtArgs>
     workerPayrollOptions?: boolean | Employee$workerPayrollOptionsArgs<ExtArgs>
     dailyWageAdjustments?: boolean | Employee$dailyWageAdjustmentsArgs<ExtArgs>
+    payrollPeriodOverrides?: boolean | Employee$payrollPeriodOverridesArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -15018,6 +15144,7 @@ export namespace Prisma {
       dailyWageRates: Prisma.$DailyWageRatePayload<ExtArgs>[]
       workerPayrollOptions: Prisma.$WorkerPayrollOptionsPayload<ExtArgs>[]
       dailyWageAdjustments: Prisma.$DailyWageAdjustmentPayload<ExtArgs>[]
+      payrollPeriodOverrides: Prisma.$PayrollPeriodOverridePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -15447,6 +15574,7 @@ export namespace Prisma {
     dailyWageRates<T extends Employee$dailyWageRatesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$dailyWageRatesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyWageRatePayload<ExtArgs>, T, "findMany"> | Null>
     workerPayrollOptions<T extends Employee$workerPayrollOptionsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$workerPayrollOptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkerPayrollOptionsPayload<ExtArgs>, T, "findMany"> | Null>
     dailyWageAdjustments<T extends Employee$dailyWageAdjustmentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$dailyWageAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyWageAdjustmentPayload<ExtArgs>, T, "findMany"> | Null>
+    payrollPeriodOverrides<T extends Employee$payrollPeriodOverridesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$payrollPeriodOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16629,6 +16757,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DailyWageAdjustmentScalarFieldEnum | DailyWageAdjustmentScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.payrollPeriodOverrides
+   */
+  export type Employee$payrollPeriodOverridesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    where?: PayrollPeriodOverrideWhereInput
+    orderBy?: PayrollPeriodOverrideOrderByWithRelationInput | PayrollPeriodOverrideOrderByWithRelationInput[]
+    cursor?: PayrollPeriodOverrideWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PayrollPeriodOverrideScalarFieldEnum | PayrollPeriodOverrideScalarFieldEnum[]
   }
 
   /**
@@ -25367,6 +25515,8 @@ export namespace Prisma {
     pt: number | null
     tds: number | null
     loanEmi: number | null
+    salaryAdvance: number | null
+    otherDeductions: number | null
     diwaliBonusDeduction: number | null
     bonusProvision: number | null
     employerEsic: number | null
@@ -25398,6 +25548,8 @@ export namespace Prisma {
     pt: number | null
     tds: number | null
     loanEmi: number | null
+    salaryAdvance: number | null
+    otherDeductions: number | null
     diwaliBonusDeduction: number | null
     bonusProvision: number | null
     employerEsic: number | null
@@ -25433,6 +25585,8 @@ export namespace Prisma {
     pt: number | null
     tds: number | null
     loanEmi: number | null
+    salaryAdvance: number | null
+    otherDeductions: number | null
     diwaliBonusDeduction: number | null
     bonusProvision: number | null
     employerEsic: number | null
@@ -25475,6 +25629,8 @@ export namespace Prisma {
     pt: number | null
     tds: number | null
     loanEmi: number | null
+    salaryAdvance: number | null
+    otherDeductions: number | null
     diwaliBonusDeduction: number | null
     bonusProvision: number | null
     employerEsic: number | null
@@ -25517,6 +25673,8 @@ export namespace Prisma {
     pt: number
     tds: number
     loanEmi: number
+    salaryAdvance: number
+    otherDeductions: number
     diwaliBonusDeduction: number
     bonusProvision: number
     employerEsic: number
@@ -25558,6 +25716,8 @@ export namespace Prisma {
     pt?: true
     tds?: true
     loanEmi?: true
+    salaryAdvance?: true
+    otherDeductions?: true
     diwaliBonusDeduction?: true
     bonusProvision?: true
     employerEsic?: true
@@ -25589,6 +25749,8 @@ export namespace Prisma {
     pt?: true
     tds?: true
     loanEmi?: true
+    salaryAdvance?: true
+    otherDeductions?: true
     diwaliBonusDeduction?: true
     bonusProvision?: true
     employerEsic?: true
@@ -25624,6 +25786,8 @@ export namespace Prisma {
     pt?: true
     tds?: true
     loanEmi?: true
+    salaryAdvance?: true
+    otherDeductions?: true
     diwaliBonusDeduction?: true
     bonusProvision?: true
     employerEsic?: true
@@ -25666,6 +25830,8 @@ export namespace Prisma {
     pt?: true
     tds?: true
     loanEmi?: true
+    salaryAdvance?: true
+    otherDeductions?: true
     diwaliBonusDeduction?: true
     bonusProvision?: true
     employerEsic?: true
@@ -25708,6 +25874,8 @@ export namespace Prisma {
     pt?: true
     tds?: true
     loanEmi?: true
+    salaryAdvance?: true
+    otherDeductions?: true
     diwaliBonusDeduction?: true
     bonusProvision?: true
     employerEsic?: true
@@ -25838,6 +26006,8 @@ export namespace Prisma {
     pt: number
     tds: number
     loanEmi: number
+    salaryAdvance: number
+    otherDeductions: number
     diwaliBonusDeduction: number
     bonusProvision: number
     employerEsic: number
@@ -25900,6 +26070,8 @@ export namespace Prisma {
     pt?: boolean
     tds?: boolean
     loanEmi?: boolean
+    salaryAdvance?: boolean
+    otherDeductions?: boolean
     diwaliBonusDeduction?: boolean
     bonusProvision?: boolean
     employerEsic?: boolean
@@ -25948,6 +26120,8 @@ export namespace Prisma {
     pt?: boolean
     tds?: boolean
     loanEmi?: boolean
+    salaryAdvance?: boolean
+    otherDeductions?: boolean
     diwaliBonusDeduction?: boolean
     bonusProvision?: boolean
     employerEsic?: boolean
@@ -26005,6 +26179,8 @@ export namespace Prisma {
       pt: number
       tds: number
       loanEmi: number
+      salaryAdvance: number
+      otherDeductions: number
       diwaliBonusDeduction: number
       bonusProvision: number
       employerEsic: number
@@ -26417,6 +26593,8 @@ export namespace Prisma {
     readonly pt: FieldRef<"Payslip", 'Float'>
     readonly tds: FieldRef<"Payslip", 'Float'>
     readonly loanEmi: FieldRef<"Payslip", 'Float'>
+    readonly salaryAdvance: FieldRef<"Payslip", 'Float'>
+    readonly otherDeductions: FieldRef<"Payslip", 'Float'>
     readonly diwaliBonusDeduction: FieldRef<"Payslip", 'Float'>
     readonly bonusProvision: FieldRef<"Payslip", 'Float'>
     readonly employerEsic: FieldRef<"Payslip", 'Float'>
@@ -26767,6 +26945,1475 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PayslipInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PayrollPeriodOverride
+   */
+
+  export type AggregatePayrollPeriodOverride = {
+    _count: PayrollPeriodOverrideCountAggregateOutputType | null
+    _avg: PayrollPeriodOverrideAvgAggregateOutputType | null
+    _sum: PayrollPeriodOverrideSumAggregateOutputType | null
+    _min: PayrollPeriodOverrideMinAggregateOutputType | null
+    _max: PayrollPeriodOverrideMaxAggregateOutputType | null
+  }
+
+  export type PayrollPeriodOverrideAvgAggregateOutputType = {
+    workingDays: number | null
+    paidDays: number | null
+    absentDays: number | null
+    presentDays: number | null
+    paidLeaveDays: number | null
+    unpaidLeaveDays: number | null
+    weeklyOffDays: number | null
+    holidayDays: number | null
+    monthlyCtc: number | null
+    dailyWageRate: number | null
+    grossBasic: number | null
+    grossHra: number | null
+    grossOtherAllowance: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    advanceBonus: number | null
+    grossSalary: number | null
+    pf: number | null
+    employerPf: number | null
+    esic: number | null
+    employerEsic: number | null
+    pt: number | null
+    tds: number | null
+    loanEmi: number | null
+    salaryAdvance: number | null
+    gratuity: number | null
+    otherDeductions: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+  }
+
+  export type PayrollPeriodOverrideSumAggregateOutputType = {
+    workingDays: number | null
+    paidDays: number | null
+    absentDays: number | null
+    presentDays: number | null
+    paidLeaveDays: number | null
+    unpaidLeaveDays: number | null
+    weeklyOffDays: number | null
+    holidayDays: number | null
+    monthlyCtc: number | null
+    dailyWageRate: number | null
+    grossBasic: number | null
+    grossHra: number | null
+    grossOtherAllowance: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    advanceBonus: number | null
+    grossSalary: number | null
+    pf: number | null
+    employerPf: number | null
+    esic: number | null
+    employerEsic: number | null
+    pt: number | null
+    tds: number | null
+    loanEmi: number | null
+    salaryAdvance: number | null
+    gratuity: number | null
+    otherDeductions: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+  }
+
+  export type PayrollPeriodOverrideMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    periodKey: string | null
+    payType: string | null
+    sourceCode: string | null
+    sourceType: string | null
+    sourceFilename: string | null
+    workingDays: number | null
+    paidDays: number | null
+    absentDays: number | null
+    presentDays: number | null
+    paidLeaveDays: number | null
+    unpaidLeaveDays: number | null
+    weeklyOffDays: number | null
+    holidayDays: number | null
+    monthlyCtc: number | null
+    dailyWageRate: number | null
+    grossBasic: number | null
+    grossHra: number | null
+    grossOtherAllowance: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    advanceBonus: number | null
+    grossSalary: number | null
+    pf: number | null
+    employerPf: number | null
+    esic: number | null
+    employerEsic: number | null
+    pt: number | null
+    tds: number | null
+    loanEmi: number | null
+    salaryAdvance: number | null
+    gratuity: number | null
+    otherDeductions: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+    isFnf: boolean | null
+    approvedById: string | null
+    approvedAt: Date | null
+    importedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayrollPeriodOverrideMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    periodKey: string | null
+    payType: string | null
+    sourceCode: string | null
+    sourceType: string | null
+    sourceFilename: string | null
+    workingDays: number | null
+    paidDays: number | null
+    absentDays: number | null
+    presentDays: number | null
+    paidLeaveDays: number | null
+    unpaidLeaveDays: number | null
+    weeklyOffDays: number | null
+    holidayDays: number | null
+    monthlyCtc: number | null
+    dailyWageRate: number | null
+    grossBasic: number | null
+    grossHra: number | null
+    grossOtherAllowance: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    advanceBonus: number | null
+    grossSalary: number | null
+    pf: number | null
+    employerPf: number | null
+    esic: number | null
+    employerEsic: number | null
+    pt: number | null
+    tds: number | null
+    loanEmi: number | null
+    salaryAdvance: number | null
+    gratuity: number | null
+    otherDeductions: number | null
+    totalDeductions: number | null
+    netSalary: number | null
+    isFnf: boolean | null
+    approvedById: string | null
+    approvedAt: Date | null
+    importedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PayrollPeriodOverrideCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    periodKey: number
+    payType: number
+    sourceCode: number
+    sourceType: number
+    sourceFilename: number
+    workingDays: number
+    paidDays: number
+    absentDays: number
+    presentDays: number
+    paidLeaveDays: number
+    unpaidLeaveDays: number
+    weeklyOffDays: number
+    holidayDays: number
+    monthlyCtc: number
+    dailyWageRate: number
+    grossBasic: number
+    grossHra: number
+    grossOtherAllowance: number
+    basicSalary: number
+    hra: number
+    otherAllowance: number
+    advanceBonus: number
+    grossSalary: number
+    pf: number
+    employerPf: number
+    esic: number
+    employerEsic: number
+    pt: number
+    tds: number
+    loanEmi: number
+    salaryAdvance: number
+    gratuity: number
+    otherDeductions: number
+    totalDeductions: number
+    netSalary: number
+    isFnf: number
+    componentSnapshot: number
+    approvedById: number
+    approvedAt: number
+    importedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PayrollPeriodOverrideAvgAggregateInputType = {
+    workingDays?: true
+    paidDays?: true
+    absentDays?: true
+    presentDays?: true
+    paidLeaveDays?: true
+    unpaidLeaveDays?: true
+    weeklyOffDays?: true
+    holidayDays?: true
+    monthlyCtc?: true
+    dailyWageRate?: true
+    grossBasic?: true
+    grossHra?: true
+    grossOtherAllowance?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    advanceBonus?: true
+    grossSalary?: true
+    pf?: true
+    employerPf?: true
+    esic?: true
+    employerEsic?: true
+    pt?: true
+    tds?: true
+    loanEmi?: true
+    salaryAdvance?: true
+    gratuity?: true
+    otherDeductions?: true
+    totalDeductions?: true
+    netSalary?: true
+  }
+
+  export type PayrollPeriodOverrideSumAggregateInputType = {
+    workingDays?: true
+    paidDays?: true
+    absentDays?: true
+    presentDays?: true
+    paidLeaveDays?: true
+    unpaidLeaveDays?: true
+    weeklyOffDays?: true
+    holidayDays?: true
+    monthlyCtc?: true
+    dailyWageRate?: true
+    grossBasic?: true
+    grossHra?: true
+    grossOtherAllowance?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    advanceBonus?: true
+    grossSalary?: true
+    pf?: true
+    employerPf?: true
+    esic?: true
+    employerEsic?: true
+    pt?: true
+    tds?: true
+    loanEmi?: true
+    salaryAdvance?: true
+    gratuity?: true
+    otherDeductions?: true
+    totalDeductions?: true
+    netSalary?: true
+  }
+
+  export type PayrollPeriodOverrideMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    payType?: true
+    sourceCode?: true
+    sourceType?: true
+    sourceFilename?: true
+    workingDays?: true
+    paidDays?: true
+    absentDays?: true
+    presentDays?: true
+    paidLeaveDays?: true
+    unpaidLeaveDays?: true
+    weeklyOffDays?: true
+    holidayDays?: true
+    monthlyCtc?: true
+    dailyWageRate?: true
+    grossBasic?: true
+    grossHra?: true
+    grossOtherAllowance?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    advanceBonus?: true
+    grossSalary?: true
+    pf?: true
+    employerPf?: true
+    esic?: true
+    employerEsic?: true
+    pt?: true
+    tds?: true
+    loanEmi?: true
+    salaryAdvance?: true
+    gratuity?: true
+    otherDeductions?: true
+    totalDeductions?: true
+    netSalary?: true
+    isFnf?: true
+    approvedById?: true
+    approvedAt?: true
+    importedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayrollPeriodOverrideMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    payType?: true
+    sourceCode?: true
+    sourceType?: true
+    sourceFilename?: true
+    workingDays?: true
+    paidDays?: true
+    absentDays?: true
+    presentDays?: true
+    paidLeaveDays?: true
+    unpaidLeaveDays?: true
+    weeklyOffDays?: true
+    holidayDays?: true
+    monthlyCtc?: true
+    dailyWageRate?: true
+    grossBasic?: true
+    grossHra?: true
+    grossOtherAllowance?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    advanceBonus?: true
+    grossSalary?: true
+    pf?: true
+    employerPf?: true
+    esic?: true
+    employerEsic?: true
+    pt?: true
+    tds?: true
+    loanEmi?: true
+    salaryAdvance?: true
+    gratuity?: true
+    otherDeductions?: true
+    totalDeductions?: true
+    netSalary?: true
+    isFnf?: true
+    approvedById?: true
+    approvedAt?: true
+    importedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PayrollPeriodOverrideCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    periodKey?: true
+    payType?: true
+    sourceCode?: true
+    sourceType?: true
+    sourceFilename?: true
+    workingDays?: true
+    paidDays?: true
+    absentDays?: true
+    presentDays?: true
+    paidLeaveDays?: true
+    unpaidLeaveDays?: true
+    weeklyOffDays?: true
+    holidayDays?: true
+    monthlyCtc?: true
+    dailyWageRate?: true
+    grossBasic?: true
+    grossHra?: true
+    grossOtherAllowance?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    advanceBonus?: true
+    grossSalary?: true
+    pf?: true
+    employerPf?: true
+    esic?: true
+    employerEsic?: true
+    pt?: true
+    tds?: true
+    loanEmi?: true
+    salaryAdvance?: true
+    gratuity?: true
+    otherDeductions?: true
+    totalDeductions?: true
+    netSalary?: true
+    isFnf?: true
+    componentSnapshot?: true
+    approvedById?: true
+    approvedAt?: true
+    importedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PayrollPeriodOverrideAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayrollPeriodOverride to aggregate.
+     */
+    where?: PayrollPeriodOverrideWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayrollPeriodOverrides to fetch.
+     */
+    orderBy?: PayrollPeriodOverrideOrderByWithRelationInput | PayrollPeriodOverrideOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PayrollPeriodOverrideWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayrollPeriodOverrides from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayrollPeriodOverrides.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PayrollPeriodOverrides
+    **/
+    _count?: true | PayrollPeriodOverrideCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PayrollPeriodOverrideAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PayrollPeriodOverrideSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PayrollPeriodOverrideMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PayrollPeriodOverrideMaxAggregateInputType
+  }
+
+  export type GetPayrollPeriodOverrideAggregateType<T extends PayrollPeriodOverrideAggregateArgs> = {
+        [P in keyof T & keyof AggregatePayrollPeriodOverride]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePayrollPeriodOverride[P]>
+      : GetScalarType<T[P], AggregatePayrollPeriodOverride[P]>
+  }
+
+
+
+
+  export type PayrollPeriodOverrideGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PayrollPeriodOverrideWhereInput
+    orderBy?: PayrollPeriodOverrideOrderByWithAggregationInput | PayrollPeriodOverrideOrderByWithAggregationInput[]
+    by: PayrollPeriodOverrideScalarFieldEnum[] | PayrollPeriodOverrideScalarFieldEnum
+    having?: PayrollPeriodOverrideScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PayrollPeriodOverrideCountAggregateInputType | true
+    _avg?: PayrollPeriodOverrideAvgAggregateInputType
+    _sum?: PayrollPeriodOverrideSumAggregateInputType
+    _min?: PayrollPeriodOverrideMinAggregateInputType
+    _max?: PayrollPeriodOverrideMaxAggregateInputType
+  }
+
+  export type PayrollPeriodOverrideGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    payType: string
+    sourceCode: string | null
+    sourceType: string
+    sourceFilename: string | null
+    workingDays: number
+    paidDays: number
+    absentDays: number
+    presentDays: number
+    paidLeaveDays: number
+    unpaidLeaveDays: number
+    weeklyOffDays: number
+    holidayDays: number
+    monthlyCtc: number | null
+    dailyWageRate: number | null
+    grossBasic: number
+    grossHra: number
+    grossOtherAllowance: number
+    basicSalary: number
+    hra: number
+    otherAllowance: number
+    advanceBonus: number
+    grossSalary: number
+    pf: number
+    employerPf: number
+    esic: number
+    employerEsic: number
+    pt: number
+    tds: number
+    loanEmi: number
+    salaryAdvance: number
+    gratuity: number
+    otherDeductions: number
+    totalDeductions: number
+    netSalary: number
+    isFnf: boolean
+    componentSnapshot: JsonValue | null
+    approvedById: string | null
+    approvedAt: Date | null
+    importedAt: Date
+    createdAt: Date
+    updatedAt: Date
+    _count: PayrollPeriodOverrideCountAggregateOutputType | null
+    _avg: PayrollPeriodOverrideAvgAggregateOutputType | null
+    _sum: PayrollPeriodOverrideSumAggregateOutputType | null
+    _min: PayrollPeriodOverrideMinAggregateOutputType | null
+    _max: PayrollPeriodOverrideMaxAggregateOutputType | null
+  }
+
+  type GetPayrollPeriodOverrideGroupByPayload<T extends PayrollPeriodOverrideGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PayrollPeriodOverrideGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PayrollPeriodOverrideGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PayrollPeriodOverrideGroupByOutputType[P]>
+            : GetScalarType<T[P], PayrollPeriodOverrideGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PayrollPeriodOverrideSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    periodKey?: boolean
+    payType?: boolean
+    sourceCode?: boolean
+    sourceType?: boolean
+    sourceFilename?: boolean
+    workingDays?: boolean
+    paidDays?: boolean
+    absentDays?: boolean
+    presentDays?: boolean
+    paidLeaveDays?: boolean
+    unpaidLeaveDays?: boolean
+    weeklyOffDays?: boolean
+    holidayDays?: boolean
+    monthlyCtc?: boolean
+    dailyWageRate?: boolean
+    grossBasic?: boolean
+    grossHra?: boolean
+    grossOtherAllowance?: boolean
+    basicSalary?: boolean
+    hra?: boolean
+    otherAllowance?: boolean
+    advanceBonus?: boolean
+    grossSalary?: boolean
+    pf?: boolean
+    employerPf?: boolean
+    esic?: boolean
+    employerEsic?: boolean
+    pt?: boolean
+    tds?: boolean
+    loanEmi?: boolean
+    salaryAdvance?: boolean
+    gratuity?: boolean
+    otherDeductions?: boolean
+    totalDeductions?: boolean
+    netSalary?: boolean
+    isFnf?: boolean
+    componentSnapshot?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    importedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["payrollPeriodOverride"]>
+
+
+  export type PayrollPeriodOverrideSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    periodKey?: boolean
+    payType?: boolean
+    sourceCode?: boolean
+    sourceType?: boolean
+    sourceFilename?: boolean
+    workingDays?: boolean
+    paidDays?: boolean
+    absentDays?: boolean
+    presentDays?: boolean
+    paidLeaveDays?: boolean
+    unpaidLeaveDays?: boolean
+    weeklyOffDays?: boolean
+    holidayDays?: boolean
+    monthlyCtc?: boolean
+    dailyWageRate?: boolean
+    grossBasic?: boolean
+    grossHra?: boolean
+    grossOtherAllowance?: boolean
+    basicSalary?: boolean
+    hra?: boolean
+    otherAllowance?: boolean
+    advanceBonus?: boolean
+    grossSalary?: boolean
+    pf?: boolean
+    employerPf?: boolean
+    esic?: boolean
+    employerEsic?: boolean
+    pt?: boolean
+    tds?: boolean
+    loanEmi?: boolean
+    salaryAdvance?: boolean
+    gratuity?: boolean
+    otherDeductions?: boolean
+    totalDeductions?: boolean
+    netSalary?: boolean
+    isFnf?: boolean
+    componentSnapshot?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    importedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PayrollPeriodOverrideInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $PayrollPeriodOverridePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PayrollPeriodOverride"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      periodKey: string
+      payType: string
+      sourceCode: string | null
+      sourceType: string
+      sourceFilename: string | null
+      workingDays: number
+      paidDays: number
+      absentDays: number
+      presentDays: number
+      paidLeaveDays: number
+      unpaidLeaveDays: number
+      weeklyOffDays: number
+      holidayDays: number
+      monthlyCtc: number | null
+      dailyWageRate: number | null
+      grossBasic: number
+      grossHra: number
+      grossOtherAllowance: number
+      basicSalary: number
+      hra: number
+      otherAllowance: number
+      advanceBonus: number
+      grossSalary: number
+      pf: number
+      employerPf: number
+      esic: number
+      employerEsic: number
+      pt: number
+      tds: number
+      loanEmi: number
+      salaryAdvance: number
+      gratuity: number
+      otherDeductions: number
+      totalDeductions: number
+      netSalary: number
+      isFnf: boolean
+      componentSnapshot: Prisma.JsonValue | null
+      approvedById: string | null
+      approvedAt: Date | null
+      importedAt: Date
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["payrollPeriodOverride"]>
+    composites: {}
+  }
+
+  type PayrollPeriodOverrideGetPayload<S extends boolean | null | undefined | PayrollPeriodOverrideDefaultArgs> = $Result.GetResult<Prisma.$PayrollPeriodOverridePayload, S>
+
+  type PayrollPeriodOverrideCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<PayrollPeriodOverrideFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: PayrollPeriodOverrideCountAggregateInputType | true
+    }
+
+  export interface PayrollPeriodOverrideDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PayrollPeriodOverride'], meta: { name: 'PayrollPeriodOverride' } }
+    /**
+     * Find zero or one PayrollPeriodOverride that matches the filter.
+     * @param {PayrollPeriodOverrideFindUniqueArgs} args - Arguments to find a PayrollPeriodOverride
+     * @example
+     * // Get one PayrollPeriodOverride
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PayrollPeriodOverrideFindUniqueArgs>(args: SelectSubset<T, PayrollPeriodOverrideFindUniqueArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one PayrollPeriodOverride that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {PayrollPeriodOverrideFindUniqueOrThrowArgs} args - Arguments to find a PayrollPeriodOverride
+     * @example
+     * // Get one PayrollPeriodOverride
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PayrollPeriodOverrideFindUniqueOrThrowArgs>(args: SelectSubset<T, PayrollPeriodOverrideFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first PayrollPeriodOverride that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideFindFirstArgs} args - Arguments to find a PayrollPeriodOverride
+     * @example
+     * // Get one PayrollPeriodOverride
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PayrollPeriodOverrideFindFirstArgs>(args?: SelectSubset<T, PayrollPeriodOverrideFindFirstArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first PayrollPeriodOverride that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideFindFirstOrThrowArgs} args - Arguments to find a PayrollPeriodOverride
+     * @example
+     * // Get one PayrollPeriodOverride
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PayrollPeriodOverrideFindFirstOrThrowArgs>(args?: SelectSubset<T, PayrollPeriodOverrideFindFirstOrThrowArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more PayrollPeriodOverrides that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PayrollPeriodOverrides
+     * const payrollPeriodOverrides = await prisma.payrollPeriodOverride.findMany()
+     * 
+     * // Get first 10 PayrollPeriodOverrides
+     * const payrollPeriodOverrides = await prisma.payrollPeriodOverride.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const payrollPeriodOverrideWithIdOnly = await prisma.payrollPeriodOverride.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PayrollPeriodOverrideFindManyArgs>(args?: SelectSubset<T, PayrollPeriodOverrideFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a PayrollPeriodOverride.
+     * @param {PayrollPeriodOverrideCreateArgs} args - Arguments to create a PayrollPeriodOverride.
+     * @example
+     * // Create one PayrollPeriodOverride
+     * const PayrollPeriodOverride = await prisma.payrollPeriodOverride.create({
+     *   data: {
+     *     // ... data to create a PayrollPeriodOverride
+     *   }
+     * })
+     * 
+     */
+    create<T extends PayrollPeriodOverrideCreateArgs>(args: SelectSubset<T, PayrollPeriodOverrideCreateArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many PayrollPeriodOverrides.
+     * @param {PayrollPeriodOverrideCreateManyArgs} args - Arguments to create many PayrollPeriodOverrides.
+     * @example
+     * // Create many PayrollPeriodOverrides
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PayrollPeriodOverrideCreateManyArgs>(args?: SelectSubset<T, PayrollPeriodOverrideCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PayrollPeriodOverride.
+     * @param {PayrollPeriodOverrideDeleteArgs} args - Arguments to delete one PayrollPeriodOverride.
+     * @example
+     * // Delete one PayrollPeriodOverride
+     * const PayrollPeriodOverride = await prisma.payrollPeriodOverride.delete({
+     *   where: {
+     *     // ... filter to delete one PayrollPeriodOverride
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PayrollPeriodOverrideDeleteArgs>(args: SelectSubset<T, PayrollPeriodOverrideDeleteArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one PayrollPeriodOverride.
+     * @param {PayrollPeriodOverrideUpdateArgs} args - Arguments to update one PayrollPeriodOverride.
+     * @example
+     * // Update one PayrollPeriodOverride
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PayrollPeriodOverrideUpdateArgs>(args: SelectSubset<T, PayrollPeriodOverrideUpdateArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more PayrollPeriodOverrides.
+     * @param {PayrollPeriodOverrideDeleteManyArgs} args - Arguments to filter PayrollPeriodOverrides to delete.
+     * @example
+     * // Delete a few PayrollPeriodOverrides
+     * const { count } = await prisma.payrollPeriodOverride.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PayrollPeriodOverrideDeleteManyArgs>(args?: SelectSubset<T, PayrollPeriodOverrideDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PayrollPeriodOverrides.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PayrollPeriodOverrides
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PayrollPeriodOverrideUpdateManyArgs>(args: SelectSubset<T, PayrollPeriodOverrideUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PayrollPeriodOverride.
+     * @param {PayrollPeriodOverrideUpsertArgs} args - Arguments to update or create a PayrollPeriodOverride.
+     * @example
+     * // Update or create a PayrollPeriodOverride
+     * const payrollPeriodOverride = await prisma.payrollPeriodOverride.upsert({
+     *   create: {
+     *     // ... data to create a PayrollPeriodOverride
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PayrollPeriodOverride we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PayrollPeriodOverrideUpsertArgs>(args: SelectSubset<T, PayrollPeriodOverrideUpsertArgs<ExtArgs>>): Prisma__PayrollPeriodOverrideClient<$Result.GetResult<Prisma.$PayrollPeriodOverridePayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of PayrollPeriodOverrides.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideCountArgs} args - Arguments to filter PayrollPeriodOverrides to count.
+     * @example
+     * // Count the number of PayrollPeriodOverrides
+     * const count = await prisma.payrollPeriodOverride.count({
+     *   where: {
+     *     // ... the filter for the PayrollPeriodOverrides we want to count
+     *   }
+     * })
+    **/
+    count<T extends PayrollPeriodOverrideCountArgs>(
+      args?: Subset<T, PayrollPeriodOverrideCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PayrollPeriodOverrideCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PayrollPeriodOverride.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PayrollPeriodOverrideAggregateArgs>(args: Subset<T, PayrollPeriodOverrideAggregateArgs>): Prisma.PrismaPromise<GetPayrollPeriodOverrideAggregateType<T>>
+
+    /**
+     * Group by PayrollPeriodOverride.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PayrollPeriodOverrideGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PayrollPeriodOverrideGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PayrollPeriodOverrideGroupByArgs['orderBy'] }
+        : { orderBy?: PayrollPeriodOverrideGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PayrollPeriodOverrideGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPayrollPeriodOverrideGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PayrollPeriodOverride model
+   */
+  readonly fields: PayrollPeriodOverrideFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PayrollPeriodOverride.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PayrollPeriodOverrideClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PayrollPeriodOverride model
+   */ 
+  interface PayrollPeriodOverrideFieldRefs {
+    readonly id: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly companyId: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly employeeId: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly periodKey: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly payType: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly sourceCode: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly sourceType: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly sourceFilename: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly workingDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly paidDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly absentDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly presentDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly paidLeaveDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly unpaidLeaveDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly weeklyOffDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly holidayDays: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly monthlyCtc: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly dailyWageRate: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly grossBasic: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly grossHra: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly grossOtherAllowance: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly basicSalary: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly hra: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly otherAllowance: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly advanceBonus: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly grossSalary: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly pf: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly employerPf: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly esic: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly employerEsic: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly pt: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly tds: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly loanEmi: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly salaryAdvance: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly gratuity: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly otherDeductions: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly totalDeductions: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly netSalary: FieldRef<"PayrollPeriodOverride", 'Float'>
+    readonly isFnf: FieldRef<"PayrollPeriodOverride", 'Boolean'>
+    readonly componentSnapshot: FieldRef<"PayrollPeriodOverride", 'Json'>
+    readonly approvedById: FieldRef<"PayrollPeriodOverride", 'String'>
+    readonly approvedAt: FieldRef<"PayrollPeriodOverride", 'DateTime'>
+    readonly importedAt: FieldRef<"PayrollPeriodOverride", 'DateTime'>
+    readonly createdAt: FieldRef<"PayrollPeriodOverride", 'DateTime'>
+    readonly updatedAt: FieldRef<"PayrollPeriodOverride", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PayrollPeriodOverride findUnique
+   */
+  export type PayrollPeriodOverrideFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * Filter, which PayrollPeriodOverride to fetch.
+     */
+    where: PayrollPeriodOverrideWhereUniqueInput
+  }
+
+  /**
+   * PayrollPeriodOverride findUniqueOrThrow
+   */
+  export type PayrollPeriodOverrideFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * Filter, which PayrollPeriodOverride to fetch.
+     */
+    where: PayrollPeriodOverrideWhereUniqueInput
+  }
+
+  /**
+   * PayrollPeriodOverride findFirst
+   */
+  export type PayrollPeriodOverrideFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * Filter, which PayrollPeriodOverride to fetch.
+     */
+    where?: PayrollPeriodOverrideWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayrollPeriodOverrides to fetch.
+     */
+    orderBy?: PayrollPeriodOverrideOrderByWithRelationInput | PayrollPeriodOverrideOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayrollPeriodOverrides.
+     */
+    cursor?: PayrollPeriodOverrideWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayrollPeriodOverrides from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayrollPeriodOverrides.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayrollPeriodOverrides.
+     */
+    distinct?: PayrollPeriodOverrideScalarFieldEnum | PayrollPeriodOverrideScalarFieldEnum[]
+  }
+
+  /**
+   * PayrollPeriodOverride findFirstOrThrow
+   */
+  export type PayrollPeriodOverrideFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * Filter, which PayrollPeriodOverride to fetch.
+     */
+    where?: PayrollPeriodOverrideWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayrollPeriodOverrides to fetch.
+     */
+    orderBy?: PayrollPeriodOverrideOrderByWithRelationInput | PayrollPeriodOverrideOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PayrollPeriodOverrides.
+     */
+    cursor?: PayrollPeriodOverrideWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayrollPeriodOverrides from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayrollPeriodOverrides.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PayrollPeriodOverrides.
+     */
+    distinct?: PayrollPeriodOverrideScalarFieldEnum | PayrollPeriodOverrideScalarFieldEnum[]
+  }
+
+  /**
+   * PayrollPeriodOverride findMany
+   */
+  export type PayrollPeriodOverrideFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * Filter, which PayrollPeriodOverrides to fetch.
+     */
+    where?: PayrollPeriodOverrideWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PayrollPeriodOverrides to fetch.
+     */
+    orderBy?: PayrollPeriodOverrideOrderByWithRelationInput | PayrollPeriodOverrideOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PayrollPeriodOverrides.
+     */
+    cursor?: PayrollPeriodOverrideWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PayrollPeriodOverrides from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PayrollPeriodOverrides.
+     */
+    skip?: number
+    distinct?: PayrollPeriodOverrideScalarFieldEnum | PayrollPeriodOverrideScalarFieldEnum[]
+  }
+
+  /**
+   * PayrollPeriodOverride create
+   */
+  export type PayrollPeriodOverrideCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PayrollPeriodOverride.
+     */
+    data: XOR<PayrollPeriodOverrideCreateInput, PayrollPeriodOverrideUncheckedCreateInput>
+  }
+
+  /**
+   * PayrollPeriodOverride createMany
+   */
+  export type PayrollPeriodOverrideCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PayrollPeriodOverrides.
+     */
+    data: PayrollPeriodOverrideCreateManyInput | PayrollPeriodOverrideCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PayrollPeriodOverride update
+   */
+  export type PayrollPeriodOverrideUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PayrollPeriodOverride.
+     */
+    data: XOR<PayrollPeriodOverrideUpdateInput, PayrollPeriodOverrideUncheckedUpdateInput>
+    /**
+     * Choose, which PayrollPeriodOverride to update.
+     */
+    where: PayrollPeriodOverrideWhereUniqueInput
+  }
+
+  /**
+   * PayrollPeriodOverride updateMany
+   */
+  export type PayrollPeriodOverrideUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PayrollPeriodOverrides.
+     */
+    data: XOR<PayrollPeriodOverrideUpdateManyMutationInput, PayrollPeriodOverrideUncheckedUpdateManyInput>
+    /**
+     * Filter which PayrollPeriodOverrides to update
+     */
+    where?: PayrollPeriodOverrideWhereInput
+  }
+
+  /**
+   * PayrollPeriodOverride upsert
+   */
+  export type PayrollPeriodOverrideUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PayrollPeriodOverride to update in case it exists.
+     */
+    where: PayrollPeriodOverrideWhereUniqueInput
+    /**
+     * In case the PayrollPeriodOverride found by the `where` argument doesn't exist, create a new PayrollPeriodOverride with this data.
+     */
+    create: XOR<PayrollPeriodOverrideCreateInput, PayrollPeriodOverrideUncheckedCreateInput>
+    /**
+     * In case the PayrollPeriodOverride was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PayrollPeriodOverrideUpdateInput, PayrollPeriodOverrideUncheckedUpdateInput>
+  }
+
+  /**
+   * PayrollPeriodOverride delete
+   */
+  export type PayrollPeriodOverrideDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
+    /**
+     * Filter which PayrollPeriodOverride to delete.
+     */
+    where: PayrollPeriodOverrideWhereUniqueInput
+  }
+
+  /**
+   * PayrollPeriodOverride deleteMany
+   */
+  export type PayrollPeriodOverrideDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PayrollPeriodOverrides to delete
+     */
+    where?: PayrollPeriodOverrideWhereInput
+  }
+
+  /**
+   * PayrollPeriodOverride without action
+   */
+  export type PayrollPeriodOverrideDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PayrollPeriodOverride
+     */
+    select?: PayrollPeriodOverrideSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PayrollPeriodOverrideInclude<ExtArgs> | null
   }
 
 
@@ -90397,6 +92044,8 @@ export namespace Prisma {
     pt: 'pt',
     tds: 'tds',
     loanEmi: 'loanEmi',
+    salaryAdvance: 'salaryAdvance',
+    otherDeductions: 'otherDeductions',
     diwaliBonusDeduction: 'diwaliBonusDeduction',
     bonusProvision: 'bonusProvision',
     employerEsic: 'employerEsic',
@@ -90420,6 +92069,57 @@ export namespace Prisma {
   };
 
   export type PayslipScalarFieldEnum = (typeof PayslipScalarFieldEnum)[keyof typeof PayslipScalarFieldEnum]
+
+
+  export const PayrollPeriodOverrideScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    periodKey: 'periodKey',
+    payType: 'payType',
+    sourceCode: 'sourceCode',
+    sourceType: 'sourceType',
+    sourceFilename: 'sourceFilename',
+    workingDays: 'workingDays',
+    paidDays: 'paidDays',
+    absentDays: 'absentDays',
+    presentDays: 'presentDays',
+    paidLeaveDays: 'paidLeaveDays',
+    unpaidLeaveDays: 'unpaidLeaveDays',
+    weeklyOffDays: 'weeklyOffDays',
+    holidayDays: 'holidayDays',
+    monthlyCtc: 'monthlyCtc',
+    dailyWageRate: 'dailyWageRate',
+    grossBasic: 'grossBasic',
+    grossHra: 'grossHra',
+    grossOtherAllowance: 'grossOtherAllowance',
+    basicSalary: 'basicSalary',
+    hra: 'hra',
+    otherAllowance: 'otherAllowance',
+    advanceBonus: 'advanceBonus',
+    grossSalary: 'grossSalary',
+    pf: 'pf',
+    employerPf: 'employerPf',
+    esic: 'esic',
+    employerEsic: 'employerEsic',
+    pt: 'pt',
+    tds: 'tds',
+    loanEmi: 'loanEmi',
+    salaryAdvance: 'salaryAdvance',
+    gratuity: 'gratuity',
+    otherDeductions: 'otherDeductions',
+    totalDeductions: 'totalDeductions',
+    netSalary: 'netSalary',
+    isFnf: 'isFnf',
+    componentSnapshot: 'componentSnapshot',
+    approvedById: 'approvedById',
+    approvedAt: 'approvedAt',
+    importedAt: 'importedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PayrollPeriodOverrideScalarFieldEnum = (typeof PayrollPeriodOverrideScalarFieldEnum)[keyof typeof PayrollPeriodOverrideScalarFieldEnum]
 
 
   export const SalaryStructureScalarFieldEnum: {
@@ -91896,6 +93596,7 @@ export namespace Prisma {
     companySettings?: CompanySettingListRelationFilter
     bulkDailyWageUploads?: BulkDailyWageUploadListRelationFilter
     dailyWageAdjustments?: DailyWageAdjustmentListRelationFilter
+    payrollPeriodOverrides?: PayrollPeriodOverrideListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -91972,6 +93673,7 @@ export namespace Prisma {
     companySettings?: CompanySettingOrderByRelationAggregateInput
     bulkDailyWageUploads?: BulkDailyWageUploadOrderByRelationAggregateInput
     dailyWageAdjustments?: DailyWageAdjustmentOrderByRelationAggregateInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -92051,6 +93753,7 @@ export namespace Prisma {
     companySettings?: CompanySettingListRelationFilter
     bulkDailyWageUploads?: BulkDailyWageUploadListRelationFilter
     dailyWageAdjustments?: DailyWageAdjustmentListRelationFilter
+    payrollPeriodOverrides?: PayrollPeriodOverrideListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -92461,6 +94164,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateListRelationFilter
     workerPayrollOptions?: WorkerPayrollOptionsListRelationFilter
     dailyWageAdjustments?: DailyWageAdjustmentListRelationFilter
+    payrollPeriodOverrides?: PayrollPeriodOverrideListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -92551,6 +94255,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateOrderByRelationAggregateInput
     workerPayrollOptions?: WorkerPayrollOptionsOrderByRelationAggregateInput
     dailyWageAdjustments?: DailyWageAdjustmentOrderByRelationAggregateInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -92644,6 +94349,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateListRelationFilter
     workerPayrollOptions?: WorkerPayrollOptionsListRelationFilter
     dailyWageAdjustments?: DailyWageAdjustmentListRelationFilter
+    payrollPeriodOverrides?: PayrollPeriodOverrideListRelationFilter
   }, "id" | "userId" | "employeeCode">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -93814,6 +95520,8 @@ export namespace Prisma {
     pt?: FloatFilter<"Payslip"> | number
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
+    salaryAdvance?: FloatFilter<"Payslip"> | number
+    otherDeductions?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
     bonusProvision?: FloatFilter<"Payslip"> | number
     employerEsic?: FloatFilter<"Payslip"> | number
@@ -93860,6 +95568,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -93909,6 +95619,8 @@ export namespace Prisma {
     pt?: FloatFilter<"Payslip"> | number
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
+    salaryAdvance?: FloatFilter<"Payslip"> | number
+    otherDeductions?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
     bonusProvision?: FloatFilter<"Payslip"> | number
     employerEsic?: FloatFilter<"Payslip"> | number
@@ -93955,6 +95667,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -94006,6 +95720,8 @@ export namespace Prisma {
     pt?: FloatWithAggregatesFilter<"Payslip"> | number
     tds?: FloatWithAggregatesFilter<"Payslip"> | number
     loanEmi?: FloatWithAggregatesFilter<"Payslip"> | number
+    salaryAdvance?: FloatWithAggregatesFilter<"Payslip"> | number
+    otherDeductions?: FloatWithAggregatesFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatWithAggregatesFilter<"Payslip"> | number
     bonusProvision?: FloatWithAggregatesFilter<"Payslip"> | number
     employerEsic?: FloatWithAggregatesFilter<"Payslip"> | number
@@ -94026,6 +95742,267 @@ export namespace Prisma {
     paidOn?: StringNullableWithAggregatesFilter<"Payslip"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Payslip"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Payslip"> | Date | string
+  }
+
+  export type PayrollPeriodOverrideWhereInput = {
+    AND?: PayrollPeriodOverrideWhereInput | PayrollPeriodOverrideWhereInput[]
+    OR?: PayrollPeriodOverrideWhereInput[]
+    NOT?: PayrollPeriodOverrideWhereInput | PayrollPeriodOverrideWhereInput[]
+    id?: StringFilter<"PayrollPeriodOverride"> | string
+    companyId?: StringFilter<"PayrollPeriodOverride"> | string
+    employeeId?: StringFilter<"PayrollPeriodOverride"> | string
+    periodKey?: StringFilter<"PayrollPeriodOverride"> | string
+    payType?: StringFilter<"PayrollPeriodOverride"> | string
+    sourceCode?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    sourceType?: StringFilter<"PayrollPeriodOverride"> | string
+    sourceFilename?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    workingDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    paidDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    absentDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    presentDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    paidLeaveDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    unpaidLeaveDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    weeklyOffDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    holidayDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    monthlyCtc?: FloatNullableFilter<"PayrollPeriodOverride"> | number | null
+    dailyWageRate?: FloatNullableFilter<"PayrollPeriodOverride"> | number | null
+    grossBasic?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossHra?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossOtherAllowance?: FloatFilter<"PayrollPeriodOverride"> | number
+    basicSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    hra?: FloatFilter<"PayrollPeriodOverride"> | number
+    otherAllowance?: FloatFilter<"PayrollPeriodOverride"> | number
+    advanceBonus?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    pf?: FloatFilter<"PayrollPeriodOverride"> | number
+    employerPf?: FloatFilter<"PayrollPeriodOverride"> | number
+    esic?: FloatFilter<"PayrollPeriodOverride"> | number
+    employerEsic?: FloatFilter<"PayrollPeriodOverride"> | number
+    pt?: FloatFilter<"PayrollPeriodOverride"> | number
+    tds?: FloatFilter<"PayrollPeriodOverride"> | number
+    loanEmi?: FloatFilter<"PayrollPeriodOverride"> | number
+    salaryAdvance?: FloatFilter<"PayrollPeriodOverride"> | number
+    gratuity?: FloatFilter<"PayrollPeriodOverride"> | number
+    otherDeductions?: FloatFilter<"PayrollPeriodOverride"> | number
+    totalDeductions?: FloatFilter<"PayrollPeriodOverride"> | number
+    netSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    isFnf?: BoolFilter<"PayrollPeriodOverride"> | boolean
+    componentSnapshot?: JsonNullableFilter<"PayrollPeriodOverride">
+    approvedById?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    approvedAt?: DateTimeNullableFilter<"PayrollPeriodOverride"> | Date | string | null
+    importedAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    createdAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    updatedAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type PayrollPeriodOverrideOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    payType?: SortOrder
+    sourceCode?: SortOrderInput | SortOrder
+    sourceType?: SortOrder
+    sourceFilename?: SortOrderInput | SortOrder
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrderInput | SortOrder
+    dailyWageRate?: SortOrderInput | SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    isFnf?: SortOrder
+    componentSnapshot?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    importedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type PayrollPeriodOverrideWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_employeeId_periodKey?: PayrollPeriodOverrideCompanyIdEmployeeIdPeriodKeyCompoundUniqueInput
+    AND?: PayrollPeriodOverrideWhereInput | PayrollPeriodOverrideWhereInput[]
+    OR?: PayrollPeriodOverrideWhereInput[]
+    NOT?: PayrollPeriodOverrideWhereInput | PayrollPeriodOverrideWhereInput[]
+    companyId?: StringFilter<"PayrollPeriodOverride"> | string
+    employeeId?: StringFilter<"PayrollPeriodOverride"> | string
+    periodKey?: StringFilter<"PayrollPeriodOverride"> | string
+    payType?: StringFilter<"PayrollPeriodOverride"> | string
+    sourceCode?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    sourceType?: StringFilter<"PayrollPeriodOverride"> | string
+    sourceFilename?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    workingDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    paidDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    absentDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    presentDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    paidLeaveDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    unpaidLeaveDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    weeklyOffDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    holidayDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    monthlyCtc?: FloatNullableFilter<"PayrollPeriodOverride"> | number | null
+    dailyWageRate?: FloatNullableFilter<"PayrollPeriodOverride"> | number | null
+    grossBasic?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossHra?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossOtherAllowance?: FloatFilter<"PayrollPeriodOverride"> | number
+    basicSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    hra?: FloatFilter<"PayrollPeriodOverride"> | number
+    otherAllowance?: FloatFilter<"PayrollPeriodOverride"> | number
+    advanceBonus?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    pf?: FloatFilter<"PayrollPeriodOverride"> | number
+    employerPf?: FloatFilter<"PayrollPeriodOverride"> | number
+    esic?: FloatFilter<"PayrollPeriodOverride"> | number
+    employerEsic?: FloatFilter<"PayrollPeriodOverride"> | number
+    pt?: FloatFilter<"PayrollPeriodOverride"> | number
+    tds?: FloatFilter<"PayrollPeriodOverride"> | number
+    loanEmi?: FloatFilter<"PayrollPeriodOverride"> | number
+    salaryAdvance?: FloatFilter<"PayrollPeriodOverride"> | number
+    gratuity?: FloatFilter<"PayrollPeriodOverride"> | number
+    otherDeductions?: FloatFilter<"PayrollPeriodOverride"> | number
+    totalDeductions?: FloatFilter<"PayrollPeriodOverride"> | number
+    netSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    isFnf?: BoolFilter<"PayrollPeriodOverride"> | boolean
+    componentSnapshot?: JsonNullableFilter<"PayrollPeriodOverride">
+    approvedById?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    approvedAt?: DateTimeNullableFilter<"PayrollPeriodOverride"> | Date | string | null
+    importedAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    createdAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    updatedAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id" | "companyId_employeeId_periodKey">
+
+  export type PayrollPeriodOverrideOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    payType?: SortOrder
+    sourceCode?: SortOrderInput | SortOrder
+    sourceType?: SortOrder
+    sourceFilename?: SortOrderInput | SortOrder
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrderInput | SortOrder
+    dailyWageRate?: SortOrderInput | SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    isFnf?: SortOrder
+    componentSnapshot?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    importedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PayrollPeriodOverrideCountOrderByAggregateInput
+    _avg?: PayrollPeriodOverrideAvgOrderByAggregateInput
+    _max?: PayrollPeriodOverrideMaxOrderByAggregateInput
+    _min?: PayrollPeriodOverrideMinOrderByAggregateInput
+    _sum?: PayrollPeriodOverrideSumOrderByAggregateInput
+  }
+
+  export type PayrollPeriodOverrideScalarWhereWithAggregatesInput = {
+    AND?: PayrollPeriodOverrideScalarWhereWithAggregatesInput | PayrollPeriodOverrideScalarWhereWithAggregatesInput[]
+    OR?: PayrollPeriodOverrideScalarWhereWithAggregatesInput[]
+    NOT?: PayrollPeriodOverrideScalarWhereWithAggregatesInput | PayrollPeriodOverrideScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PayrollPeriodOverride"> | string
+    companyId?: StringWithAggregatesFilter<"PayrollPeriodOverride"> | string
+    employeeId?: StringWithAggregatesFilter<"PayrollPeriodOverride"> | string
+    periodKey?: StringWithAggregatesFilter<"PayrollPeriodOverride"> | string
+    payType?: StringWithAggregatesFilter<"PayrollPeriodOverride"> | string
+    sourceCode?: StringNullableWithAggregatesFilter<"PayrollPeriodOverride"> | string | null
+    sourceType?: StringWithAggregatesFilter<"PayrollPeriodOverride"> | string
+    sourceFilename?: StringNullableWithAggregatesFilter<"PayrollPeriodOverride"> | string | null
+    workingDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    paidDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    absentDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    presentDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    paidLeaveDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    unpaidLeaveDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    weeklyOffDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    holidayDays?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    monthlyCtc?: FloatNullableWithAggregatesFilter<"PayrollPeriodOverride"> | number | null
+    dailyWageRate?: FloatNullableWithAggregatesFilter<"PayrollPeriodOverride"> | number | null
+    grossBasic?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    grossHra?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    grossOtherAllowance?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    basicSalary?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    hra?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    otherAllowance?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    advanceBonus?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    grossSalary?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    pf?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    employerPf?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    esic?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    employerEsic?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    pt?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    tds?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    loanEmi?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    salaryAdvance?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    gratuity?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    otherDeductions?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    totalDeductions?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    netSalary?: FloatWithAggregatesFilter<"PayrollPeriodOverride"> | number
+    isFnf?: BoolWithAggregatesFilter<"PayrollPeriodOverride"> | boolean
+    componentSnapshot?: JsonNullableWithAggregatesFilter<"PayrollPeriodOverride">
+    approvedById?: StringNullableWithAggregatesFilter<"PayrollPeriodOverride"> | string | null
+    approvedAt?: DateTimeNullableWithAggregatesFilter<"PayrollPeriodOverride"> | Date | string | null
+    importedAt?: DateTimeWithAggregatesFilter<"PayrollPeriodOverride"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"PayrollPeriodOverride"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PayrollPeriodOverride"> | Date | string
   }
 
   export type SalaryStructureWhereInput = {
@@ -100966,6 +102943,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -101042,6 +103020,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -101118,6 +103097,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -101194,6 +103174,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -101634,6 +103615,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -101716,6 +103698,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -101798,6 +103781,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -101880,6 +103864,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -103240,6 +105225,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -103286,6 +105273,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -103328,6 +105317,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -103374,6 +105365,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -103418,6 +105411,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -103459,6 +105454,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -103502,6 +105499,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -103520,6 +105519,340 @@ export namespace Prisma {
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     paidOn?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayrollPeriodOverrideCreateInput = {
+    id?: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPayrollPeriodOverridesInput
+    employee: EmployeeCreateNestedOneWithoutPayrollPeriodOverridesInput
+  }
+
+  export type PayrollPeriodOverrideUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayrollPeriodOverrideUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPayrollPeriodOverridesNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutPayrollPeriodOverridesNestedInput
+  }
+
+  export type PayrollPeriodOverrideUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayrollPeriodOverrideCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayrollPeriodOverrideUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayrollPeriodOverrideUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -111812,6 +114145,12 @@ export namespace Prisma {
     none?: DailyWageAdjustmentWhereInput
   }
 
+  export type PayrollPeriodOverrideListRelationFilter = {
+    every?: PayrollPeriodOverrideWhereInput
+    some?: PayrollPeriodOverrideWhereInput
+    none?: PayrollPeriodOverrideWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -112070,6 +114409,10 @@ export namespace Prisma {
   }
 
   export type DailyWageAdjustmentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PayrollPeriodOverrideOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -113379,6 +115722,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -113418,6 +115763,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -113453,6 +115800,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -113495,6 +115844,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -113533,6 +115884,8 @@ export namespace Prisma {
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    otherDeductions?: SortOrder
     diwaliBonusDeduction?: SortOrder
     bonusProvision?: SortOrder
     employerEsic?: SortOrder
@@ -113561,6 +115914,220 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type PayrollPeriodOverrideCompanyIdEmployeeIdPeriodKeyCompoundUniqueInput = {
+    companyId: string
+    employeeId: string
+    periodKey: string
+  }
+
+  export type PayrollPeriodOverrideCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    payType?: SortOrder
+    sourceCode?: SortOrder
+    sourceType?: SortOrder
+    sourceFilename?: SortOrder
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrder
+    dailyWageRate?: SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    isFnf?: SortOrder
+    componentSnapshot?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    importedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayrollPeriodOverrideAvgOrderByAggregateInput = {
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrder
+    dailyWageRate?: SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+  }
+
+  export type PayrollPeriodOverrideMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    payType?: SortOrder
+    sourceCode?: SortOrder
+    sourceType?: SortOrder
+    sourceFilename?: SortOrder
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrder
+    dailyWageRate?: SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    isFnf?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    importedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayrollPeriodOverrideMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    periodKey?: SortOrder
+    payType?: SortOrder
+    sourceCode?: SortOrder
+    sourceType?: SortOrder
+    sourceFilename?: SortOrder
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrder
+    dailyWageRate?: SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
+    isFnf?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    importedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PayrollPeriodOverrideSumOrderByAggregateInput = {
+    workingDays?: SortOrder
+    paidDays?: SortOrder
+    absentDays?: SortOrder
+    presentDays?: SortOrder
+    paidLeaveDays?: SortOrder
+    unpaidLeaveDays?: SortOrder
+    weeklyOffDays?: SortOrder
+    holidayDays?: SortOrder
+    monthlyCtc?: SortOrder
+    dailyWageRate?: SortOrder
+    grossBasic?: SortOrder
+    grossHra?: SortOrder
+    grossOtherAllowance?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    advanceBonus?: SortOrder
+    grossSalary?: SortOrder
+    pf?: SortOrder
+    employerPf?: SortOrder
+    esic?: SortOrder
+    employerEsic?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    loanEmi?: SortOrder
+    salaryAdvance?: SortOrder
+    gratuity?: SortOrder
+    otherDeductions?: SortOrder
+    totalDeductions?: SortOrder
+    netSalary?: SortOrder
   }
 
   export type SalaryStructureCountOrderByAggregateInput = {
@@ -118088,6 +120655,13 @@ export namespace Prisma {
     connect?: DailyWageAdjustmentWhereUniqueInput | DailyWageAdjustmentWhereUniqueInput[]
   }
 
+  export type PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutCompanyInput, PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput> | PayrollPeriodOverrideCreateWithoutCompanyInput[] | PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput | PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput[]
+    createMany?: PayrollPeriodOverrideCreateManyCompanyInputEnvelope
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -118534,6 +121108,13 @@ export namespace Prisma {
     connectOrCreate?: DailyWageAdjustmentCreateOrConnectWithoutCompanyInput | DailyWageAdjustmentCreateOrConnectWithoutCompanyInput[]
     createMany?: DailyWageAdjustmentCreateManyCompanyInputEnvelope
     connect?: DailyWageAdjustmentWhereUniqueInput | DailyWageAdjustmentWhereUniqueInput[]
+  }
+
+  export type PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutCompanyInput, PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput> | PayrollPeriodOverrideCreateWithoutCompanyInput[] | PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput | PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput[]
+    createMany?: PayrollPeriodOverrideCreateManyCompanyInputEnvelope
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -119448,6 +122029,20 @@ export namespace Prisma {
     deleteMany?: DailyWageAdjustmentScalarWhereInput | DailyWageAdjustmentScalarWhereInput[]
   }
 
+  export type PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutCompanyInput, PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput> | PayrollPeriodOverrideCreateWithoutCompanyInput[] | PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput | PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput[]
+    upsert?: PayrollPeriodOverrideUpsertWithWhereUniqueWithoutCompanyInput | PayrollPeriodOverrideUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: PayrollPeriodOverrideCreateManyCompanyInputEnvelope
+    set?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    disconnect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    delete?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    update?: PayrollPeriodOverrideUpdateWithWhereUniqueWithoutCompanyInput | PayrollPeriodOverrideUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: PayrollPeriodOverrideUpdateManyWithWhereWithoutCompanyInput | PayrollPeriodOverrideUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: PayrollPeriodOverrideScalarWhereInput | PayrollPeriodOverrideScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -120344,6 +122939,20 @@ export namespace Prisma {
     deleteMany?: DailyWageAdjustmentScalarWhereInput | DailyWageAdjustmentScalarWhereInput[]
   }
 
+  export type PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutCompanyInput, PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput> | PayrollPeriodOverrideCreateWithoutCompanyInput[] | PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput | PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput[]
+    upsert?: PayrollPeriodOverrideUpsertWithWhereUniqueWithoutCompanyInput | PayrollPeriodOverrideUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: PayrollPeriodOverrideCreateManyCompanyInputEnvelope
+    set?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    disconnect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    delete?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    update?: PayrollPeriodOverrideUpdateWithWhereUniqueWithoutCompanyInput | PayrollPeriodOverrideUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: PayrollPeriodOverrideUpdateManyWithWhereWithoutCompanyInput | PayrollPeriodOverrideUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: PayrollPeriodOverrideScalarWhereInput | PayrollPeriodOverrideScalarWhereInput[]
+  }
+
   export type UserCreateNestedManyWithoutRoleInput = {
     create?: XOR<UserCreateWithoutRoleInput, UserUncheckedCreateWithoutRoleInput> | UserCreateWithoutRoleInput[] | UserUncheckedCreateWithoutRoleInput[]
     connectOrCreate?: UserCreateOrConnectWithoutRoleInput | UserCreateOrConnectWithoutRoleInput[]
@@ -121176,6 +123785,13 @@ export namespace Prisma {
     connect?: DailyWageAdjustmentWhereUniqueInput | DailyWageAdjustmentWhereUniqueInput[]
   }
 
+  export type PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput> | PayrollPeriodOverrideCreateWithoutEmployeeInput[] | PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput | PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput[]
+    createMany?: PayrollPeriodOverrideCreateManyEmployeeInputEnvelope
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput = {
     create?: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput> | EmployeeCreateWithoutReportingManagerInput[] | EmployeeUncheckedCreateWithoutReportingManagerInput[]
     connectOrCreate?: EmployeeCreateOrConnectWithoutReportingManagerInput | EmployeeCreateOrConnectWithoutReportingManagerInput[]
@@ -121430,6 +124046,13 @@ export namespace Prisma {
     connectOrCreate?: DailyWageAdjustmentCreateOrConnectWithoutEmployeeInput | DailyWageAdjustmentCreateOrConnectWithoutEmployeeInput[]
     createMany?: DailyWageAdjustmentCreateManyEmployeeInputEnvelope
     connect?: DailyWageAdjustmentWhereUniqueInput | DailyWageAdjustmentWhereUniqueInput[]
+  }
+
+  export type PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput> | PayrollPeriodOverrideCreateWithoutEmployeeInput[] | PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput | PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput[]
+    createMany?: PayrollPeriodOverrideCreateManyEmployeeInputEnvelope
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
   }
 
   export type EmployeeUpdateOneWithoutDirectReportsNestedInput = {
@@ -122014,6 +124637,20 @@ export namespace Prisma {
     deleteMany?: DailyWageAdjustmentScalarWhereInput | DailyWageAdjustmentScalarWhereInput[]
   }
 
+  export type PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput> | PayrollPeriodOverrideCreateWithoutEmployeeInput[] | PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput | PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput[]
+    upsert?: PayrollPeriodOverrideUpsertWithWhereUniqueWithoutEmployeeInput | PayrollPeriodOverrideUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: PayrollPeriodOverrideCreateManyEmployeeInputEnvelope
+    set?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    disconnect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    delete?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    update?: PayrollPeriodOverrideUpdateWithWhereUniqueWithoutEmployeeInput | PayrollPeriodOverrideUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: PayrollPeriodOverrideUpdateManyWithWhereWithoutEmployeeInput | PayrollPeriodOverrideUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: PayrollPeriodOverrideScalarWhereInput | PayrollPeriodOverrideScalarWhereInput[]
+  }
+
   export type EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput = {
     create?: XOR<EmployeeCreateWithoutReportingManagerInput, EmployeeUncheckedCreateWithoutReportingManagerInput> | EmployeeCreateWithoutReportingManagerInput[] | EmployeeUncheckedCreateWithoutReportingManagerInput[]
     connectOrCreate?: EmployeeCreateOrConnectWithoutReportingManagerInput | EmployeeCreateOrConnectWithoutReportingManagerInput[]
@@ -122520,6 +125157,20 @@ export namespace Prisma {
     deleteMany?: DailyWageAdjustmentScalarWhereInput | DailyWageAdjustmentScalarWhereInput[]
   }
 
+  export type PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<PayrollPeriodOverrideCreateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput> | PayrollPeriodOverrideCreateWithoutEmployeeInput[] | PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput | PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput[]
+    upsert?: PayrollPeriodOverrideUpsertWithWhereUniqueWithoutEmployeeInput | PayrollPeriodOverrideUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: PayrollPeriodOverrideCreateManyEmployeeInputEnvelope
+    set?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    disconnect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    delete?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    connect?: PayrollPeriodOverrideWhereUniqueInput | PayrollPeriodOverrideWhereUniqueInput[]
+    update?: PayrollPeriodOverrideUpdateWithWhereUniqueWithoutEmployeeInput | PayrollPeriodOverrideUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: PayrollPeriodOverrideUpdateManyWithWhereWithoutEmployeeInput | PayrollPeriodOverrideUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: PayrollPeriodOverrideScalarWhereInput | PayrollPeriodOverrideScalarWhereInput[]
+  }
+
   export type CompanyCreateNestedOneWithoutAttendancesInput = {
     create?: XOR<CompanyCreateWithoutAttendancesInput, CompanyUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutAttendancesInput
@@ -122994,6 +125645,34 @@ export namespace Prisma {
     update?: LoanRepaymentUpdateWithWhereUniqueWithoutPayslipInput | LoanRepaymentUpdateWithWhereUniqueWithoutPayslipInput[]
     updateMany?: LoanRepaymentUpdateManyWithWhereWithoutPayslipInput | LoanRepaymentUpdateManyWithWhereWithoutPayslipInput[]
     deleteMany?: LoanRepaymentScalarWhereInput | LoanRepaymentScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutPayrollPeriodOverridesInput = {
+    create?: XOR<CompanyCreateWithoutPayrollPeriodOverridesInput, CompanyUncheckedCreateWithoutPayrollPeriodOverridesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutPayrollPeriodOverridesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutPayrollPeriodOverridesInput = {
+    create?: XOR<EmployeeCreateWithoutPayrollPeriodOverridesInput, EmployeeUncheckedCreateWithoutPayrollPeriodOverridesInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutPayrollPeriodOverridesInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutPayrollPeriodOverridesNestedInput = {
+    create?: XOR<CompanyCreateWithoutPayrollPeriodOverridesInput, CompanyUncheckedCreateWithoutPayrollPeriodOverridesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutPayrollPeriodOverridesInput
+    upsert?: CompanyUpsertWithoutPayrollPeriodOverridesInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutPayrollPeriodOverridesInput, CompanyUpdateWithoutPayrollPeriodOverridesInput>, CompanyUncheckedUpdateWithoutPayrollPeriodOverridesInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutPayrollPeriodOverridesNestedInput = {
+    create?: XOR<EmployeeCreateWithoutPayrollPeriodOverridesInput, EmployeeUncheckedCreateWithoutPayrollPeriodOverridesInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutPayrollPeriodOverridesInput
+    upsert?: EmployeeUpsertWithoutPayrollPeriodOverridesInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutPayrollPeriodOverridesInput, EmployeeUpdateWithoutPayrollPeriodOverridesInput>, EmployeeUncheckedUpdateWithoutPayrollPeriodOverridesInput>
   }
 
   export type CompanyCreateNestedOneWithoutSalaryStructuresInput = {
@@ -126201,6 +128880,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCompanyInput = {
@@ -126282,6 +128962,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCompanyInput = {
@@ -126703,6 +129384,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -126747,6 +129430,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -129120,6 +131805,110 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PayrollPeriodOverrideCreateWithoutCompanyInput = {
+    id?: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutPayrollPeriodOverridesInput
+  }
+
+  export type PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayrollPeriodOverrideCreateOrConnectWithoutCompanyInput = {
+    where: PayrollPeriodOverrideWhereUniqueInput
+    create: XOR<PayrollPeriodOverrideCreateWithoutCompanyInput, PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type PayrollPeriodOverrideCreateManyCompanyInputEnvelope = {
+    data: PayrollPeriodOverrideCreateManyCompanyInput | PayrollPeriodOverrideCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutCompanyInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutCompanyInput, UserUncheckedUpdateWithoutCompanyInput>
@@ -129633,6 +132422,8 @@ export namespace Prisma {
     pt?: FloatFilter<"Payslip"> | number
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
+    salaryAdvance?: FloatFilter<"Payslip"> | number
+    otherDeductions?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
     bonusProvision?: FloatFilter<"Payslip"> | number
     employerEsic?: FloatFilter<"Payslip"> | number
@@ -131564,6 +134355,73 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"DailyWageAdjustment"> | Date | string
   }
 
+  export type PayrollPeriodOverrideUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: PayrollPeriodOverrideWhereUniqueInput
+    update: XOR<PayrollPeriodOverrideUpdateWithoutCompanyInput, PayrollPeriodOverrideUncheckedUpdateWithoutCompanyInput>
+    create: XOR<PayrollPeriodOverrideCreateWithoutCompanyInput, PayrollPeriodOverrideUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type PayrollPeriodOverrideUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: PayrollPeriodOverrideWhereUniqueInput
+    data: XOR<PayrollPeriodOverrideUpdateWithoutCompanyInput, PayrollPeriodOverrideUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type PayrollPeriodOverrideUpdateManyWithWhereWithoutCompanyInput = {
+    where: PayrollPeriodOverrideScalarWhereInput
+    data: XOR<PayrollPeriodOverrideUpdateManyMutationInput, PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type PayrollPeriodOverrideScalarWhereInput = {
+    AND?: PayrollPeriodOverrideScalarWhereInput | PayrollPeriodOverrideScalarWhereInput[]
+    OR?: PayrollPeriodOverrideScalarWhereInput[]
+    NOT?: PayrollPeriodOverrideScalarWhereInput | PayrollPeriodOverrideScalarWhereInput[]
+    id?: StringFilter<"PayrollPeriodOverride"> | string
+    companyId?: StringFilter<"PayrollPeriodOverride"> | string
+    employeeId?: StringFilter<"PayrollPeriodOverride"> | string
+    periodKey?: StringFilter<"PayrollPeriodOverride"> | string
+    payType?: StringFilter<"PayrollPeriodOverride"> | string
+    sourceCode?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    sourceType?: StringFilter<"PayrollPeriodOverride"> | string
+    sourceFilename?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    workingDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    paidDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    absentDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    presentDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    paidLeaveDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    unpaidLeaveDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    weeklyOffDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    holidayDays?: FloatFilter<"PayrollPeriodOverride"> | number
+    monthlyCtc?: FloatNullableFilter<"PayrollPeriodOverride"> | number | null
+    dailyWageRate?: FloatNullableFilter<"PayrollPeriodOverride"> | number | null
+    grossBasic?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossHra?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossOtherAllowance?: FloatFilter<"PayrollPeriodOverride"> | number
+    basicSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    hra?: FloatFilter<"PayrollPeriodOverride"> | number
+    otherAllowance?: FloatFilter<"PayrollPeriodOverride"> | number
+    advanceBonus?: FloatFilter<"PayrollPeriodOverride"> | number
+    grossSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    pf?: FloatFilter<"PayrollPeriodOverride"> | number
+    employerPf?: FloatFilter<"PayrollPeriodOverride"> | number
+    esic?: FloatFilter<"PayrollPeriodOverride"> | number
+    employerEsic?: FloatFilter<"PayrollPeriodOverride"> | number
+    pt?: FloatFilter<"PayrollPeriodOverride"> | number
+    tds?: FloatFilter<"PayrollPeriodOverride"> | number
+    loanEmi?: FloatFilter<"PayrollPeriodOverride"> | number
+    salaryAdvance?: FloatFilter<"PayrollPeriodOverride"> | number
+    gratuity?: FloatFilter<"PayrollPeriodOverride"> | number
+    otherDeductions?: FloatFilter<"PayrollPeriodOverride"> | number
+    totalDeductions?: FloatFilter<"PayrollPeriodOverride"> | number
+    netSalary?: FloatFilter<"PayrollPeriodOverride"> | number
+    isFnf?: BoolFilter<"PayrollPeriodOverride"> | boolean
+    componentSnapshot?: JsonNullableFilter<"PayrollPeriodOverride">
+    approvedById?: StringNullableFilter<"PayrollPeriodOverride"> | string | null
+    approvedAt?: DateTimeNullableFilter<"PayrollPeriodOverride"> | Date | string | null
+    importedAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    createdAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+    updatedAt?: DateTimeFilter<"PayrollPeriodOverride"> | Date | string
+  }
+
   export type UserCreateWithoutRoleInput = {
     id?: string
     name: string
@@ -131711,6 +134569,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -131786,6 +134645,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -131896,6 +134756,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -131977,6 +134838,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -132400,6 +135262,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -132475,6 +135338,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -132597,6 +135461,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -132678,6 +135543,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -132911,6 +135777,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDepartmentsInput = {
@@ -132986,6 +135853,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDepartmentsInput = {
@@ -133072,6 +135940,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDepartmentRelInput = {
@@ -133153,6 +136022,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDepartmentRelInput = {
@@ -133285,6 +136155,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDepartmentsInput = {
@@ -133360,6 +136231,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutDepartmentRelInput = {
@@ -133473,6 +136345,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDirectReportsInput = {
@@ -133554,6 +136427,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDirectReportsInput = {
@@ -133640,6 +136514,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutReportingManagerInput = {
@@ -133721,6 +136596,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutReportingManagerInput = {
@@ -133806,6 +136682,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -133881,6 +136758,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -134469,6 +137347,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -134513,6 +137393,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -135977,6 +138859,110 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PayrollPeriodOverrideCreateWithoutEmployeeInput = {
+    id?: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPayrollPeriodOverridesInput
+  }
+
+  export type PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PayrollPeriodOverrideCreateOrConnectWithoutEmployeeInput = {
+    where: PayrollPeriodOverrideWhereUniqueInput
+    create: XOR<PayrollPeriodOverrideCreateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type PayrollPeriodOverrideCreateManyEmployeeInputEnvelope = {
+    data: PayrollPeriodOverrideCreateManyEmployeeInput | PayrollPeriodOverrideCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type EmployeeUpsertWithoutDirectReportsInput = {
     update: XOR<EmployeeUpdateWithoutDirectReportsInput, EmployeeUncheckedUpdateWithoutDirectReportsInput>
     create: XOR<EmployeeCreateWithoutDirectReportsInput, EmployeeUncheckedCreateWithoutDirectReportsInput>
@@ -136067,6 +139053,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDirectReportsInput = {
@@ -136148,6 +139135,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutReportingManagerInput = {
@@ -136250,6 +139238,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -136325,6 +139314,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -137490,6 +140480,22 @@ export namespace Prisma {
     data: XOR<DailyWageAdjustmentUpdateManyMutationInput, DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeInput>
   }
 
+  export type PayrollPeriodOverrideUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: PayrollPeriodOverrideWhereUniqueInput
+    update: XOR<PayrollPeriodOverrideUpdateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<PayrollPeriodOverrideCreateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type PayrollPeriodOverrideUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: PayrollPeriodOverrideWhereUniqueInput
+    data: XOR<PayrollPeriodOverrideUpdateWithoutEmployeeInput, PayrollPeriodOverrideUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type PayrollPeriodOverrideUpdateManyWithWhereWithoutEmployeeInput = {
+    where: PayrollPeriodOverrideScalarWhereInput
+    data: XOR<PayrollPeriodOverrideUpdateManyMutationInput, PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
   export type CompanyCreateWithoutAttendancesInput = {
     id?: string
     name: string
@@ -137563,6 +140569,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancesInput = {
@@ -137638,6 +140645,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancesInput = {
@@ -137724,6 +140732,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -137805,6 +140814,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -137896,6 +140906,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancesInput = {
@@ -137971,6 +140982,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancesInput = {
@@ -138063,6 +141075,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -138144,6 +141157,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutAttendancePermissionsInput = {
@@ -138219,6 +141233,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancePermissionsInput = {
@@ -138294,6 +141309,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancePermissionsInput = {
@@ -138380,6 +141396,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancePermissionsInput = {
@@ -138461,6 +141478,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancePermissionsInput = {
@@ -138552,6 +141570,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancePermissionsInput = {
@@ -138627,6 +141646,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancePermissionsInput = {
@@ -138719,6 +141739,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancePermissionsInput = {
@@ -138800,6 +141821,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeaveBalancesInput = {
@@ -138875,6 +141897,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveBalancesInput = {
@@ -138950,6 +141973,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveBalancesInput = {
@@ -139036,6 +142060,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
@@ -139117,6 +142142,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveBalancesInput = {
@@ -139262,6 +142288,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -139337,6 +142364,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveBalancesInput = {
@@ -139429,6 +142457,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -139510,6 +142539,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LeaveAdjustmentUpsertWithWhereUniqueWithoutLeaveBalanceInput = {
@@ -139601,6 +142631,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeavesInput = {
@@ -139676,6 +142707,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeavesInput = {
@@ -139762,6 +142794,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
@@ -139843,6 +142876,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveRequestsInput = {
@@ -139929,6 +142963,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSubstituteCoveragesInput = {
@@ -140010,6 +143045,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSubstituteCoveragesInput = {
@@ -140141,6 +143177,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeavesInput = {
@@ -140216,6 +143253,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveRequestsInput = {
@@ -140308,6 +143346,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -140389,6 +143428,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUpsertWithoutSubstituteCoveragesInput = {
@@ -140481,6 +143521,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSubstituteCoveragesInput = {
@@ -140562,6 +143603,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LeaveApprovalStepUpsertWithWhereUniqueWithoutLeaveRequestInput = {
@@ -140653,6 +143695,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveApprovalStepsInput = {
@@ -140728,6 +143771,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveApprovalStepsInput = {
@@ -140888,6 +143932,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveApprovalStepsInput = {
@@ -140963,6 +144008,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type LeaveRequestUpsertWithoutApprovalStepsInput = {
@@ -141113,6 +144159,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveAccrualLogsInput = {
@@ -141188,6 +144235,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveAccrualLogsInput = {
@@ -141274,6 +144322,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveAccrualLogsInput = {
@@ -141355,6 +144404,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveAccrualLogsInput = {
@@ -141446,6 +144496,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveAccrualLogsInput = {
@@ -141521,6 +144572,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveAccrualLogsInput = {
@@ -141613,6 +144665,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveAccrualLogsInput = {
@@ -141694,6 +144747,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutBulkLeaveUploadsInput = {
@@ -141769,6 +144823,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkLeaveUploadsInput = {
@@ -141844,6 +144899,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkLeaveUploadsInput = {
@@ -141989,6 +145045,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkLeaveUploadsInput = {
@@ -142064,6 +145121,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type LeaveAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput = {
@@ -142155,6 +145213,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveAdjustmentsInput = {
@@ -142230,6 +145289,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveAdjustmentsInput = {
@@ -142316,6 +145376,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveAdjustmentsInput = {
@@ -142397,6 +145458,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveAdjustmentsInput = {
@@ -142568,6 +145630,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveAdjustmentsInput = {
@@ -142643,6 +145706,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveAdjustmentsInput = {
@@ -142735,6 +145799,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveAdjustmentsInput = {
@@ -142816,6 +145881,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LeaveBalanceUpsertWithoutAdjustmentsInput = {
@@ -142983,6 +146049,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPayslipsInput = {
@@ -143058,6 +146125,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPayslipsInput = {
@@ -143144,6 +146212,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayslipsInput = {
@@ -143225,6 +146294,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayslipsInput = {
@@ -143348,6 +146418,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPayslipsInput = {
@@ -143423,6 +146494,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayslipsInput = {
@@ -143515,6 +146587,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
@@ -143596,6 +146669,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutPayslipInput = {
@@ -143627,6 +146701,670 @@ export namespace Prisma {
     status?: StringFilter<"LoanRepayment"> | string
     createdAt?: DateTimeFilter<"LoanRepayment"> | Date | string
     updatedAt?: DateTimeFilter<"LoanRepayment"> | Date | string
+  }
+
+  export type CompanyCreateWithoutPayrollPeriodOverridesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadCreateNestedManyWithoutCompanyInput
+    leaveApprovalSteps?: LeaveApprovalStepCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    projects?: ProjectCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogCreateNestedManyWithoutCompanyInput
+    employeePayTypeHistories?: EmployeePayTypeHistoryCreateNestedManyWithoutCompanyInput
+    dailyWageRates?: DailyWageRateCreateNestedManyWithoutCompanyInput
+    workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutCompanyInput
+    companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
+    bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
+    dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutPayrollPeriodOverridesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    notifyHrOnPunch?: boolean
+    hrPunchNotificationCopy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutCompanyInput
+    pushDevices?: PushDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutCompanyInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedCreateNestedManyWithoutCompanyInput
+    leaveApprovalSteps?: LeaveApprovalStepUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    documentTypes?: DocumentTypeUncheckedCreateNestedManyWithoutCompanyInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutCompanyInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutCompanyInput
+    jobApplications?: JobApplicationUncheckedCreateNestedManyWithoutCompanyInput
+    candidateActivities?: CandidateActivityUncheckedCreateNestedManyWithoutCompanyInput
+    interviews?: InterviewUncheckedCreateNestedManyWithoutCompanyInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutCompanyInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutCompanyInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutCompanyInput
+    letterSequences?: LetterSequenceUncheckedCreateNestedManyWithoutCompanyInput
+    reportSchedules?: ReportScheduleUncheckedCreateNestedManyWithoutCompanyInput
+    reportRunLogs?: ReportRunLogUncheckedCreateNestedManyWithoutCompanyInput
+    employeePayTypeHistories?: EmployeePayTypeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutCompanyInput
+    workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutCompanyInput
+    companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
+    bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
+    dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutPayrollPeriodOverridesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutPayrollPeriodOverridesInput, CompanyUncheckedCreateWithoutPayrollPeriodOverridesInput>
+  }
+
+  export type EmployeeCreateWithoutPayrollPeriodOverridesInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    weeklyOff?: string
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    payType?: string
+    payTypeSource?: string
+    alwaysPresent?: boolean
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    reportingManager?: EmployeeCreateNestedOneWithoutDirectReportsInput
+    directReports?: EmployeeCreateNestedManyWithoutReportingManagerInput
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    substituteCoverages?: LeaveRequestCreateNestedManyWithoutSubstituteEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterCreateNestedManyWithoutEmployeeInput
+    payTypeHistories?: EmployeePayTypeHistoryCreateNestedManyWithoutEmployeeInput
+    dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
+    workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
+    dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutPayrollPeriodOverridesInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    weeklyOff?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    payType?: string
+    payTypeSource?: string
+    alwaysPresent?: boolean
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    probationMonths?: number
+    probationStartDate?: Date | string | null
+    probationEndDate?: Date | string | null
+    confirmationStatus?: string
+    confirmedAt?: Date | string | null
+    sourceCandidateId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    directReports?: EmployeeUncheckedCreateNestedManyWithoutReportingManagerInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    substituteCoverages?: LeaveRequestUncheckedCreateNestedManyWithoutSubstituteEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    employeeDocuments?: EmployeeDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedCreateNestedManyWithoutEmployeeInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedCreateNestedManyWithoutEmployeeInput
+    taskAssignments?: TaskAssigneeUncheckedCreateNestedManyWithoutEmployeeInput
+    projectMemberships?: ProjectMemberUncheckedCreateNestedManyWithoutEmployeeInput
+    attendancePermissions?: AttendancePermissionUncheckedCreateNestedManyWithoutEmployeeInput
+    bonusRecords?: BonusRecordUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewPanelists?: InterviewPanelistUncheckedCreateNestedManyWithoutEmployeeInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedCreateNestedManyWithoutInterviewerInput
+    generatedLetters?: GeneratedLetterUncheckedCreateNestedManyWithoutEmployeeInput
+    payTypeHistories?: EmployeePayTypeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
+    workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
+    dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutPayrollPeriodOverridesInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutPayrollPeriodOverridesInput, EmployeeUncheckedCreateWithoutPayrollPeriodOverridesInput>
+  }
+
+  export type CompanyUpsertWithoutPayrollPeriodOverridesInput = {
+    update: XOR<CompanyUpdateWithoutPayrollPeriodOverridesInput, CompanyUncheckedUpdateWithoutPayrollPeriodOverridesInput>
+    create: XOR<CompanyCreateWithoutPayrollPeriodOverridesInput, CompanyUncheckedCreateWithoutPayrollPeriodOverridesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutPayrollPeriodOverridesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutPayrollPeriodOverridesInput, CompanyUncheckedUpdateWithoutPayrollPeriodOverridesInput>
+  }
+
+  export type CompanyUpdateWithoutPayrollPeriodOverridesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUpdateManyWithoutCompanyNestedInput
+    leaveApprovalSteps?: LeaveApprovalStepUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUpdateManyWithoutCompanyNestedInput
+    employeePayTypeHistories?: EmployeePayTypeHistoryUpdateManyWithoutCompanyNestedInput
+    dailyWageRates?: DailyWageRateUpdateManyWithoutCompanyNestedInput
+    workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutCompanyNestedInput
+    companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
+    bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
+    dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutPayrollPeriodOverridesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    notifyHrOnPunch?: BoolFieldUpdateOperationsInput | boolean
+    hrPunchNotificationCopy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutCompanyNestedInput
+    pushDevices?: PushDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkLeaveUploads?: BulkLeaveUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveApprovalSteps?: LeaveApprovalStepUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkAttendanceUploads?: BulkAttendanceUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    documentTypes?: DocumentTypeUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutCompanyNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutCompanyNestedInput
+    jobApplications?: JobApplicationUncheckedUpdateManyWithoutCompanyNestedInput
+    candidateActivities?: CandidateActivityUncheckedUpdateManyWithoutCompanyNestedInput
+    interviews?: InterviewUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutCompanyNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutCompanyNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutCompanyNestedInput
+    letterSequences?: LetterSequenceUncheckedUpdateManyWithoutCompanyNestedInput
+    reportSchedules?: ReportScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+    reportRunLogs?: ReportRunLogUncheckedUpdateManyWithoutCompanyNestedInput
+    employeePayTypeHistories?: EmployeePayTypeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutCompanyNestedInput
+    workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutCompanyNestedInput
+    companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutPayrollPeriodOverridesInput = {
+    update: XOR<EmployeeUpdateWithoutPayrollPeriodOverridesInput, EmployeeUncheckedUpdateWithoutPayrollPeriodOverridesInput>
+    create: XOR<EmployeeCreateWithoutPayrollPeriodOverridesInput, EmployeeUncheckedCreateWithoutPayrollPeriodOverridesInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutPayrollPeriodOverridesInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutPayrollPeriodOverridesInput, EmployeeUncheckedUpdateWithoutPayrollPeriodOverridesInput>
+  }
+
+  export type EmployeeUpdateWithoutPayrollPeriodOverridesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    payTypeSource?: StringFieldUpdateOperationsInput | string
+    alwaysPresent?: BoolFieldUpdateOperationsInput | boolean
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reportingManager?: EmployeeUpdateOneWithoutDirectReportsNestedInput
+    directReports?: EmployeeUpdateManyWithoutReportingManagerNestedInput
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    substituteCoverages?: LeaveRequestUpdateManyWithoutSubstituteEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUpdateManyWithoutEmployeeNestedInput
+    payTypeHistories?: EmployeePayTypeHistoryUpdateManyWithoutEmployeeNestedInput
+    dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
+    workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
+    dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutPayrollPeriodOverridesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    payTypeSource?: StringFieldUpdateOperationsInput | string
+    alwaysPresent?: BoolFieldUpdateOperationsInput | boolean
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    probationMonths?: IntFieldUpdateOperationsInput | number
+    probationStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationStatus?: StringFieldUpdateOperationsInput | string
+    confirmedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sourceCandidateId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    directReports?: EmployeeUncheckedUpdateManyWithoutReportingManagerNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    substituteCoverages?: LeaveRequestUncheckedUpdateManyWithoutSubstituteEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAccrualLogs?: LeaveAccrualLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveAdjustments?: LeaveAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructureMonths?: SalaryStructureMonthUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    employeeDocuments?: EmployeeDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+    fingerprintEnrollments?: FingerprintEnrollmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    biometricAuditLogs?: BiometricAuditLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    taskAssignments?: TaskAssigneeUncheckedUpdateManyWithoutEmployeeNestedInput
+    projectMemberships?: ProjectMemberUncheckedUpdateManyWithoutEmployeeNestedInput
+    attendancePermissions?: AttendancePermissionUncheckedUpdateManyWithoutEmployeeNestedInput
+    bonusRecords?: BonusRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewPanelists?: InterviewPanelistUncheckedUpdateManyWithoutEmployeeNestedInput
+    interviewFeedbacks?: InterviewFeedbackUncheckedUpdateManyWithoutInterviewerNestedInput
+    generatedLetters?: GeneratedLetterUncheckedUpdateManyWithoutEmployeeNestedInput
+    payTypeHistories?: EmployeePayTypeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
+    workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
+    dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutSalaryStructuresInput = {
@@ -143702,6 +147440,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructuresInput = {
@@ -143777,6 +147516,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructuresInput = {
@@ -143863,6 +147603,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryStructureInput = {
@@ -143944,6 +147685,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryStructureInput = {
@@ -144035,6 +147777,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructuresInput = {
@@ -144110,6 +147853,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureInput = {
@@ -144202,6 +147946,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryStructureInput = {
@@ -144283,6 +148028,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutSalaryRevisionsInput = {
@@ -144358,6 +148104,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryRevisionsInput = {
@@ -144433,6 +148180,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryRevisionsInput = {
@@ -144519,6 +148267,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryRevisionsInput = {
@@ -144600,6 +148349,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryRevisionsInput = {
@@ -144691,6 +148441,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryRevisionsInput = {
@@ -144766,6 +148517,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryRevisionsInput = {
@@ -144858,6 +148610,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryRevisionsInput = {
@@ -144939,6 +148692,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutSalaryStructureMonthsInput = {
@@ -145014,6 +148768,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructureMonthsInput = {
@@ -145089,6 +148844,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructureMonthsInput = {
@@ -145175,6 +148931,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryStructureMonthsInput = {
@@ -145256,6 +149013,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryStructureMonthsInput = {
@@ -145347,6 +149105,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructureMonthsInput = {
@@ -145422,6 +149181,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureMonthsInput = {
@@ -145514,6 +149274,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryStructureMonthsInput = {
@@ -145595,6 +149356,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutBulkCtcUploadsInput = {
@@ -145670,6 +149432,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkCtcUploadsInput = {
@@ -145745,6 +149508,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkCtcUploadsInput = {
@@ -145874,6 +149638,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkCtcUploadsInput = {
@@ -145949,6 +149714,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput = {
@@ -146040,6 +149806,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkAttendanceUploadsInput = {
@@ -146115,6 +149882,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkAttendanceUploadsInput = {
@@ -146206,6 +149974,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkAttendanceUploadsInput = {
@@ -146281,6 +150050,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutCtcChangeHistoryInput = {
@@ -146356,6 +150126,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCtcChangeHistoryInput = {
@@ -146431,6 +150202,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCtcChangeHistoryInput = {
@@ -146517,6 +150289,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCtcChangeHistoryInput = {
@@ -146598,6 +150371,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCtcChangeHistoryInput = {
@@ -146734,6 +150508,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCtcChangeHistoryInput = {
@@ -146809,6 +150584,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutCtcChangeHistoryInput = {
@@ -146901,6 +150677,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCtcChangeHistoryInput = {
@@ -146982,6 +150759,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type BulkCtcUploadUpsertWithoutChangeHistoriesInput = {
@@ -147108,6 +150886,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLoansInput = {
@@ -147183,6 +150962,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLoansInput = {
@@ -147269,6 +151049,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLoansInput = {
@@ -147350,6 +151131,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLoansInput = {
@@ -147473,6 +151255,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLoansInput = {
@@ -147548,6 +151331,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLoansInput = {
@@ -147640,6 +151424,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLoansInput = {
@@ -147721,6 +151506,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutLoanInput = {
@@ -147801,6 +151587,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -147846,6 +151634,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -147952,6 +151742,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -147997,6 +151789,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -148092,6 +151886,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobsInput = {
@@ -148167,6 +151962,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobsInput = {
@@ -148394,6 +152190,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobsInput = {
@@ -148469,6 +152266,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithWhereUniqueWithoutJobOpeningInput = {
@@ -148576,6 +152374,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidatesInput = {
@@ -148651,6 +152450,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidatesInput = {
@@ -148875,6 +152675,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidatesInput = {
@@ -148950,6 +152751,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobOpeningUpsertWithoutCandidatesInput = {
@@ -149112,6 +152914,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobApplicationsInput = {
@@ -149187,6 +152990,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobApplicationsInput = {
@@ -149530,6 +153334,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobApplicationsInput = {
@@ -149605,6 +153410,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithoutApplicationsInput = {
@@ -149870,6 +153676,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidateActivitiesInput = {
@@ -149945,6 +153752,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidateActivitiesInput = {
@@ -150162,6 +153970,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidateActivitiesInput = {
@@ -150237,6 +154046,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithoutActivitiesInput = {
@@ -150450,6 +154260,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInterviewsInput = {
@@ -150525,6 +154336,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInterviewsInput = {
@@ -150719,6 +154531,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInterviewsInput = {
@@ -150794,6 +154607,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobApplicationUpsertWithoutInterviewsInput = {
@@ -150952,6 +154766,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInterviewPanelistsInput = {
@@ -151027,6 +154842,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInterviewPanelistsInput = {
@@ -151156,6 +154972,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutInterviewPanelistsInput = {
@@ -151237,6 +155054,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutInterviewPanelistsInput = {
@@ -151328,6 +155146,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInterviewPanelistsInput = {
@@ -151403,6 +155222,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InterviewUpsertWithoutPanelistsInput = {
@@ -151544,6 +155364,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutInterviewPanelistsInput = {
@@ -151625,6 +155446,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutInterviewFeedbacksInput = {
@@ -151700,6 +155522,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInterviewFeedbacksInput = {
@@ -151775,6 +155598,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInterviewFeedbacksInput = {
@@ -151904,6 +155728,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutInterviewFeedbacksInput = {
@@ -151985,6 +155810,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutInterviewFeedbacksInput = {
@@ -152076,6 +155902,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInterviewFeedbacksInput = {
@@ -152151,6 +155978,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InterviewUpsertWithoutFeedbackInput = {
@@ -152292,6 +156120,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutInterviewFeedbacksInput = {
@@ -152373,6 +156202,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutGeneratedLettersInput = {
@@ -152448,6 +156278,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutGeneratedLettersInput = {
@@ -152523,6 +156354,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutGeneratedLettersInput = {
@@ -152654,6 +156486,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutGeneratedLettersInput = {
@@ -152735,6 +156568,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutGeneratedLettersInput = {
@@ -152826,6 +156660,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutGeneratedLettersInput = {
@@ -152901,6 +156736,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobApplicationUpsertWithoutLettersInput = {
@@ -153044,6 +156880,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutGeneratedLettersInput = {
@@ -153125,6 +156962,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLetterSequencesInput = {
@@ -153200,6 +157038,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLetterSequencesInput = {
@@ -153275,6 +157114,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLetterSequencesInput = {
@@ -153366,6 +157206,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLetterSequencesInput = {
@@ -153441,6 +157282,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutExpensesInput = {
@@ -153516,6 +157358,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutExpensesInput = {
@@ -153591,6 +157434,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutExpensesInput = {
@@ -153677,6 +157521,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutExpensesInput = {
@@ -153758,6 +157603,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutExpensesInput = {
@@ -153849,6 +157695,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutExpensesInput = {
@@ -153924,6 +157771,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutExpensesInput = {
@@ -154016,6 +157864,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutExpensesInput = {
@@ -154097,6 +157946,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutAssetsInput = {
@@ -154172,6 +158022,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAssetsInput = {
@@ -154247,6 +158098,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAssetsInput = {
@@ -154333,6 +158185,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssetsInput = {
@@ -154414,6 +158267,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssetsInput = {
@@ -154505,6 +158359,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAssetsInput = {
@@ -154580,6 +158435,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssetsInput = {
@@ -154672,6 +158528,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssetsInput = {
@@ -154753,6 +158610,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutTasksInput = {
@@ -154828,6 +158686,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTasksInput = {
@@ -154903,6 +158762,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTasksInput = {
@@ -154989,6 +158849,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedTasksInput = {
@@ -155070,6 +158931,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedTasksInput = {
@@ -155254,6 +159116,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTasksInput = {
@@ -155329,6 +159192,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssignedTasksInput = {
@@ -155421,6 +159285,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedTasksInput = {
@@ -155502,6 +159367,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type ProjectUpsertWithoutTasksInput = {
@@ -155670,6 +159536,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutProjectsInput = {
@@ -155745,6 +159612,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutProjectsInput = {
@@ -155924,6 +159792,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutProjectsInput = {
@@ -155999,6 +159868,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type TaskUpsertWithWhereUniqueWithoutProjectInput = {
@@ -156155,6 +160025,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutProjectMembershipsInput = {
@@ -156236,6 +160107,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutProjectMembershipsInput = {
@@ -156382,6 +160254,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutProjectMembershipsInput = {
@@ -156463,6 +160336,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type TaskCreateWithoutAssigneesInput = {
@@ -156603,6 +160477,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutTaskAssignmentsInput = {
@@ -156684,6 +160559,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutTaskAssignmentsInput = {
@@ -156846,6 +160722,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutTaskAssignmentsInput = {
@@ -156927,6 +160804,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type TaskCreateWithoutSubtasksInput = {
@@ -157126,6 +161004,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAuditLogsInput = {
@@ -157201,6 +161080,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAuditLogsInput = {
@@ -157345,6 +161225,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAuditLogsInput = {
@@ -157420,6 +161301,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -157554,6 +161436,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutNotificationsInput = {
@@ -157629,6 +161512,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutNotificationsInput = {
@@ -157773,6 +161657,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutNotificationsInput = {
@@ -157848,6 +161733,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutNotificationsInput = {
@@ -158035,6 +161921,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPushDevicesInput = {
@@ -158110,6 +161997,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPushDevicesInput = {
@@ -158260,6 +162148,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPushDevicesInput = {
@@ -158335,6 +162224,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserCreateWithoutNotificationPreferenceInput = {
@@ -158522,6 +162412,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBranchesInput = {
@@ -158597,6 +162488,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBranchesInput = {
@@ -158683,6 +162575,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchRelInput = {
@@ -158764,6 +162657,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchRelInput = {
@@ -158900,6 +162794,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBranchesInput = {
@@ -158975,6 +162870,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutBranchRelInput = {
@@ -159082,6 +162978,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkingSitesInput = {
@@ -159157,6 +163054,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkingSitesInput = {
@@ -159243,6 +163141,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutWorkingSiteRelInput = {
@@ -159324,6 +163223,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutWorkingSiteRelInput = {
@@ -159420,6 +163320,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkingSitesInput = {
@@ -159495,6 +163396,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutWorkingSiteRelInput = {
@@ -159586,6 +163488,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDesignationsInput = {
@@ -159661,6 +163564,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDesignationsInput = {
@@ -159782,6 +163686,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDesignationRelInput = {
@@ -159863,6 +163768,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDesignationRelInput = {
@@ -159959,6 +163865,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDesignationsInput = {
@@ -160034,6 +163941,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DepartmentUpsertWithoutDesignationsInput = {
@@ -160166,6 +164074,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -160241,6 +164150,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -160327,6 +164237,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDocumentsInput = {
@@ -160408,6 +164319,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDocumentsInput = {
@@ -160499,6 +164411,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -160574,6 +164487,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDocumentsInput = {
@@ -160666,6 +164580,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDocumentsInput = {
@@ -160747,6 +164662,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutDocumentTypesInput = {
@@ -160822,6 +164738,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentTypesInput = {
@@ -160897,6 +164814,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentTypesInput = {
@@ -161050,6 +164968,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentTypesInput = {
@@ -161125,6 +165044,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeDocumentUpsertWithWhereUniqueWithoutDocumentTypeInput = {
@@ -161216,6 +165136,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeeDocumentsInput = {
@@ -161291,6 +165212,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeeDocumentsInput = {
@@ -161377,6 +165299,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutEmployeeDocumentsInput = {
@@ -161458,6 +165381,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutEmployeeDocumentsInput = {
@@ -161692,6 +165616,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeeDocumentsInput = {
@@ -161767,6 +165692,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutEmployeeDocumentsInput = {
@@ -161859,6 +165785,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutEmployeeDocumentsInput = {
@@ -161940,6 +165867,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type DocumentTypeUpsertWithoutEmployeeDocumentsInput = {
@@ -162176,6 +166104,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLifecycleEventsInput = {
@@ -162251,6 +166180,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLifecycleEventsInput = {
@@ -162337,6 +166267,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLifecycleEventsInput = {
@@ -162418,6 +166349,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLifecycleEventsInput = {
@@ -162509,6 +166441,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -162584,6 +166517,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLifecycleEventsInput = {
@@ -162676,6 +166610,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -162757,6 +166692,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -162944,6 +166880,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutShiftsInput = {
@@ -163019,6 +166956,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutShiftsInput = {
@@ -163105,6 +167043,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutShiftRelInput = {
@@ -163186,6 +167125,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutShiftRelInput = {
@@ -163282,6 +167222,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutShiftsInput = {
@@ -163357,6 +167298,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutShiftRelInput = {
@@ -163454,6 +167396,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutMasterInput = {
@@ -163535,6 +167478,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutMasterInput = {
@@ -163632,6 +167576,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutMasterInput = {
@@ -163713,6 +167658,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutHolidaysInput = {
@@ -163788,6 +167734,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutHolidaysInput = {
@@ -163863,6 +167810,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutHolidaysInput = {
@@ -163999,6 +167947,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutHolidaysInput = {
@@ -164074,6 +168023,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type BranchUpsertWithoutHolidaysInput = {
@@ -164200,6 +168150,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -164275,6 +168226,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -164361,6 +168313,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -164442,6 +168395,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -164533,6 +168487,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -164608,6 +168563,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDailyActivityReportsInput = {
@@ -164700,6 +168656,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -164781,6 +168738,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutCompanyEventsInput = {
@@ -164856,6 +168814,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCompanyEventsInput = {
@@ -164931,6 +168890,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCompanyEventsInput = {
@@ -165022,6 +168982,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCompanyEventsInput = {
@@ -165097,6 +169058,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutEmployeeAchievementsInput = {
@@ -165172,6 +169134,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeeAchievementsInput = {
@@ -165247,6 +169210,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeeAchievementsInput = {
@@ -165333,6 +169297,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAchievementsInput = {
@@ -165414,6 +169379,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAchievementsInput = {
@@ -165505,6 +169471,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeeAchievementsInput = {
@@ -165580,6 +169547,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAchievementsInput = {
@@ -165672,6 +169640,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAchievementsInput = {
@@ -165753,6 +169722,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutPersonalTodosInput = {
@@ -165828,6 +169798,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPersonalTodosInput = {
@@ -165903,6 +169874,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPersonalTodosInput = {
@@ -166047,6 +170019,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPersonalTodosInput = {
@@ -166122,6 +170095,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutPersonalTodosInput = {
@@ -166256,6 +170230,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutIntegrationDevicesInput = {
@@ -166331,6 +170306,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutIntegrationDevicesInput = {
@@ -166562,6 +170538,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutIntegrationDevicesInput = {
@@ -166637,6 +170614,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput = {
@@ -166760,6 +170738,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSyncLogsInput = {
@@ -166835,6 +170814,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSyncLogsInput = {
@@ -167023,6 +171003,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSyncLogsInput = {
@@ -167098,6 +171079,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutSyncLogsInput = {
@@ -167250,6 +171232,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSyncErrorsInput = {
@@ -167325,6 +171308,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSyncErrorsInput = {
@@ -167516,6 +171500,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSyncErrorsInput = {
@@ -167591,6 +171576,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutSyncErrorsInput = {
@@ -167778,6 +171764,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPunchLogsInput = {
@@ -167853,6 +171840,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPunchLogsInput = {
@@ -167939,6 +171927,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPunchLogsInput = {
@@ -168020,6 +172009,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPunchLogsInput = {
@@ -168166,6 +172156,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPunchLogsInput = {
@@ -168241,6 +172232,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPunchLogsInput = {
@@ -168333,6 +172325,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPunchLogsInput = {
@@ -168414,6 +172407,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutPunchLogsInput = {
@@ -168550,6 +172544,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutFaceEnrollmentsInput = {
@@ -168625,6 +172620,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutFaceEnrollmentsInput = {
@@ -168711,6 +172707,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutFaceEnrollmentInput = {
@@ -168792,6 +172789,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutFaceEnrollmentInput = {
@@ -168883,6 +172881,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutFaceEnrollmentsInput = {
@@ -168958,6 +172957,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutFaceEnrollmentInput = {
@@ -169050,6 +173050,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutFaceEnrollmentInput = {
@@ -169131,6 +173132,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutFingerprintEnrollmentsInput = {
@@ -169206,6 +173208,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutFingerprintEnrollmentsInput = {
@@ -169281,6 +173284,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutFingerprintEnrollmentsInput = {
@@ -169367,6 +173371,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutFingerprintEnrollmentsInput = {
@@ -169448,6 +173453,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutFingerprintEnrollmentsInput = {
@@ -169539,6 +173545,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutFingerprintEnrollmentsInput = {
@@ -169614,6 +173621,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutFingerprintEnrollmentsInput = {
@@ -169706,6 +173714,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutFingerprintEnrollmentsInput = {
@@ -169787,6 +173796,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutBiometricAuditLogsInput = {
@@ -169862,6 +173872,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBiometricAuditLogsInput = {
@@ -169937,6 +173948,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBiometricAuditLogsInput = {
@@ -170023,6 +174035,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBiometricAuditLogsInput = {
@@ -170104,6 +174117,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBiometricAuditLogsInput = {
@@ -170195,6 +174209,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBiometricAuditLogsInput = {
@@ -170270,6 +174285,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutBiometricAuditLogsInput = {
@@ -170362,6 +174378,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBiometricAuditLogsInput = {
@@ -170443,6 +174460,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutBonusRecordsInput = {
@@ -170518,6 +174536,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBonusRecordsInput = {
@@ -170593,6 +174612,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBonusRecordsInput = {
@@ -170679,6 +174699,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBonusRecordsInput = {
@@ -170760,6 +174781,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBonusRecordsInput = {
@@ -170851,6 +174873,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBonusRecordsInput = {
@@ -170926,6 +174949,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutBonusRecordsInput = {
@@ -171018,6 +175042,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBonusRecordsInput = {
@@ -171099,6 +175124,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutReportSchedulesInput = {
@@ -171174,6 +175200,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutReportSchedulesInput = {
@@ -171249,6 +175276,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutReportSchedulesInput = {
@@ -171340,6 +175368,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutReportSchedulesInput = {
@@ -171415,6 +175444,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutReportRunLogsInput = {
@@ -171490,6 +175520,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutReportRunLogsInput = {
@@ -171565,6 +175596,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutReportRunLogsInput = {
@@ -171656,6 +175688,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutReportRunLogsInput = {
@@ -171731,6 +175764,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutEmployeePayTypeHistoriesInput = {
@@ -171806,6 +175840,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeePayTypeHistoriesInput = {
@@ -171881,6 +175916,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeePayTypeHistoriesInput = {
@@ -171967,6 +176003,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayTypeHistoriesInput = {
@@ -172048,6 +176085,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayTypeHistoriesInput = {
@@ -172139,6 +176177,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeePayTypeHistoriesInput = {
@@ -172214,6 +176253,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayTypeHistoriesInput = {
@@ -172306,6 +176346,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayTypeHistoriesInput = {
@@ -172387,6 +176428,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutDailyWageRatesInput = {
@@ -172462,6 +176504,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDailyWageRatesInput = {
@@ -172537,6 +176580,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDailyWageRatesInput = {
@@ -172623,6 +176667,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDailyWageRatesInput = {
@@ -172704,6 +176749,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDailyWageRatesInput = {
@@ -172795,6 +176841,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDailyWageRatesInput = {
@@ -172870,6 +176917,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDailyWageRatesInput = {
@@ -172962,6 +177010,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDailyWageRatesInput = {
@@ -173043,6 +177092,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutWorkerPayrollOptionsInput = {
@@ -173118,6 +177168,7 @@ export namespace Prisma {
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkerPayrollOptionsInput = {
@@ -173193,6 +177244,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkerPayrollOptionsInput = {
@@ -173279,6 +177331,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryCreateNestedManyWithoutEmployeeInput
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutWorkerPayrollOptionsInput = {
@@ -173360,6 +177413,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutWorkerPayrollOptionsInput = {
@@ -173451,6 +177505,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkerPayrollOptionsInput = {
@@ -173526,6 +177581,7 @@ export namespace Prisma {
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutWorkerPayrollOptionsInput = {
@@ -173618,6 +177674,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUpdateManyWithoutEmployeeNestedInput
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutWorkerPayrollOptionsInput = {
@@ -173699,6 +177756,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutCompanySettingsInput = {
@@ -173774,6 +177832,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCompanySettingsInput = {
@@ -173849,6 +177908,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCompanySettingsInput = {
@@ -173940,6 +178000,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCompanySettingsInput = {
@@ -174015,6 +178076,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutBulkDailyWageUploadsInput = {
@@ -174090,6 +178152,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutCompanyInput
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBulkDailyWageUploadsInput = {
@@ -174165,6 +178228,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutCompanyInput
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBulkDailyWageUploadsInput = {
@@ -174292,6 +178356,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutCompanyNestedInput
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBulkDailyWageUploadsInput = {
@@ -174367,6 +178432,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutCompanyNestedInput
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DailyWageAdjustmentUpsertWithWhereUniqueWithoutBulkUploadInput = {
@@ -174458,6 +178524,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutCompanyInput
     companySettings?: CompanySettingCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDailyWageAdjustmentsInput = {
@@ -174533,6 +178600,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutCompanyInput
     companySettings?: CompanySettingUncheckedCreateNestedManyWithoutCompanyInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedCreateNestedManyWithoutCompanyInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDailyWageAdjustmentsInput = {
@@ -174619,6 +178687,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryCreateNestedManyWithoutEmployeeInput
     dailyWageRates?: DailyWageRateCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDailyWageAdjustmentsInput = {
@@ -174700,6 +178769,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     dailyWageRates?: DailyWageRateUncheckedCreateNestedManyWithoutEmployeeInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedCreateNestedManyWithoutEmployeeInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDailyWageAdjustmentsInput = {
@@ -174838,6 +178908,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutCompanyNestedInput
     companySettings?: CompanySettingUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDailyWageAdjustmentsInput = {
@@ -174913,6 +178984,7 @@ export namespace Prisma {
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutCompanyNestedInput
     companySettings?: CompanySettingUncheckedUpdateManyWithoutCompanyNestedInput
     bulkDailyWageUploads?: BulkDailyWageUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDailyWageAdjustmentsInput = {
@@ -175005,6 +179077,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUpdateManyWithoutEmployeeNestedInput
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDailyWageAdjustmentsInput = {
@@ -175086,6 +179159,7 @@ export namespace Prisma {
     payTypeHistories?: EmployeePayTypeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type BulkDailyWageUploadUpsertWithoutAdjustmentsInput = {
@@ -175394,6 +179468,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -176305,6 +180381,53 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type PayrollPeriodOverrideCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type UserUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -176519,6 +180642,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCompanyInput = {
@@ -176600,6 +180724,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutCompanyInput = {
@@ -177125,6 +181250,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -177169,6 +181296,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -177212,6 +181341,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -179953,6 +184084,147 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PayrollPeriodOverrideUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutPayrollPeriodOverridesNestedInput
+  }
+
+  export type PayrollPeriodOverrideUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayrollPeriodOverrideUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyRoleInput = {
     id?: string
     companyId: string
@@ -180610,6 +184882,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDepartmentRelInput = {
@@ -180691,6 +184964,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDepartmentRelInput = {
@@ -180974,6 +185248,8 @@ export namespace Prisma {
     pt?: number
     tds?: number
     loanEmi?: number
+    salaryAdvance?: number
+    otherDeductions?: number
     diwaliBonusDeduction?: number
     bonusProvision?: number
     employerEsic?: number
@@ -181412,6 +185688,53 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type PayrollPeriodOverrideCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    periodKey: string
+    payType?: string
+    sourceCode?: string | null
+    sourceType?: string
+    sourceFilename?: string | null
+    workingDays?: number
+    paidDays?: number
+    absentDays?: number
+    presentDays?: number
+    paidLeaveDays?: number
+    unpaidLeaveDays?: number
+    weeklyOffDays?: number
+    holidayDays?: number
+    monthlyCtc?: number | null
+    dailyWageRate?: number | null
+    grossBasic?: number
+    grossHra?: number
+    grossOtherAllowance?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    advanceBonus?: number
+    grossSalary?: number
+    pf?: number
+    employerPf?: number
+    esic?: number
+    employerEsic?: number
+    pt?: number
+    tds?: number
+    loanEmi?: number
+    salaryAdvance?: number
+    gratuity?: number
+    otherDeductions?: number
+    totalDeductions?: number
+    netSalary?: number
+    isFnf?: boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: string | null
+    approvedAt?: Date | string | null
+    importedAt?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type EmployeeUpdateWithoutReportingManagerInput = {
     id?: StringFieldUpdateOperationsInput | string
     employeeCode?: StringFieldUpdateOperationsInput | string
@@ -181491,6 +185814,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutReportingManagerInput = {
@@ -181572,6 +185896,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutReportingManagerInput = {
@@ -182048,6 +186373,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -182092,6 +186419,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -182135,6 +186464,8 @@ export namespace Prisma {
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     bonusProvision?: FloatFieldUpdateOperationsInput | number
     employerEsic?: FloatFieldUpdateOperationsInput | number
@@ -183409,6 +187740,147 @@ export namespace Prisma {
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     changedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayrollPeriodOverrideUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPayrollPeriodOverridesNestedInput
+  }
+
+  export type PayrollPeriodOverrideUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    periodKey?: StringFieldUpdateOperationsInput | string
+    payType?: StringFieldUpdateOperationsInput | string
+    sourceCode?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: StringFieldUpdateOperationsInput | string
+    sourceFilename?: NullableStringFieldUpdateOperationsInput | string | null
+    workingDays?: FloatFieldUpdateOperationsInput | number
+    paidDays?: FloatFieldUpdateOperationsInput | number
+    absentDays?: FloatFieldUpdateOperationsInput | number
+    presentDays?: FloatFieldUpdateOperationsInput | number
+    paidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    unpaidLeaveDays?: FloatFieldUpdateOperationsInput | number
+    weeklyOffDays?: FloatFieldUpdateOperationsInput | number
+    holidayDays?: FloatFieldUpdateOperationsInput | number
+    monthlyCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    dailyWageRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    grossBasic?: FloatFieldUpdateOperationsInput | number
+    grossHra?: FloatFieldUpdateOperationsInput | number
+    grossOtherAllowance?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    advanceBonus?: FloatFieldUpdateOperationsInput | number
+    grossSalary?: FloatFieldUpdateOperationsInput | number
+    pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
+    esic?: FloatFieldUpdateOperationsInput | number
+    employerEsic?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    loanEmi?: FloatFieldUpdateOperationsInput | number
+    salaryAdvance?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
+    otherDeductions?: FloatFieldUpdateOperationsInput | number
+    totalDeductions?: FloatFieldUpdateOperationsInput | number
+    netSalary?: FloatFieldUpdateOperationsInput | number
+    isFnf?: BoolFieldUpdateOperationsInput | boolean
+    componentSnapshot?: NullableJsonNullValueInput | InputJsonValue
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    importedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type LeaveAdjustmentCreateManyLeaveBalanceInput = {
@@ -184721,6 +189193,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchRelInput = {
@@ -184802,6 +189275,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchRelInput = {
@@ -185016,6 +189490,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutWorkingSiteRelInput = {
@@ -185097,6 +189572,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutWorkingSiteRelInput = {
@@ -185266,6 +189742,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDesignationRelInput = {
@@ -185347,6 +189824,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDesignationRelInput = {
@@ -185620,6 +190098,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutShiftRelInput = {
@@ -185701,6 +190180,7 @@ export namespace Prisma {
     dailyWageRates?: DailyWageRateUncheckedUpdateManyWithoutEmployeeNestedInput
     workerPayrollOptions?: WorkerPayrollOptionsUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyWageAdjustments?: DailyWageAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    payrollPeriodOverrides?: PayrollPeriodOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutShiftRelInput = {
@@ -186242,6 +190722,10 @@ export namespace Prisma {
      * @deprecated Use PayslipDefaultArgs instead
      */
     export type PayslipArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PayslipDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use PayrollPeriodOverrideDefaultArgs instead
+     */
+    export type PayrollPeriodOverrideArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PayrollPeriodOverrideDefaultArgs<ExtArgs>
     /**
      * @deprecated Use SalaryStructureDefaultArgs instead
      */

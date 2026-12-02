@@ -45,6 +45,7 @@ import { Card } from '../common/Card';
 import { Avatar } from '../common/Avatar';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
 import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
+import { SpineReconciliationModal } from '../modals/SpineReconciliationModal';
 import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
 import { MonthlyCtcModal } from '../modals/MonthlyCtcModal';
 import { RecalculateCtcModal } from '../modals/RecalculateCtcModal';
@@ -242,6 +243,7 @@ export const PayrollView: React.FC = () => {
   const [showApplyLoanModal, setShowApplyLoanModal] = useState(false);
   const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
   const [showBulkCtcModal, setShowBulkCtcModal] = useState(false);
+  const [showSpineReconcileModal, setShowSpineReconcileModal] = useState(false);
   const [showBulkBonusModal, setShowBulkBonusModal] = useState(false);
   const [isDownloadingCtcTemplate, setIsDownloadingCtcTemplate] = useState(false);
   const [isDownloadingBonusTemplate, setIsDownloadingBonusTemplate] = useState(false);
@@ -1544,6 +1546,16 @@ export const PayrollView: React.FC = () => {
                     >
                       Zoho
                     </Button>
+                    {isHRorAdmin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowSpineReconcileModal(true)}
+                        className="text-xs rounded-xl hidden sm:inline-flex border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                      >
+                        Spine Reconcile
+                      </Button>
+                    )}
                   </div>
 
                   {/* Layout Mode Toggles (Table vs Card View) */}
@@ -3468,6 +3480,17 @@ export const PayrollView: React.FC = () => {
         onSuccess={() => {
           loadPayrollData();
           showToast('Workforce CTC compensation updated successfully!');
+        }}
+      />
+
+      {/* 6B. SPINE RECONCILIATION MODAL */}
+      <SpineReconciliationModal
+        isOpen={showSpineReconcileModal}
+        onClose={() => setShowSpineReconcileModal(false)}
+        defaultPeriodKey={selectedPeriodKey}
+        onSuccess={() => {
+          loadPayrollData();
+          showToast('Salary Spine reconciliation overrides applied successfully!');
         }}
       />
 

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js';
 import { PayrollService } from '../services/payroll.service.js';
+import { PayrollReconciliationService } from '../services/payrollReconciliation.service.js';
 import { SalaryStructureMonthService } from '../services/salaryStructureMonth.service.js';
 import { calculateCtcStructure } from '../services/ctcCalculator.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
@@ -377,6 +378,74 @@ export class PayrollController {
       return sendSuccess(res, updated, 'Salary structure updated successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to update salary structure', 500, error.message);
+    }
+  }
+
+  static async previewSpineReconciliation(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const files = (req.files || {}) as Record<string, Express.Multer.File[]>;
+      const staffFile = files?.staffFile?.[0];
+      const workerFile = files?.workerFile?.[0];
+      if (!staffFile && !workerFile) {
+        return sendError(res, 'Please upload at least one Staff or Worker Salary Spine Excel file.', 400);
+      }
+      const periodKey = typeof req.body?.periodKey === 'string' && req.body.periodKey.trim()
+        ? req.body.periodKey.trim()
+        : undefined;
+
+      const preview = await PayrollReconciliationService.previewReconciliation(companyId, {
+        periodKey,
+        staffBuffer: staffFile?.buffer,
+        workerBuffer: workerFile?.buffer,
+      });
+      return sendSuccess(res, preview, 'Payroll reconciliation preview generated successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to preview payroll reconciliation', 400, error.message);
+    }
+  }
+
+  static async applySpineReconciliation(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const actorUserId = req.user!.id;
+      const { periodKey, rows, sourceFilename } = req.body || {};
+      if (!periodKey || !Array.isArray(rows) || rows.length === 0) {
+        return sendError(res, 'periodKey and reconciled rows are required.', 400);
+      }
+      const result = await PayrollReconciliationService.applyReconciliation(companyId, actorUserId, {
+        periodKey,
+        rows,
+        sourceFilename,
+      });
+      return sendSuccess(res, result, 'Payroll reconciliation overrides applied successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to apply payroll reconciliation', 400, error.message);
+    }
+  }
+
+  static async getReconciliationOverrides(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const periodKey = (req.query.periodKey as string) || '2026-11';
+      const overrides = await prisma.payrollPeriodOverride.findMany({
+        where: { companyId, periodKey },
+        include: {
+          employee: {
+            select: {
+              employeeCode: true,
+              department: true,
+              branch: true,
+              designation: true,
+              user: { select: { name: true } },
+            },
+          },
+        },
+        orderBy: { sourceCode: 'asc' },
+      });
+      return sendSuccess(res, overrides, 'Payroll period overrides retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch payroll period overrides', 500, error.message);
     }
   }
 }
