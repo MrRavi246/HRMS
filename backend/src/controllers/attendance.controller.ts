@@ -324,7 +324,7 @@ export class AttendanceController {
     try {
       const companyId = req.user!.companyId;
       const actorUserId = req.user!.id;
-      const { attendanceId, employeeId, date, status, punchIn, punchOut, workingHours, remarks, location } = req.body;
+      const { attendanceId, employeeId, date, status, punchIn, punchOut, workingHours, remarks, location, leaveType } = req.body;
       const scope = await getAuthorizedEmployeeScope(req.user!);
 
       if (!remarks || typeof remarks !== 'string' || !remarks.trim()) {
@@ -373,6 +373,7 @@ export class AttendanceController {
         workingHours,
         remarks: remarks.trim(),
         location,
+        leaveType,
       });
 
       AttendanceService.broadcastStatsUpdate(companyId);
@@ -384,6 +385,64 @@ export class AttendanceController {
       return sendSuccess(res, updated, 'Attendance record modified and audit trail updated successfully');
     } catch (error: any) {
       return sendError(res, error.message || 'Failed to modify attendance record', 400, error.message);
+    }
+  }
+
+  static async modifyAttendanceBatch(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const actorUserId = req.user!.id;
+      const { employeeId, dates, status, punchIn, punchOut, workingHours, remarks, location, leaveType } = req.body;
+      const scope = await getAuthorizedEmployeeScope(req.user!);
+
+      if (!remarks || typeof remarks !== 'string' || !remarks.trim()) {
+        return sendError(res, 'Remarks field is mandatory for attendance modification', 400);
+      }
+      if (!Array.isArray(dates) || dates.length === 0) {
+        return sendError(res, 'At least one date is required for batch attendance modification', 400);
+      }
+      if (!status) {
+        return sendError(res, 'Attendance status is required', 400);
+      }
+      if (!employeeId) {
+        return sendError(res, 'Employee ID is required', 400);
+      }
+
+      const targetEmpId = (await resolveEmployeeId(companyId, employeeId)) || employeeId;
+      if (scope.isManager && !scope.isCompanyWide) {
+        if (targetEmpId === scope.employeeId) {
+          return sendForbidden(res, 'You cannot modify your own attendance record.');
+        }
+        if (!targetEmpId || !scope.isEmployeeAuthorized(targetEmpId, { allowSelf: false })) {
+          return sendForbidden(res, 'Access denied: You can only modify attendance for your direct reporting team members.');
+        }
+      } else if (!scope.isCompanyWide) {
+        return sendForbidden(res, 'Access denied: Only managers and HR can modify attendance records.');
+      }
+
+      const updatedList = await AttendanceService.modifyAttendanceBatch(companyId, actorUserId, {
+        employeeId: targetEmpId,
+        dates,
+        status,
+        punchIn,
+        punchOut,
+        workingHours,
+        remarks: remarks.trim(),
+        location,
+        leaveType,
+      });
+
+      AttendanceService.broadcastStatsUpdate(companyId);
+      try {
+        for (const updated of updatedList) {
+          SocketService.emitToCompany(companyId, 'attendance:updated', updated);
+          SocketService.emitToCompany(companyId, 'attendance:modified', updated);
+        }
+      } catch (_) {}
+
+      return sendSuccess(res, updatedList, `Modified ${updatedList.length} attendance record(s) successfully`);
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to modify attendance records', 400, error.message);
     }
   }
 

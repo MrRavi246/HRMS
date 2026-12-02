@@ -26,6 +26,8 @@ import { canUseMobilePunch } from '../utils/punchPermission.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
 import { sanitizeAvatarUrl } from '../utils/avatar.js';
 import { CompanyPolicyService, isSchemaNotPatchedError } from './companyPolicy.service.js';
+import { assertBalanceInvariant } from '../utils/balanceInvariant.js';
+import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
 import {
   calculateDailyWagePay,
   getCurrentISTPeriodKey,
@@ -1117,8 +1119,8 @@ export class AttendanceService {
       const workingHoursStr = `${Math.floor(empMinutes / 60)}h ${(empMinutes % 60).toString().padStart(2, '0')}m`;
       const workingDays = isExec ? totalDaysInMonth : presentCount + lateCount + (halfDayCount * 0.5);
 
-      // Statutory Indian payroll duty credits
-      const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount;
+      // Statutory Indian payroll duty credits (includes official holidays)
+      const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount + holidayCount;
       const isPastCycle = targetYear < new Date().getFullYear() ||
         (targetYear === new Date().getFullYear() && monthIdx < new Date().getMonth());
 
@@ -1130,7 +1132,7 @@ export class AttendanceService {
         : Math.max(0, Math.min(totalDaysInMonth, Math.round((totalDaysInMonth - unpaidDays) * 10) / 10));
 
       const pastWorkdaysInMonth = calendarDays.filter(
-        (c) => !c.isWeeklyOff && c.date <= todayISTStr && isEmployedOn(exitInfo, c.date)
+        (c) => !c.isWeeklyOff && !holidayByDate.has(c.date) && c.date <= todayISTStr && isEmployedOn(exitInfo, c.date)
       ).length;
       const attendanceRate = isExec
         ? 100
@@ -1608,6 +1610,8 @@ export class AttendanceService {
       workingHours?: string | null;
       remarks: string;
       location?: string;
+      leaveType?: string;
+      skipPayslipSync?: boolean;
     }
   ) {
     if (!payload.remarks || typeof payload.remarks !== 'string' || !payload.remarks.trim()) {
@@ -1694,58 +1698,154 @@ export class AttendanceService {
     const clearMissedFlag = isSettingPunchOut && Boolean(payload.punchIn && payload.punchIn !== '--:--');
 
     // Administrative modification explicitly sets status (respecting admin dropdown selection)
-    const recomputedStatus = payload.status || 'present';
-    const recomputedDuration = durationStr || '0 hrs';
+    const rawStatus = payload.status || 'present';
+    const isLwpOverride = rawStatus === 'lwp';
+    const recomputedStatus = isLwpOverride ? 'absent' : rawStatus;
+    const recomputedDuration = isLwpOverride ? '0 hrs' : (durationStr || '0 hrs');
+    const cleanRemarks = payload.remarks.trim();
+    const effectiveReason = isLwpOverride
+      ? (cleanRemarks.toUpperCase().startsWith('[LWP]') ? cleanRemarks : `[LWP] ${cleanRemarks}`)
+      : cleanRemarks;
+    const effectiveLocation = isLwpOverride
+      ? (payload.location && payload.location !== 'Manual Override (HR/Admin)' ? payload.location : 'Leave Without Pay (LWP)')
+      : (payload.location || 'Manual Override (HR/Admin)');
 
-    const updated = await prisma.attendance.upsert({
-      where: {
-        employeeId_date: {
-          employeeId,
-          date: normalizedTarget,
-        },
-      },
-      update: {
-        status: recomputedStatus,
-        punchIn: payload.punchIn !== undefined ? (payload.punchIn || null) : undefined,
-        punchOut: payload.punchOut !== undefined ? (payload.punchOut || null) : undefined,
-        workingHours: recomputedDuration || undefined,
-        regularizationStatus: 'approved',
-        regularizationReason: payload.remarks.trim(),
-        location: payload.location || 'Manual Override (HR/Admin)',
-        approvedById: actorUserId,
-        isManualOverride: true,
-        manualModifiedAt: new Date(),
-        manualModifiedById: actorUserId,
-        manualRemarks: payload.remarks.trim(),
-        source: 'manual',
-        // Clear missed punch-out flag when HR provides a real punch-out
-        ...(clearMissedFlag ? { missedPunchOut: false, missedPunchOutAt: null } : {}),
-      },
-      create: {
-        companyId,
-        employeeId,
-        date: normalizedTarget,
-        status: recomputedStatus,
-        punchIn: payload.punchIn || null,
-        punchOut: payload.punchOut || null,
-        workingHours: recomputedDuration || '9 hrs',
-        regularizationStatus: 'approved',
-        regularizationReason: payload.remarks.trim(),
-        location: payload.location || 'Manual Override (HR/Admin)',
-        approvedById: actorUserId,
-        isManualOverride: true,
-        manualModifiedAt: new Date(),
-        manualModifiedById: actorUserId,
-        manualRemarks: payload.remarks.trim(),
-        source: 'manual',
-      },
-      include: {
-        employee: {
-          include: {
-            user: { select: { id: true, name: true, email: true, avatar: true } },
+    const targetYear = normalizedTarget.getUTCFullYear();
+
+    // Sync LeaveBalance & LeaveRequest when marking Paid Leave ('on_leave') or reverting away from 'on_leave'
+    const updated = await prisma.$transaction(async (tx) => {
+      if (recomputedStatus === 'on_leave') {
+        const existingApprovedLeave = await tx.leaveRequest.findFirst({
+          where: {
+            companyId,
+            employeeId,
+            status: 'approved',
+            startDate: { lte: normalizedTarget },
+            endDate: { gte: normalizedTarget },
+          },
+        });
+
+        const hasPaidLeaveAlready = existingApprovedLeave && !isLeaveWithoutPay(existingApprovedLeave.type);
+        if (!hasPaidLeaveAlready) {
+          const balance = await tx.leaveBalance.findFirst({
+            where: { companyId, employeeId, year: targetYear },
+            orderBy: { createdAt: 'desc' },
+          });
+
+          if (!balance || balance.remaining < 1) {
+            throw new Error(
+              `Insufficient leave balance (${balance?.remaining ?? 0} day(s) remaining for ${targetYear}). Please select "Leave Without Pay (LWP)" instead.`
+            );
+          }
+
+          const updatedBal = await tx.leaveBalance.update({
+            where: { id: balance.id },
+            data: {
+              used: { increment: 1 },
+              remaining: { decrement: 1 },
+            },
+          });
+          assertBalanceInvariant(updatedBal, `Modify Attendance On Leave ${employeeId}`);
+
+          await tx.leaveRequest.create({
+            data: {
+              companyId,
+              employeeId,
+              type: payload.leaveType?.trim() || 'Paid Leave',
+              startDate: normalizedTarget,
+              endDate: normalizedTarget,
+              days: 1,
+              reason: cleanRemarks,
+              status: 'approved',
+              approvedById: actorUserId,
+              hrApprovedAt: new Date(),
+            },
+          });
+        }
+      } else if (existing?.status === 'on_leave') {
+        // Reverting away from Paid Leave: restore leave balance for single-day approved leave on this date
+        const singleDayPaidLeave = await tx.leaveRequest.findFirst({
+          where: {
+            companyId,
+            employeeId,
+            status: 'approved',
+            startDate: normalizedTarget,
+            endDate: normalizedTarget,
+          },
+        });
+        if (singleDayPaidLeave && !isLeaveWithoutPay(singleDayPaidLeave.type)) {
+          await tx.leaveRequest.update({
+            where: { id: singleDayPaidLeave.id },
+            data: { status: 'cancelled' },
+          });
+          const balance = await tx.leaveBalance.findFirst({
+            where: { companyId, employeeId, year: targetYear },
+            orderBy: { createdAt: 'desc' },
+          });
+          if (balance) {
+            const restoreDays = Math.min(balance.used, singleDayPaidLeave.days || 1);
+            const updatedBal = await tx.leaveBalance.update({
+              where: { id: balance.id },
+              data: {
+                used: { decrement: restoreDays },
+                remaining: { increment: restoreDays },
+              },
+            });
+            assertBalanceInvariant(updatedBal, `Modify Attendance Revert Leave ${employeeId}`);
+          }
+        }
+      }
+
+      return await tx.attendance.upsert({
+        where: {
+          employeeId_date: {
+            employeeId,
+            date: normalizedTarget,
           },
         },
-      },
+        update: {
+          status: recomputedStatus,
+          punchIn: isLwpOverride ? null : (payload.punchIn !== undefined ? (payload.punchIn || null) : undefined),
+          punchOut: isLwpOverride ? null : (payload.punchOut !== undefined ? (payload.punchOut || null) : undefined),
+          workingHours: recomputedDuration || undefined,
+          regularizationStatus: 'approved',
+          regularizationReason: effectiveReason,
+          location: effectiveLocation,
+          approvedById: actorUserId,
+          isManualOverride: true,
+          manualModifiedAt: new Date(),
+          manualModifiedById: actorUserId,
+          manualRemarks: cleanRemarks,
+          source: 'manual',
+          // Clear missed punch-out flag when HR provides a real punch-out
+          ...(clearMissedFlag ? { missedPunchOut: false, missedPunchOutAt: null } : {}),
+        },
+        create: {
+          companyId,
+          employeeId,
+          date: normalizedTarget,
+          status: recomputedStatus,
+          punchIn: isLwpOverride ? null : (payload.punchIn || null),
+          punchOut: isLwpOverride ? null : (payload.punchOut || null),
+          workingHours: recomputedDuration || '9 hrs',
+          regularizationStatus: 'approved',
+          regularizationReason: effectiveReason,
+          location: effectiveLocation,
+          approvedById: actorUserId,
+          isManualOverride: true,
+          manualModifiedAt: new Date(),
+          manualModifiedById: actorUserId,
+          manualRemarks: cleanRemarks,
+          source: 'manual',
+        },
+        include: {
+          employee: {
+            include: {
+              user: { select: { id: true, name: true, email: true, avatar: true } },
+            },
+          },
+        },
+      });
     });
 
     // Retrieve actor user details
@@ -1819,9 +1919,67 @@ export class AttendanceService {
       } catch (_) {}
     }
 
-    await PayrollService.syncUnpaidPayslipIfExists(companyId, employeeId, normalizedTarget);
+    if (!payload.skipPayslipSync) {
+      await PayrollService.syncUnpaidPayslipIfExists(companyId, employeeId, normalizedTarget);
+    }
 
     return updated;
+  }
+
+  /**
+   * Batch-modify multiple attendance dates for an employee in one operation.
+   */
+  static async modifyAttendanceBatch(
+    companyId: string,
+    actorUserId: string,
+    payload: {
+      employeeId: string;
+      dates: string[];
+      status: string;
+      punchIn?: string | null;
+      punchOut?: string | null;
+      workingHours?: string | null;
+      remarks: string;
+      location?: string;
+      leaveType?: string;
+    }
+  ) {
+    if (!payload.dates || !Array.isArray(payload.dates) || payload.dates.length === 0) {
+      throw new Error('At least one date is required for batch attendance modification');
+    }
+    const uniqueDates = Array.from(new Set(payload.dates.map((d) => d.slice(0, 10)))).sort();
+    const results: any[] = [];
+    const touchedMonths = new Map<string, Date>();
+
+    for (const dateStr of uniqueDates) {
+      const updated = await this.modifyAttendance(companyId, actorUserId, {
+        employeeId: payload.employeeId,
+        date: dateStr,
+        status: payload.status,
+        punchIn: payload.punchIn,
+        punchOut: payload.punchOut,
+        workingHours: payload.workingHours,
+        remarks: payload.remarks,
+        location: payload.location,
+        leaveType: payload.leaveType,
+        skipPayslipSync: true,
+      });
+      results.push(updated);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (y && m && d) {
+        const key = `${y}-${String(m).padStart(2, '0')}`;
+        if (!touchedMonths.has(key)) {
+          touchedMonths.set(key, new Date(Date.UTC(y, m - 1, d)));
+        }
+      }
+    }
+
+    const resolvedEmpId = results[0]?.employeeId || payload.employeeId;
+    for (const dt of touchedMonths.values()) {
+      await PayrollService.syncUnpaidPayslipIfExists(companyId, resolvedEmpId, dt);
+    }
+
+    return results;
   }
 
   /**

@@ -676,6 +676,7 @@ export class PayrollService {
         let biometricPunchCount = 0;
         let mobilePunchCount = 0;
         const attendedDates = new Set<string>();
+        const paidOnLeaveAttDates = new Set<string>();
 
         for (const a of empAtts) {
           const aDate = normalizeToISTMidnight(a.date);
@@ -701,11 +702,18 @@ export class PayrollService {
           else if (a.status === 'late' && !isPendingRegularization) lateDays++;
           else if (a.status === 'half_day') halfDays++;
           else if (a.status === 'holiday') holidayAttDays++;
+          else if (a.status === 'on_leave' && !isPendingRegularization) {
+            const isLwpAtt = isLeaveWithoutPay(a.regularizationReason) || loc.includes('lwp') || loc.includes('leave without pay');
+            if (!isLwpAtt) {
+              paidOnLeaveAttDates.add(dStr);
+            }
+          }
         }
 
         // Count approved paid leave days within this month (excluding weekly offs, holidays, and dates already attended)
         // Leave Without Pay (LWP / LOP) is excluded here so it flows into unpaidDays / LOP deductions correctly.
         let paidLeaveDays = 0;
+        const countedPaidLeaveDates = new Set<string>();
         for (const l of empLeaves) {
           if (isLeaveWithoutPay(l.type)) continue;
 
@@ -716,8 +724,17 @@ export class PayrollService {
             const dStr = cur.toISOString().split('T')[0];
             if (!isWeeklyOffForEmployee(cur, emp) && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
               paidLeaveDays += leaveCreditPerDay;
+              countedPaidLeaveDates.add(dStr);
             }
             cur.setUTCDate(cur.getUTCDate() + 1);
+          }
+        }
+        // Include Attendance rows marked directly as paid 'on_leave' when not already covered by a LeaveRequest
+        for (const dStr of paidOnLeaveAttDates) {
+          const dt = new Date(`${dStr}T00:00:00.000Z`);
+          if (!countedPaidLeaveDates.has(dStr) && !isWeeklyOffForEmployee(dt, emp) && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
+            paidLeaveDays += 1;
+            countedPaidLeaveDates.add(dStr);
           }
         }
 
@@ -754,6 +771,7 @@ export class PayrollService {
 
         // Count approved paid leave days within this month (and up to today for ongoing cycle)
         let paidLeaveDaysToDate = 0;
+        const countedPaidLeaveDatesToDate = new Set<string>();
         for (const l of empLeaves) {
           if (isLeaveWithoutPay(l.type)) continue;
           const cur = new Date(Math.max(new Date(l.startDate).getTime(), empEffectiveStart.getTime()));
@@ -763,8 +781,16 @@ export class PayrollService {
             const dStr = cur.toISOString().split('T')[0];
             if (!isWeeklyOffForEmployee(cur, emp) && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
               paidLeaveDaysToDate += leaveCreditPerDay;
+              countedPaidLeaveDatesToDate.add(dStr);
             }
             cur.setUTCDate(cur.getUTCDate() + 1);
+          }
+        }
+        for (const dStr of paidOnLeaveAttDates) {
+          const dt = new Date(`${dStr}T00:00:00.000Z`);
+          if (dt <= cutoffEnd && !countedPaidLeaveDatesToDate.has(dStr) && !isWeeklyOffForEmployee(dt, emp) && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
+            paidLeaveDaysToDate += 1;
+            countedPaidLeaveDatesToDate.add(dStr);
           }
         }
 
