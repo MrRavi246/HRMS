@@ -50,6 +50,7 @@ router.get('/stats', authorize(['super_admin', 'hr_manager', 'department_manager
 router.post('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);
 router.put('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);
 router.patch('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);
+router.post('/modify-batch', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendanceBatch);
 // Super Admin & HR Biometric Device Log Synchronization
 router.post('/biometric-sync', authorize(['super_admin', 'hr_manager']), AttendanceController.biometricSync);
 router.post('/auto-close-day', authorize(['super_admin', 'hr_manager']), AttendanceController.autoCloseDay);

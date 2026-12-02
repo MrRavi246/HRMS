@@ -773,8 +773,24 @@ export const attendanceService = {
     workingHours?: string | null;
     remarks: string;
     location?: string;
+    leaveType?: string;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/attendance/modify', payload);
+    return response.data;
+  },
+
+  async modifyAttendanceBatch(payload: {
+    employeeId: string;
+    dates: string[];
+    status: string;
+    punchIn?: string | null;
+    punchOut?: string | null;
+    workingHours?: string | null;
+    remarks: string;
+    location?: string;
+    leaveType?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await api.post<ApiResponse<any[]>>('/attendance/modify-batch', payload);
     return response.data;
   },
 

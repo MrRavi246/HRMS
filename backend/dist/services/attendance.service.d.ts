@@ -436,6 +436,8 @@ export declare class AttendanceService {
         workingHours?: string | null;
         remarks: string;
         location?: string;
+        leaveType?: string;
+        skipPayslipSync?: boolean;
     }): Promise<{
         employee: {
             user: {
@@ -515,6 +517,20 @@ export declare class AttendanceService {
         manualModifiedById: string | null;
         manualRemarks: string | null;
     }>;
+    /**
+     * Batch-modify multiple attendance dates for an employee in one operation.
+     */
+    static modifyAttendanceBatch(companyId: string, actorUserId: string, payload: {
+        employeeId: string;
+        dates: string[];
+        status: string;
+        punchIn?: string | null;
+        punchOut?: string | null;
+        workingHours?: string | null;
+        remarks: string;
+        location?: string;
+        leaveType?: string;
+    }): Promise<any[]>;
     /**
      * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
      * Enriched with: punchState, shiftEnd, missedPunchOut for the frontend punch state display.

@@ -6,6 +6,7 @@ export declare class AttendanceController {
     static regularize(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateRegularization(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static modifyAttendance(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static modifyAttendanceBatch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getToday(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getStats(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getMyStats(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

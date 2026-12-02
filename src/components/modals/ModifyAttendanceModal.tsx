@@ -3,7 +3,7 @@ import { MasterModal } from '../common/MasterModal';
 import { Avatar } from '../common/Avatar';
 import { useHRMS } from '../../context/HRMSContext';
 import { getActiveEmployees, isEmployeeActive } from '../../utils/employeeScoping';
-import { attendanceService } from '../../services/api';
+import { attendanceService, leaveService } from '../../services/api';
 import { ButtonLoader, InlineLoader } from '../common/Loader';
 import {
   Clock,
@@ -134,7 +134,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   const [selectedEmpId, setSelectedEmpId] = useState<string>('');
   const [activeAttendanceId, setActiveAttendanceId] = useState<string | undefined>(undefined);
   const [date, setDate] = useState<string>(todayDateStr);
+  const [isMultiSelect, setIsMultiSelect] = useState<boolean>(false);
+  const [selectedDates, setSelectedDates] = useState<string[]>([todayDateStr]);
   const [status, setStatus] = useState<string>('present');
+  const [leaveType, setLeaveType] = useState<string>('Paid Leave');
+  const [empLeaveBalance, setEmpLeaveBalance] = useState<{ allocated: number; used: number; pending: number; remaining: number } | null>(null);
   const [punchIn, setPunchIn] = useState<string>('09:30 AM');
   const [punchOut, setPunchOut] = useState<string>('06:30 PM');
   const [workingHours, setWorkingHours] = useState<string>('9.0 hrs');
@@ -217,10 +221,14 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           const cleanDate = record.date.split('T')[0];
           const safeDate = cleanDate > todayDateStr ? todayDateStr : cleanDate;
           setDate(safeDate);
+          setSelectedDates([safeDate]);
         } else {
           const isCur = targetY === realNow.getFullYear() && targetM === realNow.getMonth();
-          setDate(isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`);
+          const fallbackDate = isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`;
+          setDate(fallbackDate);
+          setSelectedDates([fallbackDate]);
         }
+        setIsMultiSelect(false);
         setStatus(record.status === 'absent' && record.punchIn ? 'present' : (record.status || 'present'));
         setPunchIn(
           record.punchIn && record.punchIn !== '--:--'
@@ -249,7 +257,10 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
         }
         setActiveAttendanceId(undefined);
         const isCur = targetY === realNow.getFullYear() && targetM === realNow.getMonth();
-        setDate(isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`);
+        const fallbackDate = isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`;
+        setDate(fallbackDate);
+        setSelectedDates([fallbackDate]);
+        setIsMultiSelect(false);
         setStatus('present');
         setPunchIn('09:30 AM');
         setPunchOut('06:30 PM');
@@ -279,8 +290,10 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       year: calYear,
     });
 
-    Promise.allSettled([logsPromise, summaryPromise])
-      .then(([logsRes, summaryRes]) => {
+    const balancePromise = leaveService.getBalances({ employeeId: selectedEmpId });
+
+    Promise.allSettled([logsPromise, summaryPromise, balancePromise])
+      .then(([logsRes, summaryRes, balanceRes]) => {
         if (isCancelled) return;
         if (logsRes.status === 'fulfilled' && logsRes.value?.success && logsRes.value.data) {
           setMonthlyLogs(Array.isArray(logsRes.value.data) ? logsRes.value.data : []);
@@ -291,6 +304,19 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
             setSummaryDailyStatus(empData.dailyStatus);
           } else {
             setSummaryDailyStatus({});
+          }
+        }
+        if (balanceRes.status === 'fulfilled' && balanceRes.value?.success && Array.isArray(balanceRes.value.data)) {
+          const bal = balanceRes.value.data.find((b: any) => Number(b.year) === calYear) || balanceRes.value.data[0];
+          if (bal) {
+            setEmpLeaveBalance({
+              allocated: Number(bal.allocated ?? 0),
+              used: Number(bal.used ?? 0),
+              pending: Number(bal.pending ?? 0),
+              remaining: Number(bal.remaining ?? 0),
+            });
+          } else {
+            setEmpLeaveBalance(null);
           }
         }
       })
@@ -599,6 +625,17 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     }
     setDate(selectedDateStr);
 
+    if (isMultiSelect) {
+      setSelectedDates((prev) => {
+        const exists = prev.includes(selectedDateStr);
+        const next = exists ? prev.filter((d) => d !== selectedDateStr) : [...prev, selectedDateStr].sort();
+        return next;
+      });
+      return;
+    }
+
+    setSelectedDates([selectedDateStr]);
+
     const existingLog = dayStatusMap[day];
     if (existingLog) {
       setActiveAttendanceId(existingLog.id || existingLog.attendanceId || undefined);
@@ -708,7 +745,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
   const handleStatusChange = (newStatus: string) => {
     setStatus(newStatus);
-    if (newStatus === 'absent' || newStatus === 'holiday' || newStatus === 'weekly_off') {
+    if (newStatus === 'absent' || newStatus === 'lwp' || newStatus === 'holiday' || newStatus === 'weekly_off') {
       setPunchIn('');
       setPunchOut('');
       setWorkingHours('0 hrs');
@@ -745,32 +782,54 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       return;
     }
 
-    if (!date) {
-      setError('Please select a valid date.');
+    const targetDates = isMultiSelect
+      ? selectedDates.filter((d) => d && d <= todayDateStr)
+      : (date ? [date] : []);
+
+    if (targetDates.length === 0) {
+      setError('Please select at least one valid date.');
       return;
     }
 
-    if (date > todayDateStr) {
+    if (targetDates.some((d) => d > todayDateStr)) {
       setError('Cannot modify or record attendance for future dates.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await attendanceService.modifyAttendance({
-        attendanceId: activeAttendanceId || record?.id || record?.attendanceId,
-        employeeId: selectedEmpId,
-        date,
-        status,
-        punchIn: punchIn.trim() || null,
-        punchOut: punchOut.trim() || null,
-        workingHours: workingHours.trim() || null,
-        remarks: remarks.trim(),
-        location: location.trim() || 'Manual Override (HR/Admin)',
-      });
+      const res =
+        targetDates.length > 1
+          ? await attendanceService.modifyAttendanceBatch({
+              employeeId: selectedEmpId,
+              dates: targetDates,
+              status,
+              punchIn: punchIn.trim() || null,
+              punchOut: punchOut.trim() || null,
+              workingHours: workingHours.trim() || null,
+              remarks: remarks.trim(),
+              location: location.trim() || 'Manual Override (HR/Admin)',
+              leaveType: status === 'on_leave' ? leaveType : undefined,
+            })
+          : await attendanceService.modifyAttendance({
+              attendanceId: activeAttendanceId || record?.id || record?.attendanceId,
+              employeeId: selectedEmpId,
+              date: targetDates[0],
+              status,
+              punchIn: punchIn.trim() || null,
+              punchOut: punchOut.trim() || null,
+              workingHours: workingHours.trim() || null,
+              remarks: remarks.trim(),
+              location: location.trim() || 'Manual Override (HR/Admin)',
+              leaveType: status === 'on_leave' ? leaveType : undefined,
+            });
 
       if (res.success) {
-        showToast('Attendance record modified and audit log successfully recorded.');
+        showToast(
+          targetDates.length > 1
+            ? `Modified ${targetDates.length} attendance records and recorded audit logs.`
+            : 'Attendance record modified and audit log successfully recorded.'
+        );
         if (onSuccess) onSuccess();
         onClose();
       } else {
@@ -825,7 +884,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
             ) : (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
-                <span>Save Modification</span>
+                <span>
+                  {isMultiSelect && selectedDates.length > 1
+                    ? `Save ${selectedDates.length} Modifications`
+                    : 'Save Modification'}
+                </span>
               </>
             )}
           </button>
@@ -1047,8 +1110,31 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                 )}
               </div>
 
-              {/* Month Switcher & Quick Navigation */}
-              <div className="flex items-center gap-0.5">
+              {/* Month Switcher & Multi-Day Toggle */}
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMultiSelect((prev) => {
+                      const next = !prev;
+                      if (next) {
+                        setSelectedDates(date ? [date] : []);
+                      } else if (selectedDates.length > 0) {
+                        setDate(selectedDates[selectedDates.length - 1]);
+                        setSelectedDates([selectedDates[selectedDates.length - 1]]);
+                      }
+                      return next;
+                    });
+                  }}
+                  className={`h-5.5 sm:h-6 px-2 text-[9px] sm:text-[10px] font-bold rounded-md border transition-colors cursor-pointer ${
+                    isMultiSelect
+                      ? 'bg-brand-600 text-white border-brand-600 shadow-2xs'
+                      : 'bg-white dark:bg-[var(--surface-1)] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]'
+                  }`}
+                  title="Toggle multi-day selection to update multiple dates at once"
+                >
+                  {isMultiSelect ? `Multi (${selectedDates.length})` : 'Multi-Day'}
+                </button>
                 <button
                   type="button"
                   onClick={handlePrevMonth}
@@ -1109,8 +1195,10 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
               {/* Days 1 to End of Month */}
               {Array.from({ length: daysInMonth }).map((_, idx) => {
                 const day = idx + 1;
-                const isSelected = selectedDayNum === day;
                 const dayDateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isSelected = isMultiSelect
+                  ? selectedDates.includes(dayDateStr)
+                  : selectedDayNum === day;
                 const isFutureDay = dayDateStr > todayDateStr;
                 const badge = getDayStatusBadge(day);
                 const isSunday = new Date(calYear, calMonth, day).getDay() === 0;
@@ -1222,21 +1310,58 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           <div className="space-y-3">
             {/* Selected Date Summary & Status Picker */}
             <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-[var(--surface-2)]/50 border border-slate-200/90 dark:border-[var(--color-border)] space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                  Selected Date:
+                  {isMultiSelect ? 'Selected Dates:' : 'Selected Date:'}
                 </span>
-                <span className="font-mono text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-[var(--surface-1)] px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] shadow-2xs">
-                  {date
-                    ? new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
-                        weekday: 'short',
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                      })
-                    : 'Click a day cell'}
-                </span>
+                {isMultiSelect ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 px-2 py-0.5 rounded-lg border border-brand-200 dark:border-brand-800">
+                      {selectedDates.length} day(s)
+                    </span>
+                    {selectedDates.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDates([])}
+                        className="text-[10px] font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <span className="font-mono text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-[var(--surface-1)] px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] shadow-2xs">
+                    {date
+                      ? new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
+                          weekday: 'short',
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : 'Click a day cell'}
+                  </span>
+                )}
               </div>
+
+              {isMultiSelect && selectedDates.length > 0 && (
+                <div className="flex flex-wrap gap-1 max-h-16 overflow-y-auto pt-0.5">
+                  {selectedDates.map((dStr) => (
+                    <span
+                      key={dStr}
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200"
+                    >
+                      {new Date(dStr + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDates((prev) => prev.filter((x) => x !== dStr))}
+                        className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -1251,11 +1376,50 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   <option value="late">Late Arrival (L)</option>
                   <option value="half_day">Half Day (HD)</option>
                   <option value="absent">Absent (A)</option>
-                  <option value="on_leave">On Leave (LV)</option>
+                  <option value="on_leave">On Leave (LV — Deducts Leave Balance)</option>
+                  <option value="lwp">Leave Without Pay (LWP — Counts as Absent)</option>
                   <option value="weekly_off">Weekly Off (WO)</option>
                   <option value="holiday">Official Holiday (H)</option>
                 </select>
               </div>
+
+              {status === 'on_leave' && (
+                <div className="p-2 rounded-lg bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-semibold text-sky-900 dark:text-sky-200">
+                      Leave Balance ({calYear}):
+                    </span>
+                    <span className={`font-mono font-bold ${
+                      (empLeaveBalance?.remaining ?? 0) < (isMultiSelect ? Math.max(1, selectedDates.length) : 1)
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-emerald-700 dark:text-emerald-400'
+                    }`}>
+                      {empLeaveBalance ? `${empLeaveBalance.remaining} / ${empLeaveBalance.allocated} remaining` : '0 remaining'}
+                    </span>
+                  </div>
+                  <select
+                    value={leaveType}
+                    onChange={(e) => setLeaveType(e.target.value)}
+                    className="w-full h-7.5 px-2 rounded-md border border-sky-200 dark:border-sky-800 bg-white dark:bg-[var(--surface-1)] text-[11px] font-semibold text-slate-800 dark:text-slate-100"
+                  >
+                    <option value="Paid Leave">Paid Leave</option>
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Earned Leave">Earned Leave</option>
+                  </select>
+                  {(empLeaveBalance?.remaining ?? 0) < (isMultiSelect ? Math.max(1, selectedDates.length) : 1) && (
+                    <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
+                      Insufficient balance — switch to Leave Without Pay (LWP) if unpaid.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {status === 'lwp' && (
+                <div className="p-2 rounded-lg bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-[10px] text-rose-700 dark:text-rose-300 font-medium">
+                  LWP counts as Absent (1 day LOP deduction per day) and will NOT deduct from paid leave balance.
+                </div>
+              )}
             </div>
 
             {/* Punches & Working Duration */}
