@@ -52,4 +52,11 @@ router.post('/daily-wage/options/bulk', authorize(['super_admin', 'hr_manager'])
 router.get('/daily-wage/bulk-upload/template', authorize(['super_admin', 'hr_manager']), DailyWagePayrollController.downloadBulkWageTemplate);
 router.post('/daily-wage/bulk-upload/scan', authorize(['super_admin', 'hr_manager']), wageFileUpload.single('file'), DailyWagePayrollController.scanBulkWageUpload);
 router.post('/daily-wage/bulk-upload/apply', authorize(['super_admin', 'hr_manager']), DailyWagePayrollController.applyBulkWageUpload);
+// Spine Payroll Reconciliation (Preview -> Approve & Apply)
+router.get('/reconcile/overrides', authorize(['super_admin', 'hr_manager']), PayrollController.getReconciliationOverrides);
+router.post('/reconcile/preview', authorize(['super_admin', 'hr_manager']), wageFileUpload.fields([
+    { name: 'staffFile', maxCount: 1 },
+    { name: 'workerFile', maxCount: 1 },
+]), PayrollController.previewSpineReconciliation);
+router.post('/reconcile/apply', authorize(['super_admin', 'hr_manager']), PayrollController.applySpineReconciliation);
 export default router;

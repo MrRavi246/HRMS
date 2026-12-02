@@ -606,6 +606,12 @@ export class PayrollService {
     }
     const loanRepaymentMap = new Map(monthRepayments.map((r) => [r.loanId, r]));
     const payslipMap = new Map(existingPayslips.map((p) => [p.employeeId, p]));
+    const periodOverrides = empIds.length > 0
+      ? await prisma.payrollPeriodOverride.findMany({
+          where: { companyId, periodKey, employeeId: { in: empIds } },
+        }).catch(() => [])
+      : [];
+    const overrideByEmp = new Map(periodOverrides.map((o) => [o.employeeId, o]));
 
     // Group attendances and leaves by employeeId
     const attByEmp = new Map<string, any[]>();
@@ -632,6 +638,55 @@ export class PayrollService {
         if (existingSlip && existingSlip.status === 'paid') {
           skippedPaidCount++;
           generatedPayslips.push(existingSlip);
+          continue;
+        }
+
+        const ov = overrideByEmp.get(emp.id);
+        if (ov) {
+          const ovData = {
+            companyId,
+            employeeId: emp.id,
+            month: formattedMonth,
+            year,
+            periodKey,
+            payType: ov.payType,
+            dailyWageRate: ov.dailyWageRate,
+            paidDays: ov.paidDays,
+            monthlyCtc: ov.monthlyCtc,
+            grossSalary: ov.grossSalary,
+            basicSalary: ov.basicSalary,
+            hra: ov.hra,
+            conveyance: 0,
+            specialAllowance: ov.otherAllowance,
+            advanceBonus: ov.advanceBonus,
+            overtimePay: 0,
+            diwaliBonusPayout: 0,
+            totalEarnings: ov.grossSalary,
+            pf: ov.pf,
+            employerPf: ov.employerPf,
+            esic: ov.esic,
+            employerEsic: ov.employerEsic,
+            pt: ov.pt,
+            tds: ov.tds,
+            loanEmi: ov.loanEmi,
+            salaryAdvance: ov.salaryAdvance,
+            otherDeductions: ov.otherDeductions,
+            diwaliBonusDeduction: 0,
+            bonusProvision: 0,
+            lopDeduction: 0,
+            gratuity: ov.gratuity,
+            totalDeductions: ov.totalDeductions,
+            netSalary: ov.netSalary,
+            workingDays: Math.round(ov.workingDays),
+            unpaidDays: Math.max(0, Math.round(ov.absentDays + ov.unpaidLeaveDays)),
+            remarks: `Reconciled from ${ov.sourceType === 'staff_spine' ? 'Staff Salary Spine' : 'Worker Master Spine'} (${ov.paidDays} paid days)`,
+            status: disburseNow ? 'paid' : 'processed',
+            paidOn: disburseNow ? new Date().toISOString().split('T')[0] : null,
+          };
+          const savedOvSlip = existingSlip
+            ? await tx.payslip.update({ where: { id: existingSlip.id }, data: ovData })
+            : await tx.payslip.create({ data: ovData });
+          generatedPayslips.push(savedOvSlip);
           continue;
         }
 

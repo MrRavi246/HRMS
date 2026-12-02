@@ -11,4 +11,7 @@ export declare class PayrollController {
     static recalculateStructures(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getSalaryStructure(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateSalaryStructure(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static previewSpineReconciliation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static applySpineReconciliation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getReconciliationOverrides(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

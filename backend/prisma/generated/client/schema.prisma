@@ -84,6 +84,7 @@ model Company {
   companySettings          CompanySetting[]
   bulkDailyWageUploads     BulkDailyWageUpload[]
   dailyWageAdjustments     DailyWageAdjustment[]
+  payrollPeriodOverrides   PayrollPeriodOverride[]
 
   @@map("companies")
 }
@@ -245,6 +246,7 @@ model Employee {
   dailyWageRates         DailyWageRate[]
   workerPayrollOptions   WorkerPayrollOptions[]
   dailyWageAdjustments   DailyWageAdjustment[]
+  payrollPeriodOverrides PayrollPeriodOverride[]
 
   @@index([companyId])
   @@index([department])
@@ -536,6 +538,8 @@ model Payslip {
   pt                   Float    @default(0)
   tds                  Float    @default(0)
   loanEmi              Float    @default(0)
+  salaryAdvance        Float    @default(0)
+  otherDeductions      Float    @default(0)
   diwaliBonusDeduction Float    @default(0) // Cut from monthly salary for Diwali bonus savings fund
   bonusProvision       Float    @default(0) // Monthly bonus provision out of CTC
   employerEsic         Float    @default(0)
@@ -571,6 +575,61 @@ model Payslip {
   @@index([companyId, periodKey])
   @@index([employeeId, year])
   @@map("payslips")
+}
+
+model PayrollPeriodOverride {
+  id                  String    @id @default(uuid())
+  companyId           String
+  employeeId          String
+  periodKey           String    @db.VarChar(7) // 'YYYY-MM'
+  payType             String    @default("monthly") @db.VarChar(20) // 'monthly' | 'daily_wage'
+  sourceCode          String?   @db.VarChar(50)
+  sourceType          String    @default("spine_import") @db.VarChar(30) // 'staff_spine' | 'worker_spine' | 'manual'
+  sourceFilename      String?   @db.VarChar(255)
+  workingDays         Float     @default(30)
+  paidDays            Float     @default(0)
+  absentDays          Float     @default(0)
+  presentDays         Float     @default(0)
+  paidLeaveDays       Float     @default(0)
+  unpaidLeaveDays     Float     @default(0)
+  weeklyOffDays       Float     @default(0)
+  holidayDays         Float     @default(0)
+  monthlyCtc          Float?
+  dailyWageRate       Float?
+  grossBasic          Float     @default(0)
+  grossHra            Float     @default(0)
+  grossOtherAllowance Float     @default(0)
+  basicSalary         Float     @default(0)
+  hra                 Float     @default(0)
+  otherAllowance      Float     @default(0)
+  advanceBonus        Float     @default(0)
+  grossSalary         Float     @default(0)
+  pf                  Float     @default(0)
+  employerPf          Float     @default(0)
+  esic                Float     @default(0)
+  employerEsic        Float     @default(0)
+  pt                  Float     @default(0)
+  tds                 Float     @default(0)
+  loanEmi             Float     @default(0)
+  salaryAdvance       Float     @default(0)
+  gratuity            Float     @default(0)
+  otherDeductions     Float     @default(0)
+  totalDeductions     Float     @default(0)
+  netSalary           Float     @default(0)
+  isFnf               Boolean   @default(false)
+  componentSnapshot   Json?
+  approvedById        String?
+  approvedAt          DateTime?
+  importedAt          DateTime  @default(now())
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, periodKey])
+  @@index([companyId, periodKey])
+  @@map("payroll_period_overrides")
 }
 
 model SalaryStructure {

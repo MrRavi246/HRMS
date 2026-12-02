@@ -619,6 +619,7 @@ export declare class PayrollService {
         hra: number;
         conveyance: number;
         specialAllowance: number;
+        otherDeductions: number;
         advanceBonus: number;
         grossSalary: number;
         pt: number;
@@ -634,6 +635,7 @@ export declare class PayrollService {
         employerPf: number;
         esic: number;
         loanEmi: number;
+        salaryAdvance: number;
         diwaliBonusDeduction: number;
         lopDeduction: number;
         gratuity: number;
