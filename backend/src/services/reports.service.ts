@@ -1,7 +1,7 @@
 import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
-import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
+import { isEmployedOn, isEmployedInMonth, resolvePayrollEligibility } from '../utils/employmentWindow.js';
 import {
   isAlwaysPresentEmployee,
   isDirectorOrCeo,
@@ -1139,31 +1139,43 @@ export class ReportsService {
     const isFutureCycle = year > istYear || (year === istYear && monthIndex > istMonthIdx);
     const isCurrentCycle = year === istYear && monthIndex === istMonthIdx;
 
-    const allEmployees = await prisma.employee.findMany({
-      where: {
-        companyId,
-        OR: [
-          { status: { in: ['active', 'probation', 'on_leave'] } },
-          { status: { in: ['resigned', 'terminated'] } },
-        ],
-      },
-      include: {
-        user: true,
-        salaryStructure: true,
-        lifecycleEvents: true,
-        departmentRel: true,
-        branchRel: true,
-        designationRel: true,
-        payTypeHistories: {
-          orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+    const [allEmployees, periodOverridesAll] = await Promise.all([
+      prisma.employee.findMany({
+        where: {
+          companyId,
+          OR: [
+            { status: { in: ['active', 'probation', 'on_leave'] } },
+            { status: { in: ['resigned', 'terminated', 'inactive'] } },
+          ],
         },
-      },
-      orderBy: { employeeCode: 'asc' },
-    });
+        include: {
+          user: true,
+          salaryStructure: true,
+          lifecycleEvents: true,
+          departmentRel: true,
+          branchRel: true,
+          designationRel: true,
+          payTypeHistories: {
+            orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
+          },
+        },
+        orderBy: { employeeCode: 'asc' },
+      }),
+      prisma.payrollPeriodOverride.findMany({
+        where: { companyId, periodKey },
+        select: { employeeId: true },
+      }).catch(() => []),
+    ]);
+    const overrideEmpSet = new Set(periodOverridesAll.map((o) => o.employeeId));
 
     const searchLower = filters.search?.trim().toLowerCase() || '';
     const eligibleEmployees = allEmployees.filter((emp) => {
-      if (!isEmployedInMonth(emp, monthIndex, year)) return false;
+      const hasOverride = overrideEmpSet.has(emp.id);
+      if (!hasOverride) {
+        if (!isEmployedInMonth(emp, monthIndex, year)) return false;
+        const elig = resolvePayrollEligibility(emp, monthIndex, year);
+        if (!elig.isEligibleForRegularPayroll) return false;
+      }
       if (scope && !scope.isCompanyWide && !scope.isEmployeeAuthorized(emp.id, { allowSelf: true })) {
         return false;
       }

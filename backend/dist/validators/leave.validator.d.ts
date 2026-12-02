@@ -62,13 +62,13 @@ export declare const updateLeaveStatusSchema: z.ZodObject<{
     remarks: z.ZodOptional<z.ZodString>;
     substituteEmployeeId: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    status?: "approved" | "rejected" | "substitute_declined" | "pending_manager" | "pending_hr" | "cancelled" | "pending" | "pending_substitute" | undefined;
+    status?: "approved" | "rejected" | "pending" | "substitute_declined" | "pending_manager" | "pending_hr" | "cancelled" | "pending_substitute" | undefined;
     action?: "reject" | "cancel" | "approved" | "substitute_approve" | "substitute_decline" | "manager_approve" | "hr_approve" | "reassign_substitute" | "bypass_substitute" | undefined;
     rejectionReason?: string | undefined;
     substituteEmployeeId?: string | undefined;
     remarks?: string | undefined;
 }, {
-    status?: "approved" | "rejected" | "substitute_declined" | "pending_manager" | "pending_hr" | "cancelled" | "pending" | "pending_substitute" | undefined;
+    status?: "approved" | "rejected" | "pending" | "substitute_declined" | "pending_manager" | "pending_hr" | "cancelled" | "pending_substitute" | undefined;
     action?: "reject" | "cancel" | "approved" | "substitute_approve" | "substitute_decline" | "manager_approve" | "hr_approve" | "reassign_substitute" | "bypass_substitute" | undefined;
     rejectionReason?: string | undefined;
     substituteEmployeeId?: string | undefined;

@@ -448,4 +448,17 @@ export class PayrollController {
       return sendError(res, 'Failed to fetch payroll period overrides', 500, error.message);
     }
   }
+
+  static async getEligibilitySummary(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const period = (req.query.period as string) || undefined;
+      const month = (req.query.month as string) || undefined;
+      const year = req.query.year ? Number(req.query.year) : undefined;
+      const summary = await PayrollService.getPayrollEligibilitySummary(companyId, { period, month, year });
+      return sendSuccess(res, summary, 'Payroll eligibility summary retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch payroll eligibility summary', 500, error.message);
+    }
+  }
 }

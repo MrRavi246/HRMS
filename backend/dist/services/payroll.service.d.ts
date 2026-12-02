@@ -700,4 +700,34 @@ export declare class PayrollService {
      * in that month is modified (including past/old months). Paid payslips remain immutable.
      */
     static syncUnpaidPayslipIfExists(companyId: string, employeeId: string, targetDate: Date): Promise<boolean>;
+    /**
+     * Payroll Exclusion Review: classifies every employee for a target period into
+     * active/eligible, resigned before/during/after period, terminated, completed/pending F&F,
+     * and records requiring HR review (including already-paid payslips for excluded employees).
+     */
+    static getPayrollEligibilitySummary(companyId: string, params: {
+        period?: string;
+        month?: string | number;
+        year?: number;
+    }): Promise<{
+        activeEligible: any[];
+        resignedBeforePeriod: any[];
+        resignedDuringPeriod: any[];
+        terminated: any[];
+        completedFnf: any[];
+        pendingFnf: any[];
+        requiresHrReview: any[];
+        periodKey: string;
+        formattedMonth: string;
+        counts: {
+            total: number;
+            activeEligible: number;
+            resignedBeforePeriod: number;
+            resignedDuringPeriod: number;
+            terminated: number;
+            completedFnf: number;
+            pendingFnf: number;
+            requiresHrReview: number;
+        };
+    }>;
 }
