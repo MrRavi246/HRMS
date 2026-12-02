@@ -311,6 +311,7 @@ export declare class AttendanceService {
                 workingHours: string;
                 payableDays: number;
                 paidDays: number;
+                unpaidDays: number;
                 attendanceRate: number;
                 earlyGoingUsed: number;
                 lateComingUsed: number;

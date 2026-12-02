@@ -676,6 +676,37 @@ export class PayrollService {
                 const daysElapsed = isCurrentCycle
                     ? Math.min(totalDaysInMonth, nowIST.getUTCDate())
                     : totalDaysInMonth;
+                const cutoffDay = isCurrentCycle ? Math.min(lastPaidDay, daysElapsed) : lastPaidDay;
+                const cutoffEnd = new Date(Date.UTC(year, monthIdx, cutoffDay, 23, 59, 59, 999));
+                // Count approved paid leave days within this month (and up to today for ongoing cycle)
+                let paidLeaveDaysToDate = 0;
+                for (const l of empLeaves) {
+                    if (isLeaveWithoutPay(l.type))
+                        continue;
+                    const cur = new Date(Math.max(new Date(l.startDate).getTime(), empEffectiveStart.getTime()));
+                    const end = new Date(Math.min(new Date(l.endDate).getTime(), cutoffEnd.getTime()));
+                    const leaveCreditPerDay = typeof l.days === 'number' && l.days < 1.0 ? l.days : 1.0;
+                    while (cur <= end) {
+                        const dStr = cur.toISOString().split('T')[0];
+                        if (!isWeeklyOffForEmployee(cur, emp) && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
+                            paidLeaveDaysToDate += leaveCreditPerDay;
+                        }
+                        cur.setUTCDate(cur.getUTCDate() + 1);
+                    }
+                }
+                let applicableHolidaysToDate = 0;
+                for (const hStr of holidayDateSet) {
+                    const hDate = new Date(`${hStr}T00:00:00.000Z`);
+                    if (hDate >= empEffectiveStart && hDate <= cutoffEnd && !attendedDates.has(hStr) && !isWeeklyOffForEmployee(hDate, emp)) {
+                        applicableHolidaysToDate++;
+                    }
+                }
+                let applicableWeeklyOffsToDate = 0;
+                for (let d = firstPaidDay; d <= cutoffDay; d++) {
+                    const dt = new Date(Date.UTC(year, monthIdx, d));
+                    if (isWeeklyOffForEmployee(dt, emp))
+                        applicableWeeklyOffsToDate++;
+                }
                 if (isExec) {
                     payableDays = totalDaysInMonth;
                     unpaidDays = 0;
@@ -684,15 +715,23 @@ export class PayrollService {
                     halfDays = 0;
                 }
                 else if (monthAttendances.length > 0 && !isFutureCycle) {
-                    const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableWeeklyOffs - latePenaltyDays;
                     if (isCurrentCycle) {
-                        // In an ongoing month, do not penalize upcoming unelapsed days as absences
-                        const scheduledDaysToDate = Math.min(scheduledEmploymentDays, daysElapsed);
-                        const actualAbsences = Math.max(0, Math.round((scheduledDaysToDate - dutyCredits) * 10) / 10);
+                        // In an ongoing month, compare elapsed scheduled days against credits earned up to today (excluding future weekly offs/holidays)
+                        const dutyCreditsToDate = presentDays +
+                            lateDays +
+                            halfDays * 0.5 +
+                            holidayAttDays +
+                            applicableHolidaysToDate +
+                            paidLeaveDaysToDate +
+                            applicableWeeklyOffsToDate -
+                            latePenaltyDays;
+                        const scheduledDaysToDate = Math.max(0, Math.min(scheduledEmploymentDays, cutoffDay - firstPaidDay + 1));
+                        const actualAbsences = Math.max(0, Math.round((scheduledDaysToDate - dutyCreditsToDate) * 10) / 10);
                         payableDays = Math.max(0, Math.round((totalDaysInMonth - actualAbsences) * 10) / 10);
                         unpaidDays = actualAbsences;
                     }
                     else {
+                        const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableWeeklyOffs - latePenaltyDays;
                         payableDays = Math.max(0, Math.min(scheduledEmploymentDays, Math.round(dutyCredits * 10) / 10));
                         unpaidDays = Math.max(0, Math.round((scheduledEmploymentDays - payableDays) * 10) / 10);
                     }
@@ -1360,5 +1399,48 @@ export class PayrollService {
             return list.filter((emp) => emp.hasUploadedBonus);
         }
         return list;
+    }
+    /**
+     * Recalculates an existing non-paid payslip for an employee when their attendance
+     * in that month is modified (including past/old months). Paid payslips remain immutable.
+     */
+    static async syncUnpaidPayslipIfExists(companyId, employeeId, targetDate) {
+        const year = targetDate.getUTCFullYear();
+        const monthIdx = targetDate.getUTCMonth();
+        const periodKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+        const normalized = SalaryStructureMonthService.normalizePeriod(periodKey, year);
+        const formattedMonth = `${normalized.monthName} ${normalized.year}`;
+        const existingSlip = await prisma.payslip.findFirst({
+            where: {
+                companyId,
+                employeeId,
+                year: normalized.year,
+                OR: [{ month: formattedMonth }, { month: normalized.monthName }, { periodKey }],
+            },
+            select: { id: true, status: true },
+        });
+        if (!existingSlip || existingSlip.status === 'paid') {
+            return false;
+        }
+        try {
+            await this.generateMonthlyPayroll(companyId, {
+                period: periodKey,
+                month: normalized.monthName,
+                year: normalized.year,
+                employeeIds: [employeeId],
+                confirmInProgress: true,
+                disburseNow: false,
+            });
+            return true;
+        }
+        catch (err) {
+            console.warn('[PayrollService.syncUnpaidPayslipIfExists] Failed to auto-sync unpaid payslip after attendance modification:', {
+                companyId,
+                employeeId,
+                periodKey,
+                error: err instanceof Error ? err.message : String(err),
+            });
+            return false;
+        }
     }
 }

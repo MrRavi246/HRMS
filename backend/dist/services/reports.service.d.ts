@@ -10,7 +10,7 @@ export interface ReportDefinition {
         label: string;
         type?: 'text' | 'number' | 'currency' | 'date' | 'badge';
     }[];
-    filters: ('dateRange' | 'monthYear' | 'department' | 'branch' | 'status' | 'attendance' | 'employee')[];
+    filters: ('dateRange' | 'monthYear' | 'department' | 'designation' | 'branch' | 'status' | 'attendance' | 'employee')[];
 }
 export declare const REPORT_CATALOG: ReportDefinition[];
 export interface ReportFilterParams {
@@ -18,10 +18,12 @@ export interface ReportFilterParams {
     endDate?: string;
     month?: string;
     year?: number;
-    department?: string;
-    branch?: string;
-    status?: string;
-    attendance?: string;
+    department?: string | string[];
+    branch?: string | string[];
+    designation?: string | string[];
+    status?: string | string[];
+    attendance?: string | string[];
+    groupBy?: 'employee' | 'designation';
     employeeId?: string;
     search?: string;
 }
@@ -52,9 +54,16 @@ export declare function resolveMonthYear(monthParam?: string, yearParam?: number
     endDate: Date;
 };
 /**
+ * Parses a single, comma-separated, or array query parameter into distinct selected values.
+ * Empty strings and 'all' are ignored (meaning no filter restriction).
+ */
+export declare function parseMultiFilterValues(val?: string | string[] | null): string[];
+export declare function resolveMultiPrismaFilter(val?: string | string[] | null): any;
+export declare function matchesMultiFilter(actual: string | null | undefined, selected: string[]): boolean;
+/**
  * Helper to determine department filter taking into account role scoping
  */
-export declare function resolveDepartmentFilter(userRole: string, userDept?: string, filterDept?: string): string | undefined;
+export declare function resolveDepartmentFilter(_userRole: string, _userDept?: string, filterDept?: string | string[]): any;
 export declare class ReportsService {
     /**
      * Returns list of all report definitions with category counts and dynamic department/branch filters
@@ -69,6 +78,7 @@ export declare class ReportsService {
         reports: ReportDefinition[];
         departments: string[];
         branches: string[];
+        designations: string[];
     }>;
     /**
      * Resolves current IST month salary map using SalaryStructureMonth overrides/revisions + base SalaryStructure

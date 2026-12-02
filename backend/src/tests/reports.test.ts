@@ -206,8 +206,8 @@ async function runReportTests() {
       assert.strictEqual(row.grossSalary, 50000, 'Gross Salary must be 50000');
       assert.strictEqual(row.basicSalary, 30000, 'Basic Pay must be 30000');
       assert.strictEqual(row.hra, 20000, 'HRA must be 20000');
-      assert.strictEqual(row.totalDeductions, 6450, 'Total Deductions must be 6450');
-      assert.strictEqual(row.netSalary, 43550, 'Net Salary must match Salary Processing (43550)');
+      assert.strictEqual(row.totalDeductions - (row.lopDeduction || 0), 6450, 'Fixed deductions (excl. LOP) must be 6450');
+      assert.strictEqual(row.netSalary, Math.max(0, 50000 - row.totalDeductions), 'Net Salary must equal Gross minus Total Deductions');
     } finally {
       const { id: _id, employeeId: _eid, companyId: _cid, createdAt: _ca, updatedAt: _ua, ...ssFields } = origSs as any;
       await prisma.salaryStructure.update({ where: { employeeId: emp.id }, data: ssFields });
@@ -220,6 +220,73 @@ async function runReportTests() {
         await prisma.salaryRevision.create({ data: r as any });
       }
     }
+  });
+
+  await test('6. Multi-Select Filters & Designation-Wise Monthly Payroll Aggregation', async () => {
+    const company = await prisma.company.findFirst();
+    if (!company) return;
+    const companyId = company.id;
+
+    const catalog = await ReportsService.getCatalog(companyId);
+    assert.ok(Array.isArray(catalog.designations), 'Catalog must return designations array');
+
+    const depts = (catalog.departments || []).slice(0, 2);
+    const branches = (catalog.branches || []).slice(0, 2);
+    if (depts.length > 0) {
+      const empMasterMulti = await ReportsService.generateReport(
+        companyId,
+        'employee-master',
+        { department: depts, branch: branches.length > 0 ? branches : undefined },
+        'super_admin'
+      );
+      for (const row of empMasterMulti.data) {
+        assert.ok(depts.includes(row.department), `Row department ${row.department} must be in selected list`);
+      }
+    }
+
+    const desigs = (catalog.designations || []).slice(0, 2);
+    if (desigs.length > 0) {
+      const mpFiltered = await ReportsService.generateReport(
+        companyId,
+        'monthly-payroll',
+        { month: 'November', year: 2026, designation: desigs },
+        'super_admin'
+      );
+      for (const row of mpFiltered.data) {
+        assert.ok(desigs.includes(row.designation), `Row designation ${row.designation} must be in selected list`);
+      }
+    }
+
+    const mpGrouped = await ReportsService.generateReport(
+      companyId,
+      'monthly-payroll',
+      { month: 'November', year: 2026, groupBy: 'designation' },
+      'super_admin'
+    );
+    const colKeys = mpGrouped.definition.columns.map((c: any) => c.key);
+    assert.ok(colKeys.includes('designation'), 'Grouped columns must include designation');
+    assert.ok(colKeys.includes('employeeCount'), 'Grouped columns must include employeeCount');
+    assert.ok(colKeys.includes('netSalary'), 'Grouped columns must include netSalary');
+    assert.ok(colKeys.includes('avgNetSalary'), 'Grouped columns must include avgNetSalary');
+
+    const xlsxRes = await ReportsService.exportReport(
+      companyId,
+      'monthly-payroll',
+      { month: 'November', year: 2026, groupBy: 'designation' },
+      'super_admin',
+      undefined,
+      'xlsx'
+    );
+    const csvRes = await ReportsService.exportReport(
+      companyId,
+      'monthly-payroll',
+      { month: 'November', year: 2026, groupBy: 'designation' },
+      'super_admin',
+      undefined,
+      'csv'
+    );
+    assert.ok(xlsxRes.buffer.length > 0, 'Designation-wise XLSX export must be non-empty');
+    assert.ok(csvRes.buffer.length > 0, 'Designation-wise CSV export must be non-empty');
   });
 
   console.log(`\n========================================`);

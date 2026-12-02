@@ -16,12 +16,21 @@ const getSocketUrl = (): string => {
 
 export const SOCKET_URL = getSocketUrl();
 
+function normalizeJwtToken(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/^Bearer\s+/i, '').trim();
+  if (!cleaned || cleaned === 'null' || cleaned === 'undefined') return null;
+  const parts = cleaned.split('.');
+  if (parts.length !== 3 || parts.some((p) => p.length === 0)) return null;
+  return cleaned;
+}
+
 function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
   return (
-    localStorage.getItem('hrms_auth_token') ||
-    localStorage.getItem('cmk_auth_token') ||
-    localStorage.getItem('token')
+    normalizeJwtToken(localStorage.getItem('hrms_auth_token')) ||
+    normalizeJwtToken(localStorage.getItem('cmk_auth_token')) ||
+    normalizeJwtToken(localStorage.getItem('token'))
   );
 }
 
@@ -215,12 +224,15 @@ class SocketManager {
   }
 
   public authenticate(token: string) {
+    const validToken = normalizeJwtToken(token);
     if (!this.socket) {
       this.getSocket();
     }
     if (this.socket) {
       if (this.socket.connected) {
-        this.socket.emit('authenticate', { token });
+        if (validToken) {
+          this.socket.emit('authenticate', { token: validToken });
+        }
       } else if (typeof navigator === 'undefined' || navigator.onLine !== false) {
         this.shortDisconnectCount = 0;
         this.socket.io.reconnection(true);

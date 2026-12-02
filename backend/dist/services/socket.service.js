@@ -2,6 +2,17 @@ import { Server as SocketIOServer } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
+function extractValidJwt(raw) {
+    if (!raw || typeof raw !== 'string')
+        return null;
+    const cleaned = raw.replace(/^Bearer\s+/i, '').trim();
+    if (!cleaned || cleaned === 'null' || cleaned === 'undefined')
+        return null;
+    const parts = cleaned.split('.');
+    if (parts.length !== 3 || parts.some((p) => p.length === 0))
+        return null;
+    return cleaned;
+}
 class SocketManager {
     io = null;
     /**
@@ -37,10 +48,11 @@ class SocketManager {
         // Authentication Middleware
         this.io.use((socket, next) => {
             try {
-                const token = socket.handshake?.auth?.token ||
-                    socket.handshake?.headers?.authorization?.replace('Bearer ', '') ||
+                const rawToken = socket.handshake?.auth?.token ||
+                    socket.handshake?.headers?.authorization ||
                     socket.handshake?.query?.token;
-                if (token && typeof token === 'string') {
+                const token = extractValidJwt(rawToken);
+                if (token) {
                     const decoded = jwt.verify(token, env.JWT_SECRET);
                     socket.user = {
                         id: decoded.id || decoded.userId,
@@ -73,8 +85,9 @@ class SocketManager {
             // Explicit authentication / room join event from client
             socket.on('authenticate', (data) => {
                 try {
-                    if (data.token) {
-                        const decoded = jwt.verify(data.token, env.JWT_SECRET);
+                    const validToken = extractValidJwt(data?.token);
+                    if (validToken) {
+                        const decoded = jwt.verify(validToken, env.JWT_SECRET);
                         socket.user = {
                             id: decoded.id || decoded.userId,
                             companyId: decoded.companyId,

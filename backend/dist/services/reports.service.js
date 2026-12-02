@@ -164,6 +164,7 @@ export const REPORT_CATALOG = [
             { key: 'employeeCode', label: 'Emp Code' },
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
+            { key: 'designation', label: 'Designation' },
             { key: 'branch', label: 'Branch' },
             { key: 'date', label: 'Date', type: 'date' },
             { key: 'punchIn', label: 'Check In' },
@@ -269,6 +270,7 @@ export const REPORT_CATALOG = [
             { key: 'employeeCode', label: 'Emp Code' },
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
+            { key: 'designation', label: 'Designation' },
             { key: 'branch', label: 'Branch' },
             { key: 'phone', label: 'Contact Phone' },
             { key: 'consecutiveAbsents', label: 'Consecutive Days', type: 'number' },
@@ -404,6 +406,7 @@ export const REPORT_CATALOG = [
             { key: 'employeeCode', label: 'Emp Code' },
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
+            { key: 'designation', label: 'Designation' },
             { key: 'branch', label: 'Branch' },
             { key: 'payType', label: 'Pay Type' },
             { key: 'dailyWageRate', label: 'Daily Rate', type: 'currency' },
@@ -430,7 +433,7 @@ export const REPORT_CATALOG = [
             { key: 'netSalary', label: 'Net Take-Home', type: 'currency' },
             { key: 'status', label: 'Payment Status', type: 'badge' },
         ],
-        filters: ['monthYear', 'department', 'branch'],
+        filters: ['monthYear', 'department', 'designation', 'branch'],
     },
     {
         key: 'salary-register',
@@ -442,6 +445,7 @@ export const REPORT_CATALOG = [
             { key: 'employeeCode', label: 'Emp Code' },
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
+            { key: 'designation', label: 'Designation' },
             { key: 'branch', label: 'Branch' },
             { key: 'payType', label: 'Pay Type' },
             { key: 'dailyWageRate', label: 'Daily Rate', type: 'currency' },
@@ -495,6 +499,7 @@ export const REPORT_CATALOG = [
             { key: 'employeeCode', label: 'Emp Code' },
             { key: 'name', label: 'Employee Name' },
             { key: 'department', label: 'Department' },
+            { key: 'designation', label: 'Designation' },
             { key: 'branch', label: 'Branch' },
             { key: 'grossSalary', label: 'Gross Salary', type: 'currency' },
             { key: 'pf', label: 'Employee PF', type: 'currency' },
@@ -895,10 +900,35 @@ export function resolveMonthYear(monthParam, yearParam) {
     return { monthName, monthIndex, year, startDate, endDate };
 }
 /**
+ * Parses a single, comma-separated, or array query parameter into distinct selected values.
+ * Empty strings and 'all' are ignored (meaning no filter restriction).
+ */
+export function parseMultiFilterValues(val) {
+    if (!val)
+        return [];
+    const rawList = Array.isArray(val) ? val : String(val).split(',');
+    const cleaned = rawList
+        .map((item) => String(item || '').trim())
+        .filter((item) => item.length > 0 && item.toLowerCase() !== 'all');
+    return Array.from(new Set(cleaned));
+}
+export function resolveMultiPrismaFilter(val) {
+    const values = parseMultiFilterValues(val);
+    if (values.length === 0)
+        return undefined;
+    return values.length === 1 ? values[0] : { in: values };
+}
+export function matchesMultiFilter(actual, selected) {
+    if (!selected || selected.length === 0)
+        return true;
+    const normActual = String(actual || '').trim().toLowerCase();
+    return selected.some((s) => s.trim().toLowerCase() === normActual);
+}
+/**
  * Helper to determine department filter taking into account role scoping
  */
-export function resolveDepartmentFilter(userRole, userDept, filterDept) {
-    return filterDept && filterDept !== 'all' ? filterDept : undefined;
+export function resolveDepartmentFilter(_userRole, _userDept, filterDept) {
+    return resolveMultiPrismaFilter(filterDept);
 }
 export class ReportsService {
     /**
@@ -924,9 +954,10 @@ export class ReportsService {
         }
         let departments = [];
         let branches = [];
+        let designations = [];
         if (companyId) {
             try {
-                const [deptList, branchList] = await Promise.all([
+                const [deptList, branchList, desigList, empDesigList] = await Promise.all([
                     prisma.department.findMany({
                         where: { companyId, status: 'active' },
                         select: { name: true },
@@ -937,9 +968,29 @@ export class ReportsService {
                         select: { name: true },
                         orderBy: { name: 'asc' },
                     }),
+                    prisma.designation.findMany({
+                        where: { companyId, status: 'active' },
+                        select: { title: true },
+                        orderBy: { title: 'asc' },
+                    }).catch(() => []),
+                    prisma.employee.findMany({
+                        where: { companyId, status: { in: ['active', 'probation', 'on_leave'] } },
+                        select: { designation: true },
+                        distinct: ['designation'],
+                    }).catch(() => []),
                 ]);
                 departments = deptList.map((d) => d.name);
                 branches = branchList.map((b) => b.name);
+                const desigSet = new Set();
+                for (const d of desigList) {
+                    if (d.title && d.title.trim())
+                        desigSet.add(d.title.trim());
+                }
+                for (const e of empDesigList) {
+                    if (e.designation && e.designation.trim())
+                        desigSet.add(e.designation.trim());
+                }
+                designations = Array.from(desigSet).sort((a, b) => a.localeCompare(b));
             }
             catch (err) {
                 logger.warn('Failed to load dynamic departments/branches for catalog', err);
@@ -951,6 +1002,7 @@ export class ReportsService {
             reports,
             departments,
             branches,
+            designations,
         };
     }
     /**
@@ -995,8 +1047,9 @@ export class ReportsService {
      * using the exact same rules as Salary Processing (PayrollView) and PayrollService.
      */
     static async resolveCyclePayrollRows(companyId, filters = {}, userRole = 'super_admin', userDept, scope) {
-        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
-        const branch = filters.branch && filters.branch !== 'all' ? filters.branch.trim() : undefined;
+        const deptList = parseMultiFilterValues(filters.department);
+        const branchList = parseMultiFilterValues(filters.branch);
+        const desigList = parseMultiFilterValues(filters.designation);
         const { monthName, monthIndex, year } = resolveMonthYear(filters.month, filters.year);
         const formattedMonth = `${monthName} ${year}`;
         const periodKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
@@ -1035,9 +1088,12 @@ export class ReportsService {
             }
             const empDept = emp.departmentRel?.name || emp.department || '—';
             const empBranch = emp.branchRel?.name || emp.branch || 'Head Office';
-            if (dept && empDept.trim().toLowerCase() !== dept.trim().toLowerCase())
+            const empDesig = emp.designationRel?.title || emp.designation || '—';
+            if (!matchesMultiFilter(empDept, deptList))
                 return false;
-            if (branch && empBranch.trim().toLowerCase() !== branch.toLowerCase())
+            if (!matchesMultiFilter(empBranch, branchList))
+                return false;
+            if (!matchesMultiFilter(empDesig, desigList))
                 return false;
             if (searchLower) {
                 const hay = `${emp.employeeCode} ${emp.user?.name || ''} ${empDept} ${empBranch}`.toLowerCase();
@@ -1226,7 +1282,7 @@ export class ReportsService {
             const empAtt = attByEmp.get(emp.id);
             const stats = empAtt?.stats;
             const isAlwaysPresent = isAlwaysPresentEmployee(emp);
-            const hasAttData = Boolean(empAtt && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0));
+            const hasAttData = Boolean(empAtt && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0 || (stats?.halfDay || 0) > 0));
             const hasCompensationRevised = Boolean(p &&
                 live.grossSalary > 0 &&
                 (Math.abs(live.grossSalary - Number(p.grossSalary || 0)) > 1 ||
@@ -1289,8 +1345,11 @@ export class ReportsService {
                     unpaidDays = 0;
                     lopDeduction = 0;
                 }
-                else if (isCurrentCycle && stats && stats.absent !== undefined) {
-                    unpaidDays = Number(stats.absent);
+                else if (isCurrentCycle && stats && (stats.unpaidDays !== undefined || stats.absent !== undefined || stats.halfDay !== undefined)) {
+                    unpaidDays =
+                        stats.unpaidDays !== undefined
+                            ? Number(stats.unpaidDays)
+                            : Math.round((Number(stats.absent || 0) + Number(stats.halfDay || 0) * 0.5) * 10) / 10;
                     lopDeduction = Math.round(unpaidDays * (grossSalary / workingDays));
                 }
                 const totalDeductions = pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + bonusMonthly + loanEmi + lopDeduction;
@@ -1341,10 +1400,15 @@ export class ReportsService {
             const workingDays = p?.workingDays || 30;
             let unpaidDays = 0;
             if (!isAlwaysPresent && !isFutureCycle && hasAttData) {
+                const statsUnpaid = stats?.unpaidDays !== undefined
+                    ? Number(stats.unpaidDays)
+                    : stats?.absent !== undefined || stats?.halfDay !== undefined
+                        ? Math.round((Number(stats?.absent || 0) + Number(stats?.halfDay || 0) * 0.5) * 10) / 10
+                        : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
                 unpaidDays = isCurrentCycle
-                    ? Number(stats?.absent ?? 0)
-                    : stats?.absent !== undefined
-                        ? Number(stats.absent)
+                    ? statsUnpaid
+                    : stats?.unpaidDays !== undefined || stats?.absent !== undefined || stats?.halfDay !== undefined
+                        ? statsUnpaid
                         : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
             }
             const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * (grossSalary / workingDays));
@@ -1420,12 +1484,19 @@ export class ReportsService {
         if (!definition) {
             throw new Error(`Report "${reportKey}" not found in catalog.`);
         }
+        let activeDefinition = definition;
         // Restrict sensitive payroll reports for department managers
         if (userRole === 'department_manager' && definition.category === 'payroll') {
             throw new Error('Access denied: Payroll reports are restricted to HR and Super Admin.');
         }
         let rows = [];
         let summary = {};
+        const branchFilter = resolveMultiPrismaFilter(filters.branch);
+        const statusFilter = resolveMultiPrismaFilter(filters.status);
+        const designationFilter = resolveMultiPrismaFilter(filters.designation);
+        const statusList = parseMultiFilterValues(filters.status);
+        const branchList = parseMultiFilterValues(filters.branch);
+        const attendanceList = parseMultiFilterValues(filters.attendance);
         switch (reportKey) {
             // ==========================================
             // CATEGORY 1: EMPLOYEE REPORTS (8)
@@ -1435,10 +1506,16 @@ export class ReportsService {
                 const where = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     where.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    where.branch = filters.branch;
-                if (filters.status && filters.status !== 'all' && filters.status !== 'terminated' && filters.status !== 'resigned') {
-                    where.status = filters.status;
+                if (branchFilter)
+                    where.branch = branchFilter;
+                if (designationFilter)
+                    where.designation = designationFilter;
+                const empMasterStatuses = statusList.filter((s) => s !== 'terminated' && s !== 'resigned');
+                if (empMasterStatuses.length === 1) {
+                    where.status = empMasterStatuses[0];
+                }
+                else if (empMasterStatuses.length > 1) {
+                    where.status = { in: empMasterStatuses };
                 }
                 if (filters.search && filters.search.trim()) {
                     const q = filters.search.trim();
@@ -1480,8 +1557,8 @@ export class ReportsService {
                 const where = { companyId, status: { in: ['active', 'probation'] } };
                 if (dept)
                     where.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    where.branch = filters.branch;
+                if (branchFilter)
+                    where.branch = branchFilter;
                 if (filters.search && filters.search.trim()) {
                     const q = filters.search.trim();
                     where.OR = [
@@ -1524,12 +1601,12 @@ export class ReportsService {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
                 const where = {
                     companyId,
-                    status: filters.status && filters.status !== 'all' ? filters.status : { not: 'active' },
+                    status: statusFilter || { not: 'active' },
                 };
                 if (dept)
                     where.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    where.branch = filters.branch;
+                if (branchFilter)
+                    where.branch = branchFilter;
                 if (filters.search && filters.search.trim()) {
                     const q = filters.search.trim();
                     where.OR = [
@@ -1577,8 +1654,8 @@ export class ReportsService {
                 const where = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     where.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    where.branch = filters.branch;
+                if (branchFilter)
+                    where.branch = branchFilter;
                 const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
                 if (startDate || endDate) {
                     where.joiningDate = {
@@ -1662,8 +1739,8 @@ export class ReportsService {
                 const whereEmp = { companyId, status: { notIn: ['terminated', 'resigned'] } };
                 if (dept)
                     whereEmp.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    whereEmp.branch = filters.branch;
+                if (branchFilter)
+                    whereEmp.branch = branchFilter;
                 const emps = await prisma.employee.findMany({
                     where: whereEmp,
                     include: { salaryStructure: true, departmentRel: true },
@@ -1825,13 +1902,18 @@ export class ReportsService {
                 };
                 if (dept)
                     whereEmp.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    whereEmp.branch = filters.branch;
-                if (filters.status && filters.status !== 'all') {
-                    const empStatus = filters.status.toLowerCase();
-                    if (['active', 'probation', 'on_leave', 'notice_period'].includes(empStatus)) {
-                        whereEmp.status = empStatus;
-                    }
+                if (branchFilter)
+                    whereEmp.branch = branchFilter;
+                if (designationFilter)
+                    whereEmp.designation = designationFilter;
+                const validDailyStatuses = statusList
+                    .map((s) => s.toLowerCase())
+                    .filter((s) => ['active', 'probation', 'on_leave', 'notice_period'].includes(s));
+                if (validDailyStatuses.length === 1) {
+                    whereEmp.status = validDailyStatuses[0];
+                }
+                else if (validDailyStatuses.length > 1) {
+                    whereEmp.status = { in: validDailyStatuses };
                 }
                 if (filters.search && filters.search.trim()) {
                     const q = filters.search.trim();
@@ -2017,20 +2099,19 @@ export class ReportsService {
                     rows = [...recordedRows, ...execSyntheticRows];
                     rows.sort((a, b) => (a.date > b.date ? -1 : 1));
                 }
-                // Attendance status filter (from ATTENDANCE dropdown: 'all' | 'present' | 'absent' | 'half_day' | 'late')
-                const fallbackStatus = (filters.status && ['present', 'absent', 'late', 'half_day'].includes(filters.status.toLowerCase())) ? filters.status : 'all';
-                const attFilter = (filters.attendance || fallbackStatus || 'all').toLowerCase();
-                if (attFilter && attFilter !== 'all') {
+                // Attendance status filter (supports single or multi-select: 'present' | 'absent' | 'half_day' | 'late')
+                const fallbackStatuses = statusList.filter((s) => ['present', 'absent', 'late', 'half_day'].includes(s.toLowerCase()));
+                const attValues = (attendanceList.length > 0 ? attendanceList : fallbackStatuses).map((a) => a.toLowerCase());
+                if (attValues.length > 0) {
                     rows = rows.filter((r) => {
-                        if (attFilter === 'present')
-                            return r.status === 'present';
-                        if (attFilter === 'absent')
-                            return r.status === 'absent';
-                        if (attFilter === 'half_day' || attFilter === 'half day')
-                            return r.status === 'half_day';
-                        if (attFilter === 'late' || attFilter === 'late_coming' || attFilter === 'late coming')
-                            return r.status === 'late';
-                        return r.status.toLowerCase() === attFilter;
+                        const st = String(r.status || '').toLowerCase();
+                        return attValues.some((attFilter) => {
+                            if (attFilter === 'half_day' || attFilter === 'half day')
+                                return st === 'half_day';
+                            if (attFilter === 'late' || attFilter === 'late_coming' || attFilter === 'late coming')
+                                return st === 'late';
+                            return st === attFilter;
+                        });
                     });
                 }
                 summary = {
@@ -2052,8 +2133,8 @@ export class ReportsService {
                 };
                 if (dept)
                     whereEmp.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    whereEmp.branch = filters.branch;
+                if (branchFilter)
+                    whereEmp.branch = branchFilter;
                 if (filters.search && filters.search.trim()) {
                     const q = filters.search.trim();
                     whereEmp.OR = [
@@ -2313,7 +2394,7 @@ export class ReportsService {
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
                                 ...(dept ? { department: dept } : {}),
-                                ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
+                                ...(branchFilter ? { branch: branchFilter } : {}),
                             },
                         },
                         include: { employee: { select: { department: true, id: true, status: true, lifecycleEvents: true, updatedAt: true } } },
@@ -2388,12 +2469,12 @@ export class ReportsService {
                         ...(endDate ? { lte: endDate } : {}),
                     };
                 }
-                if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+                if (dept || branchFilter || filters.search) {
                     where.employee = {};
                     if (dept)
                         where.employee.department = dept;
-                    if (filters.branch && filters.branch !== 'all')
-                        where.employee.branch = filters.branch;
+                    if (branchFilter)
+                        where.employee.branch = branchFilter;
                     if (filters.search && filters.search.trim()) {
                         const q = filters.search.trim();
                         where.employee.OR = [
@@ -2455,12 +2536,12 @@ export class ReportsService {
                         ...(endDate ? { lte: endDate } : {}),
                     };
                 }
-                if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+                if (dept || branchFilter || filters.search) {
                     where.employee = {};
                     if (dept)
                         where.employee.department = dept;
-                    if (filters.branch && filters.branch !== 'all')
-                        where.employee.branch = filters.branch;
+                    if (branchFilter)
+                        where.employee.branch = branchFilter;
                     if (filters.search && filters.search.trim()) {
                         const q = filters.search.trim();
                         where.employee.OR = [
@@ -2520,12 +2601,12 @@ export class ReportsService {
                         ...(endDate ? { lte: endDate } : {}),
                     };
                 }
-                if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+                if (dept || branchFilter || filters.search) {
                     where.employee = {};
                     if (dept)
                         where.employee.department = dept;
-                    if (filters.branch && filters.branch !== 'all')
-                        where.employee.branch = filters.branch;
+                    if (branchFilter)
+                        where.employee.branch = branchFilter;
                     if (filters.search && filters.search.trim()) {
                         const q = filters.search.trim();
                         where.employee.OR = [
@@ -2641,8 +2722,8 @@ export class ReportsService {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
                 const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
                 const where = { companyId };
-                if (filters.status && filters.status !== 'all')
-                    where.status = filters.status;
+                if (statusFilter)
+                    where.status = statusFilter;
                 if (startDate || endDate) {
                     where.startDate = {
                         ...(startDate ? { gte: startDate } : {}),
@@ -2697,8 +2778,8 @@ export class ReportsService {
                 };
                 if (dept)
                     whereEmp.department = dept;
-                if (filters.branch && filters.branch !== 'all')
-                    whereEmp.branch = filters.branch;
+                if (branchFilter)
+                    whereEmp.branch = branchFilter;
                 if (filters.search && filters.search.trim()) {
                     const q = filters.search.trim();
                     whereEmp.OR = [
@@ -2755,7 +2836,7 @@ export class ReportsService {
                             employee: {
                                 status: { notIn: ['terminated', 'resigned'] },
                                 ...(dept ? { department: dept } : {}),
-                                ...(filters.branch && filters.branch !== 'all' ? { branch: filters.branch } : {}),
+                                ...(branchFilter ? { branch: branchFilter } : {}),
                             },
                         },
                         include: { employee: { select: { department: true } } },
@@ -2819,7 +2900,7 @@ export class ReportsService {
                     include: {
                         user: true,
                         leaveRequests: {
-                            where: filters.status && filters.status !== 'all' ? { status: filters.status } : {},
+                            where: statusFilter ? { status: statusFilter } : {},
                             orderBy: { appliedOn: 'desc' },
                         },
                     },
@@ -2898,10 +2979,91 @@ export class ReportsService {
             // ==========================================
             case 'monthly-payroll': {
                 const { monthName, year, rows: cycleRows } = await ReportsService.resolveCyclePayrollRows(companyId, filters, userRole, userDept, scope);
+                if (filters.groupBy === 'designation') {
+                    const desigMap = new Map();
+                    for (const r of cycleRows) {
+                        const key = (r.designation || 'Unassigned').trim() || 'Unassigned';
+                        const existing = desigMap.get(key) || {
+                            designation: key,
+                            employeeCount: 0,
+                            payTypes: new Set(),
+                            monthlyCtc: 0,
+                            basicSalary: 0,
+                            grossSalary: 0,
+                            pf: 0,
+                            employerPf: 0,
+                            esic: 0,
+                            pt: 0,
+                            loanEmi: 0,
+                            totalDeductions: 0,
+                            netSalary: 0,
+                        };
+                        existing.employeeCount += 1;
+                        existing.payTypes.add(r.payType === 'daily_wage' ? 'Daily Wage' : 'Monthly');
+                        existing.monthlyCtc += Number(r.monthlyCtc || 0);
+                        existing.basicSalary += Number(r.basicSalary || 0);
+                        existing.grossSalary += Number(r.grossSalary || 0);
+                        existing.pf += Number(r.pf || 0);
+                        existing.employerPf += Number(r.employerPf || 0);
+                        existing.esic += Number(r.esic || 0);
+                        existing.pt += Number(r.pt || 0);
+                        existing.loanEmi += Number(r.loanEmi || 0);
+                        existing.totalDeductions += Number(r.totalDeductions || 0);
+                        existing.netSalary += Number(r.netSalary || 0);
+                        desigMap.set(key, existing);
+                    }
+                    activeDefinition = {
+                        ...definition,
+                        columns: [
+                            { key: 'designation', label: 'Designation' },
+                            { key: 'employeeCount', label: 'Staff Count', type: 'number' },
+                            { key: 'payTypeSummary', label: 'Pay System' },
+                            { key: 'monthlyCtc', label: 'Total Monthly CTC', type: 'currency' },
+                            { key: 'basicSalary', label: 'Total Basic Pay', type: 'currency' },
+                            { key: 'grossSalary', label: 'Total Gross / Earned', type: 'currency' },
+                            { key: 'pf', label: 'Total PF (EE)', type: 'currency' },
+                            { key: 'employerPf', label: 'Total PF (ER)', type: 'currency' },
+                            { key: 'esic', label: 'Total ESIC', type: 'currency' },
+                            { key: 'pt', label: 'Total PT', type: 'currency' },
+                            { key: 'loanEmi', label: 'Total Loan EMI', type: 'currency' },
+                            { key: 'totalDeductions', label: 'Total Deductions', type: 'currency' },
+                            { key: 'netSalary', label: 'Net Take-Home', type: 'currency' },
+                            { key: 'avgNetSalary', label: 'Avg Net Pay', type: 'currency' },
+                        ],
+                    };
+                    rows = Array.from(desigMap.values())
+                        .sort((a, b) => b.netSalary - a.netSalary)
+                        .map((g) => ({
+                        designation: g.designation,
+                        employeeCount: g.employeeCount,
+                        payTypeSummary: Array.from(g.payTypes).join(' / '),
+                        monthlyCtc: g.monthlyCtc,
+                        basicSalary: g.basicSalary,
+                        grossSalary: g.grossSalary,
+                        pf: g.pf,
+                        employerPf: g.employerPf,
+                        esic: g.esic,
+                        pt: g.pt,
+                        loanEmi: g.loanEmi,
+                        totalDeductions: g.totalDeductions,
+                        netSalary: g.netSalary,
+                        avgNetSalary: g.employeeCount > 0 ? Math.round(g.netSalary / g.employeeCount) : 0,
+                    }));
+                    summary = {
+                        cycle: `${monthName} ${year}`,
+                        designationCount: rows.length,
+                        staffCount: cycleRows.length,
+                        totalGross: rows.reduce((s, r) => s + (r.grossSalary || 0), 0),
+                        totalDeductions: rows.reduce((s, r) => s + (r.totalDeductions || 0), 0),
+                        totalDisbursed: rows.reduce((s, r) => s + (r.netSalary || 0), 0),
+                    };
+                    break;
+                }
                 rows = cycleRows.map((r) => ({
                     employeeCode: r.employeeCode,
                     name: r.name,
                     department: r.department,
+                    designation: r.designation,
                     branch: r.branch,
                     payType: r.payType === 'daily_wage' ? 'Daily Wage' : 'Monthly',
                     dailyWageRate: r.payType === 'daily_wage' ? (r.dailyWageRate ?? 0) : null,
@@ -3070,8 +3232,8 @@ export class ReportsService {
             case 'loan-report': {
                 const dept = resolveDepartmentFilter(userRole, userDept, undefined);
                 const where = { companyId };
-                if (filters.status && filters.status !== 'all')
-                    where.status = filters.status;
+                if (statusFilter)
+                    where.status = statusFilter;
                 if (dept || filters.search) {
                     where.employee = {};
                     if (dept)
@@ -3117,8 +3279,8 @@ export class ReportsService {
                     companyId,
                     loanType: { in: ['festival_advance', 'emergency'] },
                 };
-                if (filters.status && filters.status !== 'all')
-                    where.status = filters.status;
+                if (statusFilter)
+                    where.status = statusFilter;
                 if (dept || filters.search) {
                     where.employee = {};
                     if (dept)
@@ -3223,7 +3385,7 @@ export class ReportsService {
             case 'payslip-report': {
                 const { monthName, year, rows: cycleRows } = await ReportsService.resolveCyclePayrollRows(companyId, filters, userRole, userDept, scope);
                 rows = cycleRows
-                    .filter((r) => r.hasPayslip && (!filters.status || filters.status === 'all' || r.status === filters.status))
+                    .filter((r) => r.hasPayslip && matchesMultiFilter(r.status, statusList))
                     .map((r) => ({
                     month: r.month,
                     employeeCode: r.employeeCode,
@@ -3271,7 +3433,7 @@ export class ReportsService {
                     if (filters.search && filters.search.trim()) {
                         return deptName.toLowerCase().includes(filters.search.trim().toLowerCase());
                     }
-                    if (filters.branch && filters.branch !== 'all') {
+                    if (branchList.length > 0) {
                         return item.employeeIds.size > 0;
                     }
                     return true;
@@ -3301,7 +3463,7 @@ export class ReportsService {
                 const { monthName, year } = resolveMonthYear(filters.month, filters.year);
                 const [branches, cycleRes] = await Promise.all([
                     prisma.branch.findMany({
-                        where: { companyId, status: 'active', ...(filters.branch && filters.branch !== 'all' ? { name: filters.branch } : {}) },
+                        where: { companyId, status: 'active', ...(branchFilter ? { name: branchFilter } : {}) },
                         select: { name: true },
                         orderBy: { name: 'asc' },
                     }),
@@ -3357,8 +3519,8 @@ export class ReportsService {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
                 const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
                 const where = { companyId };
-                if (filters.status && filters.status !== 'all')
-                    where.status = filters.status;
+                if (statusFilter)
+                    where.status = statusFilter;
                 if (startDate || endDate) {
                     where.date = {
                         ...(startDate ? { gte: startDate } : {}),
@@ -3630,8 +3792,8 @@ export class ReportsService {
             // ==========================================
             case 'asset-register': {
                 const where = { companyId };
-                if (filters.status && filters.status !== 'all')
-                    where.status = filters.status;
+                if (statusFilter)
+                    where.status = statusFilter;
                 const rawAssets = await prisma.asset.findMany({
                     where,
                     include: { employee: { include: { user: true } } },
@@ -3821,7 +3983,7 @@ export class ReportsService {
             };
         }
         return {
-            definition,
+            definition: activeDefinition,
             filters,
             summary,
             totalRows: rows.length,
