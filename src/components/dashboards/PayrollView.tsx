@@ -733,13 +733,18 @@ export const PayrollView: React.FC = () => {
             : Math.round((payableDays / workingDays) * 100);
         let payableDaysToDate = isCurrentCycle ? daysElapsed : payableDays;
 
+        const hasStatsUnpaid = Boolean(stats && (stats.unpaidDays !== undefined || stats.absent !== undefined || stats.halfDay !== undefined));
+        const statsUnpaidDays = stats?.unpaidDays !== undefined
+          ? Number(stats.unpaidDays)
+          : Math.round((Number(stats?.absent || 0) + Number(stats?.halfDay || 0) * 0.5) * 10) / 10;
+
         if (isAlwaysPresent) {
           unpaidDays = 0;
           payableDays = workingDays;
           attendanceRate = 100;
           payableDaysToDate = isCurrentCycle ? daysElapsed : workingDays;
-        } else if (isCurrentCycle && stats && stats.absent !== undefined) {
-          unpaidDays = Number(stats.absent);
+        } else if (isCurrentCycle && hasStatsUnpaid) {
+          unpaidDays = statsUnpaidDays;
           payableDays = Math.max(0, workingDays - unpaidDays);
           payableDaysToDate = Math.max(0, Math.min(daysElapsed, daysElapsed - unpaidDays));
           attendanceRate = stats.attendanceRate !== undefined
@@ -766,7 +771,7 @@ export const PayrollView: React.FC = () => {
         const perDayWage = grossSalary / workingDays;
         const slipLop = isAlwaysPresent
           ? 0
-          : (isCurrentCycle && stats && stats.absent !== undefined
+          : (isCurrentCycle && hasStatsUnpaid
             ? Math.round(unpaidDays * perDayWage)
             : Number(existingSlip.lopDeduction || 0));
 
@@ -862,17 +867,22 @@ export const PayrollView: React.FC = () => {
         unpaidDays = 0;
         attendanceRate = 100;
         payableDaysToDate = 0;
-      } else if (attRecord && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0)) {
+      } else if (attRecord && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0 || (stats?.halfDay || 0) > 0)) {
+        const statsUnpaidDays = stats?.unpaidDays !== undefined
+          ? Number(stats.unpaidDays)
+          : (stats?.absent !== undefined || stats?.halfDay !== undefined)
+          ? Math.round((Number(stats?.absent || 0) + Number(stats?.halfDay || 0) * 0.5) * 10) / 10
+          : undefined;
         if (isCurrentCycle) {
-          unpaidDays = Number(stats?.absent ?? 0);
+          unpaidDays = statsUnpaidDays ?? 0;
           payableDays = Math.max(0, workingDays - unpaidDays);
           payableDaysToDate = Math.max(0, Math.min(daysElapsed, daysElapsed - unpaidDays));
           attendanceRate = stats?.attendanceRate !== undefined
             ? Number(stats.attendanceRate)
             : (daysElapsed > 0 ? Math.min(100, Math.round((payableDaysToDate / daysElapsed) * 100)) : 100);
         } else {
-          unpaidDays = stats?.absent !== undefined
-            ? Number(stats.absent)
+          unpaidDays = statsUnpaidDays !== undefined
+            ? statsUnpaidDays
             : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
           payableDays = Math.max(0, workingDays - unpaidDays);
           payableDaysToDate = payableDays;

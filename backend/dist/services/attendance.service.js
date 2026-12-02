@@ -965,11 +965,12 @@ export class AttendanceService {
             const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount;
             const isPastCycle = targetYear < new Date().getFullYear() ||
                 (targetYear === new Date().getFullYear() && monthIdx < new Date().getMonth());
+            const unpaidDays = isExec ? 0 : Math.round((absentCount + halfDayCount * 0.5) * 10) / 10;
             const payableDays = isExec
                 ? totalDaysInMonth
                 : isPastCycle || !exitInfo.isActive
-                    ? Math.max(0, Math.min(30, Math.round(dutyCredits)))
-                    : Math.max(0, Math.min(30, 30 - absentCount));
+                    ? Math.max(0, Math.min(totalDaysInMonth, Math.round(dutyCredits * 10) / 10))
+                    : Math.max(0, Math.min(totalDaysInMonth, Math.round((totalDaysInMonth - unpaidDays) * 10) / 10));
             const pastWorkdaysInMonth = calendarDays.filter((c) => !c.isWeeklyOff && c.date <= todayISTStr && isEmployedOn(exitInfo, c.date)).length;
             const attendanceRate = isExec
                 ? 100
@@ -1018,6 +1019,7 @@ export class AttendanceService {
                     workingHours: workingHoursStr,
                     payableDays: dwCalc ? dwCalc.paidDays : payableDays,
                     paidDays: dwCalc ? dwCalc.paidDays : payableDays,
+                    unpaidDays: dwCalc ? Math.round((dwCalc.breakdown.absent + dwCalc.breakdown.latePenaltyDays) * 10) / 10 : unpaidDays,
                     attendanceRate,
                     earlyGoingUsed: earlyGoingUsedCount,
                     lateComingUsed: lateComingUsedCount,
@@ -1581,6 +1583,7 @@ export class AttendanceService {
             }
             catch (_) { }
         }
+        await PayrollService.syncUnpaidPayslipIfExists(companyId, employeeId, normalizedTarget);
         return updated;
     }
     /**

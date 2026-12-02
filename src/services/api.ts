@@ -1277,20 +1277,43 @@ export const bonusUploadService = {
   },
 };
 
+function serializeReportParams(params: Record<string, any> = {}): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const [key, val] of Object.entries(params)) {
+    if (val === undefined || val === null) continue;
+    if (Array.isArray(val)) {
+      const cleaned = val.map((v) => String(v).trim()).filter((v) => v && v.toLowerCase() !== 'all');
+      if (cleaned.length > 0) {
+        out[key] = cleaned.join(',');
+      }
+    } else if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed && trimmed.toLowerCase() !== 'all') {
+        out[key] = trimmed;
+      }
+    } else {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
 export const reportsService = {
-  async getCatalog(): Promise<ApiResponse<{ totalReports: number; categories: any[]; reports: any[] }>> {
+  async getCatalog(): Promise<ApiResponse<{ totalReports: number; categories: any[]; reports: any[]; departments?: string[]; branches?: string[]; designations?: string[] }>> {
     const response = await api.get<ApiResponse<any>>('/reports/catalog');
     return response.data;
   },
 
   async getReportData(reportKey: string, params: Record<string, any> = {}): Promise<ApiResponse<any>> {
-    const response = await api.get<ApiResponse<any>>(`/reports/data/${reportKey}`, { params });
+    const response = await api.get<ApiResponse<any>>(`/reports/data/${reportKey}`, {
+      params: serializeReportParams(params),
+    });
     return response.data;
   },
 
   async exportReport(reportKey: string, params: Record<string, any> = {}, format: 'xlsx' | 'csv' = 'xlsx'): Promise<Blob> {
     const response = await api.get(`/reports/export/${reportKey}`, {
-      params: { ...params, format },
+      params: { ...serializeReportParams(params), format },
       responseType: 'blob',
     });
     return response.data;

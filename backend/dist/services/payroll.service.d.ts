@@ -693,4 +693,9 @@ export declare class PayrollService {
         eligibleFestivalPayoutDate: string;
         hasUploadedBonus: boolean;
     }[]>;
+    /**
+     * Recalculates an existing non-paid payslip for an employee when their attendance
+     * in that month is modified (including past/old months). Paid payslips remain immutable.
+     */
+    static syncUnpaidPayslipIfExists(companyId: string, employeeId: string, targetDate: Date): Promise<boolean>;
 }

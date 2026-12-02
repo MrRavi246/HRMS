@@ -3929,11 +3929,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       return res;
     } catch (err: any) {
-      // If backend responded with explicit 401/422 credentials/validation error, propagate it
-      if (
-        err?.response &&
-        (err.response.status === 401 || err.response.status === 422)
-      ) {
+      // If backend responded with an explicit HTTP error (4xx/5xx), propagate it cleanly instead of minting an offline demo token
+      if (err?.response) {
         throw err;
       }
 

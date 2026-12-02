@@ -33,8 +33,10 @@ export class ReportsController {
                 year: req.query.year ? parseInt(req.query.year, 10) : undefined,
                 department: req.query.department,
                 branch: req.query.branch,
+                designation: req.query.designation,
                 status: req.query.status,
                 attendance: req.query.attendance,
+                groupBy: req.query.groupBy || undefined,
                 employeeId: req.query.employeeId,
                 search: req.query.search,
             };
@@ -62,8 +64,10 @@ export class ReportsController {
                 year: req.query.year ? parseInt(req.query.year, 10) : undefined,
                 department: req.query.department,
                 branch: req.query.branch,
+                designation: req.query.designation,
                 status: req.query.status,
                 attendance: req.query.attendance,
+                groupBy: req.query.groupBy || undefined,
                 employeeId: req.query.employeeId,
                 search: req.query.search,
             };

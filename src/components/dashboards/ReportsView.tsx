@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Users,
@@ -140,6 +140,147 @@ const BRANCHES = [
   'Indore Branch',
 ];
 
+interface MultiSelectOption {
+  value: string;
+  label: string;
+}
+
+interface MultiSelectFilterProps {
+  label: string;
+  allLabel: string;
+  options: MultiSelectOption[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+}
+
+const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
+  label,
+  allLabel,
+  options,
+  selected,
+  onChange,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const filteredOptions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+  }, [options, query]);
+
+  const toggleValue = (val: string) => {
+    if (selected.includes(val)) {
+      onChange(selected.filter((v) => v !== val));
+    } else {
+      onChange([...selected, val]);
+    }
+  };
+
+  const summaryText =
+    selected.length === 0
+      ? allLabel
+      : selected.length === 1
+      ? options.find((o) => o.value === selected[0])?.label || selected[0]
+      : `${selected.length} selected`;
+
+  return (
+    <div ref={containerRef} className="relative">
+      <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+        {label}
+      </label>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full h-[38px] px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+        title={selected.length > 0 ? selected.join(', ') : allLabel}
+      >
+        <span className="truncate text-left">{summaryText}</span>
+        <span className="flex items-center gap-1.5 shrink-0">
+          {selected.length > 1 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              {selected.length}
+            </span>
+          )}
+          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </span>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 mt-1.5 z-40 rounded-xl border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] shadow-xl p-2 space-y-1.5 min-w-[210px]">
+          <div className="flex items-center justify-between px-1 pb-1 border-b border-slate-100 dark:border-[var(--color-border)] text-[10px] font-semibold">
+            <button
+              type="button"
+              onClick={() => onChange([])}
+              className="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+            >
+              {allLabel}
+            </button>
+            {selected.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onChange([])}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                Clear ({selected.length})
+              </button>
+            )}
+          </div>
+
+          {options.length > 6 && (
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${label.toLowerCase()}...`}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-white focus:outline-none"
+            />
+          )}
+
+          <div className="max-h-52 overflow-y-auto space-y-0.5 pr-0.5">
+            {filteredOptions.length === 0 ? (
+              <p className="text-[11px] text-slate-400 py-3 text-center">No matches</p>
+            ) : (
+              filteredOptions.map((opt) => {
+                const checked = selected.includes(opt.value);
+                return (
+                  <label
+                    key={opt.value}
+                    className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                      checked
+                        ? 'bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold'
+                        : 'hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleValue(opt.value)}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    />
+                    <span className="truncate">{opt.label}</span>
+                  </label>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const ReportsView: React.FC = () => {
   const { showToast } = useHRMS();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -152,6 +293,7 @@ export const ReportsView: React.FC = () => {
   const [isLoadingCatalog, setIsLoadingCatalog] = useState(true);
   const [departmentOptions, setDepartmentOptions] = useState<string[]>(DEPARTMENTS);
   const [branchOptions, setBranchOptions] = useState<string[]>(BRANCHES);
+  const [designationOptions, setDesignationOptions] = useState<string[]>([]);
 
   // Active Report Viewer State
   const [activeReportKey, setActiveReportKey] = useState<string | null>(null);
@@ -180,10 +322,12 @@ export const ReportsView: React.FC = () => {
       year: istYear,
       startDate: today,
       endDate: today,
-      department: 'all',
-      branch: 'all',
-      status: 'all',
-      attendance: 'all',
+      department: [] as string[],
+      branch: [] as string[],
+      designation: [] as string[],
+      status: [] as string[],
+      attendance: [] as string[],
+      groupBy: 'employee' as 'employee' | 'designation',
     };
   };
 
@@ -214,6 +358,9 @@ export const ReportsView: React.FC = () => {
         }
         if (Array.isArray(catalogData.branches) && catalogData.branches.length > 0) {
           setBranchOptions(catalogData.branches);
+        }
+        if (Array.isArray(catalogData.designations) && catalogData.designations.length > 0) {
+          setDesignationOptions(catalogData.designations);
         }
 
         const urlKey = searchParams.get('key') || searchParams.get('report');
@@ -720,95 +867,111 @@ export const ReportsView: React.FC = () => {
                   </>
                 )}
 
-                {/* Department Filter */}
+                {/* Department Filter (Multi-select across all reports) */}
                 {activeDef.filters.includes('department') && (
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                      Department
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={filters.department}
-                        onChange={(e) => setFilters({ ...filters, department: e.target.value })}
-                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
-                      >
-                        <option value="all">All Departments</option>
-                        {departmentOptions.map((d) => (
-                          <option key={d} value={d}>{d}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
+                  <MultiSelectFilter
+                    label="Department"
+                    allLabel="All Departments"
+                    options={departmentOptions.map((d) => ({ value: d, label: d }))}
+                    selected={filters.department}
+                    onChange={(department) => setFilters({ ...filters, department })}
+                  />
                 )}
 
-                {/* Branch Filter */}
+                {/* Designation Filter (Multi-select) */}
+                {activeDef.filters.includes('designation') && (
+                  <MultiSelectFilter
+                    label="Designation"
+                    allLabel="All Designations"
+                    options={designationOptions.map((d) => ({ value: d, label: d }))}
+                    selected={filters.designation}
+                    onChange={(designation) => setFilters({ ...filters, designation })}
+                  />
+                )}
+
+                {/* Branch Filter (Multi-select) */}
                 {activeDef.filters.includes('branch') && (
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                      Branch
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={filters.branch}
-                        onChange={(e) => setFilters({ ...filters, branch: e.target.value })}
-                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
-                      >
-                        <option value="all">All Branches</option>
-                        {branchOptions.map((b) => (
-                          <option key={b} value={b}>{b}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
+                  <MultiSelectFilter
+                    label="Branch"
+                    allLabel="All Branches"
+                    options={branchOptions.map((b) => ({ value: b, label: b }))}
+                    selected={filters.branch}
+                    onChange={(branch) => setFilters({ ...filters, branch })}
+                  />
                 )}
 
-                {/* Status Filter */}
+                {/* Status Filter (Multi-select) */}
                 {activeDef.filters.includes('status') && (
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                      Status
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={filters.status}
-                        onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
-                      >
-                        <option value="all">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                        <option value="probation">Probation</option>
-                        <option value="notice_period">Notice Period</option>
-                        <option value="resigned">Resigned</option>
-                        <option value="terminated">Terminated</option>
-                        <option value="on_leave">On Leave</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
+                  <MultiSelectFilter
+                    label="Status"
+                    allLabel="All Statuses"
+                    options={[
+                      { value: 'active', label: 'Active' },
+                      { value: 'inactive', label: 'Inactive' },
+                      { value: 'probation', label: 'Probation' },
+                      { value: 'notice_period', label: 'Notice Period' },
+                      { value: 'resigned', label: 'Resigned' },
+                      { value: 'terminated', label: 'Terminated' },
+                      { value: 'on_leave', label: 'On Leave' },
+                    ]}
+                    selected={filters.status}
+                    onChange={(status) => setFilters({ ...filters, status })}
+                  />
                 )}
 
-                {/* Attendance Filter */}
+                {/* Attendance Filter (Multi-select) */}
                 {(activeDef.filters.includes('attendance') || activeDef.key === 'daily-attendance' || activeDef.category === 'attendance') && (
+                  <MultiSelectFilter
+                    label="Attendance"
+                    allLabel="All Attendance"
+                    options={[
+                      { value: 'present', label: 'Present' },
+                      { value: 'absent', label: 'Absent' },
+                      { value: 'half_day', label: 'Half Day' },
+                      { value: 'late', label: 'Late Coming' },
+                    ]}
+                    selected={filters.attendance}
+                    onChange={(attendance) => setFilters({ ...filters, attendance })}
+                  />
+                )}
+
+                {/* Monthly Payroll Report: Fetch Mode (Employee-wise vs Designation-wise) */}
+                {activeReportKey === 'monthly-payroll' && (
                   <div>
                     <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                      Attendance
+                      Report Mode
                     </label>
-                    <div className="relative">
-                      <select
-                        value={filters.attendance || 'all'}
-                        onChange={(e) => setFilters({ ...filters, attendance: e.target.value })}
-                        className="w-full h-[38px] px-3 py-2 pr-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
+                    <div className="flex items-center h-[38px] p-1 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = { ...filters, groupBy: 'employee' as const };
+                          setFilters(next);
+                          loadReportData(activeReportKey, next);
+                        }}
+                        className={`flex-1 h-full rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                          filters.groupBy !== 'designation'
+                            ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                            : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                        }`}
                       >
-                        <option value="all">All Attendance</option>
-                        <option value="present">Present</option>
-                        <option value="absent">Absent</option>
-                        <option value="half_day">Half Day</option>
-                        <option value="late">Late Coming</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        Employee-wise
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = { ...filters, groupBy: 'designation' as const };
+                          setFilters(next);
+                          loadReportData(activeReportKey, next);
+                        }}
+                        className={`flex-1 h-full rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                          filters.groupBy === 'designation'
+                            ? 'bg-indigo-600 text-white shadow-2xs'
+                            : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                        }`}
+                      >
+                        Designation-wise
+                      </button>
                     </div>
                   </div>
                 )}
@@ -944,7 +1107,7 @@ export const ReportsView: React.FC = () => {
                     <th className="py-3 px-3.5 w-12 text-center whitespace-nowrap font-mono text-[10px] uppercase font-bold text-slate-400">
                       #
                     </th>
-                    {activeDef.columns.map((col: any) => {
+                    {(activeReportData?.definition?.columns || activeDef.columns).map((col: any) => {
                       const isSorted = sortConfig?.key === col.key;
                       const isNumeric = col.type === 'currency' || col.type === 'number';
                       return (
@@ -982,7 +1145,7 @@ export const ReportsView: React.FC = () => {
                 <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                   {isLoadingReport ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-12 text-center text-slate-400">
+                      <td colSpan={(activeReportData?.definition?.columns || activeDef.columns).length + 1} className="py-12 text-center text-slate-400">
                         <SectionLoader
                           minHeight={180}
                           text="Querying database and computing report analytics..."
@@ -992,7 +1155,7 @@ export const ReportsView: React.FC = () => {
                     </tr>
                   ) : reportError ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-16 text-center">
+                      <td colSpan={(activeReportData?.definition?.columns || activeDef.columns).length + 1} className="py-16 text-center">
                         <div className="max-w-md mx-auto p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 shadow-sm">
                           <AlertCircle className="w-8 h-8 mx-auto mb-2 text-rose-600 dark:text-rose-400" />
                           <p className="text-xs font-bold text-rose-900 dark:text-rose-200">Failed to load report data</p>
@@ -1011,7 +1174,7 @@ export const ReportsView: React.FC = () => {
                     </tr>
                   ) : paginatedRows.length === 0 ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length + 1} className="py-20 text-center text-slate-400">
+                      <td colSpan={(activeReportData?.definition?.columns || activeDef.columns).length + 1} className="py-20 text-center text-slate-400">
                         <HelpCircle className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
                         <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                           {tableSearch.trim()
@@ -1039,7 +1202,7 @@ export const ReportsView: React.FC = () => {
                             {absoluteIdx}
                           </td>
 
-                          {activeDef.columns.map((col: any) => {
+                          {(activeReportData?.definition?.columns || activeDef.columns).map((col: any) => {
                             const val = row[col.key];
                             const strVal = String(val ?? '').toLowerCase();
                             const isEmployeeCol = col.key === 'employeeName' || col.key === 'name' || col.key === 'employee';
