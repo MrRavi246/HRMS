@@ -1096,6 +1096,11 @@ export const payrollService = {
     });
     return response.data;
   },
+
+  async getEligibilitySummary(params: { period?: string; month?: string; year?: number }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/payroll/eligibility-summary', { params });
+    return response.data;
+  },
 };
 
 export const dailyWageService = {

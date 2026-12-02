@@ -5,6 +5,10 @@ export interface EmployeeWithLifecycle {
   employeeCode?: string;
   status: string;
   updatedAt?: Date | string;
+  user?: {
+    status?: string | null;
+    [key: string]: any;
+  } | null;
   lifecycleEvents?: Array<{
     eventType: string;
     effectiveDate?: Date | string;
@@ -148,7 +152,9 @@ export function getExitDate(
  */
 export function resolveEmployeeExitInfo(employee: EmployeeWithLifecycle | null | undefined): EmployeeExitInfo {
   const status = (employee?.status || '').toLowerCase();
-  if (!employee || status === 'active' || status === 'probation' || status === 'on_leave') {
+  const userStatus = (employee?.user?.status || '').toLowerCase();
+  const isUserInactive = userStatus === 'inactive' || userStatus === 'suspended';
+  if (!employee || ((status === 'active' || status === 'probation' || status === 'on_leave') && !isUserInactive)) {
     return {
       employeeId: employee?.id || '',
       employeeCode: employee?.employeeCode,
@@ -405,9 +411,172 @@ export function employedInRangeWhere(rangeStart: Date, rangeEnd: Date) {
     OR: [
       { status: { in: ['active', 'probation'] } },
       {
-        status: { in: ['resigned', 'terminated', 'on_leave'] },
+        status: { in: ['resigned', 'terminated', 'on_leave', 'inactive'] },
         updatedAt: { gte: rangeStart },
       },
     ],
+  };
+}
+
+export type PayrollEligibilityCategory =
+  | 'eligible_active'
+  | 'resigned_before_period'
+  | 'resigned_during_period'
+  | 'resigned_after_period'
+  | 'terminated'
+  | 'completed_fnf'
+  | 'pending_fnf'
+  | 'requires_hr_review';
+
+export interface PayrollEligibilityResult {
+  category: PayrollEligibilityCategory;
+  isEligibleForRegularPayroll: boolean;
+  resignationDate: string | null;
+  lastWorkingDate: string | null;
+  fnfStatus: 'none' | 'pending' | 'completed';
+  reason: string;
+}
+
+/**
+ * Evaluates an employee's payroll eligibility for a given month/year based on
+ * actual last working date, resignation/termination lifecycle events, and F&F status.
+ */
+export function resolvePayrollEligibility(
+  employee: EmployeeWithLifecycle | null | undefined,
+  month: string | number,
+  year: number
+): PayrollEligibilityResult {
+  if (!employee) {
+    return {
+      category: 'requires_hr_review',
+      isEligibleForRegularPayroll: false,
+      resignationDate: null,
+      lastWorkingDate: null,
+      fnfStatus: 'none',
+      reason: 'Missing employee record',
+    };
+  }
+
+  const exitInfo = resolveEmployeeExitInfo(employee);
+  const events = employee.lifecycleEvents || [];
+  const exitEvent = events.find((e) =>
+    ['resignation', 'termination', 'exit_clearance'].includes((e.eventType || '').toLowerCase())
+  ) || events[0];
+
+  let newVal: Record<string, any> = {};
+  if (typeof exitEvent?.newValue === 'object' && exitEvent?.newValue !== null) {
+    newVal = exitEvent.newValue;
+  } else if (typeof exitEvent?.newValue === 'string') {
+    try {
+      newVal = JSON.parse(exitEvent.newValue);
+    } catch {
+      newVal = {};
+    }
+  }
+
+  const rawFnf = String(newVal.fnfStatus || '').toLowerCase().trim();
+  const fnfStatus: 'none' | 'pending' | 'completed' =
+    ['completed', 'settled', 'paid'].includes(rawFnf)
+      ? 'completed'
+      : ['pending', 'in_progress'].includes(rawFnf)
+      ? 'pending'
+      : 'none';
+
+  const resignDateNorm = normalizeToISTMidnight(newVal.resignationDate || exitEvent?.effectiveDate);
+  const resignationDate = resignDateNorm ? resignDateNorm.toISOString().slice(0, 10) : null;
+  const lwdNorm = normalizeToISTMidnight(newVal.lastWorkingDate) || exitInfo.rawExitDate;
+  const lastWorkingDate = !exitInfo.isActive && lwdNorm ? lwdNorm.toISOString().slice(0, 10) : null;
+
+  if (exitInfo.isActive) {
+    return {
+      category: 'eligible_active',
+      isEligibleForRegularPayroll: true,
+      resignationDate: null,
+      lastWorkingDate: null,
+      fnfStatus: 'none',
+      reason: 'Active employee',
+    };
+  }
+
+  if (fnfStatus === 'completed') {
+    return {
+      category: 'completed_fnf',
+      isEligibleForRegularPayroll: false,
+      resignationDate,
+      lastWorkingDate,
+      fnfStatus,
+      reason: `Full & Final settlement completed${lastWorkingDate ? ` (LWD: ${lastWorkingDate})` : ''}`,
+    };
+  }
+
+  if (fnfStatus === 'pending') {
+    return {
+      category: 'pending_fnf',
+      isEligibleForRegularPayroll: false,
+      resignationDate,
+      lastWorkingDate,
+      fnfStatus,
+      reason: `Pending Full & Final settlement${lastWorkingDate ? ` (LWD: ${lastWorkingDate})` : ''}`,
+    };
+  }
+
+  const targetMonthIdx = parseMonthToZeroIndex(month);
+  const startOfMonth = new Date(Date.UTC(year, targetMonthIdx, 1, 0, 0, 0, 0));
+  const endOfMonth = new Date(Date.UTC(year, targetMonthIdx + 1, 0, 0, 0, 0, 0));
+  const exitMs = lwdNorm ? lwdNorm.getTime() : 0;
+
+  if (exitInfo.isLegacy) {
+    if (lwdNorm && exitMs < startOfMonth.getTime()) {
+      const isTerm = (employee.status || '').toLowerCase() === 'terminated';
+      return {
+        category: isTerm ? 'terminated' : 'resigned_before_period',
+        isEligibleForRegularPayroll: false,
+        resignationDate,
+        lastWorkingDate,
+        fnfStatus,
+        reason: `Status "${employee.status}" with no lifecycle event (last updated ${lastWorkingDate}, before period start)`,
+      };
+    }
+    return {
+      category: 'requires_hr_review',
+      isEligibleForRegularPayroll: false,
+      resignationDate,
+      lastWorkingDate,
+      fnfStatus,
+      reason: `Status "${employee.status}" without recorded Last Working Date (updatedAt: ${lastWorkingDate || 'N/A'}) — requires HR confirmation`,
+    };
+  }
+
+  if (lwdNorm && exitMs > endOfMonth.getTime()) {
+    return {
+      category: 'resigned_after_period',
+      isEligibleForRegularPayroll: true,
+      resignationDate,
+      lastWorkingDate,
+      fnfStatus,
+      reason: `Last working date (${lastWorkingDate}) is after this payroll period`,
+    };
+  }
+
+  if (lwdNorm && exitMs < startOfMonth.getTime()) {
+    const isTerm = exitInfo.exitType === 'termination';
+    return {
+      category: isTerm ? 'terminated' : 'resigned_before_period',
+      isEligibleForRegularPayroll: false,
+      resignationDate,
+      lastWorkingDate,
+      fnfStatus,
+      reason: `${isTerm ? 'Terminated' : 'Resigned'} before payroll period (LWD: ${lastWorkingDate})`,
+    };
+  }
+
+  const isTerm = exitInfo.exitType === 'termination';
+  return {
+    category: isTerm ? 'terminated' : 'resigned_during_period',
+    isEligibleForRegularPayroll: true,
+    resignationDate,
+    lastWorkingDate,
+    fnfStatus,
+    reason: `${isTerm ? 'Terminated' : 'Resigned'} during payroll period (LWD: ${lastWorkingDate}) — prorated to eligible days`,
   };
 }

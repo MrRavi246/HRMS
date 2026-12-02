@@ -46,6 +46,7 @@ import { Avatar } from '../common/Avatar';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
 import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
 import { SpineReconciliationModal } from '../modals/SpineReconciliationModal';
+import { PayrollEligibilityModal } from '../modals/PayrollEligibilityModal';
 import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
 import { MonthlyCtcModal } from '../modals/MonthlyCtcModal';
 import { RecalculateCtcModal } from '../modals/RecalculateCtcModal';
@@ -244,6 +245,9 @@ export const PayrollView: React.FC = () => {
   const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
   const [showBulkCtcModal, setShowBulkCtcModal] = useState(false);
   const [showSpineReconcileModal, setShowSpineReconcileModal] = useState(false);
+  const [showEligibilityModal, setShowEligibilityModal] = useState(false);
+  const [eligibilitySummary, setEligibilitySummary] = useState<any | null>(null);
+  const [pendingConfirmInProgress, setPendingConfirmInProgress] = useState(false);
   const [showBulkBonusModal, setShowBulkBonusModal] = useState(false);
   const [isDownloadingCtcTemplate, setIsDownloadingCtcTemplate] = useState(false);
   const [isDownloadingBonusTemplate, setIsDownloadingBonusTemplate] = useState(false);
@@ -363,6 +367,31 @@ export const PayrollView: React.FC = () => {
     setIsGenerating(true);
     try {
       const { cycleMonth, cycleYear } = getCycleParts();
+      const eligRes = await payrollService.getEligibilitySummary({
+        period: selectedPeriodKey,
+        month: cycleMonth,
+        year: cycleYear,
+      }).catch(() => null);
+
+      if (eligRes?.success && eligRes.data) {
+        setEligibilitySummary(eligRes.data);
+        setPendingConfirmInProgress(confirmInProgress);
+        setShowEligibilityModal(true);
+        setIsGenerating(false);
+        return;
+      }
+
+      await executeGeneratePayroll(confirmInProgress);
+    } catch (err: any) {
+      showToast(`❌ ${err.response?.data?.message || err.message || 'Failed to check payroll eligibility.'}`);
+      setIsGenerating(false);
+    }
+  };
+
+  const executeGeneratePayroll = async (confirmInProgress: boolean) => {
+    setIsGenerating(true);
+    try {
+      const { cycleMonth, cycleYear } = getCycleParts();
       const res = await payrollService.generate({
         period: selectedPeriodKey,
         month: cycleMonth,
@@ -374,6 +403,7 @@ export const PayrollView: React.FC = () => {
       });
 
       if (res.success) {
+        setShowEligibilityModal(false);
         showToast(
           `✅ Generated and published payslips for ${res.data?.processedEmployeesCount || 107} staff for ${cycleMonth} ${cycleYear}! Employees can now view their payslips.`
         );
@@ -579,7 +609,16 @@ export const PayrollView: React.FC = () => {
     const hasCyclePunches = (cycleAttendanceSummary?.companyMetrics?.totalPresentDays || 0) > 0;
 
     const eligibleBaseEmployees = baseEmployees.filter((emp: any) => {
-      if (emp.status === 'resigned' || emp.status === 'terminated') {
+      const cleanCode = String(emp.employee_code || '').trim().toLowerCase();
+      if (cyclePayslipMap.has(cleanCode) || cyclePayslipMap.has(String(emp.id))) {
+        return true;
+      }
+      const empSt = String(emp.status || '').toLowerCase();
+      const usrSt = String(emp.user?.status || '').toLowerCase();
+      if (empSt === 'resigned' || empSt === 'terminated' || empSt === 'inactive') {
+        return false;
+      }
+      if (usrSt === 'inactive' || usrSt === 'suspended') {
         return false;
       }
       return true;
@@ -3492,6 +3531,15 @@ export const PayrollView: React.FC = () => {
           loadPayrollData();
           showToast('Salary Spine reconciliation overrides applied successfully!');
         }}
+      />
+
+      {/* 6C. PAYROLL EXCLUSION REVIEW MODAL */}
+      <PayrollEligibilityModal
+        isOpen={showEligibilityModal}
+        onClose={() => setShowEligibilityModal(false)}
+        summary={eligibilitySummary}
+        proceeding={isGenerating}
+        onProceed={() => executeGeneratePayroll(pendingConfirmInProgress)}
       />
 
       {/* 7. BULK SALARY UPLOAD MODAL */}

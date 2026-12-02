@@ -29,7 +29,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -58,7 +58,7 @@ export declare class TaskService {
             id: any;
             title: any;
             description: any;
-            status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+            status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
             priority: any;
             deadline: any;
             dueDate: any;
@@ -87,7 +87,7 @@ export declare class TaskService {
             id: any;
             title: any;
             description: any;
-            status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+            status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
             priority: any;
             deadline: any;
             dueDate: any;
@@ -125,7 +125,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -172,7 +172,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -211,7 +211,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -250,7 +250,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -309,7 +309,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -344,7 +344,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;
@@ -376,7 +376,7 @@ export declare class TaskService {
         id: any;
         title: any;
         description: any;
-        status: "completed" | "closed" | "todo" | "in_progress" | "under_review";
+        status: "completed" | "in_progress" | "closed" | "todo" | "under_review";
         priority: any;
         deadline: any;
         dueDate: any;

@@ -15,7 +15,7 @@ import {
   resolveEffectivePayTypeForMonth,
   WorkerLateHandlingOverride,
 } from '../utils/workerPolicy.js';
-import { getEmploymentWindowForMonth, isEmployedInMonth } from '../utils/employmentWindow.js';
+import { getEmploymentWindowForMonth, isEmployedInMonth, resolvePayrollEligibility } from '../utils/employmentWindow.js';
 import { getISTDateString } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 
@@ -321,6 +321,7 @@ export class DailyWagePayrollService {
     const dailyWorkers = allEmployees.filter(
       (e) =>
         isEmployedInMonth(e, monthIdx, year) &&
+        resolvePayrollEligibility(e, monthIdx, year).isEligibleForRegularPayroll &&
         resolveEffectivePayTypeForMonth(e, periodKey) === 'daily_wage'
     );
 

@@ -4,7 +4,7 @@ import { CompanyPolicyService, isSchemaNotPatchedError } from './companyPolicy.s
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { reconcileLoanRepaymentForPayslip } from './payrollLoan.helper.js';
 import { calculateDailyWagePay, doesDesignationMatchWorkerRoles, formatPeriodKeyToMonthLabel, getCurrentISTPeriodKey, getNextPeriodKey, getPreviousPeriodKey, MAX_DAILY_WAGE_RATE, resolveEffectivePayTypeForMonth, } from '../utils/workerPolicy.js';
-import { getEmploymentWindowForMonth, isEmployedInMonth } from '../utils/employmentWindow.js';
+import { getEmploymentWindowForMonth, isEmployedInMonth, resolvePayrollEligibility } from '../utils/employmentWindow.js';
 import { getISTDateString } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 export class DailyWagePayrollService {
@@ -222,6 +222,7 @@ export class DailyWagePayrollService {
             throw err;
         }
         const dailyWorkers = allEmployees.filter((e) => isEmployedInMonth(e, monthIdx, year) &&
+            resolvePayrollEligibility(e, monthIdx, year).isEligibleForRegularPayroll &&
             resolveEffectivePayTypeForMonth(e, periodKey) === 'daily_wage');
         const workerIds = dailyWorkers.map((w) => w.id);
         if (workerIds.length === 0) {

@@ -64,6 +64,7 @@ router.post('/daily-wage/bulk-upload/apply', authorize(['super_admin', 'hr_manag
 
 // Spine Payroll Reconciliation (Preview -> Approve & Apply)
 router.get('/reconcile/overrides', authorize(['super_admin', 'hr_manager']), PayrollController.getReconciliationOverrides);
+router.get('/eligibility-summary', authorize(['super_admin', 'hr_manager']), PayrollController.getEligibilitySummary);
 router.post(
   '/reconcile/preview',
   authorize(['super_admin', 'hr_manager']),

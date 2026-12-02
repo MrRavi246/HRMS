@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AuditService } from './audit.service.js';
-import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
+import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight, resolvePayrollEligibility } from '../utils/employmentWindow.js';
 import { isDirectorOrCeo, getISTDate } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { isLeaveWithoutPay } from '../utils/leaveValidator.js';
@@ -358,21 +358,27 @@ export class PayrollService {
                 companyId,
                 OR: [
                     { status: { in: ['active', 'probation', 'on_leave'] } },
-                    { status: { in: ['resigned', 'terminated'] } },
+                    { status: { in: ['resigned', 'terminated', 'inactive'] } },
                 ],
             },
             include: {
-                user: { select: { name: true, email: true, role: true } },
+                user: { select: { name: true, email: true, role: true, status: true } },
                 lifecycleEvents: true,
                 payTypeHistories: {
                     orderBy: [{ effectiveFromMonth: 'desc' }, { createdAt: 'desc' }],
                 },
             },
         });
+        const periodOverridesAll = await prisma.payrollPeriodOverride.findMany({
+            where: { companyId, periodKey },
+            select: { employeeId: true },
+        }).catch(() => []);
+        const overrideEmpIdSet = new Set(periodOverridesAll.map((o) => o.employeeId));
         const employees = [];
         const skippedEmployees = [];
         for (const emp of allEmployees) {
-            if (isEmployedInMonth(emp, monthIdx, year)) {
+            const eligibility = resolvePayrollEligibility(emp, monthIdx, year);
+            if ((isEmployedInMonth(emp, monthIdx, year) && eligibility.isEligibleForRegularPayroll) || overrideEmpIdSet.has(emp.id)) {
                 employees.push(emp);
             }
             else {
@@ -1522,5 +1528,113 @@ export class PayrollService {
             });
             return false;
         }
+    }
+    /**
+     * Payroll Exclusion Review: classifies every employee for a target period into
+     * active/eligible, resigned before/during/after period, terminated, completed/pending F&F,
+     * and records requiring HR review (including already-paid payslips for excluded employees).
+     */
+    static async getPayrollEligibilitySummary(companyId, params) {
+        const normalized = SalaryStructureMonthService.normalizePeriod(params.period || params.month || '', params.year);
+        const { periodKey, monthName, year, monthIdx } = normalized;
+        const formattedMonth = `${monthName} ${year}`;
+        const [allEmployees, existingPayslips, overrides] = await Promise.all([
+            prisma.employee.findMany({
+                where: { companyId },
+                include: {
+                    user: { select: { name: true, status: true } },
+                    lifecycleEvents: true,
+                },
+                orderBy: { employeeCode: 'asc' },
+            }),
+            prisma.payslip.findMany({
+                where: {
+                    companyId,
+                    year,
+                    OR: [{ periodKey }, { month: formattedMonth }, { month: monthName }],
+                },
+                select: { employeeId: true, status: true, netSalary: true },
+            }),
+            prisma.payrollPeriodOverride.findMany({
+                where: { companyId, periodKey },
+                select: { employeeId: true, isFnf: true, netSalary: true },
+            }).catch(() => []),
+        ]);
+        const payslipByEmp = new Map(existingPayslips.map((p) => [p.employeeId, p]));
+        const overrideByEmp = new Map(overrides.map((o) => [o.employeeId, o]));
+        const buckets = {
+            activeEligible: [],
+            resignedBeforePeriod: [],
+            resignedDuringPeriod: [],
+            terminated: [],
+            completedFnf: [],
+            pendingFnf: [],
+            requiresHrReview: [],
+        };
+        for (const emp of allEmployees) {
+            const elig = resolvePayrollEligibility(emp, monthIdx, year);
+            const slip = payslipByEmp.get(emp.id);
+            const ov = overrideByEmp.get(emp.id);
+            const item = {
+                employeeId: emp.id,
+                employeeCode: emp.employeeCode,
+                employeeName: emp.user?.name || emp.employeeCode,
+                department: emp.department,
+                designation: emp.designation,
+                employmentStatus: emp.status,
+                userStatus: emp.user?.status || 'active',
+                resignationDate: elig.resignationDate,
+                lastWorkingDate: elig.lastWorkingDate,
+                fnfStatus: elig.fnfStatus,
+                category: elig.category,
+                isEligibleForRegularPayroll: elig.isEligibleForRegularPayroll || Boolean(ov),
+                hasPaidPayslip: slip?.status === 'paid',
+                hasOverride: Boolean(ov),
+                reason: ov
+                    ? `${elig.reason} (Approved Spine override present)`
+                    : slip?.status === 'paid' && !elig.isEligibleForRegularPayroll
+                        ? `${elig.reason} — ALREADY PAID payslip exists (flagged for HR review, not auto-reversed)`
+                        : elig.reason,
+            };
+            if (slip?.status === 'paid' && !elig.isEligibleForRegularPayroll && !ov) {
+                buckets.requiresHrReview.push(item);
+            }
+            else if (elig.category === 'eligible_active' || elig.category === 'resigned_after_period') {
+                buckets.activeEligible.push(item);
+            }
+            else if (elig.category === 'resigned_before_period') {
+                buckets.resignedBeforePeriod.push(item);
+            }
+            else if (elig.category === 'resigned_during_period') {
+                buckets.resignedDuringPeriod.push(item);
+            }
+            else if (elig.category === 'terminated') {
+                buckets.terminated.push(item);
+            }
+            else if (elig.category === 'completed_fnf') {
+                buckets.completedFnf.push(item);
+            }
+            else if (elig.category === 'pending_fnf') {
+                buckets.pendingFnf.push(item);
+            }
+            else {
+                buckets.requiresHrReview.push(item);
+            }
+        }
+        return {
+            periodKey,
+            formattedMonth,
+            counts: {
+                total: allEmployees.length,
+                activeEligible: buckets.activeEligible.length,
+                resignedBeforePeriod: buckets.resignedBeforePeriod.length,
+                resignedDuringPeriod: buckets.resignedDuringPeriod.length,
+                terminated: buckets.terminated.length,
+                completedFnf: buckets.completedFnf.length,
+                pendingFnf: buckets.pendingFnf.length,
+                requiresHrReview: buckets.requiresHrReview.length,
+            },
+            ...buckets,
+        };
     }
 }

@@ -544,8 +544,8 @@ export declare class EmployeeService {
             name: string;
             companyId: string;
             updatedAt: Date;
-            employeeId: string;
             pending: number;
+            employeeId: string;
             allocated: number;
             used: number;
             remaining: number;

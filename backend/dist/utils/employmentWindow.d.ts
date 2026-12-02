@@ -3,6 +3,10 @@ export interface EmployeeWithLifecycle {
     employeeCode?: string;
     status: string;
     updatedAt?: Date | string;
+    user?: {
+        status?: string | null;
+        [key: string]: any;
+    } | null;
     lifecycleEvents?: Array<{
         eventType: string;
         effectiveDate?: Date | string;
@@ -95,3 +99,17 @@ export declare function employedInRangeWhere(rangeStart: Date, rangeEnd: Date): 
         };
     })[];
 };
+export type PayrollEligibilityCategory = 'eligible_active' | 'resigned_before_period' | 'resigned_during_period' | 'resigned_after_period' | 'terminated' | 'completed_fnf' | 'pending_fnf' | 'requires_hr_review';
+export interface PayrollEligibilityResult {
+    category: PayrollEligibilityCategory;
+    isEligibleForRegularPayroll: boolean;
+    resignationDate: string | null;
+    lastWorkingDate: string | null;
+    fnfStatus: 'none' | 'pending' | 'completed';
+    reason: string;
+}
+/**
+ * Evaluates an employee's payroll eligibility for a given month/year based on
+ * actual last working date, resignation/termination lifecycle events, and F&F status.
+ */
+export declare function resolvePayrollEligibility(employee: EmployeeWithLifecycle | null | undefined, month: string | number, year: number): PayrollEligibilityResult;
