@@ -226,14 +226,14 @@ export const AddEmployeeModal: React.FC = () => {
         await refreshEmployees();
         handleClose();
       } else {
-        showToast('Created employee account in local store');
-        await refreshEmployees();
-        handleClose();
+        showToast(res?.message || 'Failed to create employee account. Please check the entered details.');
       }
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'Employee account created successfully');
-      await refreshEmployees();
-      handleClose();
+      const fieldErrors = err?.response?.data?.errors;
+      const firstFieldErr = fieldErrors && typeof fieldErrors === 'object'
+        ? (Object.values(fieldErrors).flat()[0] as string | undefined)
+        : undefined;
+      showToast(firstFieldErr || err?.response?.data?.message || err?.message || 'Failed to create employee account');
     } finally {
       setLoading(false);
     }
