@@ -758,9 +758,22 @@ export class PayrollService {
             mobilePunchCount++;
           }
 
-          // Exclude unapproved pending regularizations from granting present credit
+          // Exclude unapproved pending regularizations from granting present credit;
+          // approved regularizations grant full present credit even if original status was absent/late/half_day
           const isPendingRegularization = a.regularizationStatus === 'pending';
-          if (a.status === 'present' && !isPendingRegularization) presentDays++;
+          const isApprovedRegularization = a.regularizationStatus === 'approved';
+          if (
+            isApprovedRegularization &&
+            a.status !== 'on_leave' &&
+            a.status !== 'weekly_off' &&
+            a.status !== 'holiday'
+          ) {
+            if (a.status === 'half_day' && a.isManualOverride) {
+              halfDays++;
+            } else {
+              presentDays++;
+            }
+          } else if (a.status === 'present' && !isPendingRegularization) presentDays++;
           else if (a.status === 'late' && !isPendingRegularization) lateDays++;
           else if (a.status === 'half_day') halfDays++;
           else if (a.status === 'holiday') holidayAttDays++;

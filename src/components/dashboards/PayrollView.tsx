@@ -933,6 +933,22 @@ export const PayrollView: React.FC = () => {
         }
       }
 
+      if (!isAlwaysPresent && !isFutureCycle) {
+        const rawJoin = (emp as any).joining_date || (emp as any).joiningDate;
+        if (rawJoin) {
+          const joinStr = new Date(rawJoin).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+          const [jy, jm, jd] = joinStr.split('-').map(Number);
+          if (jy === cycleYear && jm === cycleMonthIdx + 1 && jd > 1) {
+            const preJoinDays = jd - 1;
+            if (unpaidDays < preJoinDays) {
+              unpaidDays = preJoinDays;
+              payableDays = Math.max(0, workingDays - unpaidDays);
+              payableDaysToDate = Math.min(payableDaysToDate, payableDays);
+            }
+          }
+        }
+      }
+
       const basicSalary = ext.basicSalary !== undefined ? ext.basicSalary : Math.round(grossSalary * 0.6);
       const hra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.4);
       const conveyance = ext.conveyance !== undefined ? ext.conveyance : 0;

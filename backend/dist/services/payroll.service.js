@@ -684,9 +684,22 @@ export class PayrollService {
                     else if (metaStr.includes('"source":"mobile"') || loc.includes('mobile') || loc.includes('gps') || a.geofenceValid) {
                         mobilePunchCount++;
                     }
-                    // Exclude unapproved pending regularizations from granting present credit
+                    // Exclude unapproved pending regularizations from granting present credit;
+                    // approved regularizations grant full present credit even if original status was absent/late/half_day
                     const isPendingRegularization = a.regularizationStatus === 'pending';
-                    if (a.status === 'present' && !isPendingRegularization)
+                    const isApprovedRegularization = a.regularizationStatus === 'approved';
+                    if (isApprovedRegularization &&
+                        a.status !== 'on_leave' &&
+                        a.status !== 'weekly_off' &&
+                        a.status !== 'holiday') {
+                        if (a.status === 'half_day' && a.isManualOverride) {
+                            halfDays++;
+                        }
+                        else {
+                            presentDays++;
+                        }
+                    }
+                    else if (a.status === 'present' && !isPendingRegularization)
                         presentDays++;
                     else if (a.status === 'late' && !isPendingRegularization)
                         lateDays++;
