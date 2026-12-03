@@ -4,6 +4,8 @@ export interface EmployeeWithLifecycle {
   id: string;
   employeeCode?: string;
   status: string;
+  joiningDate?: Date | string | null;
+  dateOfJoining?: Date | string | null;
   updatedAt?: Date | string;
   user?: {
     status?: string | null;
@@ -26,6 +28,7 @@ export interface EmployeeExitInfo {
   isActive: boolean;
   exitType?: 'resignation' | 'termination' | 'other';
   rawExitDate: Date | null;
+  joinDate?: Date | null;
   lastShownDate: Date | null; // Inclusive last day on which attendance/records may appear
   exitMonth: number | null; // 0-indexed IST month
   exitYear: number | null; // IST year
@@ -154,6 +157,8 @@ export function resolveEmployeeExitInfo(employee: EmployeeWithLifecycle | null |
   const status = (employee?.status || '').toLowerCase();
   const userStatus = (employee?.user?.status || '').toLowerCase();
   const isUserInactive = userStatus === 'inactive' || userStatus === 'suspended';
+  const rawJoin = (employee as any)?.joiningDate || (employee as any)?.dateOfJoining;
+  const joinDate = normalizeToISTMidnight(rawJoin);
   if (!employee || ((status === 'active' || status === 'probation' || status === 'on_leave') && !isUserInactive)) {
     return {
       employeeId: employee?.id || '',
@@ -161,6 +166,7 @@ export function resolveEmployeeExitInfo(employee: EmployeeWithLifecycle | null |
       status: employee?.status || 'active',
       isActive: true,
       rawExitDate: null,
+      joinDate,
       lastShownDate: null,
       exitMonth: null,
       exitYear: null,
@@ -229,6 +235,7 @@ export function resolveEmployeeExitInfo(employee: EmployeeWithLifecycle | null |
     isActive: false,
     exitType: isTermination ? 'termination' : isResignation ? 'resignation' : 'other',
     rawExitDate,
+    joinDate,
     lastShownDate,
     exitMonth: rawExitDate.getUTCMonth(),
     exitYear: rawExitDate.getUTCFullYear(),
@@ -249,12 +256,16 @@ export function isEmployedOn(
     ? employeeOrInfo
     : resolveEmployeeExitInfo(employeeOrInfo);
 
+  const normalizedTarget = normalizeToISTMidnight(targetDate);
+  if (!normalizedTarget) return false;
+
+  if (info.joinDate && normalizedTarget.getTime() < info.joinDate.getTime()) {
+    return false;
+  }
+
   if (info.isActive || !info.lastShownDate) {
     return true;
   }
-
-  const normalizedTarget = normalizeToISTMidnight(targetDate);
-  if (!normalizedTarget) return false;
 
   return normalizedTarget.getTime() <= info.lastShownDate.getTime();
 }

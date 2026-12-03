@@ -1180,8 +1180,14 @@ export class ReportsService {
             const designation = emp.designationRel?.title || emp.designation || 'Staff';
             const p = payslipByEmp.get(emp.id);
             const ov = overrideByEmp.get(emp.id);
+            const ssForOv = emp.salaryStructure;
+            const msForOv = monthStructMap.get(emp.id);
+            const ssUpdatedMs = ssForOv?.updatedAt ? new Date(ssForOv.updatedAt).getTime() : 0;
+            const msUpdatedMs = msForOv?.updatedAt ? new Date(msForOv.updatedAt).getTime() : 0;
+            const ovUpdatedMs = ov?.updatedAt ? new Date(ov.updatedAt).getTime() : 0;
+            const isOverrideStale = Boolean(ov && (ssUpdatedMs > ovUpdatedMs || msUpdatedMs > ovUpdatedMs));
             // Approved PayrollPeriodOverride (e.g., reconciled from authoritative Staff/Worker Spine)
-            if (ov) {
+            if (ov && !isOverrideStale) {
                 const ss = emp.salaryStructure;
                 return {
                     employeeId: emp.id,
@@ -1819,7 +1825,11 @@ export class ReportsService {
             }
             case 'department-wise-employee': {
                 const dept = resolveDepartmentFilter(userRole, userDept, undefined);
-                const whereEmp = { companyId, status: { notIn: ['terminated', 'resigned'] } };
+                const whereEmp = {
+                    companyId,
+                    status: { notIn: ['terminated', 'resigned', 'inactive'] },
+                    user: { status: { notIn: ['inactive', 'suspended'] } },
+                };
                 if (dept)
                     whereEmp.department = dept;
                 if (branchFilter)
@@ -1866,7 +1876,12 @@ export class ReportsService {
                 const [branches, emps] = await Promise.all([
                     prisma.branch.findMany({ where: { companyId }, select: { name: true } }),
                     prisma.employee.findMany({
-                        where: { companyId, status: { notIn: ['terminated', 'resigned'] }, ...(dept ? { department: dept } : {}) },
+                        where: {
+                            companyId,
+                            status: { notIn: ['terminated', 'resigned', 'inactive'] },
+                            user: { status: { notIn: ['inactive', 'suspended'] } },
+                            ...(dept ? { department: dept } : {}),
+                        },
                         include: { salaryStructure: true, branchRel: true, departmentRel: true },
                     }),
                 ]);
@@ -2212,7 +2227,8 @@ export class ReportsService {
                 const { monthName, year, startDate, endDate } = resolveMonthYear(filters.month, filters.year);
                 const whereEmp = {
                     companyId,
-                    status: { notIn: ['terminated', 'resigned'] },
+                    status: { notIn: ['terminated', 'resigned', 'inactive'] },
+                    user: { status: { notIn: ['inactive', 'suspended'] } },
                 };
                 if (dept)
                     whereEmp.department = dept;
@@ -2566,17 +2582,20 @@ export class ReportsService {
                         ];
                     }
                 }
-                // Exclude terminated, resigned, and always-present employees
+                // Exclude terminated, resigned, inactive, and always-present employees
                 where.employee = {
                     ...(where.employee || {}),
-                    status: { notIn: ['terminated', 'resigned'] },
+                    status: { notIn: ['terminated', 'resigned', 'inactive'] },
+                    user: { status: { notIn: ['inactive', 'suspended'] } },
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
-                    include: { employee: { include: { user: true, shiftRel: true } } },
+                    include: { employee: { include: { user: true, shiftRel: true, lifecycleEvents: true } } },
                     orderBy: { date: 'desc' },
                 });
                 const filteredAtts = atts.filter((a) => {
+                    if (!isEmployedOn(a.employee, a.date))
+                        return false;
                     if (isDirectorOrCeo(a.employee) || isWeeklyOffForEmployee(a.date, a.employee))
                         return false;
                     if (a.status === 'late')
@@ -2633,19 +2652,22 @@ export class ReportsService {
                         ];
                     }
                 }
-                // Exclude terminated, resigned, and always-present employees
+                // Exclude terminated, resigned, inactive, and always-present employees
                 where.employee = {
                     ...(where.employee || {}),
-                    status: { notIn: ['terminated', 'resigned'] },
+                    status: { notIn: ['terminated', 'resigned', 'inactive'] },
+                    user: { status: { notIn: ['inactive', 'suspended'] } },
                     employeeCode: { notIn: ALWAYS_PRESENT_CODES_ARRAY },
                     alwaysPresent: false,
                 };
                 const atts = await prisma.attendance.findMany({
                     where,
-                    include: { employee: { include: { user: true } } },
+                    include: { employee: { include: { user: true, lifecycleEvents: true } } },
                     orderBy: [{ employeeId: 'asc' }, { date: 'asc' }],
                 });
                 const filteredAtts = atts.filter((a) => {
+                    if (!isEmployedOn(a.employee, a.date))
+                        return false;
                     if (isAlwaysPresentEmployee(a.employee) || isDirectorOrCeo(a.employee) || isWeeklyOffForEmployee(a.date, a.employee))
                         return false;
                     const hasPunch = Boolean(a.punchIn && a.punchIn.trim() !== '' && a.punchIn !== '—' && a.punchIn !== '--:--');
@@ -2857,7 +2879,8 @@ export class ReportsService {
                 const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
                 const whereEmp = {
                     companyId,
-                    status: { notIn: ['terminated', 'resigned'] },
+                    status: { notIn: ['terminated', 'resigned', 'inactive'] },
+                    user: { status: { notIn: ['inactive', 'suspended'] } },
                 };
                 if (dept)
                     whereEmp.department = dept;

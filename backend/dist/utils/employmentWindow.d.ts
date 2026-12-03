@@ -2,6 +2,8 @@ export interface EmployeeWithLifecycle {
     id: string;
     employeeCode?: string;
     status: string;
+    joiningDate?: Date | string | null;
+    dateOfJoining?: Date | string | null;
     updatedAt?: Date | string;
     user?: {
         status?: string | null;
@@ -23,6 +25,7 @@ export interface EmployeeExitInfo {
     isActive: boolean;
     exitType?: 'resignation' | 'termination' | 'other';
     rawExitDate: Date | null;
+    joinDate?: Date | null;
     lastShownDate: Date | null;
     exitMonth: number | null;
     exitYear: number | null;
