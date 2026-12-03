@@ -790,12 +790,17 @@ export class PayrollRegenerateService {
         continue;
       }
 
-      const rawGross = Number(ss?.grossSalary ?? ms?.grossSalary ?? 0);
-      const rawBasic = Number(ss?.basicSalary ?? ms?.basicDa ?? 0);
-      const rawHra = Number(ss?.hra ?? ms?.hra ?? 0);
-      const rawConv = Number(ss?.conveyance ?? (ms as any)?.conveyance ?? 0);
-      const rawSpec = Number(ss?.specialAllowance ?? (ms as any)?.specialAllowance ?? 0);
+      const resolvedStruct = await SalaryStructureMonthService.getStructureForMonth(companyId, emp.id, periodKey).catch(() => null);
+      const rawGross = Number(ss?.grossSalary ?? resolvedStruct?.grossSalary ?? ms?.grossSalary ?? 0);
+      const rawBasic = Number(ss?.basicSalary ?? resolvedStruct?.basicDa ?? ms?.basicDa ?? 0);
+      const rawHra = Number(ss?.hra ?? resolvedStruct?.hra ?? ms?.hra ?? 0);
+      const rawConv = Number(ss?.conveyance ?? (resolvedStruct as any)?.conveyance ?? (ms as any)?.conveyance ?? 0);
+      const rawSpec = Number(ss?.specialAllowance ?? resolvedStruct?.specialAllowance ?? (ms as any)?.specialAllowance ?? 0);
       const ratio = totalDaysInMonth > 0 ? Math.max(0, Math.min(1, paidDays / totalDaysInMonth)) : 0;
+      const joinDeductionRatio =
+        empWindow.isJoinMonth && !isFnfCase && !isExec && scheduledDays < totalDaysInMonth && totalDaysInMonth > 0
+          ? scheduledDays / totalDaysInMonth
+          : 1;
 
       const newBasic = isFnfCase ? Math.round(rawBasic * ratio) : rawBasic;
       const newHra = isFnfCase ? Math.round(rawHra * ratio) : rawHra;
@@ -806,14 +811,19 @@ export class PayrollRegenerateService {
       const unworkedNonEmployed = isExec ? 0 : totalDaysInMonth - scheduledDays;
       const newLopDeduction = isExec || isFnfCase ? 0 : Math.round(perDayWage * (unpaidDays + unworkedNonEmployed));
 
-      const newPf = ss?.pfApplicable === false ? 0 : Number(ss?.pfValue ?? ms?.pfEmployee ?? 0);
-      const newEmployerPf = ss?.employerPfApplicable === false ? 0 : Number(ss?.employerPfValue ?? ms?.pfEmployer ?? 0);
-      const newEsic = ss?.esicApplicable === false ? 0 : Number(ms?.employeeEsic ?? 0);
-      const newEmployerEsic = ss?.esicApplicable === false || ss?.employerEsicApplicable === false ? 0 : Number(ms?.employerEsic ?? 0);
-      const newPt = ss?.ptApplicable === false ? 0 : Number(ss?.ptAmount ?? ms?.pt ?? 0);
-      const newTds = Number(ss?.tdsMonthly ?? (ms as any)?.tdsMonthly ?? 0);
-      const newOtherDeductions = Number(ss?.otherDeductions ?? (ms as any)?.otherDeductions ?? 0);
-      const newBonusCut = ss?.diwaliBonusApplicable === false ? 0 : Number(ss?.diwaliBonusMonthlyDeduction ?? ms?.bonusMonthly ?? 0);
+      const basePf = ss?.pfApplicable === false ? 0 : Number(resolvedStruct?.pfEmployee ?? ms?.pfEmployee ?? (ss?.pfType === 'percentage' ? Math.round((rawBasic * Number(ss?.pfValue || 0)) / 100) : ss?.pfValue) ?? 0);
+      const baseEmployerPf = ss?.employerPfApplicable === false ? 0 : Number(resolvedStruct?.pfEmployer ?? ms?.pfEmployer ?? (ss?.employerPfType === 'percentage' ? Math.round((rawBasic * Number(ss?.employerPfValue || 0)) / 100) : ss?.employerPfValue) ?? 0);
+      const baseEsic = ss?.esicApplicable === false ? 0 : Number(resolvedStruct?.employeeEsic ?? ms?.employeeEsic ?? 0);
+      const baseEmployerEsic = ss?.esicApplicable === false || ss?.employerEsicApplicable === false ? 0 : Number(resolvedStruct?.employerEsic ?? ms?.employerEsic ?? 0);
+
+      const newPf = Math.round(basePf * joinDeductionRatio);
+      const newEmployerPf = Math.round(baseEmployerPf * joinDeductionRatio);
+      const newEsic = Math.round(baseEsic * joinDeductionRatio);
+      const newEmployerEsic = Math.round(baseEmployerEsic * joinDeductionRatio);
+      const newPt = ss?.ptApplicable === false ? 0 : Number(resolvedStruct?.pt ?? ss?.ptAmount ?? ms?.pt ?? 0);
+      const newTds = Number(resolvedStruct?.tdsMonthly ?? ss?.tdsMonthly ?? (ms as any)?.tdsMonthly ?? 0);
+      const newOtherDeductions = Number(resolvedStruct?.otherDeductions ?? ss?.otherDeductions ?? (ms as any)?.otherDeductions ?? 0);
+      const newBonusCut = ss?.diwaliBonusApplicable === false ? 0 : Number(resolvedStruct?.bonusMonthly ?? ss?.diwaliBonusMonthlyDeduction ?? ms?.bonusMonthly ?? 0);
 
       // Never deduct employer PF / employer ESIC from F&F or Spine-aligned employee take-home;
       // for regular monthly staff keep existing company model unless F&F
