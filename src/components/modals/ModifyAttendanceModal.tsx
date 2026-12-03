@@ -758,7 +758,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
   const handleStatusChange = (newStatus: string) => {
     setStatus(newStatus);
-    if (newStatus === 'absent' || newStatus === 'lwp' || newStatus === 'holiday' || newStatus === 'weekly_off') {
+    if (newStatus === 'absent' || newStatus === 'lwp' || newStatus === 'holiday' || newStatus === 'weekly_off' || newStatus === 'not_employed') {
       setPunchIn('');
       setPunchOut('');
       setWorkingHours('0 hrs');
@@ -1393,6 +1393,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   <option value="lwp">Leave Without Pay (LWP — Counts as Absent)</option>
                   <option value="weekly_off">Weekly Off (WO)</option>
                   <option value="holiday">Official Holiday (H)</option>
+                  <option value="not_employed">Not Employed / Clear Pre-Joining Record (—)</option>
                 </select>
               </div>
 

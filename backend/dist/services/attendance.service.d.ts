@@ -438,7 +438,7 @@ export declare class AttendanceService {
         location?: string;
         leaveType?: string;
         skipPayslipSync?: boolean;
-    }): Promise<{
+    }): Promise<({
         employee: {
             user: {
                 id: string;
@@ -516,6 +516,12 @@ export declare class AttendanceService {
         manualModifiedAt: Date | null;
         manualModifiedById: string | null;
         manualRemarks: string | null;
+    }) | {
+        id: string;
+        companyId: string;
+        employeeId: string;
+        date: Date;
+        status: string;
     }>;
     /**
      * Batch-modify multiple attendance dates for an employee in one operation.
