@@ -349,6 +349,11 @@ export class PayrollService {
           },
         });
       }
+
+      // Clear any stale PayrollPeriodOverride for effective and future unpaid periods
+      await prisma.payrollPeriodOverride.deleteMany({
+        where: { companyId, employeeId, periodKey: { gte: periodKey } },
+      }).catch(() => {});
     } catch (syncErr) {
       console.warn('[PayrollService.updateSalaryStructure] Month/revision sync skipped:', syncErr);
     }
@@ -1663,6 +1668,11 @@ export class PayrollService {
     if (!existingSlip || existingSlip.status === 'paid') {
       return false;
     }
+
+    // Manual attendance modification / regularization approval supersedes any prior Spine override for this unpaid period
+    await prisma.payrollPeriodOverride.deleteMany({
+      where: { companyId, employeeId, periodKey },
+    }).catch(() => {});
 
     try {
       await this.generateMonthlyPayroll(companyId, {

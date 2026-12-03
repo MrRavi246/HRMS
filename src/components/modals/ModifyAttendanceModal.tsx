@@ -588,6 +588,18 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       };
     }
 
+    // 10b. Not Employed (Pre-Joining / Exited)
+    if (st === 'not_employed') {
+      return {
+        code: '—',
+        label: log.location || 'Not Employed',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: ${log.location || 'Not Employed'}`,
+        className:
+          'bg-slate-100/70 dark:bg-slate-900/50 text-slate-400 dark:text-slate-600 border border-dashed border-slate-200 dark:border-slate-800',
+      };
+    }
+
     // 11. Absent / Unpunched
     if (st === 'absent' || st === 'not_punched') {
       return {

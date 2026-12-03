@@ -106,6 +106,8 @@ export function resolveEmployeeExitInfo(employee) {
     const status = (employee?.status || '').toLowerCase();
     const userStatus = (employee?.user?.status || '').toLowerCase();
     const isUserInactive = userStatus === 'inactive' || userStatus === 'suspended';
+    const rawJoin = employee?.joiningDate || employee?.dateOfJoining;
+    const joinDate = normalizeToISTMidnight(rawJoin);
     if (!employee || ((status === 'active' || status === 'probation' || status === 'on_leave') && !isUserInactive)) {
         return {
             employeeId: employee?.id || '',
@@ -113,6 +115,7 @@ export function resolveEmployeeExitInfo(employee) {
             status: employee?.status || 'active',
             isActive: true,
             rawExitDate: null,
+            joinDate,
             lastShownDate: null,
             exitMonth: null,
             exitYear: null,
@@ -174,6 +177,7 @@ export function resolveEmployeeExitInfo(employee) {
         isActive: false,
         exitType: isTermination ? 'termination' : isResignation ? 'resignation' : 'other',
         rawExitDate,
+        joinDate,
         lastShownDate,
         exitMonth: rawExitDate.getUTCMonth(),
         exitYear: rawExitDate.getUTCFullYear(),
@@ -189,12 +193,15 @@ export function isEmployedOn(employeeOrInfo, targetDate) {
     const info = 'isActive' in employeeOrInfo
         ? employeeOrInfo
         : resolveEmployeeExitInfo(employeeOrInfo);
-    if (info.isActive || !info.lastShownDate) {
-        return true;
-    }
     const normalizedTarget = normalizeToISTMidnight(targetDate);
     if (!normalizedTarget)
         return false;
+    if (info.joinDate && normalizedTarget.getTime() < info.joinDate.getTime()) {
+        return false;
+    }
+    if (info.isActive || !info.lastShownDate) {
+        return true;
+    }
     return normalizedTarget.getTime() <= info.lastShownDate.getTime();
 }
 /**
