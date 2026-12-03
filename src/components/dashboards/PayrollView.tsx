@@ -178,7 +178,7 @@ export const PayrollView: React.FC = () => {
     showToast,
     employees: contextEmployees,
   } = useHRMS();
-  const { data: dbEmployees = [] } = useEmployeesQuery();
+  const { data: dbEmployees = [] } = useEmployeesQuery({ status: 'all' });
   const baseEmployees = useMemo(() => {
     if (dbEmployees && dbEmployees.length > 0) return dbEmployees;
     return contextEmployees && contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
