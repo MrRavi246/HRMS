@@ -1541,14 +1541,21 @@ export class ReportsService {
                         : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
             }
             const lopDeduction = isAlwaysPresent || isFnfProrated ? 0 : Math.round(unpaidDays * (grossSalary / workingDays));
+            const joinDeductionRatio = empWindow.isJoinMonth && !isFnfProrated && !isAlwaysPresent && empWindow.employedDays < workingDays && workingDays > 0
+                ? empWindow.employedDays / workingDays
+                : 1;
+            const effPf = Math.round(live.pf * joinDeductionRatio);
+            const effEmployerPf = Math.round(live.employerPf * joinDeductionRatio);
+            const effEsic = Math.round(live.esic * joinDeductionRatio);
+            const effEmployerEsic = Math.round(live.employerEsic * joinDeductionRatio);
             const tds = p?.tds || live.tds;
             const otherDeductions = live.otherDeductions;
             const fixedExclLoan = isFnfProrated
                 ? live.pf + live.esic + live.pt + tds + otherDeductions + live.bonusMonthly
-                : live.pf +
-                    live.employerPf +
-                    live.esic +
-                    live.employerEsic +
+                : effPf +
+                    effEmployerPf +
+                    effEsic +
+                    effEmployerEsic +
                     live.pt +
                     tds +
                     otherDeductions +
@@ -1586,10 +1593,10 @@ export class ReportsService {
                 grossSalary,
                 overtimePay,
                 diwaliBonusPayout,
-                pf: live.pf,
-                employerPf: live.employerPf,
-                esic: live.esic,
-                employerEsic: live.employerEsic,
+                pf: isFnfProrated ? live.pf : effPf,
+                employerPf: isFnfProrated ? live.employerPf : effEmployerPf,
+                esic: isFnfProrated ? live.esic : effEsic,
+                employerEsic: isFnfProrated ? live.employerEsic : effEmployerEsic,
                 pt: live.pt,
                 tds,
                 bonusMonthly: live.bonusMonthly,
