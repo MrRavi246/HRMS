@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 import { buildLoanInstallmentSchedule } from './payrollLoan.helper.js';
 import { getCurrentISTPeriodKey } from '../utils/workerPolicy.js';
+import { PayrollService } from './payroll.service.js';
 
 export interface ApplyLoanInput {
   employeeId: string;
@@ -272,6 +273,11 @@ export class LoanService {
       },
     });
 
+    if (finalStatus === 'active') {
+      const targetDt = finalDisbursedDate || new Date();
+      await PayrollService.syncUnpaidPayslipIfExists(companyId, employeeId, targetDt);
+    }
+
     return loan;
   }
 
@@ -291,6 +297,10 @@ export class LoanService {
       where: { id: loanId },
       data: { monthlyEmi },
     });
+
+    if (updated.status === 'active') {
+      await PayrollService.syncUnpaidPayslipIfExists(companyId, updated.employeeId, updated.disbursedDate || new Date());
+    }
 
     return updated;
   }
