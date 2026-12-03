@@ -677,7 +677,7 @@ export class PayrollRegenerateService {
         }
         const extraLoanDelta = newLoanEmi - ov.loanEmi;
         const newDeductions = ov.totalDeductions + extraLoanDelta;
-        const newNet = Math.max(0, Math.round(ov.grossSalary - newDeductions));
+        const newNet = Math.max(0, Math.round(ov.netSalary - extraLoanDelta));
         const loanChanged = newLoanEmi !== oldLoanEmi || (plannedLoans.length > 0 && empLoans.some((l) => l.repayments.length === 0));
         const hasDiff =
           !oldSlip ||
