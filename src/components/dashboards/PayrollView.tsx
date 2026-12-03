@@ -610,7 +610,12 @@ export const PayrollView: React.FC = () => {
 
     const eligibleBaseEmployees = baseEmployees.filter((emp: any) => {
       const cleanCode = String(emp.employee_code || '').trim().toLowerCase();
-      if (cyclePayslipMap.has(cleanCode) || cyclePayslipMap.has(String(emp.id))) {
+      if (
+        cyclePayslipMap.has(cleanCode) ||
+        cyclePayslipMap.has(String(emp.id)) ||
+        empAttendanceMap.has(cleanCode) ||
+        empAttendanceMap.has(String(emp.id))
+      ) {
         return true;
       }
       const empSt = String(emp.status || '').toLowerCase();
