@@ -801,6 +801,11 @@ export class PayrollRegenerateService {
         empWindow.isJoinMonth && !isFnfCase && !isExec && scheduledDays < totalDaysInMonth && totalDaysInMonth > 0
           ? scheduledDays / totalDaysInMonth
           : 1;
+      const exitDeductionRatio =
+        isFnfCase && !isExec && scheduledDays < totalDaysInMonth && totalDaysInMonth > 0
+          ? scheduledDays / totalDaysInMonth
+          : 1;
+      const statDeductionRatio = joinDeductionRatio * exitDeductionRatio;
 
       const newBasic = isFnfCase ? Math.round(rawBasic * ratio) : rawBasic;
       const newHra = isFnfCase ? Math.round(rawHra * ratio) : rawHra;
@@ -816,19 +821,17 @@ export class PayrollRegenerateService {
       const baseEsic = ss?.esicApplicable === false ? 0 : Number(resolvedStruct?.employeeEsic ?? ms?.employeeEsic ?? 0);
       const baseEmployerEsic = ss?.esicApplicable === false || ss?.employerEsicApplicable === false ? 0 : Number(resolvedStruct?.employerEsic ?? ms?.employerEsic ?? 0);
 
-      const newPf = Math.round(basePf * joinDeductionRatio);
-      const newEmployerPf = Math.round(baseEmployerPf * joinDeductionRatio);
-      const newEsic = Math.round(baseEsic * joinDeductionRatio);
-      const newEmployerEsic = Math.round(baseEmployerEsic * joinDeductionRatio);
+      const newPf = Math.round(basePf * statDeductionRatio);
+      const newEmployerPf = Math.round(baseEmployerPf * statDeductionRatio);
+      const newEsic = Math.round(baseEsic * statDeductionRatio);
+      const newEmployerEsic = Math.round(baseEmployerEsic * statDeductionRatio);
       const newPt = ss?.ptApplicable === false ? 0 : Number(resolvedStruct?.pt ?? ss?.ptAmount ?? ms?.pt ?? 0);
       const newTds = Number(resolvedStruct?.tdsMonthly ?? ss?.tdsMonthly ?? (ms as any)?.tdsMonthly ?? 0);
       const newOtherDeductions = Number(resolvedStruct?.otherDeductions ?? ss?.otherDeductions ?? (ms as any)?.otherDeductions ?? 0);
       const newBonusCut = ss?.diwaliBonusApplicable === false ? 0 : Number(resolvedStruct?.bonusMonthly ?? ss?.diwaliBonusMonthlyDeduction ?? ms?.bonusMonthly ?? 0);
 
-      // Never deduct employer PF / employer ESIC from F&F or Spine-aligned employee take-home;
-      // for regular monthly staff keep existing company model unless F&F
       const statTotal = isFnfCase
-        ? newPf + newEsic + newPt + newTds + newOtherDeductions + newBonusCut
+        ? newPf + newEmployerPf + newEsic + newEmployerEsic + newPt + newTds + newOtherDeductions + newBonusCut
         : newPf + newEmployerPf + newEsic + newEmployerEsic + newPt + newTds + newOtherDeductions + newBonusCut + newLopDeduction;
 
       let newLoanEmi = 0;

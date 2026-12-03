@@ -968,7 +968,7 @@ export class PayrollService {
         let loanEmi = 0;
         const empActiveLoans = loansByEmp.get(emp.id) || [];
         const statutoryDeductionsTotal = isFnfProrated
-          ? pf + esic + pt + tds + otherDeductions + diwaliBonusDeduction
+          ? pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + diwaliBonusDeduction
           : pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + diwaliBonusDeduction + totalLopDeduction;
         let remainingDisposable = Math.max(0, totalEarnings - statutoryDeductionsTotal);
         const plannedLoanDeductions: Array<{ loan: any; emi: number }> = [];
@@ -988,9 +988,8 @@ export class PayrollService {
           }
         }
 
-        // Deductions from Gross: Employee-only deductions for F&F (never deduct employer PF/ESIC from take-home)
         const totalDeductions = isFnfProrated
-          ? pf + esic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction
+          ? pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction
           : pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction + totalLopDeduction;
         const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
 
