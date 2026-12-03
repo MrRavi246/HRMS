@@ -998,13 +998,22 @@ export const PayrollView: React.FC = () => {
       const conveyance = isFnfProratedCase ? Math.round(rawConveyance * prorationRatio) : rawConveyance;
       const specialAllowance = isFnfProratedCase ? Math.round(cappedSpecialAllowance * prorationRatio) : cappedSpecialAllowance;
 
+      let exitDeductionRatio = 1;
+      if (!isAlwaysPresent && !isFutureCycle && isFnfProratedCase && isExitInCycle && exitDateParts && workingDays > 0) {
+        const exitDay = Math.max(0, Math.min(workingDays, exitDateParts[2]));
+        if (exitDay < workingDays) {
+          exitDeductionRatio = exitDay / workingDays;
+        }
+      }
+      const statDeductionRatio = joinDeductionRatio * exitDeductionRatio;
+
       const perDayWage = grossSalary / workingDays;
       const lopDeduction = isAlwaysPresent || isFnfProratedCase ? 0 : Math.round(unpaidDays * perDayWage);
       const rawPf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(rawBasicSalary * 0.12);
-      const pf = Math.round(rawPf * joinDeductionRatio);
-      const effectiveEmployerPf = Math.round(employerPf * joinDeductionRatio);
-      const esic = Math.round((ext.esicDeduction || 0) * joinDeductionRatio);
-      const employerEsic = Math.round((ext.employerEsicContribution || 0) * joinDeductionRatio);
+      const pf = Math.round(rawPf * statDeductionRatio);
+      const effectiveEmployerPf = Math.round(employerPf * statDeductionRatio);
+      const esic = Math.round((ext.esicDeduction || 0) * statDeductionRatio);
+      const employerEsic = Math.round((ext.employerEsicContribution || 0) * statDeductionRatio);
       const pt = ext.ptDeduction !== undefined ? ext.ptDeduction : 200;
       const diwaliBonusDeduction = ext.diwaliBonusSavings !== undefined
         ? ext.diwaliBonusSavings
