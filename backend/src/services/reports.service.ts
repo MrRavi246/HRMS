@@ -1274,11 +1274,20 @@ export class ReportsService {
       const ssUpdatedMs = ssForOv?.updatedAt ? new Date(ssForOv.updatedAt).getTime() : 0;
       const msUpdatedMs = (msForOv as any)?.updatedAt ? new Date((msForOv as any).updatedAt).getTime() : 0;
       const ovUpdatedMs = ov?.updatedAt ? new Date(ov.updatedAt).getTime() : 0;
+      const pUpdatedMs = p?.updatedAt ? new Date(p.updatedAt).getTime() : 0;
       const isOverrideStale = Boolean(ov && (ssUpdatedMs > ovUpdatedMs || msUpdatedMs > ovUpdatedMs));
       const isZeroFnfOverride = Boolean(ov && ov.isFnf && ov.grossSalary === 0 && ov.netSalary === 0 && ov.paidDays === 0);
+      const isPayslipNewerThanOverride = Boolean(
+        p &&
+          ov &&
+          pUpdatedMs > ovUpdatedMs &&
+          (Math.abs(Number(p.netSalary || 0) - Number(ov.netSalary || 0)) > 0.5 ||
+            Math.abs(Number(p.loanEmi || 0) - Number(ov.loanEmi || 0)) > 0.5 ||
+            p.status === 'fnf_pending')
+      );
 
       // Approved PayrollPeriodOverride (e.g., reconciled from authoritative Staff/Worker Spine)
-      if (ov && !isOverrideStale && !isZeroFnfOverride) {
+      if (ov && !isOverrideStale && !isZeroFnfOverride && !isPayslipNewerThanOverride) {
         const ss = emp.salaryStructure;
         return {
           employeeId: emp.id,
@@ -1611,6 +1620,8 @@ export class ReportsService {
       const workingDays = p?.workingDays || daysInMonth;
       const paidDays = isAlwaysPresent
         ? workingDays
+        : isFnfProrated && p?.paidDays !== undefined && p?.paidDays !== null
+        ? Number(p.paidDays)
         : stats?.payableDays !== undefined
         ? Number(stats.payableDays)
         : p?.paidDays !== undefined && p?.paidDays !== null

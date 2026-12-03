@@ -34,6 +34,8 @@ router.get('/payslips/:id', PayrollController.getPayslipById);
 
 // Salary calculation & execution (HR & Admin only)
 router.post('/generate', authorize(['super_admin', 'hr_manager']), PayrollController.generate);
+router.post('/regenerate/preview', authorize(['super_admin', 'hr_manager']), PayrollController.previewRegeneration);
+router.post('/regenerate/apply', authorize(['super_admin', 'hr_manager']), PayrollController.applyRegeneration);
 router.post('/disburse', authorize(['super_admin', 'hr_manager']), PayrollController.disburse);
 
 // Analytics & Reports (HR & Admin only)

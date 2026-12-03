@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js';
 import { PayrollService } from '../services/payroll.service.js';
+import { PayrollRegenerateService } from '../services/payrollRegenerate.service.js';
 import { PayrollReconciliationService } from '../services/payrollReconciliation.service.js';
 import { SalaryStructureMonthService } from '../services/salaryStructureMonth.service.js';
 import { calculateCtcStructure } from '../services/ctcCalculator.service.js';
@@ -459,6 +460,33 @@ export class PayrollController {
       return sendSuccess(res, summary, 'Payroll eligibility summary retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch payroll eligibility summary', 500, error.message);
+    }
+  }
+
+  static async previewRegeneration(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const month = req.body?.month || req.query?.month || 'November';
+      const year = Number(req.body?.year || req.query?.year || 2026);
+      const preview = await PayrollRegenerateService.previewRegeneration(companyId, month, year);
+      return sendSuccess(res, preview, 'Payroll regeneration dry-run preview generated');
+    } catch (error: any) {
+      return sendError(res, 'Failed to generate payroll regeneration preview', 500, error.message);
+    }
+  }
+
+  static async applyRegeneration(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const userId = req.user!.id;
+      const month = req.body?.month || 'November';
+      const year = Number(req.body?.year || 2026);
+      const confirm = Boolean(req.body?.confirm);
+      const result = await PayrollRegenerateService.applyRegeneration(companyId, month, year, userId, confirm);
+      return sendSuccess(res, result, 'Payroll regeneration applied successfully');
+    } catch (error: any) {
+      const status = error.message?.startsWith('CONFIRMATION_REQUIRED') ? 400 : error.message?.startsWith('CONCURRENT_REGENERATION') ? 409 : 500;
+      return sendError(res, error.message || 'Failed to apply payroll regeneration', status);
     }
   }
 }
