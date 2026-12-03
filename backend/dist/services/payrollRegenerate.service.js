@@ -59,7 +59,13 @@ export class PayrollRegenerateService {
                 },
             }),
             prisma.loan.findMany({
-                where: { companyId, status: 'active' },
+                where: {
+                    companyId,
+                    OR: [
+                        { status: 'active' },
+                        { repayments: { some: { periodKey } } },
+                    ],
+                },
                 include: { repayments: { where: { periodKey } } },
             }),
             DailyWagePayrollService.getDailyWagePreview(companyId, periodKey).catch(() => null),
@@ -885,7 +891,7 @@ export class PayrollRegenerateService {
                         createdCount++;
                     for (const plan of r.plannedLoans) {
                         const loan = await tx.loan.findUnique({ where: { id: plan.loanId } });
-                        if (loan && loan.status === 'active') {
+                        if (loan && (loan.status === 'active' || loan.status === 'completed')) {
                             await reconcileLoanRepaymentForPayslip({
                                 tx,
                                 loan,
