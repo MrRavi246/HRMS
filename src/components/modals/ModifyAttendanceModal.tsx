@@ -394,6 +394,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           const m = parseInt(parts[1], 10) - 1;
           const d = parseInt(parts[2], 10);
           if (y === calYear && m === calMonth) {
+            if (map[d]?.status === 'not_employed') continue;
             map[d] = { ...(map[d] || {}), ...log };
           }
         }
