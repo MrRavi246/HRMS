@@ -782,9 +782,12 @@ export class AttendanceService {
             let webCount = 0;
             let empMinutes = 0;
             const exitInfo = resolveEmployeeExitInfo(emp);
+            const empWindow = getEmploymentWindowForMonth(emp, monthIdx, targetYear);
+            const joinDateStr = empWindow.joinDate ? empWindow.joinDate.toISOString().slice(0, 10) : null;
             const dailyStatus = {};
             for (const cDay of calendarDays) {
-                if (!isEmployedOn(exitInfo, cDay.date)) {
+                const isPreJoining = Boolean(joinDateStr && cDay.date < joinDateStr);
+                if (isPreJoining || !isEmployedOn(exitInfo, cDay.date)) {
                     dailyStatus[cDay.day] = {
                         day: cDay.day,
                         date: cDay.date,
@@ -807,7 +810,7 @@ export class AttendanceService {
                         sourceLabel: undefined,
                         deviceId: null,
                         deviceName: null,
-                        location: 'Exited',
+                        location: isPreJoining ? 'Pre-Joining' : 'Exited',
                         permission: null,
                     };
                     continue;
@@ -963,17 +966,22 @@ export class AttendanceService {
             }
             const workingHoursStr = `${Math.floor(empMinutes / 60)}h ${(empMinutes % 60).toString().padStart(2, '0')}m`;
             const workingDays = isExec ? totalDaysInMonth : presentCount + lateCount + (halfDayCount * 0.5);
-            // Statutory Indian payroll duty credits (includes official holidays)
+            // Statutory Indian payroll duty credits (includes official holidays only within employment window)
             const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount + holidayCount;
             const isPastCycle = targetYear < new Date().getFullYear() ||
                 (targetYear === new Date().getFullYear() && monthIdx < new Date().getMonth());
-            const unpaidDays = isExec ? 0 : Math.round((absentCount + halfDayCount * 0.5) * 10) / 10;
+            const nonEmployedDays = isExec ? 0 : Math.max(0, totalDaysInMonth - empWindow.employedDays);
+            const unpaidDays = isExec ? 0 : Math.round((absentCount + halfDayCount * 0.5 + nonEmployedDays) * 10) / 10;
             const payableDays = isExec
                 ? totalDaysInMonth
                 : isPastCycle || !exitInfo.isActive
-                    ? Math.max(0, Math.min(totalDaysInMonth, Math.round(dutyCredits * 10) / 10))
-                    : Math.max(0, Math.min(totalDaysInMonth, Math.round((totalDaysInMonth - unpaidDays) * 10) / 10));
-            const pastWorkdaysInMonth = calendarDays.filter((c) => !c.isWeeklyOff && !holidayByDate.has(c.date) && c.date <= todayISTStr && isEmployedOn(exitInfo, c.date)).length;
+                    ? Math.max(0, Math.min(empWindow.employedDays, Math.round(dutyCredits * 10) / 10))
+                    : Math.max(0, Math.min(empWindow.employedDays, Math.round((totalDaysInMonth - unpaidDays) * 10) / 10));
+            const pastWorkdaysInMonth = calendarDays.filter((c) => !c.isWeeklyOff &&
+                !holidayByDate.has(c.date) &&
+                c.date <= todayISTStr &&
+                (!joinDateStr || c.date >= joinDateStr) &&
+                isEmployedOn(exitInfo, c.date)).length;
             const attendanceRate = isExec
                 ? 100
                 : pastWorkdaysInMonth > 0
@@ -988,7 +996,7 @@ export class AttendanceService {
                     holidays: holidaysInMonth,
                     approvedLeaves: emp.leaveRequests || [],
                     approvedPermissions: (emp.attendancePermissions || []).filter((p) => p.status === 'approved'),
-                    exitWindow: getEmploymentWindowForMonth(emp, monthIdx, targetYear),
+                    exitWindow: empWindow,
                     ratePerDay: dwRateMap.get(emp.id) ?? null,
                     policy: dwPolicy,
                     options: dwOptMap.get(emp.id) || null,
@@ -1329,24 +1337,13 @@ export class AttendanceService {
             regularizationStatus: status,
         };
         if (status === 'approved') {
-            // Resolve status from punch times if punchOut is now available
+            // Approved regularization grants Present credit (unless it's a leave/off/holiday row)
             if (existing.punchIn && existing.punchOut) {
-                const { durationStr, totalMinutes } = this.calculateWorkingDuration(existing.punchIn, existing.punchOut);
-                let resolvedStatus = existing.status;
-                if (resolvedStatus !== 'on_leave' && resolvedStatus !== 'weekly_off' && resolvedStatus !== 'holiday') {
-                    const emp = await prisma.employee.findUnique({
-                        where: { id: existing.employeeId },
-                        include: { shiftRel: true },
-                    });
-                    if (emp) {
-                        resolvedStatus = await this.evaluateEmployeeDayStatus(emp, existing.date, existing.punchIn, existing.punchOut, totalMinutes);
-                    }
-                    else {
-                        resolvedStatus = totalMinutes < 270 ? 'half_day' : 'present';
-                    }
-                }
+                const { durationStr } = this.calculateWorkingDuration(existing.punchIn, existing.punchOut);
                 updateData.workingHours = durationStr;
-                updateData.status = resolvedStatus;
+                if (existing.status !== 'on_leave' && existing.status !== 'weekly_off' && existing.status !== 'holiday') {
+                    updateData.status = 'present';
+                }
                 // Clear missed punch-out flag when HR provides a real punch-out
                 updateData.missedPunchOut = false;
                 updateData.missedPunchOutAt = null;
@@ -1354,21 +1351,22 @@ export class AttendanceService {
                     updateData.approvedById = actorUserId;
             }
             else {
-                updateData.status = 'present';
-                // If the regularization row carries a punchOut (from request body that was saved),
-                // also clear the missed flag in case it was set
+                if (existing.status !== 'on_leave' && existing.status !== 'weekly_off' && existing.status !== 'holiday') {
+                    updateData.status = 'present';
+                }
                 if (existing.missedPunchOut) {
                     updateData.missedPunchOut = false;
                     updateData.missedPunchOutAt = null;
-                    if (actorUserId)
-                        updateData.approvedById = actorUserId;
                 }
+                if (actorUserId)
+                    updateData.approvedById = actorUserId;
             }
         }
         const updated = await prisma.attendance.update({
             where: { id: recordId },
             data: updateData,
         });
+        await PayrollService.syncUnpaidPayslipIfExists(companyId, existing.employeeId, existing.date);
         NotificationService.markEntityResolved(companyId, 'attendance', recordId).catch(() => { });
         if (existing.missedPunchOut) {
             try {

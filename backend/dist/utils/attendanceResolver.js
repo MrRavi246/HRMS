@@ -442,6 +442,9 @@ export function resolveDayStatus(input) {
         else if (isOutdoorDutyRow(realRow)) {
             finalStatus = 'present';
         }
+        else if (realRow.regularizationStatus === 'approved') {
+            finalStatus = realRow.status === 'half_day' && realRow.isManualOverride ? 'half_day' : 'present';
+        }
         else if (realRow.isManualOverride) {
             // Explicit HR/Admin manual override: preserve stored status
             finalStatus =
@@ -474,6 +477,40 @@ export function resolveDayStatus(input) {
             location: realRow.location || null,
             isEmployed: true,
             missedPunchOut: realRow.missedPunchOut ?? false,
+        };
+    }
+    // 2b. Approved regularization without a raw punchIn (e.g. missed punch-in corrected via regularization)
+    if (realRow &&
+        realRow.regularizationStatus === 'approved' &&
+        realRow.status !== 'on_leave' &&
+        realRow.status !== 'weekly_off' &&
+        realRow.status !== 'holiday' &&
+        realRow.status !== 'absent') {
+        return {
+            status: realRow.status === 'half_day' && realRow.isManualOverride ? 'half_day' : 'present',
+            punchIn: realRow.punchIn && realRow.punchIn !== '--:--' ? realRow.punchIn : '09:30 AM',
+            punchOut: realRow.punchOut && realRow.punchOut !== '--:--' ? realRow.punchOut : '06:30 PM',
+            workingHours: realRow.workingHours && realRow.workingHours !== '0 hrs' ? realRow.workingHours : '9.0 hrs',
+            workedOnOffDay: isOffDay,
+            rowId: realRow.id,
+            source: realRow.source || 'regularization',
+            location: realRow.location || 'Regularized (Approved)',
+            isEmployed: true,
+            missedPunchOut: false,
+        };
+    }
+    if (realRow && realRow.regularizationStatus === 'approved' && realRow.status === 'absent') {
+        return {
+            status: 'present',
+            punchIn: '09:30 AM',
+            punchOut: '06:30 PM',
+            workingHours: realRow.workingHours && realRow.workingHours !== '0 hrs' ? realRow.workingHours : '9.0 hrs',
+            workedOnOffDay: isOffDay,
+            rowId: realRow.id,
+            source: realRow.source || 'regularization',
+            location: realRow.location || 'Regularized (Approved)',
+            isEmployed: true,
+            missedPunchOut: false,
         };
     }
     // 3. Approved Leave / Outdoor Duty check
