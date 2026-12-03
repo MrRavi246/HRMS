@@ -1426,8 +1426,14 @@ export class AttendanceService {
             const targetDate = new Date(payload.date);
             normalizedTarget = isNaN(targetDate.getTime()) ? this.getISTDate() : this.getISTDate(targetDate);
         }
-        if (!isEmployedOn(employee, normalizedTarget)) {
-            throw new Error('Cannot create or edit attendance for an employee after their exit date');
+        const exitInfo = resolveEmployeeExitInfo(employee);
+        if (payload.status !== 'not_employed') {
+            if (!exitInfo.isActive && exitInfo.lastShownDate && normalizedTarget.getTime() > exitInfo.lastShownDate.getTime()) {
+                throw new Error('Cannot create or edit attendance for an employee after their exit date');
+            }
+            if (exitInfo.joinDate && normalizedTarget.getTime() < exitInfo.joinDate.getTime()) {
+                throw new Error(`Cannot record attendance before employee joining date (${exitInfo.joinDate.toISOString().slice(0, 10)}). Select "Not Employed / Clear Pre-Joining Record" to remove stale records.`);
+            }
         }
         const todayDate = this.getISTDate();
         if (normalizedTarget.getTime() > todayDate.getTime()) {
@@ -1442,6 +1448,42 @@ export class AttendanceService {
                 },
             },
         });
+        if (payload.status === 'not_employed') {
+            if (existing) {
+                await prisma.attendance.delete({ where: { id: existing.id } });
+            }
+            const actorUser = await prisma.user.findUnique({
+                where: { id: actorUserId },
+                include: { role: true },
+            });
+            const dateFormatted = typeof payload.date === 'string' ? payload.date.split('T')[0] : String(payload.date);
+            await AuditService.record({
+                companyId,
+                actor: actorUser || { id: actorUserId },
+                actorRole: actorUser?.role?.name || actorUser?.role?.displayName,
+                event: 'ATTENDANCE_MODIFIED',
+                category: 'attendance',
+                action: 'clear_pre_joining',
+                targetType: 'attendance',
+                targetId: existing?.id || `${employee.id}:${dateFormatted}`,
+                targetName: `${employee.user?.name || employee.employeeCode} (${dateFormatted})`,
+                summary: `Cleared attendance record for ${employee.user?.name || employee.employeeCode} on ${dateFormatted} (${existing?.status || 'none'} -> not_employed)`,
+                previousState: existing ? { status: existing.status } : { status: 'unrecorded' },
+                newState: { status: 'not_employed', remarks: payload.remarks.trim() },
+                result: 'success',
+                source: 'ui',
+            });
+            if (!payload.skipPayslipSync) {
+                await PayrollService.syncUnpaidPayslipIfExists(companyId, employeeId, normalizedTarget);
+            }
+            return {
+                id: existing?.id || `cleared-${employee.id}-${dateFormatted}`,
+                companyId,
+                employeeId: employee.id,
+                date: normalizedTarget,
+                status: 'not_employed',
+            };
+        }
         // Compute working duration
         let durationStr = payload.workingHours;
         if (payload.punchIn && payload.punchOut && payload.punchIn !== '--:--' && payload.punchOut !== '--:--') {
