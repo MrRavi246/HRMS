@@ -1020,7 +1020,7 @@ export const PayrollView: React.FC = () => {
         .reduce((sum: number, l: any) => sum + Math.min(Number(l.monthlyEmi || 0), Number(l.balanceAmount || 0)), 0);
 
       const statutoryAndLop = (isFnfProratedCase
-        ? pf + esic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0)
+        ? pf + effectiveEmployerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0)
         : pf + effectiveEmployerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0) + lopDeduction);
       const disposableForLoan = Math.max(0, effectiveGrossSalary - statutoryAndLop);
       const loanEmi =
@@ -1030,10 +1030,7 @@ export const PayrollView: React.FC = () => {
       const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
       const otherDeductions = Number(ext.otherDeductions || 0);
 
-      // For F&F / exit-month cases, employer PF & employer ESIC are never deducted from employee take-home salary
-      const fixedDeductions = isFnfProratedCase
-        ? pf + esic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions
-        : pf + effectiveEmployerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
+      const fixedDeductions = pf + effectiveEmployerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, effectiveGrossSalary - totalDeductions);
 

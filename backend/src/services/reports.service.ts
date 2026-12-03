@@ -1661,15 +1661,20 @@ export class ReportsService {
         empWindow.isJoinMonth && !isFnfProrated && !isAlwaysPresent && empWindow.employedDays < workingDays && workingDays > 0
           ? empWindow.employedDays / workingDays
           : 1;
-      const effPf = Math.round(live.pf * joinDeductionRatio);
-      const effEmployerPf = Math.round(live.employerPf * joinDeductionRatio);
-      const effEsic = Math.round(live.esic * joinDeductionRatio);
-      const effEmployerEsic = Math.round(live.employerEsic * joinDeductionRatio);
+      const exitDeductionRatio =
+        isFnfProrated && !isAlwaysPresent && empWindow.employedDays < workingDays && workingDays > 0
+          ? empWindow.employedDays / workingDays
+          : 1;
+      const statDeductionRatio = joinDeductionRatio * exitDeductionRatio;
+      const effPf = Math.round(live.pf * statDeductionRatio);
+      const effEmployerPf = Math.round(live.employerPf * statDeductionRatio);
+      const effEsic = Math.round(live.esic * statDeductionRatio);
+      const effEmployerEsic = Math.round(live.employerEsic * statDeductionRatio);
 
       const tds = p?.tds || live.tds;
       const otherDeductions = live.otherDeductions;
       const fixedExclLoan = isFnfProrated
-        ? live.pf + live.esic + live.pt + tds + otherDeductions + live.bonusMonthly
+        ? effPf + effEmployerPf + effEsic + effEmployerEsic + live.pt + tds + otherDeductions + live.bonusMonthly
         : effPf +
           effEmployerPf +
           effEsic +
@@ -1714,10 +1719,10 @@ export class ReportsService {
         grossSalary,
         overtimePay,
         diwaliBonusPayout,
-        pf: isFnfProrated ? live.pf : effPf,
-        employerPf: isFnfProrated ? live.employerPf : effEmployerPf,
-        esic: isFnfProrated ? live.esic : effEsic,
-        employerEsic: isFnfProrated ? live.employerEsic : effEmployerEsic,
+        pf: effPf,
+        employerPf: effEmployerPf,
+        esic: effEsic,
+        employerEsic: effEmployerEsic,
         pt: live.pt,
         tds,
         bonusMonthly: live.bonusMonthly,
