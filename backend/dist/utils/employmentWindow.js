@@ -390,20 +390,23 @@ export function resolvePayrollEligibility(employee, month, year) {
             reason: `Full & Final settlement completed${lastWorkingDate ? ` (LWD: ${lastWorkingDate})` : ''}`,
         };
     }
-    if (fnfStatus === 'pending') {
-        return {
-            category: 'pending_fnf',
-            isEligibleForRegularPayroll: false,
-            resignationDate,
-            lastWorkingDate,
-            fnfStatus,
-            reason: `Pending Full & Final settlement${lastWorkingDate ? ` (LWD: ${lastWorkingDate})` : ''}`,
-        };
-    }
     const targetMonthIdx = parseMonthToZeroIndex(month);
     const startOfMonth = new Date(Date.UTC(year, targetMonthIdx, 1, 0, 0, 0, 0));
     const endOfMonth = new Date(Date.UTC(year, targetMonthIdx + 1, 0, 0, 0, 0, 0));
     const exitMs = lwdNorm ? lwdNorm.getTime() : 0;
+    if (fnfStatus === 'pending') {
+        const isBeforeMonth = Boolean(lwdNorm && exitMs < startOfMonth.getTime());
+        return {
+            category: 'pending_fnf',
+            isEligibleForRegularPayroll: !isBeforeMonth,
+            resignationDate,
+            lastWorkingDate,
+            fnfStatus,
+            reason: isBeforeMonth
+                ? `Pending F&F from prior period (LWD: ${lastWorkingDate})`
+                : `Full & Final Pending (LWD: ${lastWorkingDate || 'N/A'}) — eligible for earned days`,
+        };
+    }
     if (exitInfo.isLegacy) {
         if (lwdNorm && exitMs < startOfMonth.getTime()) {
             const isTerm = (employee.status || '').toLowerCase() === 'terminated';
