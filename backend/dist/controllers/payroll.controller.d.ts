@@ -15,4 +15,6 @@ export declare class PayrollController {
     static applySpineReconciliation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getReconciliationOverrides(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getEligibilitySummary(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static previewRegeneration(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static applyRegeneration(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }
