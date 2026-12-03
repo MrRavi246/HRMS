@@ -76,8 +76,19 @@ export class AdminService {
     });
     const roleId = role ? role.id : 4;
 
-    const hashedPassword = await bcrypt.hash(payload.password, 10);
-    const empCode = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
+    const hashedPassword = await bcrypt.hash(payload.password || 'Admin@123456', 10);
+    let empCode = '';
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const candidate = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
+      const existsCode = await prisma.employee.findUnique({ where: { employeeCode: candidate }, select: { id: true } });
+      if (!existsCode) {
+        empCode = candidate;
+        break;
+      }
+    }
+    if (!empCode) {
+      empCode = 'EMP-' + Date.now().toString().slice(-6);
+    }
     const policy = await CompanyPolicyService.getWorkerPolicy(companyId);
     const resolvedDesignation = payload.designation || (role ? role.displayName : 'Employee');
     const matchesWorker = doesDesignationMatchWorkerRoles(resolvedDesignation, policy.WORKER_JOB_ROLES);
@@ -150,10 +161,10 @@ export class AdminService {
               conveyance: 0,
               specialAllowance: 0,
               pfApplicable: true,
-              pfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+              pfType: 'amount',
               pfValue: calc.pfEmployee,
               employerPfApplicable: true,
-              employerPfType: calc.basicDa >= 25000 ? 'amount' : 'percentage',
+              employerPfType: 'amount',
               employerPfValue: calc.pfEmployer,
               ptApplicable: true,
               ptAmount: calc.pt,
