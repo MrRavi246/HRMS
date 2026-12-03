@@ -952,6 +952,7 @@ export const PayrollView: React.FC = () => {
         }
       }
 
+      let joinDeductionRatio = 1;
       if (!isAlwaysPresent && !isFutureCycle) {
         const rawJoin = (emp as any).joining_date || (emp as any).joiningDate;
         if (rawJoin) {
@@ -959,6 +960,10 @@ export const PayrollView: React.FC = () => {
           const [jy, jm, jd] = joinStr.split('-').map(Number);
           if (jy === cycleYear && jm === cycleMonthIdx + 1 && jd > 1) {
             const preJoinDays = jd - 1;
+            const employedDaysFromJoin = Math.max(0, workingDays - preJoinDays);
+            if (!isFnfProratedCase && workingDays > 0 && employedDaysFromJoin < workingDays) {
+              joinDeductionRatio = employedDaysFromJoin / workingDays;
+            }
             if (unpaidDays < preJoinDays) {
               unpaidDays = preJoinDays;
               payableDays = Math.max(0, workingDays - unpaidDays);
@@ -995,9 +1000,11 @@ export const PayrollView: React.FC = () => {
 
       const perDayWage = grossSalary / workingDays;
       const lopDeduction = isAlwaysPresent || isFnfProratedCase ? 0 : Math.round(unpaidDays * perDayWage);
-      const pf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(rawBasicSalary * 0.12);
-      const esic = ext.esicDeduction || 0;
-      const employerEsic = ext.employerEsicContribution || 0;
+      const rawPf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(rawBasicSalary * 0.12);
+      const pf = Math.round(rawPf * joinDeductionRatio);
+      const effectiveEmployerPf = Math.round(employerPf * joinDeductionRatio);
+      const esic = Math.round((ext.esicDeduction || 0) * joinDeductionRatio);
+      const employerEsic = Math.round((ext.employerEsicContribution || 0) * joinDeductionRatio);
       const pt = ext.ptDeduction !== undefined ? ext.ptDeduction : 200;
       const diwaliBonusDeduction = ext.diwaliBonusSavings !== undefined
         ? ext.diwaliBonusSavings
@@ -1014,7 +1021,7 @@ export const PayrollView: React.FC = () => {
 
       const statutoryAndLop = (isFnfProratedCase
         ? pf + esic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0)
-        : pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0) + lopDeduction);
+        : pf + effectiveEmployerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0) + lopDeduction);
       const disposableForLoan = Math.max(0, effectiveGrossSalary - statutoryAndLop);
       const loanEmi =
         existingSlip?.loanEmi !== undefined && existingSlip?.loanEmi !== null
@@ -1026,7 +1033,7 @@ export const PayrollView: React.FC = () => {
       // For F&F / exit-month cases, employer PF & employer ESIC are never deducted from employee take-home salary
       const fixedDeductions = isFnfProratedCase
         ? pf + esic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions
-        : pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
+        : pf + effectiveEmployerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
       const totalDeductions = fixedDeductions + lopDeduction;
       const netSalary = Math.max(0, effectiveGrossSalary - totalDeductions);
 
@@ -1052,7 +1059,7 @@ export const PayrollView: React.FC = () => {
         advanceBonus,
         specialAllowance,
         pf,
-        employerPf,
+        employerPf: effectiveEmployerPf,
         esic,
         employerEsic,
         pt,
