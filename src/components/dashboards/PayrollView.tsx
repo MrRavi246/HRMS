@@ -657,21 +657,24 @@ export const PayrollView: React.FC = () => {
         const tds = Number(existingSlip?.tds ?? 0);
         const diwaliBonusDeduction = Number(existingSlip?.diwaliBonusDeduction ?? 0);
         const empCodeLowerDw = String(emp.employee_code || '').trim().toLowerCase();
+        const cycleEndUtc = new Date(Date.UTC(cycleYear, cycleMonthIdx + 1, 0, 23, 59, 59, 999));
         const liveLoanEmiDw = loansList
           .filter(
             (l: any) =>
               l.status === 'active' &&
               Number(l.balanceAmount || 0) > 0 &&
+              (!l.disbursedDate || new Date(l.disbursedDate).getTime() <= cycleEndUtc.getTime()) &&
               (l.employeeId === emp.id || (l.employeeCode && String(l.employeeCode).trim().toLowerCase() === empCodeLowerDw))
           )
           .reduce((sum: number, l: any) => sum + Math.min(Number(l.monthlyEmi || 0), Number(l.balanceAmount || 0)), 0);
         const statDeductions = pf + esic + pt + tds + diwaliBonusDeduction;
-        const loanEmi =
-          existingSlip?.loanEmi !== undefined && existingSlip?.loanEmi !== null
-            ? Number(existingSlip.loanEmi)
-            : Math.min(liveLoanEmiDw, Math.max(0, grossSalary - statDeductions));
+        const cappedLiveLoanEmiDw = Math.min(liveLoanEmiDw, Math.max(0, grossSalary - statDeductions));
+        const hasSlipLoan = existingSlip?.loanEmi !== undefined && existingSlip?.loanEmi !== null && Number(existingSlip.loanEmi) > 0;
+        const loanEmi = hasSlipLoan
+          ? Number(existingSlip.loanEmi)
+          : (existingSlip?.status === 'paid' ? Number(existingSlip?.loanEmi ?? 0) : cappedLiveLoanEmiDw);
         const totalDeductions = statDeductions + loanEmi;
-        const netSalary = existingSlip
+        const netSalary = existingSlip && (existingSlip.status === 'paid' || hasSlipLoan || cappedLiveLoanEmiDw === 0)
           ? Number(existingSlip.netSalary ?? Math.max(0, grossSalary - totalDeductions))
           : Math.max(0, grossSalary - totalDeductions);
         const attendanceRate =
