@@ -584,8 +584,10 @@ export class PayrollService {
                     generatedPayslips.push(existingSlip);
                     continue;
                 }
+                const empWindow = getEmploymentWindowForMonth(emp, monthIdx, year);
                 const ov = overrideByEmp.get(emp.id);
-                if (ov) {
+                const isZeroFnfOverride = Boolean(ov && ov.isFnf && ov.grossSalary === 0 && ov.netSalary === 0 && ov.paidDays === 0);
+                if (ov && !(isZeroFnfOverride && empWindow.isEmployedInMonth && empWindow.employedDays > 0)) {
                     const ovData = {
                         companyId,
                         employeeId: emp.id,
@@ -651,7 +653,6 @@ export class PayrollService {
                     }
                 }
                 // Employment period window calculation (joiners, exits, and join+exit in same month)
-                const empWindow = getEmploymentWindowForMonth(emp, monthIdx, year);
                 if (!empWindow.isEmployedInMonth) {
                     continue;
                 }
@@ -847,19 +848,21 @@ export class PayrollService {
                     payableDays = scheduledEmploymentDays;
                     unpaidDays = 0;
                 }
+                const isFnfProrated = empWindow.isExitMonth && !isExec;
+                const prorationRatio = totalDaysInMonth > 0 ? Math.max(0, Math.min(1, payableDays / totalDaysInMonth)) : 0;
                 const perDayWage = structure.grossSalary / totalDaysInMonth;
                 // Non-employment unworked days proration for mid-month joiners & exits
                 const unworkedNonEmployedDays = isExec ? 0 : totalDaysInMonth - scheduledEmploymentDays;
                 const nonEmploymentDeduction = isExec ? 0 : Math.round(perDayWage * unworkedNonEmployedDays);
                 const absenceLopDeduction = isExec ? 0 : Math.round(perDayWage * unpaidDays);
-                const totalLopDeduction = isExec ? 0 : (absenceLopDeduction + nonEmploymentDeduction);
+                const totalLopDeduction = isExec || isFnfProrated ? 0 : (absenceLopDeduction + nonEmploymentDeduction);
                 const totalUnpaidDays = isExec ? 0 : Math.round((unpaidDays + unworkedNonEmployedDays) * 10) / 10;
-                // Earnings from month structure
-                const basicSalary = structure.basicDa;
-                const hra = structure.hra;
-                const conveyance = structure.conveyance || 0;
-                const specialAllowance = structure.specialAllowance || 0;
-                const grossSalary = structure.grossSalary;
+                // Earnings from month structure (prorated for exit-month / F&F cases)
+                const basicSalary = isFnfProrated ? Math.round(structure.basicDa * prorationRatio) : structure.basicDa;
+                const hra = isFnfProrated ? Math.round(structure.hra * prorationRatio) : structure.hra;
+                const conveyance = isFnfProrated ? Math.round((structure.conveyance || 0) * prorationRatio) : (structure.conveyance || 0);
+                const specialAllowance = isFnfProrated ? Math.round((structure.specialAllowance || 0) * prorationRatio) : (structure.specialAllowance || 0);
+                const grossSalary = isFnfProrated ? Math.round(structure.grossSalary * prorationRatio) : structure.grossSalary;
                 const overtimePay = 0;
                 const diwaliBonusPayout = 0;
                 const totalEarnings = grossSalary + overtimePay + diwaliBonusPayout;
@@ -882,7 +885,9 @@ export class PayrollService {
                 // Active Loan & Advance EMI Deductions (capped at available disposable earnings)
                 let loanEmi = 0;
                 const empActiveLoans = loansByEmp.get(emp.id) || [];
-                const statutoryDeductionsTotal = pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + diwaliBonusDeduction + totalLopDeduction;
+                const statutoryDeductionsTotal = isFnfProrated
+                    ? pf + esic + pt + tds + otherDeductions + diwaliBonusDeduction
+                    : pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + diwaliBonusDeduction + totalLopDeduction;
                 let remainingDisposable = Math.max(0, totalEarnings - statutoryDeductionsTotal);
                 const plannedLoanDeductions = [];
                 for (const l of empActiveLoans) {
@@ -898,8 +903,10 @@ export class PayrollService {
                         plannedLoanDeductions.push({ loan: l, emi: emiToCut });
                     }
                 }
-                // Deductions from Gross: Employee PF, Employer PF, Employee ESIC, Employer ESIC, PT, TDS, Other Deductions, Diwali Bonus Cut, Loan EMI, LOP
-                const totalDeductions = pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction + totalLopDeduction;
+                // Deductions from Gross: Employee-only deductions for F&F (never deduct employer PF/ESIC from take-home)
+                const totalDeductions = isFnfProrated
+                    ? pf + esic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction
+                    : pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + loanEmi + diwaliBonusDeduction + totalLopDeduction;
                 const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
                 let remarks = '';
                 const exitDateObj = empWindow.exitDate;
@@ -956,9 +963,12 @@ export class PayrollService {
                     netSalary,
                     monthlyCtc,
                     workingDays,
+                    paidDays: payableDays,
                     unpaidDays: totalUnpaidDays,
                     remarks,
-                    status: disburseNow ? 'paid' : (existingSlip?.status === 'paid' ? 'paid' : 'processed'),
+                    status: disburseNow
+                        ? 'paid'
+                        : (existingSlip?.status === 'paid' ? 'paid' : (isFnfProrated ? 'fnf_pending' : 'processed')),
                     paidOn: disburseNow ? new Date().toISOString().split('T')[0] : (existingSlip?.paidOn || null),
                 };
                 let payslip;

@@ -1,7 +1,7 @@
 import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
 import { logger } from '../utils/logger.js';
-import { isEmployedOn, isEmployedInMonth, resolvePayrollEligibility } from '../utils/employmentWindow.js';
+import { isEmployedOn, isEmployedInMonth, resolvePayrollEligibility, getEmploymentWindowForMonth } from '../utils/employmentWindow.js';
 import { isAlwaysPresentEmployee, isDirectorOrCeo, resolveEmployeeShift, parseTimeToMinutes, evaluatePunchStatus, extractTotalProductiveMinutesFromRow, isOutdoorDutyRow, LATE_GRACE_MINUTES, ALWAYS_PRESENT_CODES_ARRAY, } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
 import { resolveStructureComponents } from './ctcCalculator.service.js';
@@ -1178,6 +1178,9 @@ export class ReportsService {
             const deptName = emp.departmentRel?.name || emp.department || '—';
             const branchName = emp.branchRel?.name || emp.branch || 'Head Office';
             const designation = emp.designationRel?.title || emp.designation || 'Staff';
+            const elig = resolvePayrollEligibility(emp, monthIndex, year);
+            const empWindow = getEmploymentWindowForMonth(emp, monthIndex, year);
+            const isFnfPendingCase = elig.category === 'resigned_during_period' || elig.category === 'pending_fnf';
             const p = payslipByEmp.get(emp.id);
             const ov = overrideByEmp.get(emp.id);
             const ssForOv = emp.salaryStructure;
@@ -1186,13 +1189,16 @@ export class ReportsService {
             const msUpdatedMs = msForOv?.updatedAt ? new Date(msForOv.updatedAt).getTime() : 0;
             const ovUpdatedMs = ov?.updatedAt ? new Date(ov.updatedAt).getTime() : 0;
             const isOverrideStale = Boolean(ov && (ssUpdatedMs > ovUpdatedMs || msUpdatedMs > ovUpdatedMs));
+            const isZeroFnfOverride = Boolean(ov && ov.isFnf && ov.grossSalary === 0 && ov.netSalary === 0 && ov.paidDays === 0);
             // Approved PayrollPeriodOverride (e.g., reconciled from authoritative Staff/Worker Spine)
-            if (ov && !isOverrideStale) {
+            if (ov && !isOverrideStale && !isZeroFnfOverride) {
                 const ss = emp.salaryStructure;
                 return {
                     employeeId: emp.id,
                     employeeCode: emp.employeeCode,
                     name: emp.user?.name || emp.employeeCode,
+                    employmentStatus: emp.status,
+                    lastWorkingDate: elig.lastWorkingDate,
                     department: deptName,
                     branch: branchName,
                     designation,
@@ -1387,7 +1393,8 @@ export class ReportsService {
                     Math.abs(live.pt - Number(p.pt || 0)) > 1 ||
                     Math.abs(live.tds - Number(p.tds || 0)) > 1 ||
                     Math.abs(live.bonusMonthly - Number(p.diwaliBonusDeduction || 0)) > 1));
-            if (p && !hasCompensationRevised) {
+            const isFnfProrated = !isAlwaysPresent && isFnfPendingCase && (!p || p.status !== 'paid');
+            if (p && !hasCompensationRevised && !isFnfProrated) {
                 const basicSalary = Number(p.basicSalary || 0);
                 const hra = Number(p.hra || 0);
                 const advanceBonus = Number(p.advanceBonus || 0);
@@ -1447,9 +1454,14 @@ export class ReportsService {
                     employeeId: emp.id,
                     employeeCode: emp.employeeCode,
                     name: emp.user?.name || emp.employeeCode,
+                    employmentStatus: emp.status,
+                    lastWorkingDate: elig.lastWorkingDate,
                     department: deptName,
                     branch: branchName,
                     designation,
+                    workingDays,
+                    paidDays: p.paidDays ?? Math.max(0, workingDays - unpaidDays),
+                    absentDays: stats?.absent !== undefined ? Number(stats.absent) : Math.max(0, Math.round(unpaidDays)),
                     month: p.month || formattedMonth,
                     year,
                     periodKey,
@@ -1485,8 +1497,27 @@ export class ReportsService {
                     bankIfsc: ss?.ifscCode || 'HDFC0001234',
                 };
             }
-            const grossSalary = live.grossSalary;
-            const workingDays = p?.workingDays || 30;
+            const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+            const workingDays = p?.workingDays || daysInMonth;
+            const paidDays = isAlwaysPresent
+                ? workingDays
+                : stats?.payableDays !== undefined
+                    ? Number(stats.payableDays)
+                    : p?.paidDays !== undefined && p?.paidDays !== null
+                        ? Number(p.paidDays)
+                        : empWindow.employedDays;
+            const absentDays = isAlwaysPresent
+                ? 0
+                : stats?.absent !== undefined
+                    ? Number(stats.absent)
+                    : 0;
+            const prorationRatio = workingDays > 0 ? Math.max(0, Math.min(1, paidDays / workingDays)) : 0;
+            const basicSalary = isFnfProrated ? Math.round(live.basicSalary * prorationRatio) : live.basicSalary;
+            const hra = isFnfProrated ? Math.round(live.hra * prorationRatio) : live.hra;
+            const conveyance = isFnfProrated ? Math.round(live.conveyance * prorationRatio) : live.conveyance;
+            const specialAllowanceOnly = isFnfProrated ? Math.round(live.specialAllowance * prorationRatio) : live.specialAllowance;
+            const specialAllowance = specialAllowanceOnly + conveyance;
+            const grossSalary = isFnfProrated ? Math.round(live.grossSalary * prorationRatio) : live.grossSalary;
             let unpaidDays = 0;
             if (!isAlwaysPresent && !isFutureCycle && hasAttData) {
                 const statsUnpaid = stats?.unpaidDays !== undefined
@@ -1500,17 +1531,19 @@ export class ReportsService {
                         ? statsUnpaid
                         : Math.max(0, workingDays - Number(stats?.payableDays ?? workingDays));
             }
-            const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * (grossSalary / workingDays));
+            const lopDeduction = isAlwaysPresent || isFnfProrated ? 0 : Math.round(unpaidDays * (grossSalary / workingDays));
             const tds = p?.tds || live.tds;
             const otherDeductions = live.otherDeductions;
-            const fixedExclLoan = live.pf +
-                live.employerPf +
-                live.esic +
-                live.employerEsic +
-                live.pt +
-                tds +
-                otherDeductions +
-                live.bonusMonthly;
+            const fixedExclLoan = isFnfProrated
+                ? live.pf + live.esic + live.pt + tds + otherDeductions + live.bonusMonthly
+                : live.pf +
+                    live.employerPf +
+                    live.esic +
+                    live.employerEsic +
+                    live.pt +
+                    tds +
+                    otherDeductions +
+                    live.bonusMonthly;
             const disposableForLoan = Math.max(0, grossSalary - (fixedExclLoan + lopDeduction));
             const loanEmi = p?.loanEmi !== undefined && p?.loanEmi !== null
                 ? Number(p.loanEmi)
@@ -1523,19 +1556,24 @@ export class ReportsService {
                 employeeId: emp.id,
                 employeeCode: emp.employeeCode,
                 name: emp.user?.name || emp.employeeCode,
+                employmentStatus: emp.status,
+                lastWorkingDate: elig.lastWorkingDate,
                 department: deptName,
                 branch: branchName,
                 designation,
+                workingDays,
+                paidDays,
+                absentDays,
                 month: p?.month || formattedMonth,
                 year,
                 periodKey,
                 monthlyCtc: live.monthlyCtc,
-                basicSalary: live.basicSalary,
-                hra: live.hra,
+                basicSalary,
+                hra,
                 advanceBonus: live.advanceBonus,
-                conveyance: live.conveyance,
-                specialAllowanceOnly: live.specialAllowance,
-                specialAllowance: live.allowances,
+                conveyance,
+                specialAllowanceOnly,
+                specialAllowance,
                 grossSalary,
                 overtimePay,
                 diwaliBonusPayout,
@@ -1552,11 +1590,13 @@ export class ReportsService {
                 lopDeduction,
                 totalDeductions,
                 netSalary,
-                status: p ? p.status : 'calculated',
+                status: p ? p.status : (isFnfProrated ? 'fnf_pending' : 'calculated'),
                 paidOn: p?.paidOn ? formatDateIST(p.paidOn) : 'Pending',
-                remarks: unpaidDays > 0
-                    ? `Deduction for ${unpaidDays} unpaid loss-of-pay day(s)`
-                    : p?.remarks || 'Calculated from live CTC structure & attendance',
+                remarks: isFnfProrated
+                    ? `Full & Final Pending (${paidDays}/${workingDays} paid days, LWD: ${elig.lastWorkingDate || 'N/A'})`
+                    : unpaidDays > 0
+                        ? `Deduction for ${unpaidDays} unpaid loss-of-pay day(s)`
+                        : p?.remarks || 'Calculated from live CTC structure & attendance',
                 hasPayslip: Boolean(p),
                 bankName: ss?.bankName || 'HDFC Bank',
                 bankAccountNumber: ss?.accountNumber || null,

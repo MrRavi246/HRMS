@@ -760,7 +760,15 @@ export const PayrollView: React.FC = () => {
         Math.abs(Number(ext.diwaliBonusSavings || 0) - Number(existingSlip.diwaliBonusDeduction || 0)) > 1
       );
 
-      if (existingSlip && !hasCompensationRevised) {
+      const rawExit = (emp as any).lastWorkingDate || (emp as any).exitDate || (emp as any).resignationDate || existingSlip?.exitDate || null;
+      const exitDateParts = rawExit ? new Date(rawExit).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).split('-').map(Number) : null;
+      const isExitInCycle = Boolean(exitDateParts && exitDateParts[0] === cycleYear && exitDateParts[1] === cycleMonthIdx + 1);
+      const isFnfProratedCase =
+        !isAlwaysPresent &&
+        (isExitInCycle || (emp.status === 'resigned' && (emp as any).fnfStatus !== 'completed')) &&
+        existingSlip?.status !== 'paid';
+
+      if (existingSlip && !hasCompensationRevised && !isFnfProratedCase) {
         const grossSalary = Number(existingSlip.grossSalary) || 45000;
         const slipEmployerPf =
           existingSlip.employerPf !== undefined && existingSlip.employerPf !== null
@@ -835,10 +843,13 @@ export const PayrollView: React.FC = () => {
           : netSalary;
 
         const slipStatus = (
-          existingSlip.status === 'paid' || existingSlip.status === 'processed' || existingSlip.status === 'pending'
+          existingSlip.status === 'paid' ||
+          existingSlip.status === 'processed' ||
+          existingSlip.status === 'pending' ||
+          existingSlip.status === 'fnf_pending'
             ? existingSlip.status
             : 'paid'
-        ) as 'paid' | 'processed' | 'pending';
+        ) as any;
 
         const slipBasic = Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6);
         const slipHra = existingSlip.hra !== undefined && existingSlip.hra !== null ? Number(existingSlip.hra) : Math.round(grossSalary * 0.4);
@@ -957,23 +968,40 @@ export const PayrollView: React.FC = () => {
         }
       }
 
-      const basicSalary = ext.basicSalary !== undefined ? ext.basicSalary : Math.round(grossSalary * 0.6);
-      const hra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.4);
-      const conveyance = ext.conveyance !== undefined ? ext.conveyance : 0;
+      if (!isAlwaysPresent && !isFutureCycle && isExitInCycle && exitDateParts) {
+        const hasAttStats = Boolean(attRecord && (hasCyclePunches || (stats?.present || 0) > 0 || (stats?.absent || 0) > 0 || (stats?.halfDay || 0) > 0));
+        if (!hasAttStats) {
+          payableDays = Math.max(0, Math.min(workingDays, exitDateParts[2]));
+          unpaidDays = Math.max(0, workingDays - payableDays);
+          payableDaysToDate = payableDays;
+          attendanceRate = workingDays > 0 ? Math.round((payableDays / workingDays) * 100) : 100;
+        }
+      }
+
+      const prorationRatio = workingDays > 0 ? Math.max(0, Math.min(1, payableDays / workingDays)) : 0;
+      const rawBasicSalary = ext.basicSalary !== undefined ? ext.basicSalary : Math.round(grossSalary * 0.6);
+      const rawHra = ext.hra !== undefined ? ext.hra : Math.round(grossSalary * 0.4);
+      const rawConveyance = ext.conveyance !== undefined ? ext.conveyance : 0;
       const advanceBonus = ext.advanceBonus !== undefined ? ext.advanceBonus : 0;
       const rawSpecialAllowance = Number(ext.specialAllowance ?? 0);
-      const maxSpecialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance - advanceBonus);
-      const specialAllowance = Math.min(Math.max(0, rawSpecialAllowance), maxSpecialAllowance);
+      const maxSpecialAllowance = Math.max(0, grossSalary - rawBasicSalary - rawHra - rawConveyance - advanceBonus);
+      const cappedSpecialAllowance = Math.min(Math.max(0, rawSpecialAllowance), maxSpecialAllowance);
+
+      const effectiveGrossSalary = isFnfProratedCase ? Math.round(grossSalary * prorationRatio) : grossSalary;
+      const basicSalary = isFnfProratedCase ? Math.round(rawBasicSalary * prorationRatio) : rawBasicSalary;
+      const hra = isFnfProratedCase ? Math.round(rawHra * prorationRatio) : rawHra;
+      const conveyance = isFnfProratedCase ? Math.round(rawConveyance * prorationRatio) : rawConveyance;
+      const specialAllowance = isFnfProratedCase ? Math.round(cappedSpecialAllowance * prorationRatio) : cappedSpecialAllowance;
 
       const perDayWage = grossSalary / workingDays;
-      const lopDeduction = isAlwaysPresent ? 0 : Math.round(unpaidDays * perDayWage);
-      const pf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(basicSalary * 0.12);
+      const lopDeduction = isAlwaysPresent || isFnfProratedCase ? 0 : Math.round(unpaidDays * perDayWage);
+      const pf = ext.pfDeduction !== undefined ? ext.pfDeduction : Math.round(rawBasicSalary * 0.12);
       const esic = ext.esicDeduction || 0;
       const employerEsic = ext.employerEsicContribution || 0;
       const pt = ext.ptDeduction !== undefined ? ext.ptDeduction : 200;
       const diwaliBonusDeduction = ext.diwaliBonusSavings !== undefined
         ? ext.diwaliBonusSavings
-        : (ext.diwaliBonusDeduction !== undefined ? ext.diwaliBonusDeduction : (grossSalary >= 25000 ? Math.round(basicSalary * 0.0833) : 1125));
+        : (ext.diwaliBonusDeduction !== undefined ? ext.diwaliBonusDeduction : (grossSalary >= 25000 ? Math.round(rawBasicSalary * 0.0833) : 1125));
       const empCodeLower = String(emp.employee_code || '').trim().toLowerCase();
       const liveLoanEmi = loansList
         .filter(
@@ -984,8 +1012,10 @@ export const PayrollView: React.FC = () => {
         )
         .reduce((sum: number, l: any) => sum + Math.min(Number(l.monthlyEmi || 0), Number(l.balanceAmount || 0)), 0);
 
-      const statutoryAndLop = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0) + lopDeduction;
-      const disposableForLoan = Math.max(0, grossSalary - statutoryAndLop);
+      const statutoryAndLop = (isFnfProratedCase
+        ? pf + esic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0)
+        : pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + Number(existingSlip?.tds || ext.tdsMonthly || 0) + Number(ext.otherDeductions || 0) + lopDeduction);
+      const disposableForLoan = Math.max(0, effectiveGrossSalary - statutoryAndLop);
       const loanEmi =
         existingSlip?.loanEmi !== undefined && existingSlip?.loanEmi !== null
           ? Number(existingSlip.loanEmi)
@@ -993,13 +1023,15 @@ export const PayrollView: React.FC = () => {
       const tds = Number(existingSlip?.tds || ext.tdsMonthly || 0);
       const otherDeductions = Number(ext.otherDeductions || 0);
 
-      // In company model: Employee PF + Employer PF + Employee ESIC + Employer ESIC + PT + Diwali Bonus + TDS + Other Deductions + Loan EMI
-      const fixedDeductions = pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
+      // For F&F / exit-month cases, employer PF & employer ESIC are never deducted from employee take-home salary
+      const fixedDeductions = isFnfProratedCase
+        ? pf + esic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions
+        : pf + employerPf + esic + employerEsic + pt + diwaliBonusDeduction + loanEmi + tds + otherDeductions;
       const totalDeductions = fixedDeductions + lopDeduction;
-      const netSalary = Math.max(0, grossSalary - totalDeductions);
+      const netSalary = Math.max(0, effectiveGrossSalary - totalDeductions);
 
       // Live Net Take-Home Salary earned till today's date
-      const dailyNetRate = Math.max(0, (grossSalary - fixedDeductions) / workingDays);
+      const dailyNetRate = Math.max(0, (effectiveGrossSalary - fixedDeductions) / workingDays);
       const netSalaryTillToday = isCurrentCycle
         ? Math.max(0, Math.round(dailyNetRate * payableDaysToDate))
         : netSalary;
@@ -1013,7 +1045,7 @@ export const PayrollView: React.FC = () => {
         department: emp.department,
         avatar: emp.avatar,
         annualCtc,
-        grossSalary,
+        grossSalary: effectiveGrossSalary,
         basicSalary,
         hra,
         conveyance,
@@ -1041,15 +1073,17 @@ export const PayrollView: React.FC = () => {
         netSalaryTillToday,
         month: existingSlip?.month || cycleMonth,
         year: existingSlip?.year || cycleYear,
-        status: (existingSlip?.status || 'processed') as any,
+        status: (existingSlip?.status === 'paid' ? 'paid' : (isFnfProratedCase ? 'fnf_pending' : (existingSlip?.status || 'processed'))) as any,
         paidOn: existingSlip?.paidOn || 'Pending NEFT Run',
         bankAccount: existingSlip?.bankAccount || (ext.accountNumber ? `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}` : 'HDFC •••• 4092'),
         remarks: existingSlip?.remarks || (isAlwaysPresent
           ? 'Executive Leadership Full Attendance'
+          : isFnfProratedCase
+          ? `Full & Final Pending (${payableDays}/${workingDays} paid days)`
           : (attRecord && (stats.present || stats.absent)
             ? `${payableDays} Payable Days (${stats.present || 0} Present [${stats.biometricPunches || 0} Bio, ${stats.mobilePunches || 0} Mob], ${stats.halfDay || 0} Half-Day, ${stats.leaves || 0} Leave, ${stats.weeklyOff || 0} Offs). ${unpaidDays > 0 ? `${unpaidDays} day(s) LOP deduction applied.` : 'Zero LOP.'}`
             : 'Standard verified cycle')),
-        exitDate: existingSlip?.exitDate || (emp as any).exitDate || null,
+        exitDate: rawExit,
         backendEmployee: emp,
       };
     });
