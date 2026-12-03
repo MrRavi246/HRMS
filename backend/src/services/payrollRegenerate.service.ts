@@ -240,7 +240,7 @@ export class PayrollRegenerateService {
           payType: effectivePayType,
           employeeStatus: emp.status,
           lastWorkingDate: elig.lastWorkingDate,
-          spineReference: ov ? (effectivePayType === 'daily_wage' ? ov.dailyWageRate : ov.grossSalary) : 0,
+          spineReference: ov ? ((effectivePayType === 'daily_wage' ? ov.dailyWageRate : ov.grossSalary) ?? 0) : 0,
           paidDays: Number((oldSlip as any).paidDays ?? 0),
           absentDays: Number(oldSlip.unpaidDays || 0),
           workingDays: Number(oldSlip.workingDays || totalDaysInMonth),
@@ -356,8 +356,8 @@ export class PayrollRegenerateService {
             employeeStatus: emp.status,
             lastWorkingDate: elig.lastWorkingDate,
             spineReference: 0,
-            paidDays: dw?.calc?.paidDays || 0,
-            absentDays: dw?.calc?.breakdown?.absent || 0,
+            paidDays: dw?.calculation?.paidDays || 0,
+            absentDays: dw?.calculation?.breakdown?.absent || 0,
             workingDays: totalDaysInMonth,
             oldPayslipId: oldSlip?.id || null,
             oldStatus: oldSlip?.status || null,
@@ -399,13 +399,13 @@ export class PayrollRegenerateService {
         const latestAttUpd = empAtts.reduce((m, a) => (a.updatedAt > m ? a.updatedAt : m), new Date(0));
         const attUpdatedAfterOv = Boolean(ov && latestAttUpd > ov.updatedAt);
 
-        const paidDays = ov && !attUpdatedAfterOv ? ov.paidDays : (dw?.calc?.paidDays ?? 0);
-        const absentDays = ov && !attUpdatedAfterOv ? ov.absentDays : (dw?.calc?.breakdown?.absent ?? 0);
+        const paidDays = ov && !attUpdatedAfterOv ? ov.paidDays : (dw?.calculation?.paidDays ?? 0);
+        const absentDays = ov && !attUpdatedAfterOv ? ov.absentDays : (dw?.calculation?.breakdown?.absent ?? 0);
         const newGross = ov && !attUpdatedAfterOv ? ov.grossSalary : Math.round(paidDays * ratePerDay);
 
-        const newPf = ov ? ov.pf : (dw?.pf || 0);
-        const newEsic = ov ? ov.esic : (dw?.esic || 0);
-        const newPt = ov ? ov.pt : (dw?.pt || 0);
+        const newPf = ov ? ov.pf : (dw?.calculation?.pf || 0);
+        const newEsic = ov ? ov.esic : (dw?.calculation?.esic || 0);
+        const newPt = ov ? ov.pt : (dw?.calculation?.pt || 0);
         const newOtherDeductions = ov ? ov.otherDeductions : 0;
         const newSalaryAdvance = ov ? ov.salaryAdvance : 0;
 
@@ -794,7 +794,7 @@ export class PayrollRegenerateService {
       const rawBasic = Number(ss?.basicSalary ?? ms?.basicDa ?? 0);
       const rawHra = Number(ss?.hra ?? ms?.hra ?? 0);
       const rawConv = Number(ss?.conveyance ?? (ms as any)?.conveyance ?? 0);
-      const rawSpec = Number(ss?.specialAllowance ?? ms?.specialAllowance ?? 0);
+      const rawSpec = Number(ss?.specialAllowance ?? (ms as any)?.specialAllowance ?? 0);
       const ratio = totalDaysInMonth > 0 ? Math.max(0, Math.min(1, paidDays / totalDaysInMonth)) : 0;
 
       const newBasic = isFnfCase ? Math.round(rawBasic * ratio) : rawBasic;
@@ -811,8 +811,8 @@ export class PayrollRegenerateService {
       const newEsic = ss?.esicApplicable === false ? 0 : Number(ms?.employeeEsic ?? 0);
       const newEmployerEsic = ss?.esicApplicable === false || ss?.employerEsicApplicable === false ? 0 : Number(ms?.employerEsic ?? 0);
       const newPt = ss?.ptApplicable === false ? 0 : Number(ss?.ptAmount ?? ms?.pt ?? 0);
-      const newTds = Number(ss?.tdsMonthly ?? ms?.tdsMonthly ?? 0);
-      const newOtherDeductions = Number(ss?.otherDeductions ?? ms?.otherDeductions ?? 0);
+      const newTds = Number(ss?.tdsMonthly ?? (ms as any)?.tdsMonthly ?? 0);
+      const newOtherDeductions = Number(ss?.otherDeductions ?? (ms as any)?.otherDeductions ?? 0);
       const newBonusCut = ss?.diwaliBonusApplicable === false ? 0 : Number(ss?.diwaliBonusMonthlyDeduction ?? ms?.bonusMonthly ?? 0);
 
       // Never deduct employer PF / employer ESIC from F&F or Spine-aligned employee take-home;
@@ -1026,8 +1026,9 @@ export class PayrollRegenerateService {
                 loan,
                 payslipId: saved.id,
                 periodKey: preview.periodKey,
-                emiAmount: plan.emi,
-                reason: `Regenerated ${preview.month} payroll`,
+                formattedMonth: preview.month,
+                desiredAction: 'recover',
+                desiredAmount: plan.emi,
               });
               loansReconciled++;
             }
