@@ -1227,7 +1227,10 @@ export class ReportsService {
                     month: formattedMonth,
                     year,
                     periodKey,
-                    monthlyCtc: ov.monthlyCtc,
+                    monthlyCtc: ov.monthlyCtc ?? (ov.payType === 'daily_wage' ? ov.grossSalary : 0),
+                    grossBasic: ov.grossBasic ?? ov.basicSalary,
+                    grossHra: ov.grossHra ?? ov.hra,
+                    grossOtherAllowance: ov.grossOtherAllowance ?? ov.otherAllowance,
                     basicSalary: ov.basicSalary,
                     hra: ov.hra,
                     advanceBonus: ov.advanceBonus,
@@ -1235,6 +1238,7 @@ export class ReportsService {
                     specialAllowanceOnly: ov.otherAllowance,
                     specialAllowance: ov.otherAllowance,
                     grossSalary: ov.grossSalary,
+                    gratuity: ov.gratuity ?? 0,
                     overtimePay: 0,
                     diwaliBonusPayout: 0,
                     pf: ov.pf,
@@ -1289,7 +1293,7 @@ export class ReportsService {
                         month: p.month || formattedMonth,
                         year,
                         periodKey,
-                        monthlyCtc: null,
+                        monthlyCtc: Number(p.monthlyCtc || grossSalary),
                         basicSalary,
                         hra: 0,
                         advanceBonus: 0,
@@ -4162,29 +4166,162 @@ export class ReportsService {
     static async exportReport(companyId, reportKey, filters = {}, userRole = 'super_admin', userDept, format = 'xlsx', scope) {
         const reportData = await this.generateReport(companyId, reportKey, filters, userRole, userDept, scope);
         const def = reportData.definition;
-        // Build tabular array with headers (including Sr. No.)
-        const headers = ['Sr. No.', ...def.columns.map((c) => c.label)];
-        const rows = [headers];
-        for (let i = 0; i < reportData.data.length; i++) {
-            const item = reportData.data[i];
-            const row = [
-                i + 1,
-                ...def.columns.map((c) => {
-                    const val = item[c.key];
-                    return val === undefined || val === null ? '' : val;
-                }),
-            ];
-            rows.push(row);
-        }
         const wb = xlsx.utils.book_new();
-        const ws = xlsx.utils.aoa_to_sheet(rows);
-        // Auto-fit column widths (with Sr. No. column)
-        ws['!cols'] = [
-            { wch: 8 },
-            ...def.columns.map((col) => ({
-                wch: Math.max(col.label.length + 4, 14),
-            })),
-        ];
+        let ws;
+        if (reportKey === 'monthly-payroll' && filters.reportMode !== 'designation') {
+            const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+            const shortMonth = monthName.slice(0, 3);
+            const titleText = `For the month ${shortMonth} - ${year} To ${shortMonth} - ${year}`;
+            const spineHeaders = [
+                'Sr.No.',
+                'Code',
+                'Employee Name',
+                'Branch',
+                'Department',
+                'Designation',
+                'Total Days',
+                'PRIV_LEAVE',
+                'leave_wo_pay',
+                'wkly_off',
+                'paid_holiday',
+                'day_absent',
+                'Days Present',
+                'day_paid',
+                'CTC',
+                'Gross Basic',
+                'Gross HRA',
+                'Gross Other Allowance',
+                'Basic',
+                'HRA',
+                'Other Allowance',
+                'Advance Bonus',
+                'Total Allowance',
+                'PROVFUND',
+                'ESIC',
+                'PTax',
+                'TDS',
+                'Loan',
+                'Salary Advance',
+                'Gratuity',
+                'Other Deducation',
+                'Total Deductions',
+                'Net Paid',
+            ];
+            const bannerRow = new Array(spineHeaders.length).fill('');
+            bannerRow[16] = titleText;
+            const sheetRows = [bannerRow, spineHeaders];
+            // Group rows by Department (alphabetical)
+            const deptGroups = new Map();
+            for (const item of reportData.data) {
+                const dept = String(item.department || 'Unassigned').trim() || 'Unassigned';
+                const list = deptGroups.get(dept) || [];
+                list.push(item);
+                deptGroups.set(dept, list);
+            }
+            const sortedDepts = Array.from(deptGroups.keys()).sort((a, b) => a.localeCompare(b));
+            const numericColCount = spineHeaders.length - 6; // from 'Total Days' (idx 6) to 'Net Paid' (idx 32)
+            const grandTotals = new Array(numericColCount).fill(0);
+            for (const dept of sortedDepts) {
+                const deptItems = deptGroups.get(dept);
+                const deptHeaderRow = new Array(spineHeaders.length).fill('');
+                deptHeaderRow[0] = dept;
+                sheetRows.push(deptHeaderRow);
+                sheetRows.push(new Array(spineHeaders.length).fill(''));
+                const deptTotals = new Array(numericColCount).fill(0);
+                deptItems.forEach((item, idx) => {
+                    const bd = item.payBreakdown || {};
+                    const totalDays = Number(item.workingDays ?? 30);
+                    const privLeave = Number(bd.paidLeave ?? 0);
+                    const leaveWoPay = Number(bd.unpaidLeave ?? 0);
+                    const wklyOff = Number(bd.weeklyOffs ?? 0);
+                    const paidHoliday = Number(bd.holidays ?? 0);
+                    const dayAbsent = Number(item.absentDays ?? bd.absent ?? item.unpaidDays ?? 0);
+                    const daysPresent = Number(bd.present ?? 0);
+                    const dayPaid = Number(item.paidDays ?? bd.paidDays ?? Math.max(0, totalDays - dayAbsent));
+                    const ctc = Number(item.monthlyCtc ?? 0);
+                    const grossBasic = Number(item.grossBasic ?? item.basicSalary ?? 0);
+                    const grossHra = Number(item.grossHra ?? item.hra ?? 0);
+                    const grossOtherAllow = Number(item.grossOtherAllowance ?? item.specialAllowance ?? 0);
+                    const basic = Number(item.basicSalary ?? 0);
+                    const hra = Number(item.hra ?? 0);
+                    const otherAllow = Number(item.specialAllowanceOnly ?? item.specialAllowance ?? 0);
+                    const advBonus = Number(item.advanceBonus ?? 0);
+                    const totalAllow = Number(item.grossSalary ?? 0);
+                    const provFund = Number(item.pf ?? 0);
+                    const esic = Number(item.esic ?? 0);
+                    const ptax = Number(item.pt ?? 0);
+                    const tds = Number(item.tds ?? 0);
+                    const loan = Number(item.loanEmi ?? 0);
+                    const salAdv = Number(item.salaryAdvance ?? 0);
+                    const gratuity = Number(item.gratuity ?? 0);
+                    const otherDed = Number(item.otherDeductions ?? 0);
+                    const totalDed = Number(item.totalDeductions ?? 0);
+                    const netPaid = Number(item.netSalary ?? 0);
+                    const nums = [
+                        totalDays, privLeave, leaveWoPay, wklyOff, paidHoliday, dayAbsent, daysPresent, dayPaid,
+                        ctc, grossBasic, grossHra, grossOtherAllow,
+                        basic, hra, otherAllow, advBonus, totalAllow,
+                        provFund, esic, ptax, tds, loan, salAdv, gratuity, otherDed, totalDed, netPaid,
+                    ];
+                    for (let n = 0; n < numericColCount; n++) {
+                        deptTotals[n] = Math.round((deptTotals[n] + nums[n]) * 100) / 100;
+                        grandTotals[n] = Math.round((grandTotals[n] + nums[n]) * 100) / 100;
+                    }
+                    const empNameDisplay = item.employmentStatus === 'resigned' && !String(item.name || '').includes('(F&F)')
+                        ? `${item.name} (F&F)`
+                        : item.name;
+                    sheetRows.push([
+                        idx + 1,
+                        item.employeeCode,
+                        empNameDisplay,
+                        item.branch || 'Head Office',
+                        dept,
+                        item.designation || '',
+                        ...nums,
+                    ]);
+                });
+                const deptTotalRow = new Array(spineHeaders.length).fill('');
+                deptTotalRow[4] = `${dept} TOTAL :`;
+                for (let n = 0; n < numericColCount; n++) {
+                    deptTotalRow[6 + n] = deptTotals[n];
+                }
+                sheetRows.push(deptTotalRow);
+            }
+            const grandTotalRow = new Array(spineHeaders.length).fill('');
+            grandTotalRow[4] = 'GRAND TOTAL :';
+            for (let n = 0; n < numericColCount; n++) {
+                grandTotalRow[6 + n] = grandTotals[n];
+            }
+            sheetRows.push(grandTotalRow);
+            ws = xlsx.utils.aoa_to_sheet(sheetRows);
+            ws['!cols'] = spineHeaders.map((h, i) => ({
+                wch: i === 2 ? 28 : i === 3 || i === 4 || i === 5 ? 18 : Math.max(h.length + 3, 10),
+            }));
+        }
+        else {
+            // Build tabular array with headers (including Sr. No.)
+            const headers = ['Sr. No.', ...def.columns.map((c) => c.label)];
+            const rows = [headers];
+            for (let i = 0; i < reportData.data.length; i++) {
+                const item = reportData.data[i];
+                const row = [
+                    i + 1,
+                    ...def.columns.map((c) => {
+                        const val = item[c.key];
+                        return val === undefined || val === null ? '' : val;
+                    }),
+                ];
+                rows.push(row);
+            }
+            ws = xlsx.utils.aoa_to_sheet(rows);
+            // Auto-fit column widths (with Sr. No. column)
+            ws['!cols'] = [
+                { wch: 8 },
+                ...def.columns.map((col) => ({
+                    wch: Math.max(col.label.length + 4, 14),
+                })),
+            ];
+        }
         xlsx.utils.book_append_sheet(wb, ws, def.title.slice(0, 31));
         const dateStamp = formatDateIST(new Date());
         const cleanTitle = def.title.toLowerCase().replace(/[^a-z0-9]+/g, '_');
