@@ -1239,7 +1239,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       const empId = updatedEmp.id;
       const empUserId = updatedEmp.userId || updatedEmp.user?.id;
       const empCode = updatedEmp.employee_code || updatedEmp.employeeCode;
-      const newAvatar = updatedEmp.avatar || updatedEmp.user?.avatar;
+      const rawNewAvatar = updatedEmp.avatar || updatedEmp.user?.avatar;
+      const newAvatar = rawNewAvatar ? resolveAvatarUrl(rawNewAvatar) : undefined;
+      const newFacePhotoUrl = updatedEmp.facePhotoUrl ? resolveAvatarUrl(updatedEmp.facePhotoUrl) : undefined;
 
       // 1. Update in employees state array
       setEmployees((prev) => {
@@ -1251,34 +1253,93 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           ...existing,
           ...updatedEmp,
           avatar: newAvatar || existing.avatar,
+          ...(newFacePhotoUrl ? { facePhotoUrl: newFacePhotoUrl } : {}),
           name: updatedEmp.name || updatedEmp.user?.name || existing.name,
         };
         return next;
       });
 
+      // 1b. Update selectedEmployee & sessionStorage if currently viewing this employee
+      setSelectedEmployee((prevSel) => {
+        if (!prevSel) return prevSel;
+        const selMatch =
+          prevSel.id === empId ||
+          (empCode &&
+            (prevSel.employee_code === empCode ||
+              (prevSel as any).employeeCode === empCode));
+        if (!selMatch) return prevSel;
+        const updatedSel = {
+          ...prevSel,
+          ...updatedEmp,
+          avatar: newAvatar || prevSel.avatar,
+          ...(newFacePhotoUrl ? { facePhotoUrl: newFacePhotoUrl } : {}),
+          name: updatedEmp.name || updatedEmp.user?.name || prevSel.name,
+        };
+        try {
+          sessionStorage.setItem("selected_employee_data", JSON.stringify(updatedSel));
+        } catch {}
+        return updatedSel;
+      });
+
       // 2. If updated employee matches currentUser, immediately update currentUser in state & localStorage
+      let matchedSelf = false;
       setCurrentUser((prevUser) => {
         if (!prevUser) return prevUser;
+        const cleanPrevId = prevUser.id ? prevUser.id.replace(/^usr-/, '') : '';
         const isMatch =
           prevUser.id === empUserId ||
+          cleanPrevId === empUserId ||
           prevUser.id === empId ||
+          cleanPrevId === empId ||
           (prevUser as any).employeeId === empId ||
           (empCode && prevUser.employeeCode === empCode);
 
         if (isMatch) {
+          matchedSelf = true;
           const updatedUser = {
             ...prevUser,
             ...(newAvatar ? { avatar: newAvatar } : {}),
+            ...(newFacePhotoUrl ? { facePhotoUrl: newFacePhotoUrl } : {}),
             name: updatedEmp.name || updatedEmp.user?.name || prevUser.name,
             phone: updatedEmp.phone || updatedEmp.user?.phone || prevUser.phone,
           };
           try {
-            localStorage.setItem('hrms_current_user', JSON.stringify(updatedUser));
+            localStorage.setItem("hrms_user_data", JSON.stringify(updatedUser));
+            localStorage.setItem("hrms_user", JSON.stringify(updatedUser));
+            localStorage.setItem("hrms_current_user", JSON.stringify(updatedUser));
           } catch (e) {}
+          try {
+            const authStore = useAuthStore.getState();
+            if (authStore && authStore.setUser) {
+              authStore.setUser(updatedUser);
+            }
+          } catch {}
           return updatedUser;
         }
         return prevUser;
       });
+
+      if (matchedSelf) {
+        authService.getProfile().then((res) => {
+          if (res.success && res.data?.avatar) {
+            const canonicalAvatar = resolveAvatarUrl(res.data.avatar);
+            const canonicalFace = res.data.facePhotoUrl ? resolveAvatarUrl(res.data.facePhotoUrl) : undefined;
+            setCurrentUser((prevUser) => {
+              if (!prevUser) return prevUser;
+              const synced = {
+                ...prevUser,
+                avatar: canonicalAvatar,
+                ...(canonicalFace ? { facePhotoUrl: canonicalFace } : {}),
+              };
+              try {
+                localStorage.setItem("hrms_user_data", JSON.stringify(synced));
+                localStorage.setItem("hrms_user", JSON.stringify(synced));
+              } catch {}
+              return synced;
+            });
+          }
+        }).catch(() => {});
+      }
     };
     socket.on("employee:updated", handleEmployeeUpdated);
 
@@ -2533,17 +2594,17 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       }),
     );
 
-    // 6. Persist to Backend API if user is logged in
+    // 6. Persist to Backend API if user is logged in and sync canonical avatar URL back
     try {
       const token = localStorage.getItem("hrms_auth_token");
       if (token) {
-        await authService.updateProfile({
+        const profileRes = await authService.updateProfile({
           name: allowedUpdates.name,
           phone: allowedUpdates.phone || undefined,
           avatar: allowedUpdates.avatar,
         });
         const targetId = currentUser.employeeCode || currentUser.id || 'me';
-        await employeeMasterService.updateMaster(targetId, {
+        const masterRes = await employeeMasterService.updateMaster(targetId, {
           avatar: allowedUpdates.avatar || undefined,
           fullName: allowedUpdates.name || undefined,
           personalMobile: allowedUpdates.phone || undefined,
@@ -2551,6 +2612,55 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           emergencyContact1Name: allowedUpdates.emergencyContactName || undefined,
           emergencyContact1Mobile: allowedUpdates.emergencyContactPhone || undefined,
         });
+
+        const canonicalAvatar = resolveAvatarUrl(
+          profileRes?.data?.avatar || masterRes?.data?.avatar || nextUser.avatar
+        );
+        const canonicalFace = profileRes?.data?.facePhotoUrl
+          ? resolveAvatarUrl(profileRes.data.facePhotoUrl)
+          : (nextUser as any).facePhotoUrl;
+
+        if (canonicalAvatar) {
+          const syncedUser: User = {
+            ...nextUser,
+            avatar: canonicalAvatar,
+            ...(canonicalFace ? { facePhotoUrl: canonicalFace } : {}),
+          };
+          setCurrentUser(syncedUser);
+          try {
+            localStorage.setItem("hrms_user_data", JSON.stringify(syncedUser));
+            localStorage.setItem("hrms_user", JSON.stringify(syncedUser));
+          } catch {}
+          try {
+            const authStore = useAuthStore.getState();
+            if (authStore && authStore.setUser) {
+              authStore.setUser(syncedUser);
+            }
+          } catch {}
+          setEmployees((prev) =>
+            prev.map((emp) => {
+              const isTarget =
+                (currentUser.employeeCode &&
+                  (emp.employee_code === currentUser.employeeCode ||
+                    (emp as any).employeeCode === currentUser.employeeCode)) ||
+                (currentUser.id &&
+                  (emp.id === currentUser.id ||
+                    emp.id === currentUser.id.replace("usr-", "")));
+              return isTarget ? { ...emp, avatar: canonicalAvatar } : emp;
+            })
+          );
+          setSelectedEmployee((prevSel) => {
+            if (!prevSel) return prevSel;
+            const isSelTarget =
+              (currentUser.employeeCode &&
+                (prevSel.employee_code === currentUser.employeeCode ||
+                  (prevSel as any).employeeCode === currentUser.employeeCode)) ||
+              (currentUser.id &&
+                (prevSel.id === currentUser.id ||
+                  prevSel.id === currentUser.id.replace("usr-", "")));
+            return isSelTarget ? { ...prevSel, avatar: canonicalAvatar } : prevSel;
+          });
+        }
       }
     } catch (err) {
       console.warn("Backend profile update notice:", err);
@@ -3726,40 +3836,46 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       .then((res) => {
         const rawList = Array.isArray(res?.data) ? res.data : (res?.data as any)?.data || (res?.data as any)?.employees || [];
         if (rawList.length > 0) {
+          // Backend data is authoritative over localStorage; sync self's canonical avatar back to currentUser
+          setEmployees(rawList);
           const cachedRaw = localStorage.getItem("hrms_user_data");
           let activeUser: any = null;
           try {
             if (cachedRaw) activeUser = JSON.parse(cachedRaw);
           } catch {}
 
-          let employeeList = rawList;
           if (activeUser) {
-            const merged = rawList.map((emp: any) => {
-              const isSelf =
-                (activeUser.employeeCode &&
-                  (emp.employee_code === activeUser.employeeCode ||
-                    (emp as any).employeeCode === activeUser.employeeCode)) ||
-                (activeUser.id &&
-                  (emp.id === activeUser.id ||
-                    emp.id === activeUser.id.replace("usr-", ""))) ||
-                (activeUser.email &&
-                  emp.email &&
-                  emp.email.toLowerCase() === activeUser.email.toLowerCase());
-              if (isSelf) {
-                return {
-                  ...emp,
-                  name: activeUser.name || emp.name,
-                  phone: activeUser.phone || emp.phone,
-                  avatar: activeUser.avatar || emp.avatar,
-                };
-              }
-              return emp;
-            });
-            employeeList = merged;
-            setEmployees(merged);
-          } else {
-            setEmployees(rawList);
+            const selfEmp = rawList.find((emp: any) =>
+              (activeUser.employeeCode &&
+                (emp.employee_code === activeUser.employeeCode ||
+                  (emp as any).employeeCode === activeUser.employeeCode)) ||
+              (activeUser.id &&
+                (emp.id === activeUser.id ||
+                  emp.id === activeUser.id.replace(/^usr-/, ""))) ||
+              (activeUser.email &&
+                emp.email &&
+                emp.email.toLowerCase() === activeUser.email.toLowerCase())
+            );
+            if (selfEmp && selfEmp.avatar && selfEmp.avatar !== activeUser.avatar) {
+              const resolvedSelfFace = (selfEmp as any).facePhotoUrl || activeUser.facePhotoUrl;
+              const syncedUser = {
+                ...activeUser,
+                avatar: selfEmp.avatar,
+                ...(resolvedSelfFace ? { facePhotoUrl: resolvedSelfFace } : {}),
+              };
+              setCurrentUser((prev) => ({
+                ...prev,
+                avatar: selfEmp.avatar,
+                ...(resolvedSelfFace ? { facePhotoUrl: resolvedSelfFace } : {}),
+              }));
+              try {
+                localStorage.setItem("hrms_user_data", JSON.stringify(syncedUser));
+                localStorage.setItem("hrms_user", JSON.stringify(syncedUser));
+              } catch {}
+            }
           }
+
+          const employeeList = rawList;
 
           // Synchronize selectedEmployee from live backend data on hard refresh
           const savedCode = sessionStorage.getItem("selected_employee_code");

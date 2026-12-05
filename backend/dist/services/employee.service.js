@@ -10,24 +10,11 @@ import { NotificationService } from './notification.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { SalaryStructureMonthService } from './salaryStructureMonth.service.js';
 import { ALWAYS_PRESENT_CODES_ARRAY } from '../utils/attendanceResolver.js';
-import { sanitizeAvatarUrl } from '../utils/avatar.js';
+import { isManualPhoto, resolveCanonicalEmployeeAvatar } from '../utils/avatar.js';
+export { isManualPhoto };
 import { CompanyPolicyService } from './companyPolicy.service.js';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
 import { doesDesignationMatchWorkerRoles, getCurrentISTPeriodKey, getNextPeriodKey, resolveEffectivePayTypeForMonth, } from '../utils/workerPolicy.js';
-export function isManualPhoto(avatar) {
-    if (!avatar)
-        return false;
-    const trimmed = avatar.trim();
-    if (!trimmed)
-        return false;
-    if (trimmed.includes('api.dicebear.com'))
-        return false;
-    if (/\/employees\/[^/]+\/photo/i.test(trimmed))
-        return false;
-    if (trimmed.includes('photo-1534528741775-53994a69daeb'))
-        return false;
-    return true;
-}
 export class EmployeeService {
     static async getEmployees(companyId, filters = {}, apiBase, scope) {
         let where = { companyId };
@@ -120,6 +107,7 @@ export class EmployeeService {
                     faceEnrollment: {
                         select: {
                             id: true,
+                            facePhotoUrl: true,
                             enrolledAt: true,
                             totalPunches: true,
                             lastPunchAt: true,
@@ -143,26 +131,8 @@ export class EmployeeService {
             const latestWage = emp.dailyWageRates?.[0] || null;
             const showEmpFinancials = isListCallerElevated ||
                 Boolean(scope && scope.isEmployeeAuthorized(emp.id, { allowSelf: true }));
+            const { avatar: profilePhoto, facePhotoUrl } = resolveCanonicalEmployeeAvatar(emp, apiBase);
             const hasFace = Boolean(emp.faceEnrollment);
-            const photoEndpoint = `${base}/employees/${emp.id}/photo`;
-            let profilePhoto = defaultAvatar;
-            const facePhotoUrl = hasFace ? `${photoEndpoint}?source=face` : null;
-            // RULE 1: Give priority to manual uploaded photo; if no manual uploaded photo, show face biometric photo
-            if (emp.user.avatar && isManualPhoto(emp.user.avatar)) {
-                const av = emp.user.avatar;
-                if (av.startsWith('data:') || (!av.startsWith('http://') && !av.startsWith('https://') && av.length > 200)) {
-                    profilePhoto = `${photoEndpoint}?source=manual`;
-                }
-                else {
-                    profilePhoto = av;
-                }
-            }
-            else if (hasFace) {
-                profilePhoto = `${photoEndpoint}?source=face`;
-            }
-            else if (emp.user.avatar) {
-                profilePhoto = emp.user.avatar;
-            }
             return {
                 id: emp.id,
                 employee_code: emp.employeeCode,
@@ -224,7 +194,7 @@ export class EmployeeService {
                 facePhotoUrl,
                 faceEnrollment: emp.faceEnrollment ? {
                     id: emp.faceEnrollment.id,
-                    facePhotoUrl: photoEndpoint,
+                    facePhotoUrl: facePhotoUrl,
                     enrolledAt: emp.faceEnrollment.enrolledAt,
                     totalPunches: emp.faceEnrollment.totalPunches,
                     lastPunchAt: emp.faceEnrollment.lastPunchAt,
@@ -334,6 +304,7 @@ export class EmployeeService {
                     faceEnrollment: {
                         select: {
                             id: true,
+                            facePhotoUrl: true,
                             enrolledAt: true,
                             totalPunches: true,
                             lastPunchAt: true,
@@ -351,28 +322,8 @@ export class EmployeeService {
         const isSelf = caller?.employeeId === emp.id;
         // Field-level masking: regular employees viewing a colleague should not see confidential financial or balance data
         const canViewFinancials = isElevated || isSelf;
-        const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
-        const base = (apiBase || '').replace(/\/$/, '') || '/api/v1';
+        const { avatar: profilePhoto, facePhotoUrl } = resolveCanonicalEmployeeAvatar(emp, apiBase);
         const hasFace = Boolean(emp.faceEnrollment);
-        const photoEndpoint = `${base}/employees/${emp.id}/photo`;
-        let profilePhoto = defaultAvatar;
-        const facePhotoUrl = hasFace ? `${photoEndpoint}?source=face` : null;
-        // RULE 1: Give priority to manual uploaded photo; if no manual uploaded photo, show face biometric photo
-        if (emp.user.avatar && isManualPhoto(emp.user.avatar)) {
-            const av = emp.user.avatar;
-            if (av.startsWith('data:') || (!av.startsWith('http://') && !av.startsWith('https://') && av.length > 200)) {
-                profilePhoto = `${photoEndpoint}?source=manual`;
-            }
-            else {
-                profilePhoto = av;
-            }
-        }
-        else if (hasFace) {
-            profilePhoto = `${photoEndpoint}?source=face`;
-        }
-        else if (emp.user.avatar) {
-            profilePhoto = emp.user.avatar;
-        }
         const currentPeriodKey = getCurrentISTPeriodKey();
         const resolvedPayType = resolveEffectivePayTypeForMonth(emp, currentPeriodKey);
         const latestRate = emp.dailyWageRates?.[0] || null;
@@ -391,7 +342,7 @@ export class EmployeeService {
             payTypeHistories: canViewFinancials ? (emp.payTypeHistories || []) : [],
             faceEnrollment: emp.faceEnrollment ? {
                 id: emp.faceEnrollment.id,
-                facePhotoUrl: photoEndpoint,
+                facePhotoUrl: facePhotoUrl,
                 enrolledAt: emp.faceEnrollment.enrolledAt,
                 totalPunches: emp.faceEnrollment.totalPunches,
                 lastPunchAt: emp.faceEnrollment.lastPunchAt,
@@ -726,6 +677,7 @@ export class EmployeeService {
                     },
                 },
                 master: true,
+                faceEnrollment: { select: { id: true, facePhotoUrl: true } },
             },
         });
         if (data.employmentCategory || data.employmentType || data.grade || data.workMode || data.workingSite) {
@@ -938,12 +890,14 @@ export class EmployeeService {
             NotificationService.invalidateCelebrationCache(companyId);
             NotificationService.runDailyCelebrationNotifications(companyId, true).catch(() => { });
         }
+        const canonicalAvatar = resolveCanonicalEmployeeAvatar(updated);
         return {
             ...updated,
             employee_code: updated.employeeCode,
             name: updated.user.name,
             email: updated.user.email,
-            avatar: sanitizeAvatarUrl(updated.user.avatar, updated.id),
+            avatar: canonicalAvatar.avatar,
+            facePhotoUrl: canonicalAvatar.facePhotoUrl,
             role: updated.user.role.name,
             allowMobilePunch: Boolean(updated.allowMobilePunch),
             reporting_manager: updated.reportingManagerName || 'Executive Team',

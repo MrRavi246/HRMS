@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { EmployeeService } from '../services/employee.service.js';
 import { IdCardService } from '../services/idCard.service.js';
 import { SocketService } from '../services/socket.service.js';
@@ -198,15 +199,19 @@ export class EmployeeController {
             const requestedSource = typeof req.query.source === 'string' ? req.query.source : undefined;
             const photo = await EmployeeService.getEmployeePhoto(id, requestedSource);
             if (!photo) {
+                res.setHeader('Cache-Control', 'no-cache, must-revalidate');
                 return res.redirect(302, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
             }
             if (photo.type === 'redirect') {
+                res.setHeader('Cache-Control', 'no-cache, must-revalidate');
                 return res.redirect(302, photo.url);
             }
-            const etag = `W/"photo-${id}-${photo.buffer.length}"`;
+            const hash = crypto.createHash('sha256').update(photo.buffer).digest('hex').slice(0, 16);
+            const etag = `"photo-${id}-${hash}"`;
+            const hasVersion = typeof req.query.v === 'string' && req.query.v.trim().length > 0;
             res.setHeader('Content-Type', photo.contentType);
             res.setHeader('Content-Length', photo.buffer.length);
-            res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+            res.setHeader('Cache-Control', hasVersion ? 'public, max-age=31536000, immutable' : 'no-cache, must-revalidate');
             res.setHeader('ETag', etag);
             if (req.headers['if-none-match'] === etag) {
                 return res.status(304).end();

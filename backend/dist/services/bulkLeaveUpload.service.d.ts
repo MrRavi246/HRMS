@@ -88,8 +88,8 @@ export declare class BulkLeaveUploadService {
         createdById: string;
     }): Promise<{
         type: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         reason: string;
         companyId: string;
         employeeId: string;

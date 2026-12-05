@@ -46,22 +46,22 @@ export declare class InterviewService {
     } & {
         shift: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         branch: string;
         companyId: string;
         userId: string;
         phone: string | null;
         updatedAt: Date;
-        weeklyOff: string;
-        workingSite: string;
         employeeCode: string;
         departmentId: string | null;
         designationId: string | null;
         designation: string;
         branchId: string | null;
+        workingSite: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -110,22 +110,22 @@ export declare class InterviewService {
                 designation: string;
             };
         } & {
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             employeeId: string;
             interviewId: string;
         })[];
     } & {
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         location: string | null;
-        durationMinutes: number;
         createdById: string | null;
         notes: string | null;
+        durationMinutes: number;
         applicationId: string;
         mode: string;
         round: number;
@@ -150,22 +150,22 @@ export declare class InterviewService {
                 designation: string;
             };
         } & {
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             employeeId: string;
             interviewId: string;
         })[];
     } & {
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         location: string | null;
-        durationMinutes: number;
         createdById: string | null;
         notes: string | null;
+        durationMinutes: number;
         applicationId: string;
         mode: string;
         round: number;
@@ -178,14 +178,14 @@ export declare class InterviewService {
      */
     static cancelInterview(companyId: string, userId: string, interviewId: string, reason?: string): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         location: string | null;
-        durationMinutes: number;
         createdById: string | null;
         notes: string | null;
+        durationMinutes: number;
         applicationId: string;
         mode: string;
         round: number;
@@ -473,8 +473,8 @@ export declare class InterviewService {
      * Feedback is advisory only. Allowed strictly from 'interviewed' stage.
      */
     static submitFinalDecision(companyId: string, userId: string, applicationId: string, decision: 'selected' | 'rejected', remarks?: string): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         rejectionReason: string | null;

@@ -23,11 +23,11 @@ export declare const regularizeAttendanceSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     date: string;
     reason: string;
-    punchIn: string;
     punchOut: string;
+    punchIn: string;
 }, {
     date: string;
     reason: string;
-    punchIn: string;
     punchOut: string;
+    punchIn: string;
 }>;

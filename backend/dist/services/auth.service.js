@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { signToken } from '../utils/jwt.js';
-import { isManualPhoto } from './employee.service.js';
+import { resolveCanonicalEmployeeAvatar } from '../utils/avatar.js';
 import { SocketService } from './socket.service.js';
 import { AuditService } from './audit.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
@@ -142,13 +142,12 @@ export class AuthService {
             role: user.role.name,
             companyId: user.companyId,
         });
-        const hasManual = isManualPhoto(user.avatar);
-        const facePhotoUrl = user.employee?.faceEnrollment?.facePhotoUrl
-            ? `/api/v1/employees/${user.employee.id}/photo?source=face`
-            : null;
-        const resolvedAvatar = hasManual
-            ? user.avatar
-            : (facePhotoUrl || user.avatar);
+        const entityId = user.employee?.id || user.id;
+        const { avatar: resolvedAvatar, facePhotoUrl } = resolveCanonicalEmployeeAvatar({
+            id: entityId,
+            user: { avatar: user.avatar },
+            faceEnrollment: user.employee?.faceEnrollment || null,
+        });
         const resolvedShift = resolveEmployeeShift(user.employee?.shiftRel, user.employee?.shift);
         const shiftTimingStr = resolvedShift.inTime && resolvedShift.outTime
             ? `${resolvedShift.inTime} - ${resolvedShift.outTime}`
@@ -257,13 +256,12 @@ export class AuthService {
         if (!user) {
             throw new Error('USER_NOT_FOUND');
         }
-        const hasManual = isManualPhoto(user.avatar);
-        const facePhotoUrl = user.employee?.faceEnrollment?.facePhotoUrl
-            ? `/api/v1/employees/${user.employee.id}/photo?source=face`
-            : null;
-        const resolvedAvatar = hasManual
-            ? user.avatar
-            : (facePhotoUrl || user.avatar);
+        const entityId = user.employee?.id || user.id;
+        const { avatar: resolvedAvatar, facePhotoUrl } = resolveCanonicalEmployeeAvatar({
+            id: entityId,
+            user: { avatar: user.avatar },
+            faceEnrollment: user.employee?.faceEnrollment || null,
+        });
         const resolvedShift = resolveEmployeeShift(user.employee?.shiftRel, user.employee?.shift);
         const shiftTimingStr = resolvedShift.inTime && resolvedShift.outTime
             ? `${resolvedShift.inTime} - ${resolvedShift.outTime}`
@@ -408,7 +406,17 @@ export class AuthService {
                             employeeCode: fullEmp.employeeCode,
                             name: fullEmp.user.name,
                             email: fullEmp.user.email,
-                            avatar: fullEmp.user.avatar,
+                            ...(() => {
+                                const canonical = resolveCanonicalEmployeeAvatar({
+                                    id: fullEmp.id,
+                                    user: { avatar: fullEmp.user.avatar },
+                                    faceEnrollment: fullEmp.faceEnrollment || null,
+                                });
+                                return {
+                                    avatar: canonical.avatar,
+                                    facePhotoUrl: canonical.facePhotoUrl,
+                                };
+                            })(),
                             phone: fullEmp.phone || fullEmp.user.phone,
                             department: fullEmp.department,
                             designation: fullEmp.designation,

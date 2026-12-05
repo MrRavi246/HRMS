@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { updateMarriageDateSchema } from '../validators/employee.validator.js';
-import { isManualPhoto } from './employee.service.js';
+import { resolveCanonicalEmployeeAvatar } from '../utils/avatar.js';
 import { SocketService } from './socket.service.js';
 import { NotificationService } from './notification.service.js';
 import { AuthorizedScope } from '../utils/teamScope.js';
@@ -150,11 +150,11 @@ export class EmployeeMasterService {
       });
     }
 
-    const manualAvatar = (isManualPhoto((master as any)?.avatar) ? (master as any)?.avatar : null) || (isManualPhoto(emp.user.avatar) ? emp.user.avatar : null);
-    const facePhotoUrl = emp.faceEnrollment?.facePhotoUrl
-      ? `/api/v1/employees/${emp.id}/photo?source=face`
-      : null;
-    const resolvedAvatar = manualAvatar || facePhotoUrl || (master as any)?.avatar || emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+    const { avatar: resolvedAvatar, facePhotoUrl } = resolveCanonicalEmployeeAvatar({
+      id: emp.id,
+      user: { avatar: emp.user.avatar },
+      faceEnrollment: emp.faceEnrollment || null,
+    });
 
     return {
       employee: {
@@ -394,8 +394,14 @@ export class EmployeeMasterService {
       });
       const refreshedEmp = await prisma.employee.findUnique({
         where: { id: emp.id },
+        include: { faceEnrollment: { select: { id: true, facePhotoUrl: true } } },
       });
       if (refreshedUser && refreshedEmp) {
+        const canonical = resolveCanonicalEmployeeAvatar({
+          id: refreshedEmp.id,
+          user: { avatar: refreshedUser.avatar },
+          faceEnrollment: refreshedEmp.faceEnrollment || null,
+        });
         SocketService.emitEmployeeUpdated(companyId, {
           id: refreshedEmp.id,
           userId: refreshedEmp.userId,
@@ -403,7 +409,8 @@ export class EmployeeMasterService {
           employeeCode: refreshedEmp.employeeCode,
           name: refreshedUser.name,
           email: refreshedUser.email,
-          avatar: refreshedUser.avatar,
+          avatar: canonical.avatar,
+          facePhotoUrl: canonical.facePhotoUrl,
           phone: refreshedEmp.phone || refreshedUser.phone,
           department: refreshedEmp.department,
           designation: refreshedEmp.designation,
@@ -423,11 +430,18 @@ export class EmployeeMasterService {
       NotificationService.runDailyCelebrationNotifications(companyId, true).catch(() => {});
     }
 
+    const canonicalReturn = resolveCanonicalEmployeeAvatar({
+      id: emp.id,
+      user: { avatar: finalAvatar || emp.user.avatar },
+      faceEnrollment: emp.faceEnrollment || null,
+    });
+
     return {
       ...updatedMaster,
       marriageDate: updatedMaster.marriageDate ? updatedMaster.marriageDate.toISOString() : null,
       marriageAnniversaryDate: updatedMaster.marriageDate ? updatedMaster.marriageDate.toISOString() : null,
-      avatar: finalAvatar || (updatedMaster as any).avatar || emp.user.avatar || null
+      avatar: canonicalReturn.avatar,
+      facePhotoUrl: canonicalReturn.facePhotoUrl,
     };
   }
 
@@ -458,7 +472,8 @@ export class EmployeeMasterService {
       where,
       include: {
         user: { select: { id: true, name: true, email: true, phone: true, avatar: true, role: true } },
-        master: true
+        master: true,
+        faceEnrollment: { select: { id: true, facePhotoUrl: true } },
       },
       orderBy: { employeeCode: 'asc' }
     });
@@ -482,7 +497,7 @@ export class EmployeeMasterService {
           employeeCode: emp.employeeCode,
           name: emp.user.name,
           email: emp.user.email,
-          avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+          avatar: resolveCanonicalEmployeeAvatar(emp).avatar,
           department: emp.department,
           designation: emp.designation,
           branch: emp.branch,

@@ -40,15 +40,15 @@ export declare class EventService {
     }): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        title: string;
         departmentId: string | null;
         branchId: string | null;
         createdById: string | null;
         eventType: string;
+        title: string;
         eventDate: Date;
         venue: string | null;
         startTime: string | null;
@@ -68,15 +68,15 @@ export declare class EventService {
     static createEvent(companyId: string, input: CreateEventInput): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        title: string;
         departmentId: string | null;
         branchId: string | null;
         createdById: string | null;
         eventType: string;
+        title: string;
         eventDate: Date;
         venue: string | null;
         startTime: string | null;
@@ -98,15 +98,15 @@ export declare class EventService {
     }): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        title: string;
         departmentId: string | null;
         branchId: string | null;
         createdById: string | null;
         eventType: string;
+        title: string;
         eventDate: Date;
         venue: string | null;
         startTime: string | null;
@@ -126,15 +126,15 @@ export declare class EventService {
     static deleteEvent(id: string): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        title: string;
         departmentId: string | null;
         branchId: string | null;
         createdById: string | null;
         eventType: string;
+        title: string;
         eventDate: Date;
         venue: string | null;
         startTime: string | null;
@@ -154,15 +154,15 @@ export declare class EventService {
     static rsvpEvent(id: string): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        title: string;
         departmentId: string | null;
         branchId: string | null;
         createdById: string | null;
         eventType: string;
+        title: string;
         eventDate: Date;
         venue: string | null;
         startTime: string | null;
@@ -192,16 +192,16 @@ export declare class EventService {
         };
     } & {
         description: string | null;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         department: string | null;
         companyId: string;
         updatedAt: Date;
         employeeCode: string | null;
-        title: string;
         employeeId: string;
         employeeName: string;
+        title: string;
         awardDate: Date;
         badgeIcon: string | null;
         awardedBy: string | null;
@@ -211,16 +211,16 @@ export declare class EventService {
      */
     static createAchievement(companyId: string, input: CreateAchievementInput): Promise<{
         description: string | null;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         department: string | null;
         companyId: string;
         updatedAt: Date;
         employeeCode: string | null;
-        title: string;
         employeeId: string;
         employeeName: string;
+        title: string;
         awardDate: Date;
         badgeIcon: string | null;
         awardedBy: string | null;
@@ -252,15 +252,15 @@ export declare class EventService {
         companyEvents: {
             status: string;
             description: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
-            title: string;
             departmentId: string | null;
             branchId: string | null;
             createdById: string | null;
             eventType: string;
+            title: string;
             eventDate: Date;
             venue: string | null;
             startTime: string | null;
@@ -276,16 +276,16 @@ export declare class EventService {
         }[];
         achievements: {
             description: string | null;
+            id: string;
             createdAt: Date;
             category: string;
-            id: string;
             department: string | null;
             companyId: string;
             updatedAt: Date;
             employeeCode: string | null;
-            title: string;
             employeeId: string;
             employeeName: string;
+            title: string;
             awardDate: Date;
             badgeIcon: string | null;
             awardedBy: string | null;

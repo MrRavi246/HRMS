@@ -108,6 +108,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     showToast,
     setModalState,
     currentUser,
+    setCurrentUser,
     activeRole,
     shifts,
     updateEmployeeShift,
@@ -320,16 +321,19 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     setIsSavingAvatar(true);
     try {
       const targetId = employee.id || employee.employee_code;
-      await employeeService.updateEmployee(targetId, {
+      const res = await employeeService.updateEmployee(targetId, {
         avatar: croppedDataUrl,
       });
+      const canonicalAvatar = res?.data?.avatar ? resolveAvatarUrl(res.data.avatar) : croppedDataUrl;
+      const canonicalFace = res?.data?.facePhotoUrl ? resolveAvatarUrl(res.data.facePhotoUrl) : employee.facePhotoUrl;
 
       const updated = {
         ...employee,
-        avatar: croppedDataUrl,
+        avatar: canonicalAvatar,
+        ...(canonicalFace ? { facePhotoUrl: canonicalFace } : {}),
         user: {
           ...((employee as any).user || {}),
-          avatar: croppedDataUrl,
+          avatar: canonicalAvatar,
         },
       };
 
@@ -340,6 +344,32 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         sessionStorage.setItem('selected_employee_data', JSON.stringify(updated));
         sessionStorage.setItem('selected_employee_code', String(updated.employee_code));
       } catch {}
+
+      const cleanUserId = currentUser?.id ? currentUser.id.replace(/^usr-/, '') : '';
+      const isSelfUpdate = Boolean(
+        currentUser &&
+          (employee.id === currentUser.id ||
+            employee.id === cleanUserId ||
+            (currentUser.employeeCode &&
+              (employee.employee_code === currentUser.employeeCode ||
+                (employee as any).employeeCode === currentUser.employeeCode)) ||
+            (currentUser.email &&
+              employee.email &&
+              employee.email.toLowerCase() === currentUser.email.toLowerCase()))
+      );
+      if (isSelfUpdate && setCurrentUser) {
+        const syncedUser = {
+          ...currentUser,
+          avatar: canonicalAvatar,
+          ...(canonicalFace ? { facePhotoUrl: canonicalFace } : {}),
+        };
+        setCurrentUser(syncedUser);
+        try {
+          localStorage.setItem('hrms_user_data', JSON.stringify(syncedUser));
+          localStorage.setItem('hrms_user', JSON.stringify(syncedUser));
+        } catch {}
+      }
+
       if (refreshEmployees) refreshEmployees();
       showToast(`Profile photo updated successfully for ${employee.name}`);
       setIsAvatarCropOpen(false);
@@ -780,35 +810,36 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     return details.branch || details.workingSite || 'Head Office';
   }, [matchedBranch, details.workingSite, details.branch]);
 
-  // Resolved profile photo: check employee.avatar, user.avatar, face photo, or details.avatar
+  // Resolved profile photo: use canonical employee.avatar from API, falling back to facePhotoUrl only if empty/default
   const profilePhoto = useMemo(() => {
-    const isManual = (src?: string | null) => {
-      if (!src) return false;
+    const isDefaultOrEmpty = (src?: string | null) => {
+      if (!src) return true;
       const s = src.trim();
-      return Boolean(s && !s.includes('api.dicebear.com') && !s.includes('photo-1500000000000') && !s.includes('photo-1534528741775-53994a69daeb'));
+      return (
+        !s ||
+        s === 'null' ||
+        s === 'undefined' ||
+        s.includes('api.dicebear.com') ||
+        s.includes('photo-1500000000000') ||
+        s.includes('photo-1534528741775-53994a69daeb')
+      );
     };
 
-    // 1. Priority to manual uploaded photo
-    const manualPhoto = [
-      (employee as any)?.user?.avatar,
-      details?.avatar,
-      employee?.avatar,
-    ].find((s) => isManual(s))?.trim();
+    if (!isDefaultOrEmpty(employee?.avatar)) {
+      return employee.avatar!.trim();
+    }
 
-    if (manualPhoto) return manualPhoto;
-
-    // 2. If no manual photo, fall back to face biometric photo
     const biometricPhoto = [
-      (employee as any)?.faceEnrollment?.facePhotoUrl,
       employee?.facePhotoUrl,
-      (employee as any)?.profilePhoto,
-    ].find((s) => Boolean(s && s.trim()))?.trim();
+      (employee as any)?.faceEnrollment?.facePhotoUrl,
+    ]
+      .find((s) => Boolean(s && s.trim()))
+      ?.trim();
 
     if (biometricPhoto) return biometricPhoto;
 
-    const fallbackPhoto = employee?.avatar?.trim() || details?.avatar?.trim() || '';
-    return fallbackPhoto;
-  }, [employee, details?.avatar]);
+    return employee?.avatar?.trim() || '';
+  }, [employee?.avatar, employee?.facePhotoUrl]);
 
   const hasProfilePhoto = Boolean(profilePhoto && !avatarError);
 

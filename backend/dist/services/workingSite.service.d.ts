@@ -7,8 +7,8 @@ export declare class WorkingSiteService {
         code: string | null;
         type: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string;
         updatedAt: Date;
@@ -26,8 +26,8 @@ export declare class WorkingSiteService {
         code: string | null;
         type: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string;
         updatedAt: Date;

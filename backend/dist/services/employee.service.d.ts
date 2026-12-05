@@ -1,5 +1,6 @@
 import { AuthorizedScope } from '../utils/teamScope.js';
-export declare function isManualPhoto(avatar: string | null | undefined): boolean;
+import { isManualPhoto } from '../utils/avatar.js';
+export { isManualPhoto };
 export interface EmployeeFilterOptions {
     department?: string;
     status?: string;
@@ -16,7 +17,7 @@ export declare class EmployeeService {
         employee_code: string;
         name: string;
         email: string;
-        avatar: string;
+        avatar: string | null;
         department: string;
         designation: string;
         branch: string;
@@ -63,8 +64,8 @@ export declare class EmployeeService {
             monthlyCtc: number;
             yearlyCtc: number;
             ctc: number;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
             employeeId: string;
@@ -114,7 +115,7 @@ export declare class EmployeeService {
         facePhotoUrl: string | null;
         faceEnrollment: {
             id: string;
-            facePhotoUrl: string;
+            facePhotoUrl: string | null;
             enrolledAt: Date;
             totalPunches: number;
             lastPunchAt: Date | null;
@@ -127,7 +128,7 @@ export declare class EmployeeService {
             employee_code: string;
             name: string;
             email: string;
-            avatar: string;
+            avatar: string | null;
             department: string;
             designation: string;
             branch: string;
@@ -174,8 +175,8 @@ export declare class EmployeeService {
                 monthlyCtc: number;
                 yearlyCtc: number;
                 ctc: number;
-                createdAt: Date;
                 id: string;
+                createdAt: Date;
                 companyId: string;
                 updatedAt: Date;
                 employeeId: string;
@@ -225,7 +226,7 @@ export declare class EmployeeService {
             facePhotoUrl: string | null;
             faceEnrollment: {
                 id: string;
-                facePhotoUrl: string;
+                facePhotoUrl: string | null;
                 enrolledAt: Date;
                 totalPunches: number;
                 lastPunchAt: Date | null;
@@ -238,7 +239,7 @@ export declare class EmployeeService {
             employee_code: string;
             name: string;
             email: string;
-            avatar: string;
+            avatar: string | null;
             department: string;
             designation: string;
             branch: string;
@@ -285,8 +286,8 @@ export declare class EmployeeService {
                 monthlyCtc: number;
                 yearlyCtc: number;
                 ctc: number;
-                createdAt: Date;
                 id: string;
+                createdAt: Date;
                 companyId: string;
                 updatedAt: Date;
                 employeeId: string;
@@ -336,7 +337,7 @@ export declare class EmployeeService {
             facePhotoUrl: string | null;
             faceEnrollment: {
                 id: string;
-                facePhotoUrl: string;
+                facePhotoUrl: string | null;
                 enrolledAt: Date;
                 totalPunches: number;
                 lastPunchAt: Date | null;
@@ -366,7 +367,7 @@ export declare class EmployeeService {
         employee_code: string;
         name: string;
         email: string;
-        avatar: string;
+        avatar: string | null;
         facePhotoUrl: string | null;
         hasFaceLinked: boolean;
         payType: import("../utils/workerPolicy.js").WorkerPayType;
@@ -376,7 +377,7 @@ export declare class EmployeeService {
         payTypeHistories: any;
         faceEnrollment: {
             id: string;
-            facePhotoUrl: string;
+            facePhotoUrl: string | null;
             enrolledAt: Date;
             totalPunches: number;
             lastPunchAt: Date | null;
@@ -434,8 +435,8 @@ export declare class EmployeeService {
             yearlyCtc: number;
             ctc: number;
             accountNumber: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
             employeeId: string;
@@ -475,14 +476,14 @@ export declare class EmployeeService {
         } | null;
         loans: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             reason: string | null;
             companyId: string;
             updatedAt: Date;
             employeeId: string;
-            amount: number;
             loanType: string;
+            amount: number;
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
@@ -493,14 +494,14 @@ export declare class EmployeeService {
         }[];
         activeLoan: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             reason: string | null;
             companyId: string;
             updatedAt: Date;
             employeeId: string;
-            amount: number;
             loanType: string;
+            amount: number;
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
@@ -512,26 +513,26 @@ export declare class EmployeeService {
         attendances: {
             status: string;
             date: Date;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             source: string;
             companyId: string;
             updatedAt: Date;
-            employeeId: string;
+            punchOut: string | null;
+            regularizationReason: string | null;
             punchIn: string | null;
+            workingHours: string | null;
+            location: string;
+            regularizationStatus: string;
+            isManualOverride: boolean;
+            employeeId: string;
             lunchOut: string | null;
             lunchIn: string | null;
             lunchMinutes: number | null;
-            punchOut: string | null;
-            workingHours: string | null;
-            location: string;
             geofenceValid: boolean;
-            regularizationStatus: string;
-            regularizationReason: string | null;
             missedPunchOut: boolean;
             missedPunchOutAt: Date | null;
             approvedById: string | null;
-            isManualOverride: boolean;
             manualModifiedAt: Date | null;
             manualModifiedById: string | null;
             manualRemarks: string | null;
@@ -539,8 +540,8 @@ export declare class EmployeeService {
         leaveBalances: {
             type: string;
             year: number;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             name: string;
             companyId: string;
             updatedAt: Date;
@@ -554,22 +555,24 @@ export declare class EmployeeService {
         payslips: {
             status: string;
             year: number;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
             month: string;
             payType: string;
+            pf: number;
+            esic: number;
+            pt: number;
+            periodKey: string | null;
             employeeId: string;
             monthlyCtc: number | null;
             hra: number;
             conveyance: number;
             specialAllowance: number;
             otherDeductions: number;
-            periodKey: string | null;
             advanceBonus: number;
             grossSalary: number;
-            pt: number;
             employerEsic: number;
             totalDeductions: number;
             netSalary: number;
@@ -579,9 +582,7 @@ export declare class EmployeeService {
             overtimePay: number;
             diwaliBonusPayout: number;
             totalEarnings: number;
-            pf: number;
             employerPf: number;
-            esic: number;
             loanEmi: number;
             salaryAdvance: number;
             diwaliBonusDeduction: number;
@@ -597,9 +598,9 @@ export declare class EmployeeService {
         }[];
         assets: {
             status: string;
+            id: string;
             createdAt: Date;
             category: string;
-            id: string;
             name: string;
             companyId: string;
             updatedAt: Date;
@@ -611,17 +612,17 @@ export declare class EmployeeService {
         }[];
         documents: {
             status: string;
+            id: string;
             createdAt: Date;
             category: string;
-            id: string;
             companyId: string;
             updatedAt: Date;
             fileName: string;
-            title: string;
             employeeId: string | null;
             verificationStatus: string;
             verifiedBy: string | null;
             verifiedAt: Date | null;
+            title: string;
             subCategory: string | null;
             filePath: string;
             fileType: string;
@@ -630,8 +631,8 @@ export declare class EmployeeService {
             expiryDate: Date | null;
         }[];
         lifecycleEvents: {
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             reason: string | null;
             companyId: string;
             employeeId: string;
@@ -647,6 +648,7 @@ export declare class EmployeeService {
         name: string;
         email: string;
         avatar: string | null;
+        facePhotoUrl: string | null;
         role: string;
         allowMobilePunch: boolean;
         reporting_manager: string;
@@ -657,8 +659,8 @@ export declare class EmployeeService {
         user: {
             role: {
                 description: string | null;
-                createdAt: Date;
                 id: number;
+                createdAt: Date;
                 name: string;
                 updatedAt: Date;
                 displayName: string;
@@ -666,9 +668,9 @@ export declare class EmployeeService {
             };
         } & {
             status: string;
+            id: string;
             createdAt: Date;
             password: string;
-            id: string;
             email: string;
             name: string;
             companyId: string;
@@ -680,28 +682,29 @@ export declare class EmployeeService {
             updatedAt: Date;
         };
         master: {
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             avatar: string | null;
             updatedAt: Date;
             weeklyOff: string | null;
-            dateOfBirth: Date | null;
-            marriageDate: Date | null;
             panNumber: string | null;
             passportNumber: string | null;
             probationEndDate: Date | null;
-            firstName: string | null;
-            employeeId: string;
-            rejectionReason: string | null;
             location: string | null;
+            employeeId: string;
+            notes: string | null;
+            rejectionReason: string | null;
+            firstName: string | null;
             middleName: string | null;
             lastName: string | null;
             fullName: string | null;
             gender: string | null;
+            dateOfBirth: Date | null;
             age: number | null;
             bloodGroup: string | null;
             maritalStatus: string | null;
+            marriageDate: Date | null;
             nationality: string | null;
             personalMobile: string | null;
             personalEmail: string | null;
@@ -779,27 +782,30 @@ export declare class EmployeeService {
             verificationStatus: string;
             verifiedBy: string | null;
             verifiedAt: Date | null;
-            notes: string | null;
             lastRemindedAt: Date | null;
+        } | null;
+        faceEnrollment: {
+            facePhotoUrl: string | null;
+            id: string;
         } | null;
         shift: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         branch: string;
         companyId: string;
         userId: string;
         phone: string | null;
         updatedAt: Date;
-        weeklyOff: string;
-        workingSite: string;
         employeeCode: string;
         departmentId: string | null;
         designationId: string | null;
         designation: string;
         branchId: string | null;
+        workingSite: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         joiningDate: Date;
         shiftId: string | null;
         payType: string;
@@ -825,22 +831,22 @@ export declare class EmployeeService {
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         branch: string;
         companyId: string;
         userId: string;
         phone: string | null;
         updatedAt: Date;
-        weeklyOff: string;
-        workingSite: string;
         employeeCode: string;
         departmentId: string | null;
         designationId: string | null;
         designation: string;
         branchId: string | null;
+        workingSite: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -926,8 +932,8 @@ export declare class EmployeeService {
         monthlyCtc: number;
         yearlyCtc: number;
         ctc: number;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
@@ -969,22 +975,22 @@ export declare class EmployeeService {
     static updateWorkingSite(companyId: string, id: string, workingSite: string, workingSiteId?: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         branch: string;
         companyId: string;
         userId: string;
         phone: string | null;
         updatedAt: Date;
-        weeklyOff: string;
-        workingSite: string;
         employeeCode: string;
         departmentId: string | null;
         designationId: string | null;
         designation: string;
         branchId: string | null;
+        workingSite: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -1074,22 +1080,22 @@ export declare class EmployeeService {
     }, userId: string): Promise<{
         shift: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         branch: string;
         companyId: string;
         userId: string;
         phone: string | null;
         updatedAt: Date;
-        weeklyOff: string;
-        workingSite: string;
         employeeCode: string;
         departmentId: string | null;
         designationId: string | null;
         designation: string;
         branchId: string | null;
+        workingSite: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
@@ -1125,22 +1131,22 @@ export declare class EmployeeService {
     }, userId: string): Promise<{
         shift: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         branch: string;
         companyId: string;
         userId: string;
         phone: string | null;
         updatedAt: Date;
-        weeklyOff: string;
-        workingSite: string;
         employeeCode: string;
         departmentId: string | null;
         designationId: string | null;
         designation: string;
         branchId: string | null;
+        workingSite: string;
         workingSiteId: string | null;
+        weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;

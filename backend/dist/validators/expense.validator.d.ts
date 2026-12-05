@@ -8,14 +8,14 @@ export declare const claimExpenseSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     date: string;
     category: "Office" | "Travel" | "Food" | "Hotel" | "Fuel" | "Internet";
-    title: string;
     amount: number;
+    title: string;
     receiptUrl?: string | undefined;
 }, {
     date: string;
     category: "Office" | "Travel" | "Food" | "Hotel" | "Fuel" | "Internet";
-    title: string;
     amount: number;
+    title: string;
     receiptUrl?: string | undefined;
 }>;
 export declare const createTaskSchema: z.ZodObject<{

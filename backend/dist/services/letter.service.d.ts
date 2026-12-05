@@ -29,8 +29,8 @@ export declare class LetterService {
         ipAddress?: string;
         userAgent?: string;
     }): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         updatedAt: Date;
@@ -54,9 +54,9 @@ export declare class LetterService {
         employee: ({
             user: {
                 status: string;
+                id: string;
                 createdAt: Date;
                 password: string;
-                id: string;
                 email: string;
                 name: string;
                 companyId: string;
@@ -70,22 +70,22 @@ export declare class LetterService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -114,8 +114,8 @@ export declare class LetterService {
         application: ({
             candidate: {
                 status: string;
-                createdAt: Date;
                 id: string;
+                createdAt: Date;
                 role: string;
                 source: string;
                 email: string;
@@ -151,13 +151,13 @@ export declare class LetterService {
             jobOpening: {
                 status: string;
                 description: string | null;
-                createdAt: Date;
                 id: string;
+                createdAt: Date;
                 department: string;
                 companyId: string;
                 updatedAt: Date;
-                title: string;
                 location: string;
+                title: string;
                 experience: string;
                 vacancies: number;
                 applicantsCount: number;
@@ -169,8 +169,8 @@ export declare class LetterService {
                 educationRequired: string | null;
             };
         } & {
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
             rejectionReason: string | null;
@@ -186,8 +186,8 @@ export declare class LetterService {
             callNotes: string | null;
         }) | null;
     } & {
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         updatedAt: Date;

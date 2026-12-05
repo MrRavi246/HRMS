@@ -48,9 +48,9 @@ export declare class AdminService {
     }): Promise<{
         user: {
             status: string;
+            id: string;
             createdAt: Date;
             password: string;
-            id: string;
             email: string;
             name: string;
             companyId: string;
@@ -64,22 +64,22 @@ export declare class AdminService {
         employee: {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -152,8 +152,8 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string;
         updatedAt: Date;
@@ -168,8 +168,8 @@ export declare class AdminService {
     }): Promise<{
         role: {
             description: string | null;
-            createdAt: Date;
             id: number;
+            createdAt: Date;
             name: string;
             updatedAt: Date;
             displayName: string;
@@ -177,9 +177,9 @@ export declare class AdminService {
         };
     } & {
         status: string;
+        id: string;
         createdAt: Date;
         password: string;
-        id: string;
         email: string;
         name: string;
         companyId: string;
@@ -362,11 +362,12 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string;
         updatedAt: Date;
+        weeklyOff: string;
         address: string | null;
         city: string | null;
         state: string | null;
@@ -375,7 +376,6 @@ export declare class AdminService {
         geofenceLat: number | null;
         geofenceLng: number | null;
         geofenceRadius: number;
-        weeklyOff: string;
     }>;
     static updateBranch(companyId: string, branchId: string, payload: {
         code?: string;
@@ -393,11 +393,12 @@ export declare class AdminService {
         syncedEmployeesCount: number;
         code: string;
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string;
         updatedAt: Date;
+        weeklyOff: string;
         address: string | null;
         city: string | null;
         state: string | null;
@@ -406,7 +407,6 @@ export declare class AdminService {
         geofenceLat: number | null;
         geofenceLng: number | null;
         geofenceRadius: number;
-        weeklyOff: string;
     }>;
     static deleteBranch(companyId: string, branchId: string): Promise<{
         success: boolean;
@@ -451,12 +451,12 @@ export declare class AdminService {
         code: string;
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        title: string;
         departmentId: string | null;
+        title: string;
         level: number;
     }>;
     private static settingsStore;

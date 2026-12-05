@@ -107,8 +107,8 @@ export declare class IntegrationService {
         connectionState: string;
         syncLogs: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             errorCount: number;
             errorMessage: string | null;
@@ -141,8 +141,8 @@ export declare class IntegrationService {
             syncLogId: string | null;
         }[];
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         ipAddress: string | null;
         updatedAt: Date;
@@ -169,8 +169,8 @@ export declare class IntegrationService {
         status?: string;
     }): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         ipAddress: string | null;
         updatedAt: Date;
@@ -194,8 +194,8 @@ export declare class IntegrationService {
      */
     static deleteDevice(companyId: string, id: string): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         ipAddress: string | null;
         updatedAt: Date;
@@ -219,8 +219,8 @@ export declare class IntegrationService {
      */
     static requestSync(companyId: string, id: string): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         ipAddress: string | null;
         updatedAt: Date;
@@ -251,8 +251,8 @@ export declare class IntegrationService {
         total: number;
         logs: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             errorCount: number;
             errorMessage: string | null;
