@@ -157,13 +157,13 @@ export declare class DailyWagePayrollService {
         id: string;
         email?: string;
     }): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        employeeId: string;
         periodKey: string;
         ratePerDay: number;
+        employeeId: string;
         setById: string | null;
     }>;
     /**
@@ -216,19 +216,19 @@ export declare class DailyWagePayrollService {
         id: string;
         email?: string;
     }): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        employeeId: string;
-        notes: string | null;
         periodKey: string;
+        employeeId: string;
         updatedById: string | null;
         applyPf: boolean | null;
         applyEsic: boolean | null;
         applyPt: boolean | null;
         recoverLoanEmi: boolean;
         lateHandling: string | null;
+        notes: string | null;
     }>;
     /**
      * Transactional daily-wage payslip generator invoked inside PayrollService.generateMonthlyPayroll

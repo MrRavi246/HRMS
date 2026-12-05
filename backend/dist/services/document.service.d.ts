@@ -12,17 +12,17 @@ export declare class DocumentService {
      */
     static uploadDocument(companyId: string, file: Express.Multer.File, params: UploadDocumentParams, uploaderId?: string): Promise<{
         status: string;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         companyId: string;
         updatedAt: Date;
         fileName: string;
-        title: string;
         employeeId: string | null;
         verificationStatus: string;
         verifiedBy: string | null;
         verifiedAt: Date | null;
+        title: string;
         subCategory: string | null;
         filePath: string;
         fileType: string;
@@ -63,17 +63,17 @@ export declare class DocumentService {
      */
     static verifyDocument(companyId: string, id: string, status: 'verified' | 'rejected' | 'pending', verifierName?: string): Promise<{
         status: string;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         companyId: string;
         updatedAt: Date;
         fileName: string;
-        title: string;
         employeeId: string | null;
         verificationStatus: string;
         verifiedBy: string | null;
         verifiedAt: Date | null;
+        title: string;
         subCategory: string | null;
         filePath: string;
         fileType: string;
@@ -87,17 +87,17 @@ export declare class DocumentService {
     static getDocumentForDownload(companyId: string, id: string): Promise<{
         doc: {
             status: string;
+            id: string;
             createdAt: Date;
             category: string;
-            id: string;
             companyId: string;
             updatedAt: Date;
             fileName: string;
-            title: string;
             employeeId: string | null;
             verificationStatus: string;
             verifiedBy: string | null;
             verifiedAt: Date | null;
+            title: string;
             subCategory: string | null;
             filePath: string;
             fileType: string;

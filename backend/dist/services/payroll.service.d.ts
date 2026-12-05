@@ -53,9 +53,9 @@ export declare class PayrollService {
      * Fetch or initialize salary structure for an employee
      */
     static getOrCreateSalaryStructure(companyId: string, employeeId: string): Promise<{
+        id: string;
         createdAt: Date;
         ctc: number;
-        id: string;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
@@ -101,8 +101,8 @@ export declare class PayrollService {
         monthlyCtc: number;
         yearlyCtc: number;
         ctc: number;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
@@ -498,9 +498,9 @@ export declare class PayrollService {
         employee: {
             user: {
                 status: string;
+                id: string;
                 createdAt: Date;
                 password: string;
-                id: string;
                 email: string;
                 name: string;
                 companyId: string;
@@ -512,9 +512,9 @@ export declare class PayrollService {
                 updatedAt: Date;
             };
             salaryStructure: {
+                id: string;
                 createdAt: Date;
                 ctc: number;
-                id: string;
                 companyId: string;
                 updatedAt: Date;
                 employeeId: string;
@@ -556,22 +556,22 @@ export declare class PayrollService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -599,22 +599,25 @@ export declare class PayrollService {
         };
         loanRepayments: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             updatedAt: Date;
-            amount: number;
             periodKey: string | null;
             payslipId: string | null;
             deductedMonth: string;
+            amount: number;
             loanId: string;
         }[];
         status: string;
         year: number;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         month: string;
+        pf: number;
+        esic: number;
+        pt: number;
         employeeId: string;
         hra: number;
         conveyance: number;
@@ -622,7 +625,6 @@ export declare class PayrollService {
         otherDeductions: number;
         advanceBonus: number;
         grossSalary: number;
-        pt: number;
         totalDeductions: number;
         netSalary: number;
         basicSalary: number;
@@ -631,9 +633,7 @@ export declare class PayrollService {
         overtimePay: number;
         diwaliBonusPayout: number;
         totalEarnings: number;
-        pf: number;
         employerPf: number;
-        esic: number;
         loanEmi: number;
         salaryAdvance: number;
         diwaliBonusDeduction: number;

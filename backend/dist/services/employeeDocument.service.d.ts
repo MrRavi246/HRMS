@@ -114,8 +114,8 @@ export declare class EmployeeDocumentService {
         documentType: {
             code: string;
             description: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             name: string;
             companyId: string | null;
             updatedAt: Date;
@@ -128,17 +128,17 @@ export declare class EmployeeDocumentService {
         };
     } & {
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         fileName: string;
         mimeType: string;
-        title: string;
         employeeId: string;
         rejectionReason: string | null;
-        isDeleted: boolean;
         verifiedAt: Date | null;
+        title: string;
+        isDeleted: boolean;
         uploadedById: string | null;
         expiryDate: Date | null;
         documentTypeId: string;
@@ -159,8 +159,8 @@ export declare class EmployeeDocumentService {
         documentType: {
             code: string;
             description: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             name: string;
             companyId: string | null;
             updatedAt: Date;
@@ -173,17 +173,17 @@ export declare class EmployeeDocumentService {
         };
     } & {
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         fileName: string;
         mimeType: string;
-        title: string;
         employeeId: string;
         rejectionReason: string | null;
-        isDeleted: boolean;
         verifiedAt: Date | null;
+        title: string;
+        isDeleted: boolean;
         uploadedById: string | null;
         expiryDate: Date | null;
         documentTypeId: string;
@@ -212,22 +212,22 @@ export declare class EmployeeDocumentService {
             employee: {
                 shift: string;
                 status: string;
-                createdAt: Date;
                 id: string;
+                createdAt: Date;
                 department: string;
                 branch: string;
                 companyId: string;
                 userId: string;
                 phone: string | null;
                 updatedAt: Date;
-                weeklyOff: string;
-                workingSite: string;
                 employeeCode: string;
                 departmentId: string | null;
                 designationId: string | null;
                 designation: string;
                 branchId: string | null;
+                workingSite: string;
                 workingSiteId: string | null;
+                weeklyOff: string;
                 reportingManagerId: string | null;
                 reportingManagerName: string | null;
                 joiningDate: Date;
@@ -255,17 +255,17 @@ export declare class EmployeeDocumentService {
             };
         } & {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
             fileName: string;
             mimeType: string;
-            title: string;
             employeeId: string;
             rejectionReason: string | null;
-            isDeleted: boolean;
             verifiedAt: Date | null;
+            title: string;
+            isDeleted: boolean;
             uploadedById: string | null;
             expiryDate: Date | null;
             documentTypeId: string;
@@ -288,8 +288,8 @@ export declare class EmployeeDocumentService {
         documentType: {
             code: string;
             description: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             name: string;
             companyId: string | null;
             updatedAt: Date;
@@ -302,17 +302,17 @@ export declare class EmployeeDocumentService {
         };
     } & {
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         fileName: string;
         mimeType: string;
-        title: string;
         employeeId: string;
         rejectionReason: string | null;
-        isDeleted: boolean;
         verifiedAt: Date | null;
+        title: string;
+        isDeleted: boolean;
         uploadedById: string | null;
         expiryDate: Date | null;
         documentTypeId: string;
@@ -332,8 +332,8 @@ export declare class EmployeeDocumentService {
     static listDocumentTypes(companyId?: string): Promise<{
         code: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string | null;
         updatedAt: Date;
@@ -359,8 +359,8 @@ export declare class EmployeeDocumentService {
     }): Promise<{
         code: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string | null;
         updatedAt: Date;
@@ -386,8 +386,8 @@ export declare class EmployeeDocumentService {
     }): Promise<{
         code: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         name: string;
         companyId: string | null;
         updatedAt: Date;

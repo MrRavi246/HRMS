@@ -55,13 +55,13 @@ export declare class RecruitmentService {
     static createJobOpening(companyId: string, data: any): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         companyId: string;
         updatedAt: Date;
-        title: string;
         location: string;
+        title: string;
         experience: string;
         vacancies: number;
         applicantsCount: number;
@@ -78,13 +78,13 @@ export declare class RecruitmentService {
     static updateJobOpening(companyId: string, jobId: string, data: any): Promise<{
         status: string;
         description: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         department: string;
         companyId: string;
         updatedAt: Date;
-        title: string;
         location: string;
+        title: string;
         experience: string;
         vacancies: number;
         applicantsCount: number;
@@ -143,8 +143,8 @@ export declare class RecruitmentService {
      */
     static createCandidate(companyId: string, data: any): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         role: string;
         source: string;
         email: string;
@@ -182,8 +182,8 @@ export declare class RecruitmentService {
      */
     static updateCandidate(companyId: string, candidateId: string, data: any): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         role: string;
         source: string;
         email: string;
@@ -221,8 +221,8 @@ export declare class RecruitmentService {
      */
     static updateCandidateStatus(companyId: string, candidateId: string, status: string): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         role: string;
         source: string;
         email: string;
@@ -260,8 +260,8 @@ export declare class RecruitmentService {
      */
     static setCandidateArchived(companyId: string, candidateId: string, isArchived?: boolean): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         role: string;
         source: string;
         email: string;
@@ -339,8 +339,8 @@ export declare class RecruitmentService {
         notes?: string | null;
     }): Promise<{
         canScheduleInterview: boolean;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         rejectionReason: string | null;
@@ -366,8 +366,8 @@ export declare class RecruitmentService {
         canScheduleInterview: boolean;
         candidate: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             role: string;
             source: string;
             email: string;
@@ -403,13 +403,13 @@ export declare class RecruitmentService {
         jobOpening: {
             status: string;
             description: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             companyId: string;
             updatedAt: Date;
-            title: string;
             location: string;
+            title: string;
             experience: string;
             vacancies: number;
             applicantsCount: number;
@@ -420,8 +420,8 @@ export declare class RecruitmentService {
             maxExperienceYears: number | null;
             educationRequired: string | null;
         };
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         rejectionReason: string | null;
@@ -437,8 +437,8 @@ export declare class RecruitmentService {
         callNotes: string | null;
     } | {
         canScheduleInterview: boolean;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         rejectionReason: string | null;
@@ -534,8 +534,8 @@ export declare class RecruitmentService {
      * Records candidate decision for an offer ('offer_accepted' or 'offer_declined').
      */
     static recordOfferDecision(companyId: string, applicationId: string, decision: 'offer_accepted' | 'offer_declined', reason?: string, userId?: string): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         rejectionReason: string | null;

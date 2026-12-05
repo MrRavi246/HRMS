@@ -57,15 +57,15 @@ export declare class ExpenseService {
     }): Promise<{
         status: string;
         date: Date;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         companyId: string;
         updatedAt: Date;
-        title: string;
         employeeId: string;
-        approvedById: string | null;
         amount: number;
+        approvedById: string | null;
+        title: string;
         receiptUrl: string | null;
     }>;
     static updateClaimStatus(companyId: string, claimId: string, status: 'approved' | 'rejected' | 'paid', actorUser?: {
@@ -75,15 +75,15 @@ export declare class ExpenseService {
     }): Promise<{
         status: string;
         date: Date;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         companyId: string;
         updatedAt: Date;
-        title: string;
         employeeId: string;
-        approvedById: string | null;
         amount: number;
+        approvedById: string | null;
+        title: string;
         receiptUrl: string | null;
     }>;
 }

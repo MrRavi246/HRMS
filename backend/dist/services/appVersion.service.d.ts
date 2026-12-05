@@ -34,8 +34,8 @@ export declare class AppVersionService {
      */
     static getAllVersions(): Promise<{
         message: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         updatedAt: Date;
         isActive: boolean;
         platform: string;
@@ -58,8 +58,8 @@ export declare class AppVersionService {
         userAgent?: string;
     }): Promise<{
         message: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         updatedAt: Date;
         isActive: boolean;
         platform: string;

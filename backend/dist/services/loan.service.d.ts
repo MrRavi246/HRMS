@@ -42,13 +42,13 @@ export declare class LoanService {
         repaymentsCount: number;
         recentRepayments: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             updatedAt: Date;
-            amount: number;
             periodKey: string | null;
             payslipId: string | null;
             deductedMonth: string;
+            amount: number;
             loanId: string;
         }[];
     }[]>;
@@ -117,22 +117,22 @@ export declare class LoanService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -160,14 +160,14 @@ export declare class LoanService {
         }) | null;
     } & {
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         reason: string | null;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
-        amount: number;
         loanType: string;
+        amount: number;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -181,14 +181,14 @@ export declare class LoanService {
      */
     static updateLoanEmi(companyId: string, loanId: string, monthlyEmi: number): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         reason: string | null;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
-        amount: number;
         loanType: string;
+        amount: number;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -202,14 +202,14 @@ export declare class LoanService {
      */
     static updateLoanStatus(companyId: string, loanId: string, status: 'active' | 'rejected' | 'completed' | 'pending'): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         reason: string | null;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
-        amount: number;
         loanType: string;
+        amount: number;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -230,25 +230,25 @@ export declare class LoanService {
     static recordManualRepayment(companyId: string, loanId: string, amount: number, note?: string): Promise<{
         repayment: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             updatedAt: Date;
-            amount: number;
             periodKey: string | null;
             payslipId: string | null;
             deductedMonth: string;
+            amount: number;
             loanId: string;
         };
         loan: {
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             reason: string | null;
             companyId: string;
             updatedAt: Date;
             employeeId: string;
-            amount: number;
             loanType: string;
+            amount: number;
             monthlyEmi: number;
             tenureMonths: number;
             paidMonths: number;
@@ -263,14 +263,14 @@ export declare class LoanService {
      */
     static getActiveLoansForEmployee(companyId: string, employeeId: string): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         reason: string | null;
         companyId: string;
         updatedAt: Date;
         employeeId: string;
-        amount: number;
         loanType: string;
+        amount: number;
         monthlyEmi: number;
         tenureMonths: number;
         paidMonths: number;
@@ -284,13 +284,13 @@ export declare class LoanService {
      */
     static recordRepayment(loanId: string, amount: number, payslipId: string, deductedMonth: string): Promise<{
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         updatedAt: Date;
-        amount: number;
         periodKey: string | null;
         payslipId: string | null;
         deductedMonth: string;
+        amount: number;
         loanId: string;
     } | null>;
     /**

@@ -23,12 +23,12 @@ export declare class DailyAttendanceReportService {
      * Retrieves the report schedule for a company, auto-creating a disabled default if none exists.
      */
     static getSchedule(companyId: string): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        timezone: string;
         updatedById: string | null;
+        timezone: string;
         enabled: boolean;
         mode: string;
         reportType: string;
@@ -41,12 +41,12 @@ export declare class DailyAttendanceReportService {
      * Updates schedule settings for daily attendance report
      */
     static updateSchedule(companyId: string, input: UpdateReportScheduleInput, actorId?: string): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
-        timezone: string;
         updatedById: string | null;
+        timezone: string;
         enabled: boolean;
         mode: string;
         reportType: string;
@@ -61,8 +61,8 @@ export declare class DailyAttendanceReportService {
     static getHistory(companyId: string, limit?: number): Promise<{
         status: string;
         error: string | null;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         companyId: string;
         updatedAt: Date;
         startedAt: Date;
@@ -116,8 +116,8 @@ export declare class DailyAttendanceReportService {
         recentErrors: {
             status: string;
             error: string | null;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             companyId: string;
             updatedAt: Date;
             startedAt: Date;

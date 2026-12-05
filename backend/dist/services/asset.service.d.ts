@@ -39,22 +39,22 @@ export declare class AssetService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -82,9 +82,9 @@ export declare class AssetService {
         }) | null;
     } & {
         status: string;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         name: string;
         companyId: string;
         updatedAt: Date;
@@ -102,9 +102,9 @@ export declare class AssetService {
         employee: ({
             user: {
                 status: string;
+                id: string;
                 createdAt: Date;
                 password: string;
-                id: string;
                 email: string;
                 name: string;
                 companyId: string;
@@ -118,22 +118,22 @@ export declare class AssetService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -161,9 +161,9 @@ export declare class AssetService {
         }) | null;
     } & {
         status: string;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         name: string;
         companyId: string;
         updatedAt: Date;
@@ -179,9 +179,9 @@ export declare class AssetService {
         role?: string;
     }): Promise<{
         status: string;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         name: string;
         companyId: string;
         updatedAt: Date;
@@ -197,9 +197,9 @@ export declare class AssetService {
         role?: string;
     }): Promise<{
         status: string;
+        id: string;
         createdAt: Date;
         category: string;
-        id: string;
         name: string;
         companyId: string;
         updatedAt: Date;

@@ -16,8 +16,8 @@ export declare const jobOpeningSchema: z.ZodEffects<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     status: "active" | "closed" | "draft";
     department: string;
-    title: string;
     location: string;
+    title: string;
     experience: string;
     vacancies: number;
     salaryRange: string;
@@ -44,8 +44,8 @@ export declare const jobOpeningSchema: z.ZodEffects<z.ZodObject<{
 }>, {
     status: "active" | "closed" | "draft";
     department: string;
-    title: string;
     location: string;
+    title: string;
     experience: string;
     vacancies: number;
     salaryRange: string;
@@ -96,18 +96,18 @@ export declare const updateStageSchema: z.ZodEffects<z.ZodObject<{
     notes: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     stage: "rejected" | "shortlisted" | "new" | "interview_scheduled" | "offer_sent" | "hired" | "withdrawn" | "interviewed" | "selected" | "offer_accepted" | "offer_declined";
-    rejectionReason?: string | null | undefined;
     notes?: string | null | undefined;
+    rejectionReason?: string | null | undefined;
 }, {
     stage: "rejected" | "shortlisted" | "new" | "interview_scheduled" | "offer_sent" | "hired" | "withdrawn" | "interviewed" | "selected" | "offer_accepted" | "offer_declined";
-    rejectionReason?: string | null | undefined;
     notes?: string | null | undefined;
+    rejectionReason?: string | null | undefined;
 }>, {
     stage: "rejected" | "shortlisted" | "new" | "interview_scheduled" | "offer_sent" | "hired" | "withdrawn" | "interviewed" | "selected" | "offer_accepted" | "offer_declined";
-    rejectionReason?: string | null | undefined;
     notes?: string | null | undefined;
+    rejectionReason?: string | null | undefined;
 }, {
     stage: "rejected" | "shortlisted" | "new" | "interview_scheduled" | "offer_sent" | "hired" | "withdrawn" | "interviewed" | "selected" | "offer_accepted" | "offer_declined";
-    rejectionReason?: string | null | undefined;
     notes?: string | null | undefined;
+    rejectionReason?: string | null | undefined;
 }>;

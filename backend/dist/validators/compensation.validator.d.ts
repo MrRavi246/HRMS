@@ -130,13 +130,13 @@ export declare const createWorkingSiteSchema: z.ZodObject<{
     type: z.ZodDefault<z.ZodEnum<["plant", "office", "warehouse", "other"]>>;
     address: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    type: "plant" | "office" | "other" | "warehouse";
+    type: "other" | "office" | "plant" | "warehouse";
     name: string;
     code?: string | undefined;
     address?: string | undefined;
 }, {
     name: string;
     code?: string | undefined;
-    type?: "plant" | "office" | "other" | "warehouse" | undefined;
+    type?: "other" | "office" | "plant" | "warehouse" | undefined;
     address?: string | undefined;
 }>;

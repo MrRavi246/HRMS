@@ -405,8 +405,8 @@ export declare class TaskService {
      * Backward compatibility for subtasks toggle
      */
     static toggleSubtask(companyId: string, subtaskId: string): Promise<{
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         updatedAt: Date;
         title: string;
         taskId: string;

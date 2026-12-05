@@ -115,7 +115,7 @@ export const UserProfileModal: React.FC = () => {
         const initialForm = {
           name: u.name || '',
           phone: u.phone || '',
-          avatar: getEffectiveAvatar(u.avatar, (u as any)?.facePhotoUrl) || u.avatar || AVATAR_PRESETS[0],
+          avatar: getEffectiveAvatar(u.avatar, (u as any)?.facePhotoUrl) || u.avatar || '',
           address: u.address || 'Near Plant Works, Ring Road',
           emergencyContactName: u.emergencyContactName || 'Family Contact',
           emergencyContactPhone: u.emergencyContactPhone || '+91 98000 12345',
@@ -128,7 +128,7 @@ export const UserProfileModal: React.FC = () => {
         const initialForm = {
           name: currentUser.name || '',
           phone: currentUser.phone || '',
-          avatar: getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl) || currentUser.avatar || AVATAR_PRESETS[0],
+          avatar: getEffectiveAvatar(currentUser.avatar, (currentUser as any)?.facePhotoUrl) || currentUser.avatar || '',
           address: currentUser.address || 'Near Plant Works, Ring Road',
           emergencyContactName: currentUser.emergencyContactName || 'Family Contact',
           emergencyContactPhone: currentUser.emergencyContactPhone || '+91 98000 12345',

@@ -54,22 +54,22 @@ export declare class DARService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -98,8 +98,8 @@ export declare class DARService {
     } & {
         status: string;
         date: Date;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         summary: string;
         companyId: string;
         updatedAt: Date;
@@ -139,22 +139,22 @@ export declare class DARService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -181,8 +181,8 @@ export declare class DARService {
             sourceCandidateId: string | null;
         };
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         summary: string;
         companyId: string;
         updatedAt: Date;
@@ -222,22 +222,22 @@ export declare class DARService {
         } & {
             shift: string;
             status: string;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             department: string;
             branch: string;
             companyId: string;
             userId: string;
             phone: string | null;
             updatedAt: Date;
-            weeklyOff: string;
-            workingSite: string;
             employeeCode: string;
             departmentId: string | null;
             designationId: string | null;
             designation: string;
             branchId: string | null;
+            workingSite: string;
             workingSiteId: string | null;
+            weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
@@ -264,8 +264,8 @@ export declare class DARService {
             sourceCandidateId: string | null;
         };
         status: string;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         summary: string;
         companyId: string;
         updatedAt: Date;
@@ -346,8 +346,8 @@ export declare class DARService {
         myReport: {
             status: string;
             date: Date;
-            createdAt: Date;
             id: string;
+            createdAt: Date;
             summary: string;
             companyId: string;
             updatedAt: Date;
@@ -391,8 +391,8 @@ export declare class DARService {
     static reviewDAR(companyId: string, id: string, reviewerId: string, reviewerName: string, reviewerRole: string, status?: string, remarks?: string, allowedEmployeeIds?: string[] | null, selfEmployeeId?: string | null): Promise<{
         status: string;
         date: Date;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         summary: string;
         companyId: string;
         updatedAt: Date;
@@ -417,8 +417,8 @@ export declare class DARService {
     static rejectDAR(companyId: string, id: string, reviewerId: string, reviewerName: string, reviewerRole: string, rejectionReason: string, allowedEmployeeIds?: string[] | null, selfEmployeeId?: string | null): Promise<{
         status: string;
         date: Date;
-        createdAt: Date;
         id: string;
+        createdAt: Date;
         summary: string;
         companyId: string;
         updatedAt: Date;
