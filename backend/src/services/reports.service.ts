@@ -1132,6 +1132,7 @@ export class ReportsService {
     const { monthName, monthIndex, year } = resolveMonthYear(filters.month, filters.year);
     const formattedMonth = `${monthName} ${year}`;
     const periodKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
 
     const istTodayParts = formatDateIST(new Date()).split('-').map(Number);
     const istYear = istTodayParts[0] || new Date().getFullYear();
@@ -1301,6 +1302,7 @@ export class ReportsService {
           payType: ov.payType,
           dailyWageRate: ov.dailyWageRate,
           workingDays: ov.workingDays,
+          presentDays: ov.presentDays ?? (p as any)?.payBreakdown?.present ?? 0,
           paidDays: ov.paidDays,
           absentDays: ov.absentDays,
           payBreakdown: (p as any)?.payBreakdown || {
@@ -1371,6 +1373,17 @@ export class ReportsService {
           const totalDeductions = Number(p.totalDeductions || (pf + esic + pt + bonusMonthly + loanEmi));
           const netSalary = Number(p.netSalary ?? Math.max(0, grossSalary - totalDeductions));
 
+          const dwPresent =
+            bd.present !== undefined
+              ? Number(bd.present) + Number(bd.halfDays || 0) * 0.5
+              : dwLive?.calculation?.breakdown
+              ? Number(dwLive.calculation.breakdown.present || 0) + Number(dwLive.calculation.breakdown.halfDays || 0) * 0.5
+              : 0;
+          const dwAbsent =
+            bd.absent !== undefined
+              ? Number(bd.absent)
+              : dwLive?.calculation?.breakdown?.absent ?? Number(p.unpaidDays || 0);
+
           return {
             employeeId: emp.id,
             employeeCode: emp.employeeCode,
@@ -1380,7 +1393,10 @@ export class ReportsService {
             designation,
             payType: 'daily_wage',
             dailyWageRate: (p as any).dailyWageRate ?? dwLive?.ratePerDay ?? 0,
+            workingDays: p.workingDays || daysInMonth,
+            presentDays: dwPresent,
             paidDays: (p as any).paidDays ?? dwLive?.calculation?.paidDays ?? 0,
+            absentDays: dwAbsent,
             payBreakdown: bd,
             month: p.month || formattedMonth,
             year,
@@ -1428,6 +1444,11 @@ export class ReportsService {
         const totalDeductions = calc?.totalDeductions || 0;
         const netSalary = calc?.net || 0;
 
+        const dwPresent = calc?.breakdown
+          ? Number(calc.breakdown.present || 0) + Number(calc.breakdown.halfDays || 0) * 0.5
+          : 0;
+        const dwAbsent = calc?.breakdown?.absent !== undefined ? Number(calc.breakdown.absent) : 0;
+
         return {
           employeeId: emp.id,
           employeeCode: emp.employeeCode,
@@ -1437,7 +1458,10 @@ export class ReportsService {
           designation,
           payType: 'daily_wage',
           dailyWageRate: dwLive?.ratePerDay ?? 0,
+          workingDays: calc?.breakdown?.totalDaysInMonth || daysInMonth,
+          presentDays: dwPresent,
           paidDays: calc?.paidDays ?? 0,
+          absentDays: dwAbsent,
           payBreakdown: calc?.breakdown ?? null,
           month: formattedMonth,
           year,
@@ -1572,6 +1596,20 @@ export class ReportsService {
           pf + employerPf + esic + employerEsic + pt + tds + otherDeductions + bonusMonthly + loanEmi + lopDeduction;
         const netSalary = Math.max(0, Math.round(grossSalary + overtimePay + diwaliBonusPayout - totalDeductions));
 
+        const absentDays = isAlwaysPresent
+          ? 0
+          : stats?.absent !== undefined
+          ? Number(stats.absent)
+          : Math.max(0, Math.round(unpaidDays));
+        const presentDays =
+          (p as any)?.payBreakdown?.present !== undefined
+            ? Number((p as any).payBreakdown.present)
+            : isAlwaysPresent
+            ? workingDays
+            : stats
+            ? Math.round((Number(stats.present || 0) + Number(stats.late || 0) + Number(stats.halfDay || 0) * 0.5) * 10) / 10
+            : Math.max(0, workingDays - unpaidDays);
+
         return {
           employeeId: emp.id,
           employeeCode: emp.employeeCode,
@@ -1582,8 +1620,10 @@ export class ReportsService {
           branch: branchName,
           designation,
           workingDays,
+          presentDays,
           paidDays: (p as any).paidDays ?? Math.max(0, workingDays - unpaidDays),
-          absentDays: stats?.absent !== undefined ? Number(stats.absent) : Math.max(0, Math.round(unpaidDays)),
+          absentDays,
+          payBreakdown: (p as any)?.payBreakdown ?? null,
           month: p.month || formattedMonth,
           year,
           periodKey,
@@ -1620,7 +1660,6 @@ export class ReportsService {
         };
       }
 
-      const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
       const workingDays = p?.workingDays || daysInMonth;
       const paidDays = isAlwaysPresent
         ? workingDays
@@ -1635,6 +1674,11 @@ export class ReportsService {
         ? 0
         : stats?.absent !== undefined
         ? Number(stats.absent)
+        : 0;
+      const presentDays = isAlwaysPresent
+        ? workingDays
+        : stats
+        ? Math.round((Number(stats.present || 0) + Number(stats.late || 0) + Number(stats.halfDay || 0) * 0.5) * 10) / 10
         : 0;
       const prorationRatio = workingDays > 0 ? Math.max(0, Math.min(1, paidDays / workingDays)) : 0;
 
@@ -1708,8 +1752,22 @@ export class ReportsService {
         branch: branchName,
         designation,
         workingDays,
+        presentDays,
         paidDays,
         absentDays,
+        payBreakdown:
+          (p as any)?.payBreakdown ??
+          (stats
+            ? {
+                present: presentDays,
+                paidLeave: Number(stats.leave || 0),
+                unpaidLeave: 0,
+                weeklyOffs: Number(stats.weeklyOff || 0),
+                holidays: Number(stats.holiday || 0),
+                absent: absentDays,
+                paidDays,
+              }
+            : null),
         month: p?.month || formattedMonth,
         year,
         periodKey,
@@ -3468,9 +3526,11 @@ export class ReportsService {
           branch: r.branch,
           payType: r.payType === 'daily_wage' ? 'Daily Wage' : 'Monthly',
           dailyWageRate: r.payType === 'daily_wage' ? (r.dailyWageRate ?? 0) : null,
-          workingDays: r.workingDays ?? 30,
+          workingDays: r.presentDays ?? r.payBreakdown?.present ?? 0,
+          totalDays: r.workingDays ?? 30,
+          presentDays: r.presentDays ?? r.payBreakdown?.present ?? 0,
           paidDays: r.paidDays ?? null,
-          absentDays: r.absentDays ?? 0,
+          absentDays: r.absentDays ?? r.payBreakdown?.absent ?? 0,
           payBreakdown: r.payBreakdown ?? null,
           month: r.month,
           monthlyCtc: r.monthlyCtc,
@@ -4596,13 +4656,13 @@ export class ReportsService {
 
         deptItems.forEach((item, idx) => {
           const bd = item.payBreakdown || {};
-          const totalDays = Number(item.workingDays ?? 30);
+          const totalDays = Number(item.totalDays ?? item.workingDays ?? 30);
           const privLeave = Number(bd.paidLeave ?? 0);
           const leaveWoPay = Number(bd.unpaidLeave ?? 0);
           const wklyOff = Number(bd.weeklyOffs ?? 0);
           const paidHoliday = Number(bd.holidays ?? 0);
           const dayAbsent = Number(item.absentDays ?? bd.absent ?? item.unpaidDays ?? 0);
-          const daysPresent = Number(bd.present ?? 0);
+          const daysPresent = Number(bd.present ?? item.presentDays ?? 0);
           const dayPaid = Number(item.paidDays ?? bd.paidDays ?? Math.max(0, totalDays - dayAbsent));
           const ctc = Number(item.monthlyCtc ?? 0);
           const grossBasic = Number(item.grossBasic ?? item.basicSalary ?? 0);
