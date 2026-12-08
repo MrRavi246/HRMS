@@ -896,6 +896,8 @@ export const leaveService = {
     endDate: string;
     days?: number;
     session?: string;
+    startSession?: string;
+    endSession?: string;
     reason: string;
     substituteEmployeeId?: string | null;
     handoverNotes?: string | null;
@@ -909,6 +911,8 @@ export const leaveService = {
     startDate: string;
     endDate: string;
     session?: string;
+    startSession?: string;
+    endSession?: string;
     reason?: string;
     substituteEmployeeId?: string;
   }): Promise<ApiResponse<any>> {

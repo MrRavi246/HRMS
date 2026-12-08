@@ -42,7 +42,9 @@ export interface ValidateLeaveInput {
     type: string;
     startDate: string;
     endDate: string;
-    session?: 'full' | 'first_half' | 'second_half' | string;
+    session?: 'full' | 'first_half' | 'second_half' | 'start_half' | 'end_half' | 'both_half' | string;
+    startSession?: 'full' | 'first_half' | 'second_half' | string;
+    endSession?: 'full' | 'first_half' | 'second_half' | string;
     reason?: string;
     existingLeaves?: LeaveRequestRecord[];
     holidays?: HolidayRecord[];

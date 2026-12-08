@@ -114,18 +114,38 @@ export class LeaveService {
                 continue;
             let d = toISODateStr(req.startDate);
             const reqEnd = toISODateStr(req.endDate);
-            const dayFactor = req.days === 0.5 || req.session === 'first_half' || req.session === 'second_half' ? 0.5 : 1.0;
+            const reqWorkingDates = [];
             while (d <= reqEnd) {
-                if (d.startsWith(currentMonthKey) && !isOffDay(d)) {
-                    if (req.status === 'approved') {
-                        usedThisMonth += dayFactor;
-                    }
-                    else {
-                        pendingThisMonth += dayFactor;
-                    }
+                if (!isOffDay(d)) {
+                    reqWorkingDates.push(d);
                 }
                 d = addDaysStr(d, 1);
             }
+            const isSingleHalf = reqWorkingDates.length <= 1 &&
+                (req.days === 0.5 || req.session === 'first_half' || req.session === 'second_half');
+            const hasStartHalf = reqWorkingDates.length >= 2 &&
+                (req.session === 'start_half' || req.session === 'both_half');
+            const hasEndHalf = reqWorkingDates.length >= 2 &&
+                (req.session === 'end_half' || req.session === 'both_half');
+            reqWorkingDates.forEach((wD, wIdx) => {
+                if (!wD.startsWith(currentMonthKey))
+                    return;
+                let factor = 1.0;
+                if (isSingleHalf) {
+                    factor = 0.5;
+                }
+                else if (reqWorkingDates.length >= 2) {
+                    if ((wIdx === 0 && hasStartHalf) || (wIdx === reqWorkingDates.length - 1 && hasEndHalf)) {
+                        factor = 0.5;
+                    }
+                }
+                if (req.status === 'approved') {
+                    usedThisMonth += factor;
+                }
+                else {
+                    pendingThisMonth += factor;
+                }
+            });
         }
         usedThisMonth = Math.round(usedThisMonth * 10) / 10;
         pendingThisMonth = Math.round(pendingThisMonth * 10) / 10;
@@ -247,6 +267,8 @@ export class LeaveService {
             startDate: payload.startDate,
             endDate: payload.endDate,
             session: payload.session,
+            startSession: payload.startSession,
+            endSession: payload.endSession,
             reason: payload.reason,
             existingLeaves,
             holidays,
@@ -653,6 +675,8 @@ export class LeaveService {
             startDate: payload.startDate,
             endDate: payload.endDate,
             session: payload.session,
+            startSession: payload.startSession,
+            endSession: payload.endSession,
             reason: payload.reason,
             existingLeaves,
             holidays,
@@ -675,6 +699,26 @@ export class LeaveService {
         const chargedDays = validation.computedDays;
         const isOutdoorDuty = validation.isOutdoorDuty;
         const isLwp = validation.isLwp;
+        const isSingleDay = validation.workingDates.length <= 1;
+        let storedSession = payload.session || 'full';
+        if (isSingleDay) {
+            if (storedSession === 'full') {
+                if (payload.startSession && payload.startSession !== 'full')
+                    storedSession = payload.startSession;
+                else if (payload.endSession && payload.endSession !== 'full')
+                    storedSession = payload.endSession;
+            }
+        }
+        else {
+            const startHalf = payload.session === 'start_half' ||
+                payload.session === 'both_half' ||
+                Boolean(payload.startSession && payload.startSession !== 'full');
+            const endHalf = payload.session === 'end_half' ||
+                payload.session === 'both_half' ||
+                Boolean(payload.endSession && payload.endSession !== 'full');
+            storedSession =
+                startHalf && endHalf ? 'both_half' : startHalf ? 'start_half' : endHalf ? 'end_half' : 'full';
+        }
         // 4. Initial Status and Stage Determination
         let initialStatus = 'pending_manager';
         let currentStage = 'manager';
@@ -712,7 +756,7 @@ export class LeaveService {
                     startDate: new Date(payload.startDate),
                     endDate: new Date(payload.endDate),
                     days: chargedDays,
-                    session: payload.session || 'full',
+                    session: storedSession,
                     reason: payload.reason,
                     status: initialStatus,
                     managerApprovalStatus: 'pending',

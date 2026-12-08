@@ -233,7 +233,9 @@ export interface LeaveRequest {
   startDate: string;
   endDate: string;
   days: number;
-  session?: 'full' | 'first_half' | 'second_half';
+  session?: 'full' | 'first_half' | 'second_half' | 'start_half' | 'end_half' | 'both_half';
+  startSession?: 'full' | 'first_half' | 'second_half';
+  endSession?: 'full' | 'first_half' | 'second_half';
   reason: string;
   status:
     | 'pending_substitute'
