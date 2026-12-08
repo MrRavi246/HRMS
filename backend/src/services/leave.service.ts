@@ -71,6 +71,11 @@ export class LeaveService {
         probationEndDate: true,
         branchId: true,
         branch: true,
+        department: true,
+        weeklyOff: true,
+        workingSite: true,
+        branchRel: { select: { id: true, name: true, weeklyOff: true } },
+        master: { select: { weeklyOff: true, workMode: true } },
       },
     });
 
@@ -230,6 +235,10 @@ export class LeaveService {
         branchId: true,
         branch: true,
         department: true,
+        weeklyOff: true,
+        workingSite: true,
+        branchRel: { select: { id: true, name: true, weeklyOff: true } },
+        master: { select: { weeklyOff: true, workMode: true } },
         reportingManagerId: true,
         reportingManagerName: true,
       },
@@ -687,6 +696,10 @@ export class LeaveService {
         confirmedAt: true,
         branchId: true,
         branch: true,
+        weeklyOff: true,
+        workingSite: true,
+        branchRel: { select: { id: true, name: true, weeklyOff: true } },
+        master: { select: { weeklyOff: true, workMode: true } },
         user: { select: { id: true, name: true, role: true } },
       },
     });
