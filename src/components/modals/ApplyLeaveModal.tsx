@@ -32,6 +32,8 @@ export const ApplyLeaveModal: React.FC = () => {
   const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances, showToast, employees } = useHRMS();
   const { data: dbBalances } = useLeaveBalancesQuery();
   const [durationMode, setDurationMode] = useState<'full' | 'first_half' | 'second_half'>('full');
+  const [startSession, setStartSession] = useState<'full' | 'first_half' | 'second_half'>('full');
+  const [endSession, setEndSession] = useState<'full' | 'first_half' | 'second_half'>('full');
   const [substituteEmployeeId, setSubstituteEmployeeId] = useState<string>('');
   const [handoverNotes, setHandoverNotes] = useState<string>('');
 
@@ -131,6 +133,17 @@ export const ApplyLeaveModal: React.FC = () => {
   const [isValidating, setIsValidating] = useState(false);
   const [validationResult, setValidationResult] = useState<any | null>(null);
 
+  const isMultiDay = Boolean(startDate && endDate && endDate > startDate);
+  const effectiveSession: 'full' | 'first_half' | 'second_half' | 'start_half' | 'end_half' | 'both_half' = isMultiDay
+    ? startSession !== 'full' && endSession !== 'full'
+      ? 'both_half'
+      : startSession !== 'full'
+      ? 'start_half'
+      : endSession !== 'full'
+      ? 'end_half'
+      : 'full'
+    : durationMode;
+
   // Debounced live validation against server policy
   useEffect(() => {
     if (!startDate || !endDate || !leaveType) return;
@@ -149,7 +162,8 @@ export const ApplyLeaveModal: React.FC = () => {
           type: leaveType,
           startDate,
           endDate,
-          session: durationMode,
+          session: effectiveSession,
+          ...(isMultiDay ? { startSession, endSession } : {}),
           reason,
           substituteEmployeeId: substituteEmployeeId || undefined,
         });
@@ -170,10 +184,12 @@ export const ApplyLeaveModal: React.FC = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [leaveType, startDate, endDate, durationMode, reason, substituteEmployeeId, setValue]);
+  }, [leaveType, startDate, endDate, durationMode, startSession, endSession, isMultiDay, effectiveSession, reason, substituteEmployeeId, setValue]);
 
   const handleDurationChange = (mode: 'full' | 'first_half' | 'second_half') => {
     setDurationMode(mode);
+    setStartSession('full');
+    setEndSession('full');
     if (mode === 'first_half' || mode === 'second_half') {
       if (startDate) {
         setValue('endDate', startDate, { shouldValidate: true });
@@ -183,6 +199,9 @@ export const ApplyLeaveModal: React.FC = () => {
 
   const handleClose = () => {
     reset();
+    setDurationMode('full');
+    setStartSession('full');
+    setEndSession('full');
     setSubstituteEmployeeId('');
     setHandoverNotes('');
     setValidationResult(null);
@@ -209,7 +228,8 @@ export const ApplyLeaveModal: React.FC = () => {
     try {
       await addLeaveRequest({
         ...data,
-        session: durationMode,
+        session: effectiveSession,
+        ...(isMultiDay ? { startSession, endSession } : {}),
         days: validationResult?.computedDays || 1,
         substituteEmployeeId: substituteEmployeeId || undefined,
         handoverNotes: handoverNotes || undefined,
@@ -391,41 +411,104 @@ export const ApplyLeaveModal: React.FC = () => {
           <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
             Duration
           </label>
-          <div className="p-1 rounded-[8px] bg-[#F0F0EC] dark:bg-zinc-800/80 grid grid-cols-3 gap-1">
-            <button
-              type="button"
-              onClick={() => handleDurationChange('full')}
-              className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
-                durationMode === 'full'
-                  ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
-              }`}
-            >
-              Full day
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDurationChange('first_half')}
-              className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
-                durationMode === 'first_half'
-                  ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
-              }`}
-            >
-              First half (0.5)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDurationChange('second_half')}
-              className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
-                durationMode === 'second_half'
-                  ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
-              }`}
-            >
-              Second half (0.5)
-            </button>
-          </div>
+          {!isMultiDay ? (
+            <div className="p-1 rounded-[8px] bg-[#F0F0EC] dark:bg-zinc-800/80 grid grid-cols-3 gap-1">
+              <button
+                type="button"
+                onClick={() => handleDurationChange('full')}
+                className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
+                  durationMode === 'full'
+                    ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                }`}
+              >
+                Full day
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDurationChange('first_half')}
+                className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
+                  durationMode === 'first_half'
+                    ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                }`}
+              >
+                First half (0.5)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDurationChange('second_half')}
+                className={`h-8 text-xs font-medium rounded-[6px] transition-all cursor-pointer ${
+                  durationMode === 'second_half'
+                    ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                }`}
+              >
+                Second half (0.5)
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="p-2 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-900/50">
+                <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+                  Start day ({startDate})
+                </div>
+                <div className="p-0.5 rounded-[6px] bg-[#F0F0EC] dark:bg-zinc-800/80 grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setStartSession('full')}
+                    className={`h-7 text-[11px] font-medium rounded-[5px] transition-all cursor-pointer ${
+                      startSession === 'full'
+                        ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                    }`}
+                  >
+                    Full day (1)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStartSession('second_half')}
+                    className={`h-7 text-[11px] font-medium rounded-[5px] transition-all cursor-pointer ${
+                      startSession !== 'full'
+                        ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                    }`}
+                  >
+                    Half day (0.5)
+                  </button>
+                </div>
+              </div>
+              <div className="p-2 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-900/50">
+                <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+                  End day ({endDate})
+                </div>
+                <div className="p-0.5 rounded-[6px] bg-[#F0F0EC] dark:bg-zinc-800/80 grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setEndSession('full')}
+                    className={`h-7 text-[11px] font-medium rounded-[5px] transition-all cursor-pointer ${
+                      endSession === 'full'
+                        ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                    }`}
+                  >
+                    Full day (1)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEndSession('first_half')}
+                    className={`h-7 text-[11px] font-medium rounded-[5px] transition-all cursor-pointer ${
+                      endSession !== 'full'
+                        ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                    }`}
+                  >
+                    Half day (0.5)
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Live Server Calculation / Off-Days Summary */}
           <div className="flex items-center justify-between mt-2 text-[11px] text-zinc-500">

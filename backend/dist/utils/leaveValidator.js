@@ -44,7 +44,7 @@ export function isSundayStr(dateStr) {
  * Pure function: validate a leave request against CMK policy.
  */
 export function validateLeaveRequest(input) {
-    const { employee, type, startDate, endDate, session = 'full', existingLeaves = [], holidays = [], balance, sandwichPolicy = 'block', excludeRequestId, } = input;
+    const { employee, type, startDate, endDate, session = 'full', startSession, endSession, existingLeaves = [], holidays = [], balance, sandwichPolicy = 'block', excludeRequestId, } = input;
     const isOutdoorDuty = (type || '').toLowerCase().includes('outdoor') ||
         (type || '').trim().toUpperCase() === 'OD';
     const isLwp = isLeaveWithoutPay(type);
@@ -280,11 +280,26 @@ export function validateLeaveRequest(input) {
             }
         }
     }
-    // 7. Compute total leave days
+    // 7. Compute total leave days (supports single-day 0.5 and multi-day 1.5, 2.5, etc.)
     let baseWorkingDays = workingDates.length;
-    // If single-day half day session
-    if (workingDates.length === 1 && (session === 'first_half' || session === 'second_half')) {
+    const isSingleHalf = workingDates.length === 1 &&
+        (session === 'first_half' ||
+            session === 'second_half' ||
+            (Boolean(startSession) && startSession !== 'full') ||
+            (Boolean(endSession) && endSession !== 'full'));
+    const hasStartHalf = workingDates.length >= 2 &&
+        (session === 'start_half' ||
+            session === 'both_half' ||
+            (Boolean(startSession) && startSession !== 'full'));
+    const hasEndHalf = workingDates.length >= 2 &&
+        (session === 'end_half' ||
+            session === 'both_half' ||
+            (Boolean(endSession) && endSession !== 'full'));
+    if (isSingleHalf) {
         baseWorkingDays = 0.5;
+    }
+    else if (workingDates.length >= 2) {
+        baseWorkingDays = Math.max(0.5, workingDates.length - (hasStartHalf ? 0.5 : 0) - (hasEndHalf ? 0.5 : 0));
     }
     const sandwichedOffDaysCount = sandwichPolicy === 'count_off_days' ? sandwichedOffDays.length : 0;
     const computedDays = Math.round((baseWorkingDays + sandwichedOffDaysCount) * 10) / 10;
@@ -294,11 +309,19 @@ export function validateLeaveRequest(input) {
     if (!isOutdoorDuty && !isLwp) {
         // Map requested days to their calendar months (YYYY-MM)
         const requestDaysPerMonth = {};
-        for (const wDate of workingDates) {
+        workingDates.forEach((wDate, idx) => {
             const mKey = wDate.substring(0, 7);
-            const dayFactor = workingDates.length === 1 && (session === 'first_half' || session === 'second_half') ? 0.5 : 1.0;
+            let dayFactor = 1.0;
+            if (isSingleHalf) {
+                dayFactor = 0.5;
+            }
+            else if (workingDates.length >= 2) {
+                if ((idx === 0 && hasStartHalf) || (idx === workingDates.length - 1 && hasEndHalf)) {
+                    dayFactor = 0.5;
+                }
+            }
             requestDaysPerMonth[mKey] = (requestDaysPerMonth[mKey] || 0) + dayFactor;
-        }
+        });
         if (sandwichPolicy === 'count_off_days') {
             for (const sDate of sandwichedOffDays) {
                 const mKey = sDate.substring(0, 7);
@@ -316,21 +339,41 @@ export function validateLeaveRequest(input) {
                 const isElLwp = isLeaveWithoutPay(el.type);
                 if (isElOd || isElLwp)
                     continue;
-                // Iterate working days of this existing leave in this month
+                // Collect working dates of this existing leave to handle start_half / end_half / both_half accurately
+                const elWorkingDates = [];
                 let d = toISODateStr(el.startDate);
                 const elEnd = toISODateStr(el.endDate);
-                const elDayFactor = el.days === 0.5 || el.session === 'first_half' || el.session === 'second_half' ? 0.5 : 1.0;
                 while (d <= elEnd) {
-                    if (d.startsWith(mKey) && !isOffDay(d).isOff) {
-                        if (el.status === 'approved') {
-                            existingUsed += elDayFactor;
-                        }
-                        else {
-                            existingPending += elDayFactor;
-                        }
+                    if (!isOffDay(d).isOff) {
+                        elWorkingDates.push(d);
                     }
                     d = addDaysStr(d, 1);
                 }
+                const elSingleHalf = elWorkingDates.length <= 1 &&
+                    (el.days === 0.5 || el.session === 'first_half' || el.session === 'second_half');
+                const elStartHalf = elWorkingDates.length >= 2 &&
+                    (el.session === 'start_half' || el.session === 'both_half');
+                const elEndHalf = elWorkingDates.length >= 2 &&
+                    (el.session === 'end_half' || el.session === 'both_half');
+                elWorkingDates.forEach((wD, wIdx) => {
+                    if (!wD.startsWith(mKey))
+                        return;
+                    let factor = 1.0;
+                    if (elSingleHalf) {
+                        factor = 0.5;
+                    }
+                    else if (elWorkingDates.length >= 2) {
+                        if ((wIdx === 0 && elStartHalf) || (wIdx === elWorkingDates.length - 1 && elEndHalf)) {
+                            factor = 0.5;
+                        }
+                    }
+                    if (el.status === 'approved') {
+                        existingUsed += factor;
+                    }
+                    else {
+                        existingPending += factor;
+                    }
+                });
             }
             const totalAfterRequest = Math.round((existingUsed + existingPending + reqDays) * 10) / 10;
             const exceedsLimit = totalAfterRequest > 3.0;

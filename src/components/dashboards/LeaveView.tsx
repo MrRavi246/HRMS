@@ -1070,9 +1070,20 @@ export const LeaveView: React.FC = () => {
                   const hasDeptConflict = deptCount > 1;
 
                   // Duration text with session info
-                  const sessionLabel = req.session === 'first_half' ? ' (AM)' : req.session === 'second_half' ? ' (PM)' : '';
+                  const sessionLabel =
+                    req.session === 'first_half'
+                      ? ' (AM)'
+                      : req.session === 'second_half'
+                      ? ' (PM)'
+                      : req.session === 'start_half'
+                      ? ' (Start ½)'
+                      : req.session === 'end_half'
+                      ? ' (End ½)'
+                      : req.session === 'both_half'
+                      ? ' (Start & End ½)'
+                      : '';
                   const durationText =
-                    req.days === 0.5 ? `Half day${sessionLabel}` : `${req.days || 1} day${req.days === 1 ? '' : 's'}`;
+                    req.days === 0.5 ? `Half day${sessionLabel}` : `${req.days || 1} day${req.days === 1 ? '' : 's'}${req.session && req.session !== 'full' && req.days !== 0.5 ? sessionLabel : ''}`;
 
                   // Aging indicator: days since applied
                   const appliedDate = new Date(req.appliedOn);

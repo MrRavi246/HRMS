@@ -49,6 +49,8 @@ export declare class LeaveService {
         startDate: string;
         endDate: string;
         session?: string;
+        startSession?: string;
+        endSession?: string;
         reason?: string;
         substituteEmployeeId?: string;
     }): Promise<{
@@ -249,6 +251,8 @@ export declare class LeaveService {
         endDate: string;
         days?: number;
         session?: string;
+        startSession?: string;
+        endSession?: string;
         reason: string;
         substituteEmployeeId?: string | null;
         handoverNotes?: string | null;
