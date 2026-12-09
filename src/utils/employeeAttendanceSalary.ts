@@ -271,6 +271,7 @@ export function calculateEmployeeAttendanceSalary(
   let ptDeduction = ext.ptDeduction;
   let diwaliBonusDeduction = ext.diwaliBonusSavings;
   let tdsMonthly = (employee as any)?.salaryStructure?.tdsMonthly || 0;
+  let otherDeductions = (employee as any)?.salaryStructure?.otherDeductions || 0;
 
   if (apiStats?.salary) {
     if (typeof apiStats.salary.pfDeduction === 'number') pfDeduction = apiStats.salary.pfDeduction;
@@ -283,9 +284,18 @@ export function calculateEmployeeAttendanceSalary(
     if (typeof apiStats.salary.ptDeduction === 'number') ptDeduction = apiStats.salary.ptDeduction;
     if (typeof apiStats.salary.diwaliBonusDeduction === 'number') diwaliBonusDeduction = apiStats.salary.diwaliBonusDeduction;
     if (typeof apiStats.salary.tdsMonthly === 'number') tdsMonthly = apiStats.salary.tdsMonthly;
+    if (typeof (apiStats.salary as any).otherDeductions === 'number') otherDeductions = (apiStats.salary as any).otherDeductions;
   }
 
-  const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + employerEsicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
+  const totalDeductions =
+    pfDeduction +
+    employerPfDeduction +
+    esicDeduction +
+    employerEsicDeduction +
+    ptDeduction +
+    tdsMonthly +
+    diwaliBonusDeduction +
+    otherDeductions;
   const netSalary = Math.max(0, earnedGross - totalDeductions);
 
   // 11. Live Accrual: Earned so far to date (Day 1 to daysElapsed)

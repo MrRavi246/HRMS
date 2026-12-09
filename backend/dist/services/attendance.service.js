@@ -2179,6 +2179,7 @@ export class AttendanceService {
                     pfDeduction: dwCalc.pf,
                     employerPfDeduction: 0,
                     esicDeduction: dwCalc.esic,
+                    employerEsicDeduction: 0,
                     ptDeduction: dwCalc.pt,
                     tdsMonthly: 0,
                     diwaliBonusDeduction: dwCalc.diwaliBonusDeduction,
@@ -2263,9 +2264,28 @@ export class AttendanceService {
                 employerPfDeduction = Math.round(basicSalary * erRate);
             }
         }
-        // Deduct both Employee PF & Employer PF from gross salary alongside other deductions
+        // Employer ESIC (3.25% of Basic Salary when ESIC & Employer ESIC are applicable)
+        let employerEsicDeduction = 0;
+        const isEsicEligible = Boolean(struct?.esicApplicable);
+        if (isEsicEligible && struct?.employerEsicApplicable) {
+            if (struct.employerEsicType === 'amount') {
+                employerEsicDeduction = Math.round(struct.employerEsicValue || 0);
+            }
+            else {
+                const erEsicRate = (struct.employerEsicValue ?? 3.25) / 100;
+                employerEsicDeduction = Math.round(basicSalary * erEsicRate);
+            }
+        }
+        // Deduct Employee & Employer PF/ESIC from gross salary alongside other deductions
         const otherDeductions = struct?.otherDeductions || 0;
-        const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction + otherDeductions;
+        const totalDeductions = pfDeduction +
+            employerPfDeduction +
+            esicDeduction +
+            employerEsicDeduction +
+            ptDeduction +
+            tdsMonthly +
+            diwaliBonusDeduction +
+            otherDeductions;
         const netSalary = Math.max(0, earnedGross - totalDeductions);
         // Live Accrual: calculate payable days earned up to current day
         const liveAccruedDays = Math.min(daysElapsed, daysPresent + lateDays + (halfDays * 0.5) + weeklyOffDaysToDate + leaveDaysToDate);
@@ -2321,6 +2341,7 @@ export class AttendanceService {
                 pfDeduction,
                 employerPfDeduction,
                 esicDeduction,
+                employerEsicDeduction,
                 ptDeduction,
                 tdsMonthly,
                 diwaliBonusDeduction,
