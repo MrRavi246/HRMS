@@ -646,6 +646,7 @@ export declare class DashboardService {
                 pfDeduction: number;
                 employerPfDeduction: number;
                 esicDeduction: number;
+                employerEsicDeduction: number;
                 ptDeduction: number;
                 tdsMonthly: number;
                 diwaliBonusDeduction: number;
@@ -706,6 +707,7 @@ export declare class DashboardService {
                 pfDeduction: number;
                 employerPfDeduction: number;
                 esicDeduction: number;
+                employerEsicDeduction: number;
                 ptDeduction: number;
                 tdsMonthly: any;
                 diwaliBonusDeduction: number;

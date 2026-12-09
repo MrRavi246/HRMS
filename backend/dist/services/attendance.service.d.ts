@@ -628,6 +628,7 @@ export declare class AttendanceService {
             pfDeduction: number;
             employerPfDeduction: number;
             esicDeduction: number;
+            employerEsicDeduction: number;
             ptDeduction: number;
             tdsMonthly: number;
             diwaliBonusDeduction: number;
@@ -688,6 +689,7 @@ export declare class AttendanceService {
             pfDeduction: number;
             employerPfDeduction: number;
             esicDeduction: number;
+            employerEsicDeduction: number;
             ptDeduction: number;
             tdsMonthly: any;
             diwaliBonusDeduction: number;
