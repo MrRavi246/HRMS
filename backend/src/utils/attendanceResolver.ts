@@ -429,12 +429,33 @@ export function evaluatePunchStatus(input: EvaluatePunchStatusInput): EvaluatePu
       ? shift.workingMinutes
       : ((shift.outMinutes - shift.inMinutes + 1440) % 1440) || 540;
   const halfShiftMinutes = Math.floor(shiftWorkingMinutes / 2) || 270;
-  const isHalfHours =
-    typeof totalProductiveMinutes === 'number' &&
-    totalProductiveMinutes > 0 &&
-    totalProductiveMinutes < halfShiftMinutes;
 
-  const status: 'present' | 'half_day' = isLateIn || isEarlyOut || isHalfHours ? 'half_day' : 'present';
+  // Calculate actual worked minutes when both punchIn and punchOut are present
+  const spanMinutes =
+    inMin !== null && outMin !== null ? (outMin - inMin + 1440) % 1440 : null;
+  const workedMinutes =
+    typeof totalProductiveMinutes === 'number' && totalProductiveMinutes > 0
+      ? totalProductiveMinutes
+      : spanMinutes;
+
+  const isHalfHours =
+    typeof workedMinutes === 'number' &&
+    workedMinutes > 0 &&
+    workedMinutes < halfShiftMinutes;
+
+  // An employee who punched in & out and worked a full day (>= 8 hours / 480 mins) is 'present'
+  const FULL_DAY_MIN_MINUTES = 480;
+  const completedFullDay =
+    inMin !== null &&
+    outMin !== null &&
+    typeof workedMinutes === 'number' &&
+    workedMinutes >= FULL_DAY_MIN_MINUTES;
+
+  const status: 'present' | 'half_day' = completedFullDay
+    ? 'present'
+    : isLateIn || isEarlyOut || isHalfHours
+    ? 'half_day'
+    : 'present';
 
   return {
     status,

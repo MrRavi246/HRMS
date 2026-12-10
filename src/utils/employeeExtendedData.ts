@@ -178,8 +178,8 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   const department = emp?.department || raw.department || 'ACCOUNT';
   const designation = emp?.designation || raw.designation || 'SR EXECUTIVE';
   const branch = emp?.branch || raw.branch || 'Head Office (Corporate Campus)';
-  const email = emp?.email || raw.email || `${code.toLowerCase()}@cmkindia.com`;
-  const phone = emp?.phone || raw.phone || '+91 93285 56598';
+  const email = emp?.email || raw.email || 'Not provided';
+  const phone = (emp as any)?.master?.personalMobile || emp?.phone || raw.phone || 'Not provided';
   const joiningDate = emp?.joining_date || raw.joiningDate || '2022-11-23';
   const shift = emp?.shift || 'General Shift (09:30 AM - 06:30 PM)';
   const status = emp?.status || 'active';
@@ -367,24 +367,42 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   const gender = master?.gender || (emp as any)?.gender || raw.gender || (seed % 3 === 0 ? 'Female' : 'Male');
   const maritalStatus = master?.maritalStatus || (emp as any)?.maritalStatus || raw.maritalStatus || (age > 28 ? 'Married' : 'Unmarried');
   const bloodGroup = master?.bloodGroup || (emp as any)?.bloodGroup || BLOOD_GROUPS[seed % BLOOD_GROUPS.length];
-  const city = master?.currentCity || CITIES[seed % CITIES.length];
-  const currentAddress = master?.currentAddressLine1
-    ? [master.currentAddressLine1, master.currentAddressLine2, master.currentCity, master.currentState, master.currentPincode].filter(Boolean).join(', ')
-    : ((emp as any)?.currentAddress || `Flat ${101 + seed}, CMK Staff Enclave, Ring Road Campus, ${city}`);
-  const permanentAddress = master?.permanentAddressLine1
-    ? [master.permanentAddressLine1, master.permanentAddressLine2, master.permanentCity, master.permanentState, master.permanentPincode].filter(Boolean).join(', ')
-    : ((emp as any)?.permanentAddress || `Plot No. ${10 + (seed * 3)}, Patel Nagar, Near Station Road, ${city}`);
+  const currentAddressParts = [
+    master?.currentAddressLine1,
+    master?.currentAddressLine2,
+    master?.currentCity,
+    master?.currentState,
+    master?.currentPincode,
+  ].filter(Boolean);
+  const currentAddress =
+    currentAddressParts.length > 0
+      ? currentAddressParts.join(', ')
+      : ((emp as any)?.currentAddress || 'Not provided');
+
+  const permanentAddressParts = [
+    master?.permanentAddressLine1,
+    master?.permanentAddressLine2,
+    master?.permanentCity,
+    master?.permanentState,
+    master?.permanentPincode,
+  ].filter(Boolean);
+  const permanentAddress =
+    permanentAddressParts.length > 0
+      ? permanentAddressParts.join(', ')
+      : master?.isPermanentSameAsCurrent && currentAddressParts.length > 0
+      ? currentAddressParts.join(', ')
+      : ((emp as any)?.permanentAddress || 'Not provided');
 
   const emergencyContact = master?.emergencyContact1Name
     ? {
         name: master.emergencyContact1Name,
-        relation: master.emergencyContact1Relation || 'Family',
-        phone: master.emergencyContact1Mobile || '+91 98765 43210',
+        relation: master.emergencyContact1Relation || 'Not provided',
+        phone: master.emergencyContact1Mobile || 'Not provided',
       }
     : {
-        name: gender === 'Male' ? `Rajeshbhai ${name.split(' ')[2] || name.split(' ')[1] || 'Patel'}` : `Kishorbhai ${name.split(' ')[2] || 'Sharma'}`,
-        relation: age > 29 ? 'Spouse' : 'Father',
-        phone: `+91 9${(seed * 11111111).toString().slice(0, 9)}`,
+        name: 'Not provided',
+        relation: 'Not provided',
+        phone: 'Not provided',
       };
 
   // Statutory IDs
@@ -409,9 +427,9 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     employeeCode: code,
     name,
     email,
-    personalEmail: raw.email || `${name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`,
+    personalEmail: master?.personalEmail || (emp as any)?.personalEmail || raw.email || 'Not provided',
     phone,
-    alternatePhone: `+91 98${String(seed * 2222222).slice(0, 8)}`,
+    alternatePhone: master?.emergencyContact1Alternate || (emp as any)?.alternatePhone || 'Not provided',
     avatar: getEffectiveAvatar(
       emp?.avatar || (emp as any)?.user?.avatar || (emp as any)?.photoUrl || '',
       (emp as any)?.faceEnrollment?.facePhotoUrl || emp?.facePhotoUrl || null
@@ -504,10 +522,26 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       attendanceRate: '96.4%',
       payableDays: '22 / 22 Days',
       overtimeHours: '4.5 hrs',
-      leaveBalanceDays: 10.5,
+      leaveBalanceDays: (() => {
+        const balances = Array.isArray((emp as any)?.leaveBalances) ? (emp as any).leaveBalances : [];
+        if (balances.length === 0) return 0;
+        const currentYear = new Date().getFullYear();
+        const yearBalances = balances.filter((b: any) => Number(b.year) === currentYear);
+        const target = yearBalances.length > 0 ? yearBalances : balances;
+        const total = target.reduce((sum: number, b: any) => sum + Number(b.remaining ?? 0), 0);
+        return Math.round(total * 10) / 10;
+      })(),
       casualLeave: 0,
       sickLeave: 0,
-      privilegeLeave: 10.5,
+      privilegeLeave: (() => {
+        const balances = Array.isArray((emp as any)?.leaveBalances) ? (emp as any).leaveBalances : [];
+        if (balances.length === 0) return 0;
+        const currentYear = new Date().getFullYear();
+        const yearBalances = balances.filter((b: any) => Number(b.year) === currentYear);
+        const target = yearBalances.length > 0 ? yearBalances : balances;
+        const total = target.reduce((sum: number, b: any) => sum + Number(b.remaining ?? 0), 0);
+        return Math.round(total * 10) / 10;
+      })(),
       tenureYears: tenure,
       confirmationStatus:
         emp?.status === 'resigned'
