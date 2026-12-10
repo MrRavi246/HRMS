@@ -552,6 +552,7 @@ export declare class EmployeeService {
             remaining: number;
             monthlyAccrual: number;
         }[];
+        master: any;
         payslips: {
             status: string;
             year: number;

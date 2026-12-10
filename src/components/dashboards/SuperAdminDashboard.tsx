@@ -272,9 +272,15 @@ export const SuperAdminDashboard: React.FC = () => {
 
   // Dynamic live metrics derived purely from workforce logs and roster
   const totalEmployeesCount = dailyWorkforceMetrics.totalEmployees;
-  const presentEmployeesCount = dailyWorkforceMetrics.presentEmployees;
+  const presentEmployeesCount =
+    dailyWorkforceMetrics.presentEmployees + (dailyWorkforceMetrics.outdoorDutyEmployees ?? 0);
   const lateEmployeesCount = dailyWorkforceMetrics.lateEmployees;
+  const halfDayEmployeesCount = dailyWorkforceMetrics.halfDayEmployees ?? 0;
+  const lateAndHalfDayCount = lateEmployeesCount + halfDayEmployeesCount;
   const onLeaveEmployeesCount = dailyWorkforceMetrics.onLeaveEmployees;
+  const weeklyOffEmployeesCount = dailyWorkforceMetrics.weeklyOffEmployees ?? 0;
+  const holidayEmployeesCount = dailyWorkforceMetrics.holidayEmployees ?? 0;
+  const offDayEmployeesCount = weeklyOffEmployeesCount + holidayEmployeesCount;
   const absentEmployeesCount = dailyWorkforceMetrics.absentEmployees;
   const remainingPunchEmployeesCount = dailyWorkforceMetrics.remainingPunchEmployees ?? 0;
   const absentAndUnpunchedCount = dailyWorkforceMetrics.absentAndRemainingCount ?? (absentEmployeesCount + remainingPunchEmployeesCount);
@@ -656,20 +662,20 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Card 2: Late */}
+              {/* Card 2: Late & Half-Day */}
               <div
                 onClick={() => setAttendanceModalTab('late')}
                 className="p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300">LATE ARRIVALS</span>
+                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300">LATE / HALF-DAY</span>
                   <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform">
                     <Clock className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="mt-2">
                   <span className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
-                    {lateEmployeesCount}
+                    {lateAndHalfDayCount}
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 ml-1.5">
                     staff
@@ -677,9 +683,11 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px]">
                   <span className="font-bold text-amber-600 dark:text-amber-400">
-                    {((lateEmployeesCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}% Late
+                    {lateEmployeesCount} Late • {halfDayEmployeesCount} Half-Day
                   </span>
-                  <span className="text-slate-400">Past Grace Time</span>
+                  <span className="text-slate-400">
+                    {((lateAndHalfDayCount / (totalEmployeesCount || 1)) * 100).toFixed(1)}%
+                  </span>
                 </div>
               </div>
 
@@ -746,7 +754,11 @@ export const SuperAdminDashboard: React.FC = () => {
               <div className="w-full h-2.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden flex">
                 <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(presentEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Present: ${presentEmployeesCount}`} />
                 <div className="h-full bg-amber-500 transition-all" style={{ width: `${(lateEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Late: ${lateEmployeesCount}`} />
+                <div className="h-full bg-purple-500 transition-all" style={{ width: `${(halfDayEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Half Day: ${halfDayEmployeesCount}`} />
                 <div className="h-full bg-sky-500 transition-all" style={{ width: `${(onLeaveEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`On Leave: ${onLeaveEmployeesCount}`} />
+                {offDayEmployeesCount > 0 && (
+                  <div className="h-full bg-slate-400 transition-all" style={{ width: `${(offDayEmployeesCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Weekly Off / Holiday: ${offDayEmployeesCount}`} />
+                )}
                 <div className="h-full bg-rose-500 transition-all" style={{ width: `${(absentAndUnpunchedCount / (totalEmployeesCount || 1)) * 100}%` }} title={`Absent / Unpunched: ${absentAndUnpunchedCount}`} />
               </div>
               <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400 pt-0.5">
@@ -759,10 +771,20 @@ export const SuperAdminDashboard: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
                     Late: <strong className="text-slate-700 dark:text-zinc-200">{lateEmployeesCount}</strong>
                   </span>
+                  <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('present')}>
+                    <span className="w-2 h-2 rounded-full bg-purple-500" />
+                    Half Day: <strong className="text-slate-700 dark:text-zinc-200">{halfDayEmployeesCount}</strong>
+                  </span>
                   <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('on_leave')}>
                     <span className="w-2 h-2 rounded-full bg-sky-500" />
                     On Leave: <strong className="text-slate-700 dark:text-zinc-200">{onLeaveEmployeesCount}</strong>
                   </span>
+                  {offDayEmployeesCount > 0 && (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-slate-400" />
+                      Off / Holiday: <strong className="text-slate-700 dark:text-zinc-200">{offDayEmployeesCount}</strong>
+                    </span>
+                  )}
                   <span className="flex items-center gap-1.5 cursor-pointer" onClick={() => setAttendanceModalTab('absent')}>
                     <span className="w-2 h-2 rounded-full bg-rose-500" />
                     Absent / Unpunched: <strong className="text-slate-700 dark:text-zinc-200">{absentAndUnpunchedCount}</strong>
