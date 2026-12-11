@@ -3791,6 +3791,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
                 u.employee?.joiningDate ||
                 u.employee?.joining_date ||
                 "2024-01-01",
+              ...(u.confirmationStatus ? { confirmationStatus: u.confirmationStatus } : {}),
+              ...(u.probationEndDate ? { probationEndDate: u.probationEndDate } : {}),
+              ...(u.confirmedAt ? { confirmedAt: u.confirmedAt } : {}),
               phone: u.phone || "+91 98765 43210",
               shift:
                 u.shift ||
@@ -4027,6 +4030,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
             u.employee?.joiningDate ||
             u.employee?.joining_date ||
             "2024-01-01",
+          ...(u.confirmationStatus ? { confirmationStatus: u.confirmationStatus } : {}),
+          ...(u.probationEndDate ? { probationEndDate: u.probationEndDate } : {}),
+          ...(u.confirmedAt ? { confirmedAt: u.confirmedAt } : {}),
           phone: u.phone || "+91 98765 43210",
           shift:
             u.shift ||

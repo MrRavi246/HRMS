@@ -49,7 +49,7 @@ export declare class EmployeeService {
         confirmationStatus: string;
         probationStatus: string;
         probationStartDate: string | null;
-        probationEndDate: string | null;
+        probationEndDate: string;
         probationMonths: number;
         probationPeriodMonths: number;
         confirmedAt: string | null;
@@ -160,7 +160,7 @@ export declare class EmployeeService {
             confirmationStatus: string;
             probationStatus: string;
             probationStartDate: string | null;
-            probationEndDate: string | null;
+            probationEndDate: string;
             probationMonths: number;
             probationPeriodMonths: number;
             confirmedAt: string | null;
@@ -271,7 +271,7 @@ export declare class EmployeeService {
             confirmationStatus: string;
             probationStatus: string;
             probationStartDate: string | null;
-            probationEndDate: string | null;
+            probationEndDate: string;
             probationMonths: number;
             probationPeriodMonths: number;
             confirmedAt: string | null;
@@ -414,7 +414,7 @@ export declare class EmployeeService {
         confirmationStatus: string;
         probationStatus: string;
         probationStartDate: string | null;
-        probationEndDate: string | null;
+        probationEndDate: string;
         probationMonths: number;
         probationPeriodMonths: number;
         confirmedAt: string | null;
@@ -684,6 +684,7 @@ export declare class EmployeeService {
         };
         master: {
             id: string;
+            probationEndDate: Date | null;
             createdAt: Date;
             companyId: string;
             avatar: string | null;
@@ -691,7 +692,6 @@ export declare class EmployeeService {
             weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
-            probationEndDate: Date | null;
             location: string | null;
             employeeId: string;
             notes: string | null;
@@ -792,6 +792,9 @@ export declare class EmployeeService {
         shift: string;
         status: string;
         id: string;
+        confirmedAt: Date | null;
+        probationEndDate: Date | null;
+        joiningDate: Date;
         createdAt: Date;
         department: string;
         branch: string;
@@ -807,7 +810,6 @@ export declare class EmployeeService {
         workingSite: string;
         workingSiteId: string | null;
         weeklyOff: string;
-        joiningDate: Date;
         shiftId: string | null;
         payType: string;
         payTypeSource: string;
@@ -824,15 +826,16 @@ export declare class EmployeeService {
         kycVerifiedBy: string | null;
         probationMonths: number;
         probationStartDate: Date | null;
-        probationEndDate: Date | null;
         confirmationStatus: string;
-        confirmedAt: Date | null;
         sourceCandidateId: string | null;
     }>;
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
         id: string;
+        confirmedAt: Date | null;
+        probationEndDate: Date | null;
+        joiningDate: Date;
         createdAt: Date;
         department: string;
         branch: string;
@@ -850,7 +853,6 @@ export declare class EmployeeService {
         weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
-        joiningDate: Date;
         shiftId: string | null;
         payType: string;
         payTypeSource: string;
@@ -868,9 +870,7 @@ export declare class EmployeeService {
         kycVerifiedBy: string | null;
         probationMonths: number;
         probationStartDate: Date | null;
-        probationEndDate: Date | null;
         confirmationStatus: string;
-        confirmedAt: Date | null;
         sourceCandidateId: string | null;
     }>;
     static exitEmployee(companyId: string, id: string, data: {
@@ -977,6 +977,9 @@ export declare class EmployeeService {
         shift: string;
         status: string;
         id: string;
+        confirmedAt: Date | null;
+        probationEndDate: Date | null;
+        joiningDate: Date;
         createdAt: Date;
         department: string;
         branch: string;
@@ -994,7 +997,6 @@ export declare class EmployeeService {
         weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
-        joiningDate: Date;
         shiftId: string | null;
         payType: string;
         payTypeSource: string;
@@ -1012,9 +1014,7 @@ export declare class EmployeeService {
         kycVerifiedBy: string | null;
         probationMonths: number;
         probationStartDate: Date | null;
-        probationEndDate: Date | null;
         confirmationStatus: string;
-        confirmedAt: Date | null;
         sourceCandidateId: string | null;
     }>;
     static resetPassword(companyId: string, id: string, payload: {
@@ -1082,6 +1082,9 @@ export declare class EmployeeService {
         shift: string;
         status: string;
         id: string;
+        confirmedAt: Date | null;
+        probationEndDate: Date | null;
+        joiningDate: Date;
         createdAt: Date;
         department: string;
         branch: string;
@@ -1099,7 +1102,6 @@ export declare class EmployeeService {
         weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
-        joiningDate: Date;
         shiftId: string | null;
         payType: string;
         payTypeSource: string;
@@ -1117,9 +1119,7 @@ export declare class EmployeeService {
         kycVerifiedBy: string | null;
         probationMonths: number;
         probationStartDate: Date | null;
-        probationEndDate: Date | null;
         confirmationStatus: string;
-        confirmedAt: Date | null;
         sourceCandidateId: string | null;
     }>;
     /**
@@ -1133,6 +1133,9 @@ export declare class EmployeeService {
         shift: string;
         status: string;
         id: string;
+        confirmedAt: Date | null;
+        probationEndDate: Date | null;
+        joiningDate: Date;
         createdAt: Date;
         department: string;
         branch: string;
@@ -1150,7 +1153,6 @@ export declare class EmployeeService {
         weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
-        joiningDate: Date;
         shiftId: string | null;
         payType: string;
         payTypeSource: string;
@@ -1168,9 +1170,7 @@ export declare class EmployeeService {
         kycVerifiedBy: string | null;
         probationMonths: number;
         probationStartDate: Date | null;
-        probationEndDate: Date | null;
         confirmationStatus: string;
-        confirmedAt: Date | null;
         sourceCandidateId: string | null;
     }>;
     /**

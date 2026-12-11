@@ -5,6 +5,7 @@ import { sanitizeAvatarUrl } from '../utils/avatar.js';
 import { CompanyPolicyService } from './companyPolicy.service.js';
 import { doesDesignationMatchWorkerRoles, getCurrentISTPeriodKey } from '../utils/workerPolicy.js';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
+import { resolveProbationFieldsForJoiningDate } from '../utils/probation.js';
 export class AdminService {
     static async getUsers(companyId) {
         const users = await prisma.user.findMany({
@@ -80,6 +81,10 @@ export class AdminService {
                     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
                 },
             });
+            const rawJoining = payload.joiningDate || payload.joining_date;
+            const parsedJoining = rawJoining ? new Date(rawJoining) : new Date();
+            const validJoining = !isNaN(parsedJoining.getTime()) ? parsedJoining : new Date();
+            const probationFields = resolveProbationFieldsForJoiningDate(validJoining);
             const newEmp = await tx.employee.create({
                 data: {
                     companyId,
@@ -95,6 +100,9 @@ export class AdminService {
                     phone: payload.phone || '+91 98765 43210',
                     shift: 'General Shift (09:30 AM - 06:30 PM)',
                     status: 'active',
+                    joiningDate: validJoining,
+                    confirmationStatus: probationFields.confirmationStatus,
+                    probationEndDate: probationFields.probationEndDate,
                     allowMobilePunch: Boolean(payload.allowMobilePunch),
                 },
             });
@@ -210,6 +218,10 @@ export class AdminService {
                             avatar: `https://images.unsplash.com/photo-${1534528741775 + (createdCount % 20)}?w=150&auto=format&fit=crop&q=80`,
                         },
                     });
+                    const rawBulkJoin = emp.joiningDate || emp.joining_date;
+                    const parsedBulkJoin = rawBulkJoin ? new Date(rawBulkJoin) : new Date();
+                    const validBulkJoin = !isNaN(parsedBulkJoin.getTime()) ? parsedBulkJoin : new Date();
+                    const bulkProbation = resolveProbationFieldsForJoiningDate(validBulkJoin);
                     const createdEmp = await tx.employee.create({
                         data: {
                             companyId,
@@ -225,6 +237,9 @@ export class AdminService {
                             phone: emp.phone || '+91 98765 43210',
                             shift: 'General Shift (09:30 AM - 06:30 PM)',
                             status: 'active',
+                            joiningDate: validBulkJoin,
+                            confirmationStatus: bulkProbation.confirmationStatus,
+                            probationEndDate: bulkProbation.probationEndDate,
                             allowMobilePunch: Boolean(emp.allowMobilePunch),
                         },
                     });

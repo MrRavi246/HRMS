@@ -1481,10 +1481,16 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">{details.metrics.leaveBalanceDays} Days</div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">
+            {details.metrics.confirmationStatus === 'Probation' ? 0 : details.metrics.leaveBalanceDays} Days
+          </div>
           <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-            <span>Accrual: <strong className="text-slate-900 dark:text-white">1.5 Days / mo</strong></span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Accumulative</span>
+            <span>Accrual: <strong className="text-slate-900 dark:text-white">{details.metrics.confirmationStatus === 'Probation' ? '0 Days / mo' : '1.5 Days / mo'}</strong></span>
+            {details.metrics.confirmationStatus === 'Probation' ? (
+              <span className="text-amber-600 dark:text-amber-400 font-medium">Probation</span>
+            ) : (
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium">Accumulative</span>
+            )}
           </div>
         </div>
 
@@ -1499,7 +1505,9 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">{details.metrics.tenureYears}</div>
           <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
             <span>Joined: <strong className="text-slate-900 dark:text-white font-mono">{details.joiningDate}</strong></span>
-            <span className="text-purple-600 dark:text-purple-400 font-medium">Confirmed</span>
+            <span className={details.metrics.confirmationStatus === 'Probation' ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-purple-600 dark:text-purple-400 font-medium'}>
+              {details.metrics.confirmationStatus}
+            </span>
           </div>
         </div>
       </div>

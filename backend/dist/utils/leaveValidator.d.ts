@@ -16,6 +16,7 @@ export interface HolidayRecord {
 export interface EmployeeValidationInfo {
     id: string;
     employeeCode?: string | null;
+    joiningDate?: Date | string | null;
     confirmationStatus?: string | null;
     probationEndDate?: Date | string | null;
     confirmedAt?: Date | string | null;

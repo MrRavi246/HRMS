@@ -40,6 +40,9 @@ export declare class AssetService {
             shift: string;
             status: string;
             id: string;
+            confirmedAt: Date | null;
+            probationEndDate: Date | null;
+            joiningDate: Date;
             createdAt: Date;
             department: string;
             branch: string;
@@ -57,7 +60,6 @@ export declare class AssetService {
             weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
-            joiningDate: Date;
             shiftId: string | null;
             payType: string;
             payTypeSource: string;
@@ -75,9 +77,7 @@ export declare class AssetService {
             kycVerifiedBy: string | null;
             probationMonths: number;
             probationStartDate: Date | null;
-            probationEndDate: Date | null;
             confirmationStatus: string;
-            confirmedAt: Date | null;
             sourceCandidateId: string | null;
         }) | null;
     } & {
@@ -119,6 +119,9 @@ export declare class AssetService {
             shift: string;
             status: string;
             id: string;
+            confirmedAt: Date | null;
+            probationEndDate: Date | null;
+            joiningDate: Date;
             createdAt: Date;
             department: string;
             branch: string;
@@ -136,7 +139,6 @@ export declare class AssetService {
             weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
-            joiningDate: Date;
             shiftId: string | null;
             payType: string;
             payTypeSource: string;
@@ -154,9 +156,7 @@ export declare class AssetService {
             kycVerifiedBy: string | null;
             probationMonths: number;
             probationStartDate: Date | null;
-            probationEndDate: Date | null;
             confirmationStatus: string;
-            confirmedAt: Date | null;
             sourceCandidateId: string | null;
         }) | null;
     } & {

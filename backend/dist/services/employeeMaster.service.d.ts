@@ -30,6 +30,7 @@ export declare class EmployeeMasterService {
         };
         master: {
             id: string;
+            probationEndDate: Date | null;
             createdAt: Date;
             companyId: string;
             avatar: string | null;
@@ -37,7 +38,6 @@ export declare class EmployeeMasterService {
             weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
-            probationEndDate: Date | null;
             location: string | null;
             employeeId: string;
             notes: string | null;
@@ -139,6 +139,9 @@ export declare class EmployeeMasterService {
         shift: string;
         status: string;
         id: string;
+        confirmedAt: Date | null;
+        probationEndDate: Date | null;
+        joiningDate: Date;
         createdAt: Date;
         department: string;
         branch: string;
@@ -156,7 +159,6 @@ export declare class EmployeeMasterService {
         weeklyOff: string;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
-        joiningDate: Date;
         shiftId: string | null;
         payType: string;
         payTypeSource: string;
@@ -174,9 +176,7 @@ export declare class EmployeeMasterService {
         kycVerifiedBy: string | null;
         probationMonths: number;
         probationStartDate: Date | null;
-        probationEndDate: Date | null;
         confirmationStatus: string;
-        confirmedAt: Date | null;
         sourceCandidateId: string | null;
     }) | null>;
     /**
@@ -207,13 +207,13 @@ export declare class EmployeeMasterService {
             avatar: string | null;
             facePhotoUrl: string | null;
             id: string;
+            probationEndDate: Date | null;
             createdAt: Date;
             companyId: string;
             updatedAt: Date;
             weeklyOff: string | null;
             panNumber: string | null;
             passportNumber: string | null;
-            probationEndDate: Date | null;
             location: string | null;
             employeeId: string;
             notes: string | null;
@@ -320,13 +320,13 @@ export declare class EmployeeMasterService {
         avatar: string | null;
         facePhotoUrl: string | null;
         id: string;
+        probationEndDate: Date | null;
         createdAt: Date;
         companyId: string;
         updatedAt: Date;
         weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
-        probationEndDate: Date | null;
         location: string | null;
         employeeId: string;
         notes: string | null;
@@ -510,6 +510,7 @@ export declare class EmployeeMasterService {
         verifiedBy?: string;
     }): Promise<{
         id: string;
+        probationEndDate: Date | null;
         createdAt: Date;
         companyId: string;
         avatar: string | null;
@@ -517,7 +518,6 @@ export declare class EmployeeMasterService {
         weeklyOff: string | null;
         panNumber: string | null;
         passportNumber: string | null;
-        probationEndDate: Date | null;
         location: string | null;
         employeeId: string;
         notes: string | null;

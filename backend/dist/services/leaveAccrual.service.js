@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { assertBalanceInvariant } from '../utils/balanceInvariant.js';
+import { isEmployeeOnProbation } from '../utils/probation.js';
 /**
  * Returns the current date in Asia/Kolkata (IST).
  */
@@ -78,22 +79,18 @@ export class LeaveAccrualService {
                     res.skippedInactive++;
                     continue;
                 }
-                // Check probation status
-                const isProbation = emp.confirmationStatus === 'probation';
+                // Check probation status (explicit probation or within 3 months of joiningDate without confirmedAt)
+                const isProbation = isEmployeeOnProbation(emp, istNow);
                 if (isProbation) {
-                    // If probation end date has passed, or confirmedAt has been set, they are no longer probation
-                    const hasConfirmed = emp.confirmedAt && new Date(emp.confirmedAt) <= istNow;
-                    if (!hasConfirmed) {
-                        res.skippedProbation++;
-                        res.details.push({
-                            employeeId: emp.id,
-                            employeeCode: empCode,
-                            name: empName,
-                            action: 'probation_skipped',
-                            message: 'Probation employee is not eligible for paid leave accrual',
-                        });
-                        continue;
-                    }
+                    res.skippedProbation++;
+                    res.details.push({
+                        employeeId: emp.id,
+                        employeeCode: empCode,
+                        name: empName,
+                        action: 'probation_skipped',
+                        message: 'Probation employee (within 3-month probation period) is not eligible for 1.5/mo paid leave accrual',
+                    });
+                    continue;
                 }
                 res.totalEligible++;
                 // Check if already credited in LeaveAccrualLog
