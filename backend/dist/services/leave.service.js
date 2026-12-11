@@ -6,6 +6,7 @@ import { assertBalanceInvariant } from '../utils/balanceInvariant.js';
 import { validateLeaveRequest, toISODateStr, addDaysStr, isLeaveWithoutPay, } from '../utils/leaveValidator.js';
 import { isHolidayForEmployee, getISTDateString } from '../utils/attendanceResolver.js';
 import { isWeeklyOffForEmployee } from '../utils/weeklyOff.js';
+import { computeProbationEndDate, isEmployeeOnProbation } from '../utils/probation.js';
 import { getLeaveApproversFor, normalizeDepartment } from '../utils/leaveApprovers.js';
 import { getLeaveSettings, isLeaveTypeExemptFromSubstitute } from '../utils/leaveSettings.js';
 import { validateSubstitute } from '../utils/substituteValidator.js';
@@ -49,6 +50,7 @@ export class LeaveService {
                 id: true,
                 userId: true,
                 employeeCode: true,
+                joiningDate: true,
                 confirmationStatus: true,
                 confirmedAt: true,
                 probationEndDate: true,
@@ -61,7 +63,7 @@ export class LeaveService {
                 master: { select: { weeklyOff: true, workMode: true } },
             },
         });
-        const isProbation = employee?.confirmationStatus === 'probation';
+        const isProbation = isEmployeeOnProbation(employee);
         const targetEmpId = employee?.id || employeeId;
         const currentYear = new Date().getFullYear();
         const balance = await prisma.leaveBalance.findFirst({
@@ -161,7 +163,7 @@ export class LeaveService {
                     pending,
                     remaining: 0,
                     isProbation: true,
-                    probationEndDate: employee?.probationEndDate?.toISOString().split('T')[0] || null,
+                    probationEndDate: (employee?.probationEndDate || (employee?.joiningDate ? computeProbationEndDate(employee.joiningDate) : null))?.toISOString().split('T')[0] || null,
                     usedThisMonth: 0,
                     pendingThisMonth: 0,
                     monthlyLimit: 3,
@@ -205,6 +207,7 @@ export class LeaveService {
                 id: true,
                 userId: true,
                 employeeCode: true,
+                joiningDate: true,
                 confirmationStatus: true,
                 probationEndDate: true,
                 confirmedAt: true,
@@ -595,6 +598,7 @@ export class LeaveService {
                 employeeCode: true,
                 department: true,
                 designation: true,
+                joiningDate: true,
                 confirmationStatus: true,
                 probationEndDate: true,
                 confirmedAt: true,

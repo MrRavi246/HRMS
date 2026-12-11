@@ -543,14 +543,20 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
         return Math.round(total * 10) / 10;
       })(),
       tenureYears: tenure,
-      confirmationStatus:
-        emp?.status === 'resigned'
-          ? 'Resigned'
-          : emp?.status === 'terminated'
-          ? 'Terminated'
-          : emp?.status === 'probation'
-          ? 'Probation'
-          : 'Confirmed Permanent',
+      confirmationStatus: (() => {
+        if (emp?.status === 'resigned') return 'Resigned';
+        if (emp?.status === 'terminated') return 'Terminated';
+        if (emp?.status === 'probation' || (emp as any)?.confirmationStatus === 'probation') return 'Probation';
+        const confirmedAt = (emp as any)?.confirmedAt;
+        if (!confirmedAt && joiningDate) {
+          const jDate = new Date(joiningDate);
+          if (!isNaN(jDate.getTime())) {
+            const pEnd = new Date(Date.UTC(jDate.getUTCFullYear(), jDate.getUTCMonth() + 3, jDate.getUTCDate()));
+            if (new Date() < pEnd) return 'Probation';
+          }
+        }
+        return 'Confirmed Permanent';
+      })(),
     },
 
     assets: [

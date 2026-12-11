@@ -24,6 +24,9 @@ export declare class AuthService {
             designation: string;
             branch: string;
             branchId: string | null;
+            confirmationStatus: string;
+            probationEndDate: string | null;
+            confirmedAt: string | null;
             salaryStructure: {
                 ctc: number;
                 grossSalary: number;
@@ -99,6 +102,9 @@ export declare class AuthService {
         designation: string;
         branch: string;
         branchId: string | null;
+        confirmationStatus: string;
+        probationEndDate: string | null;
+        confirmedAt: string | null;
         salaryStructure: {
             ctc: number;
             grossSalary: number;
@@ -177,6 +183,9 @@ export declare class AuthService {
         designation: string;
         branch: string;
         branchId: string | null;
+        confirmationStatus: string;
+        probationEndDate: string | null;
+        confirmedAt: string | null;
         salaryStructure: {
             ctc: number;
             grossSalary: number;

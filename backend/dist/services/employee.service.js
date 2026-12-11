@@ -15,6 +15,7 @@ export { isManualPhoto };
 import { CompanyPolicyService } from './companyPolicy.service.js';
 import { calculateCtcStructure } from './ctcCalculator.service.js';
 import { doesDesignationMatchWorkerRoles, getCurrentISTPeriodKey, getNextPeriodKey, resolveEffectivePayTypeForMonth, } from '../utils/workerPolicy.js';
+import { computeProbationEndDate, isEmployeeOnProbation, resolveProbationFieldsForJoiningDate, } from '../utils/probation.js';
 export class EmployeeService {
     static async getEmployees(companyId, filters = {}, apiBase, scope) {
         let where = { companyId };
@@ -169,10 +170,10 @@ export class EmployeeService {
                     outTime: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
                 },
                 status: emp.status,
-                confirmationStatus: emp.confirmationStatus,
-                probationStatus: emp.confirmationStatus,
+                confirmationStatus: isEmployeeOnProbation(emp) ? 'probation' : emp.confirmationStatus,
+                probationStatus: isEmployeeOnProbation(emp) ? 'probation' : emp.confirmationStatus,
                 probationStartDate: emp.probationStartDate?.toISOString().split('T')[0] || null,
-                probationEndDate: emp.probationEndDate?.toISOString().split('T')[0] || null,
+                probationEndDate: (emp.probationEndDate || computeProbationEndDate(emp.joiningDate)).toISOString().split('T')[0],
                 probationMonths: emp.probationMonths,
                 probationPeriodMonths: emp.probationMonths,
                 confirmedAt: emp.confirmedAt?.toISOString() || null,
@@ -380,10 +381,10 @@ export class EmployeeService {
                 outTime: resolveEmployeeShift(emp.shiftRel, emp.shift).outTime || '06:30 PM',
             },
             status: emp.status,
-            confirmationStatus: emp.confirmationStatus,
-            probationStatus: emp.confirmationStatus,
+            confirmationStatus: isEmployeeOnProbation(emp) ? 'probation' : emp.confirmationStatus,
+            probationStatus: isEmployeeOnProbation(emp) ? 'probation' : emp.confirmationStatus,
             probationStartDate: emp.probationStartDate?.toISOString().split('T')[0] || null,
-            probationEndDate: emp.probationEndDate?.toISOString().split('T')[0] || null,
+            probationEndDate: (emp.probationEndDate || computeProbationEndDate(emp.joiningDate)).toISOString().split('T')[0],
             probationMonths: emp.probationMonths,
             probationPeriodMonths: emp.probationMonths,
             confirmedAt: emp.confirmedAt?.toISOString() || null,
@@ -662,6 +663,9 @@ export class EmployeeService {
                 workingSite: data.workingSite !== undefined ? data.workingSite : undefined,
                 workingSiteId: data.workingSiteId !== undefined ? data.workingSiteId : undefined,
                 joiningDate: parsedJoiningDate !== undefined ? parsedJoiningDate : undefined,
+                ...(parsedJoiningDate !== undefined && !emp.confirmedAt
+                    ? resolveProbationFieldsForJoiningDate(parsedJoiningDate)
+                    : {}),
                 panNumber: data.panNumber !== undefined ? data.panNumber : undefined,
                 aadharNumber: data.aadharNumber !== undefined ? data.aadharNumber : undefined,
                 uanNumber: data.uanNumber !== undefined ? data.uanNumber : undefined,

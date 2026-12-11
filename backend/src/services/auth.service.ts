@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { signToken } from '../utils/jwt.js';
 import { resolveCanonicalEmployeeAvatar } from '../utils/avatar.js';
+import { computeProbationEndDate, isEmployeeOnProbation } from '../utils/probation.js';
 import { SocketService } from './socket.service.js';
 import { AuditService } from './audit.service.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
@@ -177,6 +178,13 @@ export class AuthService {
       designation: user.employee?.designation || user.role.displayName,
       branch: user.employee?.branch || 'Bengaluru Tech Park (HQ)',
       branchId: user.employee?.branchId || null,
+      confirmationStatus: user.employee
+        ? (isEmployeeOnProbation(user.employee) ? 'probation' : user.employee.confirmationStatus)
+        : 'confirmed',
+      probationEndDate: user.employee?.probationEndDate
+        ? user.employee.probationEndDate.toISOString().split('T')[0]
+        : (user.employee?.joiningDate ? computeProbationEndDate(user.employee.joiningDate).toISOString().split('T')[0] : null),
+      confirmedAt: user.employee?.confirmedAt ? user.employee.confirmedAt.toISOString().split('T')[0] : null,
       salaryStructure: user.employee?.salaryStructure
         ? {
             ctc: user.employee.salaryStructure.ctc,
@@ -300,6 +308,13 @@ export class AuthService {
       designation: user.employee?.designation || user.role.displayName,
       branch: user.employee?.branch || 'Bengaluru Tech Park (HQ)',
       branchId: user.employee?.branchId || null,
+      confirmationStatus: user.employee
+        ? (isEmployeeOnProbation(user.employee) ? 'probation' : user.employee.confirmationStatus)
+        : 'confirmed',
+      probationEndDate: user.employee?.probationEndDate
+        ? user.employee.probationEndDate.toISOString().split('T')[0]
+        : (user.employee?.joiningDate ? computeProbationEndDate(user.employee.joiningDate).toISOString().split('T')[0] : null),
+      confirmedAt: user.employee?.confirmedAt ? user.employee.confirmedAt.toISOString().split('T')[0] : null,
       salaryStructure: user.employee?.salaryStructure
         ? {
             ctc: user.employee.salaryStructure.ctc,

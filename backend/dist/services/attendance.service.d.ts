@@ -450,6 +450,9 @@ export declare class AttendanceService {
             shift: string;
             status: string;
             id: string;
+            confirmedAt: Date | null;
+            probationEndDate: Date | null;
+            joiningDate: Date;
             createdAt: Date;
             department: string;
             branch: string;
@@ -467,7 +470,6 @@ export declare class AttendanceService {
             weeklyOff: string;
             reportingManagerId: string | null;
             reportingManagerName: string | null;
-            joiningDate: Date;
             shiftId: string | null;
             payType: string;
             payTypeSource: string;
@@ -485,9 +487,7 @@ export declare class AttendanceService {
             kycVerifiedBy: string | null;
             probationMonths: number;
             probationStartDate: Date | null;
-            probationEndDate: Date | null;
             confirmationStatus: string;
-            confirmedAt: Date | null;
             sourceCandidateId: string | null;
         };
     } & {

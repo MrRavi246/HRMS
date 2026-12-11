@@ -1,5 +1,6 @@
 import { isHolidayForEmployee } from './attendanceResolver.js';
 import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from './weeklyOff.js';
+import { computeProbationEndDate, isEmployeeOnProbation } from './probation.js';
 
 export interface LeaveRequestRecord {
   id?: string;
@@ -21,6 +22,7 @@ export interface HolidayRecord {
 export interface EmployeeValidationInfo {
   id: string;
   employeeCode?: string | null;
+  joiningDate?: Date | string | null;
   confirmationStatus?: string | null;
   probationEndDate?: Date | string | null;
   confirmedAt?: Date | string | null;
@@ -159,6 +161,7 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     balance,
     sandwichPolicy = 'block',
     excludeRequestId,
+    now = new Date(),
   } = input;
 
   const isOutdoorDuty =
@@ -221,22 +224,23 @@ export function validateLeaveRequest(input: ValidateLeaveInput): ValidateLeaveRe
     }
   }
 
-  // 3. Probation rule: probationary employees cannot take paid leaves.
+  // 3. Probation rule: probationary employees (including auto 3-month probation from joiningDate) cannot take paid leaves.
   // LWP and Outdoor Duty are permitted on probation.
-  const isProbation = employee.confirmationStatus === 'probation';
-  if (isProbation && !isOutdoorDuty && !isLwp) {
-    const hasConfirmed = employee.confirmedAt && new Date(employee.confirmedAt) <= new Date();
-    if (!hasConfirmed) {
-      const endDateStr = employee.probationEndDate
-        ? toISODateStr(employee.probationEndDate)
-        : 'probation period completion';
-      return {
-        ...defaultResult,
-        valid: false,
-        errorCode: 'PROBATION_NO_LEAVE',
-        errorMessage: `Employees on probation are not eligible for paid leave until confirmation (${endDateStr}). Outdoor Duty (OD) and Leave Without Pay (LWP) are permitted.`,
-      };
-    }
+  if (isEmployeeOnProbation(employee, now) && !isOutdoorDuty && !isLwp) {
+    const resolvedEnd = employee.probationEndDate
+      ? employee.probationEndDate
+      : employee.joiningDate
+      ? computeProbationEndDate(employee.joiningDate)
+      : null;
+    const endDateStr = resolvedEnd
+      ? toISODateStr(resolvedEnd)
+      : 'probation period completion';
+    return {
+      ...defaultResult,
+      valid: false,
+      errorCode: 'PROBATION_NO_LEAVE',
+      errorMessage: `Employees on probation are not eligible for paid leave until 3-month probation completion (${endDateStr}). Outdoor Duty (OD) and Leave Without Pay (LWP) are permitted.`,
+    };
   }
 
   // Build helper sets for holidays and weekly offs
