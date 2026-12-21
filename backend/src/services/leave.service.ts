@@ -343,10 +343,13 @@ export class LeaveService {
       sandwichPolicy: (process.env.SANDWICH_POLICY as any) || 'block',
     });
 
+    const settings = await getLeaveSettings(companyId);
+    const isExemptFromSubstitute = isLeaveTypeExemptFromSubstitute(payload.type, settings.exemptTypes);
+    const substituteRequired = settings.enforcement === 'required' && !isExemptFromSubstitute;
+
     // If substitute candidate is provided in validation payload, validate it too
     let substituteValidation: any = null;
     if (payload.substituteEmployeeId) {
-      const settings = await getLeaveSettings(companyId);
       substituteValidation = await validateSubstitute(
         companyId,
         employee.id,
@@ -362,6 +365,7 @@ export class LeaveService {
 
     return {
       ...validation,
+      substituteRequired,
       substituteValidation,
       approvers: {
         names: approvers.approverNames,

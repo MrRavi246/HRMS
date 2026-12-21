@@ -2775,6 +2775,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  const isUnpaidLeaveType = (type?: string) => {
+    const t = (type || "").toLowerCase().trim();
+    return (
+      t.includes("without pay") ||
+      t === "lwp" ||
+      t.includes("loss of pay") ||
+      t === "lop"
+    );
+  };
+
   const addLeaveRequest = (
     req: Omit<
       LeaveRequest,
@@ -2790,8 +2800,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     const isOD =
       req.type.toLowerCase().includes("outdoor") ||
       req.type.trim().toUpperCase() === "OD";
+    const isLwp = isUnpaidLeaveType(req.type);
 
-    if (!isOD && req.days > 3) {
+    if (!isOD && !isLwp && req.days > 3) {
       showToast(
         "Error: Maximum 3 leaves can be taken per application, even with a larger quota.",
       );
@@ -2823,8 +2834,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     setLeaveRequests([newReq, ...leaveRequests]);
 
-    // Update balance pending ONLY for regular leaves. Outdoor Duty does NOT cut leave balance.
-    if (!isOD) {
+    // Update balance pending ONLY for regular paid leaves. Outdoor Duty & LWP do NOT cut leave balance.
+    if (!isOD && !isLwp) {
       setLeaveBalances((prev) =>
         prev.map((bal) => ({
           ...bal,
@@ -2839,6 +2850,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       } else {
         showToast(
           `Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
+        );
+      }
+    } else if (isLwp) {
+      if (hasSubstitute) {
+        showToast(
+          `LWP application for ${req.days} day(s) submitted! Forwarded to covering colleague for confirmation first.`,
+        );
+      } else {
+        showToast(
+          `LWP application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
         );
       }
     } else {
@@ -2989,6 +3010,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   const hrApproveLeave = (id: string, notes?: string) => {
     let targetDays = 0;
     let isOD = false;
+    let isLwp = false;
     setLeaveRequests((prev) =>
       prev.map((r) => {
         if (r.id === id) {
@@ -2996,6 +3018,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           isOD =
             r.type.toLowerCase().includes("outdoor") ||
             r.type.trim().toUpperCase() === "OD";
+          isLwp = isUnpaidLeaveType(r.type);
           return {
             ...r,
             status: "approved",
@@ -3009,8 +3032,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       }),
     );
 
-    // Finalize balance deduction ONLY for standard leaves. Outdoor Duty does not reduce leave balance.
-    if (!isOD) {
+    // Finalize balance deduction ONLY for standard paid leaves. Outdoor Duty & LWP do not reduce leave balance.
+    if (!isOD && !isLwp) {
       setLeaveBalances((prev) =>
         prev.map((bal) => ({
           ...bal,
@@ -3055,6 +3078,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   const rejectLeaveRequest = (id: string, reason?: string) => {
     let targetDays = 0;
     let isOD = false;
+    let isLwp = false;
     setLeaveRequests((prev) =>
       prev.map((r) => {
         if (r.id === id) {
@@ -3062,6 +3086,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           isOD =
             r.type.toLowerCase().includes("outdoor") ||
             r.type.trim().toUpperCase() === "OD";
+          isLwp = isUnpaidLeaveType(r.type);
           const isManagerStage =
             r.status === "pending_manager" || r.status === "pending";
           return {
@@ -3083,8 +3108,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       }),
     );
 
-    // Refund pending balance back to available ONLY for regular leaves
-    if (!isOD) {
+    // Refund pending balance back to available ONLY for regular paid leaves
+    if (!isOD && !isLwp) {
       setLeaveBalances((prev) =>
         prev.map((bal) => ({
           ...bal,
@@ -3106,6 +3131,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   const cancelLeaveRequest = (id: string) => {
     let targetDays = 0;
     let isOD = false;
+    let isLwp = false;
     setLeaveRequests((prev) =>
       prev.map((r) => {
         if (r.id === id) {
@@ -3113,6 +3139,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           isOD =
             r.type.toLowerCase().includes("outdoor") ||
             r.type.trim().toUpperCase() === "OD";
+          isLwp = isUnpaidLeaveType(r.type);
           return {
             ...r,
             status: "cancelled" as const,
@@ -3124,7 +3151,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       }),
     );
 
-    if (!isOD) {
+    if (!isOD && !isLwp) {
       setLeaveBalances((prev) =>
         prev.map((bal) => ({
           ...bal,

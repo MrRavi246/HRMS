@@ -220,7 +220,7 @@ export const ApplyLeaveModal: React.FC = () => {
       return;
     }
 
-    if (validationResult?.substituteRequired && !substituteEmployeeId && !isOD) {
+    if ((validationResult?.substituteRequired ?? !isOD) && !substituteEmployeeId && !isOD) {
       showToast('A substitute colleague must be selected to cover duties during this leave.');
       return;
     }
@@ -253,7 +253,11 @@ export const ApplyLeaveModal: React.FC = () => {
         </div>
       }
       title={isOutdoorDuty ? 'Apply for Outdoor Duty (OD)' : 'Apply for leave'}
-      description="Your reporting manager is notified when you submit, followed by HR approval."
+      description={
+        isOutdoorDuty
+          ? 'Your reporting manager is notified when you submit, followed by HR approval.'
+          : 'First your selected substitute confirms coverage, then your reporting manager approves, followed by HR approval.'
+      }
       footerLeft={
         <span className="text-xs text-[#71717A] dark:text-zinc-400">
           {isOutdoorDuty ? (
@@ -582,7 +586,7 @@ export const ApplyLeaveModal: React.FC = () => {
             <div className="flex items-center justify-between">
               <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200">
                 Substitute colleague (Coverage){' '}
-                {validationResult?.substituteRequired ? (
+                {(validationResult?.substituteRequired ?? !isOutdoorDuty) ? (
                   <span className="text-red-500">*</span>
                 ) : (
                   <span className="text-zinc-400 font-normal">(Optional)</span>
@@ -592,16 +596,18 @@ export const ApplyLeaveModal: React.FC = () => {
             </div>
 
             <Select
-              value={substituteEmployeeId || 'none'}
+              value={substituteEmployeeId || ((validationResult?.substituteRequired ?? !isOutdoorDuty) ? '' : 'none')}
               onValueChange={(val) => setSubstituteEmployeeId(val === 'none' ? '' : val)}
             >
               <SelectTrigger className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 focus:ring-1 focus:ring-zinc-900">
-                <SelectValue placeholder="Nominate a colleague to cover work" />
+                <SelectValue placeholder="Select a covering substitute colleague" />
               </SelectTrigger>
               <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 max-h-64">
-                <SelectItem value="none">
-                  <span className="text-zinc-400">No substitute nominated (Direct to manager)</span>
-                </SelectItem>
+                {!(validationResult?.substituteRequired ?? !isOutdoorDuty) && (
+                  <SelectItem value="none">
+                    <span className="text-zinc-400">No substitute nominated (Direct to manager)</span>
+                  </SelectItem>
+                )}
                 {candidatesList.map((cand) => (
                   <SelectItem
                     key={cand.id}

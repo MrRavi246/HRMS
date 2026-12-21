@@ -90,6 +90,12 @@ const calculateDurationLocal = (inStr?: string | null, outStr?: string | null): 
   return `${h}h ${String(m).padStart(2, '0')}m`;
 };
 
+const hasRealPunch = (val?: string | null): boolean => {
+  if (!val) return false;
+  const trimmed = String(val).trim();
+  return Boolean(trimmed && !['--:--', '—', '-', 'null', 'undefined'].includes(trimmed));
+};
+
 // 7-day columns matching Image 1: S M T W T F S (Sunday to Saturday)
 const WEEKDAY_HEADERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -139,9 +145,10 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   const [status, setStatus] = useState<string>('present');
   const [leaveType, setLeaveType] = useState<string>('Paid Leave');
   const [empLeaveBalance, setEmpLeaveBalance] = useState<{ allocated: number; used: number; pending: number; remaining: number } | null>(null);
-  const [punchIn, setPunchIn] = useState<string>('09:30 AM');
-  const [punchOut, setPunchOut] = useState<string>('06:30 PM');
-  const [workingHours, setWorkingHours] = useState<string>('9.0 hrs');
+  const [punchIn, setPunchIn] = useState<string>('');
+  const [punchOut, setPunchOut] = useState<string>('');
+  const [workingHours, setWorkingHours] = useState<string>('0 hrs');
+  const userEditedTimingRef = useRef<boolean>(false);
   const [remarks, setRemarks] = useState<string>('');
   const [location, setLocation] = useState<string>('Manual Override (HR/Admin)');
   const [error, setError] = useState<string | null>(null);
@@ -201,9 +208,47 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     });
   }, [employees, employeeSearchQuery, date]);
 
+  const populateFormFromLog = (existingLog: any, targetYear: number, targetMonth: number, targetDay: number) => {
+    if (existingLog) {
+      setActiveAttendanceId(existingLog.id || existingLog.attendanceId || undefined);
+      const inVal = hasRealPunch(existingLog.punchIn) ? String(existingLog.punchIn).trim() : '';
+      const outVal = hasRealPunch(existingLog.punchOut) ? String(existingLog.punchOut).trim() : '';
+      const resolvedStatus =
+        existingLog.status === 'absent' && inVal ? 'present' : (existingLog.status || 'present');
+      setStatus(resolvedStatus);
+      setPunchIn(inVal);
+      setPunchOut(outVal);
+
+      const calculated = calculateDurationLocal(inVal, outVal);
+      const wh =
+        existingLog.workingHours &&
+        existingLog.workingHours !== '0h 00m' &&
+        existingLog.workingHours !== '0 hrs'
+          ? existingLog.workingHours
+          : calculated;
+      setWorkingHours(wh !== '0 hrs' ? wh : '0 hrs');
+
+      const rawRemarks = existingLog.regularizationReason ?? existingLog.remarks;
+      setRemarks(
+        rawRemarks && !String(rawRemarks).trim().startsWith('{') ? String(rawRemarks) : ''
+      );
+      setLocation(existingLog.location || 'Manual Override (HR/Admin)');
+    } else {
+      setActiveAttendanceId(undefined);
+      const isSun = new Date(targetYear, targetMonth, targetDay).getDay() === 0;
+      setStatus(isSun ? 'weekly_off' : 'present');
+      setPunchIn('');
+      setPunchOut('');
+      setWorkingHours('0 hrs');
+      setRemarks('');
+      setLocation('Manual Override (HR/Admin)');
+    }
+  };
+
   // Sync initial state when modal opens or record changes
   useEffect(() => {
     if (isOpen) {
+      userEditedTimingRef.current = false;
       setError(null);
       setEmployeeSearchQuery('');
       setIsEmployeeDropdownOpen(false);
@@ -216,57 +261,31 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
       if (record) {
         const empId = record.employeeId || '';
         setSelectedEmpId(empId);
-        setActiveAttendanceId(record.id || record.attendanceId);
+        let resolvedDateStr: string;
         if (record.date) {
           const cleanDate = record.date.split('T')[0];
-          const safeDate = cleanDate > todayDateStr ? todayDateStr : cleanDate;
-          setDate(safeDate);
-          setSelectedDates([safeDate]);
+          resolvedDateStr = cleanDate > todayDateStr ? todayDateStr : cleanDate;
         } else {
           const isCur = targetY === realNow.getFullYear() && targetM === realNow.getMonth();
-          const fallbackDate = isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`;
-          setDate(fallbackDate);
-          setSelectedDates([fallbackDate]);
+          resolvedDateStr = isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`;
         }
+        setDate(resolvedDateStr);
+        setSelectedDates([resolvedDateStr]);
         setIsMultiSelect(false);
-        setStatus(record.status === 'absent' && record.punchIn ? 'present' : (record.status || 'present'));
-        setPunchIn(
-          record.punchIn && record.punchIn !== '--:--'
-            ? record.punchIn
-            : record.status === 'absent'
-            ? ''
-            : '09:30 AM'
-        );
-        setPunchOut(
-          record.punchOut && record.punchOut !== '--:--'
-            ? record.punchOut
-            : record.status === 'absent' && !record.punchIn
-            ? ''
-            : '06:30 PM'
-        );
-        const resolvedWh = record.workingHours && record.workingHours !== '0h 00m' && record.workingHours !== '0 hrs'
-          ? record.workingHours
-          : calculateDurationLocal(record.punchIn, record.punchOut);
-        setWorkingHours(resolvedWh !== '0 hrs' ? resolvedWh : (record.status === 'absent' && !record.punchIn ? '0 hrs' : '9.0 hrs'));
-        setRemarks(record.remarks && !record.remarks.trim().startsWith('{') ? record.remarks : '');
-        setLocation(record.location || 'Manual Override (HR/Admin)');
+        const dayNum = parseInt(resolvedDateStr.split('-')[2] || '1', 10);
+        populateFormFromLog(record, targetY, targetM, isNaN(dayNum) ? 1 : dayNum);
       } else {
         // Defaults for fresh manual entry
         if (employees && employees.length > 0 && !selectedEmpId) {
           setSelectedEmpId(employees[0].id);
         }
-        setActiveAttendanceId(undefined);
         const isCur = targetY === realNow.getFullYear() && targetM === realNow.getMonth();
         const fallbackDate = isCur ? todayDateStr : `${targetY}-${String(targetM + 1).padStart(2, '0')}-01`;
         setDate(fallbackDate);
         setSelectedDates([fallbackDate]);
         setIsMultiSelect(false);
-        setStatus('present');
-        setPunchIn('09:30 AM');
-        setPunchOut('06:30 PM');
-        setWorkingHours('9.0 hrs');
-        setRemarks('');
-        setLocation('Manual Override (HR/Admin)');
+        const dayNum = parseInt(fallbackDate.split('-')[2] || '1', 10);
+        populateFormFromLog(null, targetY, targetM, isNaN(dayNum) ? 1 : dayNum);
       }
     }
   }, [isOpen, record, defaultMonth, defaultYear, employees]);
@@ -403,6 +422,25 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
     return map;
   }, [monthlyLogs, summaryDailyStatus, attendanceRecords, selectedEmpId, currentEmp, calYear, calMonth]);
+
+  // Keep selected date's punchIn/punchOut/status synced with real attendance logs once loaded
+  useEffect(() => {
+    if (!isOpen || !selectedEmpId || isMultiSelect || userEditedTimingRef.current) return;
+    if (!date) return;
+    const parts = date.split('T')[0].split('-');
+    if (parts.length !== 3) return;
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
+    if (y !== calYear || m !== calMonth || isNaN(d)) return;
+
+    const existingLog = dayStatusMap[d];
+    if (existingLog) {
+      populateFormFromLog(existingLog, calYear, calMonth, d);
+    } else if (!loadingCalendar && !record) {
+      populateFormFromLog(null, calYear, calMonth, d);
+    }
+  }, [isOpen, selectedEmpId, date, calYear, calMonth, dayStatusMap, loadingCalendar, isMultiSelect]);
 
   const daysInMonth = useMemo(() => {
     return new Date(calYear, calMonth + 1, 0).getDate();
@@ -648,57 +686,14 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     }
 
     setSelectedDates([selectedDateStr]);
+    userEditedTimingRef.current = false;
 
     const existingLog = dayStatusMap[day];
-    if (existingLog) {
-      setActiveAttendanceId(existingLog.id || existingLog.attendanceId || undefined);
-      setStatus(existingLog.status || 'present');
-      const inVal = existingLog.punchIn && existingLog.punchIn !== '--:--'
-        ? existingLog.punchIn
-        : existingLog.status === 'absent'
-        ? ''
-        : '09:30 AM';
-      const outVal = existingLog.punchOut && existingLog.punchOut !== '--:--'
-        ? existingLog.punchOut
-        : existingLog.status === 'absent' && !existingLog.punchIn
-        ? ''
-        : '06:30 PM';
-      setPunchIn(inVal);
-      setPunchOut(outVal);
-
-      const calculated = calculateDurationLocal(inVal, outVal);
-      const wh = existingLog.workingHours && existingLog.workingHours !== '0h 00m' && existingLog.workingHours !== '0 hrs'
-        ? existingLog.workingHours
-        : calculated;
-      setWorkingHours(
-        wh !== '0 hrs' ? wh : (existingLog.status === 'absent' ? '0 hrs' : '9.0 hrs')
-      );
-      if (existingLog.regularizationReason && !existingLog.regularizationReason.trim().startsWith('{')) {
-        setRemarks(existingLog.regularizationReason);
-      } else {
-        setRemarks('');
-      }
-      if (existingLog.location) {
-        setLocation(existingLog.location);
-      }
-    } else {
-      setActiveAttendanceId(undefined);
-      const isSun = new Date(calYear, calMonth, day).getDay() === 0;
-      if (isSun) {
-        setStatus('weekly_off');
-        setPunchIn('');
-        setPunchOut('');
-        setWorkingHours('0 hrs');
-      } else {
-        setStatus('present');
-        setPunchIn('09:30 AM');
-        setPunchOut('06:30 PM');
-        setWorkingHours('9.0 hrs');
-      }
-    }
+    populateFormFromLog(existingLog || null, calYear, calMonth, day);
   };
 
   const handlePrevMonth = () => {
+    userEditedTimingRef.current = false;
     let nextM = calMonth - 1;
     let nextY = calYear;
     if (calMonth === 0) {
@@ -717,6 +712,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
   const handleNextMonth = () => {
     if (isAtLatestCalMonth) return;
+    userEditedTimingRef.current = false;
     let nextM = calMonth + 1;
     let nextY = calYear;
     if (calMonth === 11) {
@@ -735,6 +731,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   };
 
   const handlePunchInChange = (newVal: string) => {
+    userEditedTimingRef.current = true;
     setPunchIn(newVal);
     if (newVal && punchOut) {
       const calc = calculateDurationLocal(newVal, punchOut);
@@ -743,6 +740,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   };
 
   const handlePunchOutChange = (newVal: string) => {
+    userEditedTimingRef.current = true;
     setPunchOut(newVal);
     if (punchIn && newVal) {
       const calc = calculateDurationLocal(punchIn, newVal);
@@ -751,25 +749,33 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   };
 
   const handleSelectEmployee = (emp: any) => {
+    userEditedTimingRef.current = false;
     setSelectedEmpId(emp.id);
     setIsEmployeeDropdownOpen(false);
     setEmployeeSearchQuery('');
   };
 
   const handleStatusChange = (newStatus: string) => {
+    userEditedTimingRef.current = true;
     setStatus(newStatus);
     if (newStatus === 'absent' || newStatus === 'lwp' || newStatus === 'holiday' || newStatus === 'weekly_off' || newStatus === 'not_employed') {
       setPunchIn('');
       setPunchOut('');
       setWorkingHours('0 hrs');
     } else if (newStatus === 'half_day') {
-      setPunchIn('09:30 AM');
-      setPunchOut('02:00 PM');
-      setWorkingHours('4.5 hrs');
+      const nextIn = hasRealPunch(punchIn) ? punchIn : '09:30 AM';
+      const nextOut = hasRealPunch(punchOut) ? punchOut : '02:00 PM';
+      setPunchIn(nextIn);
+      setPunchOut(nextOut);
+      const calc = calculateDurationLocal(nextIn, nextOut);
+      setWorkingHours(calc !== '0 hrs' ? calc : '4.5 hrs');
     } else if (newStatus === 'present' || newStatus === 'late') {
-      if (!punchIn) setPunchIn('09:30 AM');
-      if (!punchOut) setPunchOut('06:30 PM');
-      setWorkingHours('9.0 hrs');
+      const nextIn = hasRealPunch(punchIn) ? punchIn : '09:30 AM';
+      const nextOut = hasRealPunch(punchOut) ? punchOut : (hasRealPunch(punchIn) ? '' : '06:30 PM');
+      setPunchIn(nextIn);
+      setPunchOut(nextOut);
+      const calc = calculateDurationLocal(nextIn, nextOut);
+      setWorkingHours(calc !== '0 hrs' ? calc : (nextOut ? '9.0 hrs' : '0 hrs'));
     }
   };
 

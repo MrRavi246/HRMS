@@ -7,9 +7,15 @@ import { isWeeklyOffForEmployee, getEmployeeWeeklyOffDay } from '../utils/weekly
 async function runLeavePolicyTests() {
   console.log('=== STARTING COMPREHENSIVE LEAVE & WEEKLY-OFF POLICY TEST SUITE ===\n');
 
-  // Find an active employee and company for integration testing
+  // Find an active confirmed regular employee (with reporting manager & leave balance) for integration testing
   const employee = await prisma.employee.findFirst({
-    where: { status: 'active' },
+    where: {
+      status: 'active',
+      confirmationStatus: 'confirmed',
+      reportingManagerId: { not: null },
+      user: { role: { name: 'employee' } },
+      leaveBalances: { some: { remaining: { gte: 2 } } },
+    },
     include: { company: true },
   });
 
@@ -33,6 +39,7 @@ async function runLeavePolicyTests() {
           new Date('2026-11-20T00:00:00.000Z'),
           new Date('2026-12-01T00:00:00.000Z'),
           new Date('2026-12-10T00:00:00.000Z'),
+          new Date('2026-12-21T00:00:00.000Z'),
         ],
       },
     },
@@ -221,18 +228,43 @@ async function runLeavePolicyTests() {
   const usedBeforeLwp = balBeforeLwp.used;
   const pendingBeforeLwp = balBeforeLwp.pending;
 
-  // Apply for 5 consecutive days of LWP
-  const lwpStartDate = '2026-11-20';
-  const lwpEndDate = '2026-11-24';
+  // Apply for 5 consecutive days of LWP without substitute -> must reject with SUBSTITUTE_REQUIRED
+  const lwpStartDate = '2026-12-21';
+  const lwpEndDate = '2026-12-25';
+  await assert.rejects(
+    async () => {
+      await LeaveService.applyLeave(companyId, employeeId, {
+        type: 'Leave Without Pay',
+        startDate: lwpStartDate,
+        endDate: lwpEndDate,
+        days: 5,
+        reason: 'Family emergency requiring extended absence without pay',
+      });
+    },
+    (err: any) => String(err?.message || '').includes('SUBSTITUTE_REQUIRED'),
+    'LWP without substitute must be rejected with SUBSTITUTE_REQUIRED'
+  );
+
+  // Pick an eligible substitute colleague
+  const candidates = await LeaveService.getCandidates(companyId, employeeId, {
+    startDate: lwpStartDate,
+    endDate: lwpEndDate,
+  });
+  const availableSub = candidates.find((c: any) => c.available && c.id !== employeeId);
+  assert.ok(availableSub, 'Expected at least one available substitute colleague');
+
+  // Apply for 5 consecutive days of LWP WITH substitute -> starts at pending_substitute
   const lwpRequest = await LeaveService.applyLeave(companyId, employeeId, {
     type: 'Leave Without Pay',
     startDate: lwpStartDate,
     endDate: lwpEndDate,
     days: 5,
+    substituteEmployeeId: availableSub!.id,
     reason: 'Family emergency requiring extended absence without pay',
   });
 
   assert.ok(lwpRequest?.id, 'LWP request created successfully');
+  assert.strictEqual(lwpRequest.status, 'pending_substitute', 'LWP with substitute must start at pending_substitute');
 
   // Verify pending balance was NOT incremented for LWP
   const balAfterApplyLwp = await prisma.leaveBalance.findFirst({
@@ -249,7 +281,24 @@ async function runLeavePolicyTests() {
     'Leave balance remaining MUST NOT be changed on LWP apply'
   );
 
-  // Approval step 1: Manager approves -> pending_hr
+  // Approval step 1: Substitute approves -> pending_manager
+  const subRecord = await prisma.employee.findUnique({
+    where: { id: availableSub!.id },
+    select: { userId: true },
+  });
+  const approvedBySub = await LeaveService.updateStatus(
+    companyId,
+    lwpRequest.id,
+    'pending_manager',
+    subRecord?.userId || availableSub!.id,
+    'employee',
+    undefined,
+    'substitute_approve',
+    'Covering duties'
+  );
+  assert.strictEqual(approvedBySub?.status, 'pending_manager');
+
+  // Approval step 2: Manager approves -> pending_hr
   const approvedByManager = await LeaveService.updateStatus(
     companyId,
     lwpRequest.id,
@@ -262,7 +311,7 @@ async function runLeavePolicyTests() {
   );
   assert.strictEqual(approvedByManager?.status, 'pending_hr');
 
-  // Approval step 2: HR approves -> approved
+  // Approval step 3: HR approves -> approved
   const approvedByHr = await LeaveService.updateStatus(
     companyId,
     lwpRequest.id,
@@ -306,11 +355,11 @@ async function runLeavePolicyTests() {
 
   // Clean up LWP test records
   const lwpDateObjects = [
-    '2026-11-20',
-    '2026-11-21',
-    '2026-11-22',
-    '2026-11-23',
-    '2026-11-24',
+    '2026-12-21',
+    '2026-12-22',
+    '2026-12-23',
+    '2026-12-24',
+    '2026-12-25',
   ].map((d) => new Date(`${d}T00:00:00.000Z`));
 
   await prisma.attendance.deleteMany({
@@ -331,9 +380,10 @@ async function runLeavePolicyTests() {
   try {
     await LeaveService.applyLeave(companyId, employeeId, {
       type: 'Casual Leave',
-      startDate: '2026-12-01',
-      endDate: '2026-12-04', // 4 consecutive days
+      startDate: '2026-12-28',
+      endDate: '2026-12-31', // 4 consecutive days
       days: 4,
+      substituteEmployeeId: availableSub!.id,
       reason: 'Long vacation',
     });
   } catch (err: any) {
@@ -351,8 +401,8 @@ async function runLeavePolicyTests() {
   // INTEGRATION TEST 9: Paid Leave <= 3 consecutive days succeeds & debits balance
   // -------------------------------------------------------------
   console.log('Test 9: Integration - Service accepts 2 days of Paid Leave and holds pending balance');
-  const paidStartDate = '2026-12-10';
-  const paidEndDate = '2026-12-11';
+  const paidStartDate = '2026-12-21';
+  const paidEndDate = '2026-12-22';
   const balBeforePaid = await prisma.leaveBalance.findFirst({
     where: { companyId, employeeId },
   });
@@ -364,6 +414,7 @@ async function runLeavePolicyTests() {
     startDate: paidStartDate,
     endDate: paidEndDate,
     days: 2,
+    substituteEmployeeId: availableSub!.id,
     reason: 'Personal urgent errand',
   });
   assert.ok(paidRequest?.id, 'Paid leave request created successfully');

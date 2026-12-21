@@ -54,6 +54,7 @@ export declare class LeaveService {
         reason?: string;
         substituteEmployeeId?: string;
     }): Promise<{
+        substituteRequired: boolean;
         substituteValidation: any;
         approvers: {
             names: string[];
