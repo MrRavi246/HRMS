@@ -394,22 +394,71 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   const totalPendingOnYou = pendingSprintTasks.length;
   const urgentCount = pendingSprintTasks.filter((t) => t.priority === 'urgent' || t.priority === 'high').length;
 
-  // My payslips
+  // My payslips (newest first)
   const myPayslips = useMemo(() => {
     const code = (currentUser.employeeCode || '').toLowerCase();
     const id = (currentUser.id || '').toLowerCase();
     const name = (currentUser.name || '').toLowerCase();
-    return effectivePayslips.filter((p) => {
-      const empCode = ((p as any).employeeCode || '').toLowerCase();
-      const empId = ((p as any).employeeId || '').toLowerCase();
-      const empName = ((p as any).employeeName || '').toLowerCase();
-      return (
-        empName === name ||
-        (code && (empCode === code || empId === code || empId === `emp-cmk-${code}`)) ||
-        empId === id
-      );
-    });
+    const monthOrder = [
+      'january', 'february', 'march', 'april', 'may', 'june',
+      'july', 'august', 'september', 'october', 'november', 'december',
+    ];
+    const getSortKey = (p: any) => {
+      const mStr = String(p.month || '').toLowerCase();
+      const mIdx = monthOrder.findIndex((m) => mStr.includes(m));
+      const yr = Number(p.year) || parseInt(mStr.match(/\b(20\d{2})\b/)?.[1] || '0', 10);
+      return yr * 100 + (mIdx >= 0 ? mIdx + 1 : 0);
+    };
+    return effectivePayslips
+      .filter((p) => {
+        const empCode = ((p as any).employeeCode || '').toLowerCase();
+        const empId = ((p as any).employeeId || '').toLowerCase();
+        const empName = ((p as any).employeeName || '').toLowerCase();
+        return (
+          empName === name ||
+          (code && (empCode === code || empId === code || empId === `emp-cmk-${code}`)) ||
+          empId === id
+        );
+      })
+      .sort((a, b) => getSortKey(b) - getSortKey(a));
   }, [effectivePayslips, currentUser]);
+
+  const hasCurrentMonthPayslip = useMemo(() => {
+    const curLabel = (attMetrics.currentMonthName || '').toLowerCase();
+    const curMonthWord = curLabel.split(' ')[0] || '';
+    const curYear = String(new Date().getFullYear());
+    return myPayslips.some((p: any) => {
+      const m = String(p.month || '').toLowerCase();
+      const y = String(p.year || '');
+      return curMonthWord && m.includes(curMonthWord) && (y === curYear || m.includes(curYear));
+    });
+  }, [myPayslips, attMetrics.currentMonthName]);
+
+  const getPayslipStatusBadge = (status?: string) => {
+    const s = String(status || 'pending').toLowerCase().trim();
+    if (s === 'paid') {
+      return {
+        label: 'Paid',
+        className: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+      };
+    }
+    if (s === 'processed') {
+      return {
+        label: 'Processed',
+        className: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800',
+      };
+    }
+    if (s === 'fnf_pending') {
+      return {
+        label: 'FnF Pending',
+        className: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+      };
+    }
+    return {
+      label: 'Pending',
+      className: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+    };
+  };
 
   // Direct reports pending review (if user is reporting manager)
   const directReportsPendingLeaves = useMemo(() => {
@@ -1413,46 +1462,88 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
           {/* CARD 3: RECENT PAYSLIPS */}
           <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                  Recent payslips
+                  Monthly salary payslips
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                  Certified salary statements with tax & statutory deductions
+                  Monthly salary processing &amp; disbursement status
                 </p>
               </div>
-              <button
-                onClick={() => setShowSalaryBreakdownModal(true)}
-                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
-              >
-                <span>Accrual breakdown</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  onClick={() => setShowSalaryBreakdownModal(true)}
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <span>Accrual breakdown</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2.5">
-              {myPayslips.length > 0 ? (
-                myPayslips.slice(0, 3).map((slip: any) => (
+              {!hasCurrentMonthPayslip && (
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                          {attMetrics.currentMonthName}
+                        </p>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
+                          Pending
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
+                        Accrued to date {attMetrics.salary.liveAccruedNetFormatted} · Payroll in progress
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowSalaryBreakdownModal(true)}
+                    className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer shrink-0"
+                    title="View Itemized Accrual"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {myPayslips.slice(0, hasCurrentMonthPayslip ? 4 : 3).map((slip: any) => {
+                const badge = getPayslipStatusBadge(slip.status);
+                const monthLabel = String(slip.month || '');
+                const yearStr = slip.year ? String(slip.year) : '';
+                const displayMonth = yearStr && !monthLabel.includes(yearStr) ? `${monthLabel} ${yearStr}` : monthLabel;
+                return (
                   <div
                     key={slip.id}
                     className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3 hover:bg-slate-100/50 transition-colors"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
-                          {slip.month} {slip.year}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
-                          Net pay ₹{Number(slip.netSalary).toLocaleString('en-IN')} · Verified
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                            {displayMonth}
+                          </p>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge.className}`}>
+                            {badge.label}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
+                          Net pay ₹{Number(slip.netSalary).toLocaleString('en-IN')}
+                          {slip.status === 'paid' && slip.paidOn && slip.paidOn !== 'Pending' ? ` · Paid on ${slip.paidOn}` : ''}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => setModalState((prev) => ({ ...prev, viewPayslip: slip }))}
                         className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
@@ -1462,31 +1553,8 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                       </button>
                     </div>
                   </div>
-                ))
-              ) : (
-                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
-                        {attMetrics.currentMonthName} (Live Accruing)
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
-                        Accrued to date {attMetrics.salary.liveAccruedNetFormatted} · Verified
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setShowSalaryBreakdownModal(true)}
-                    className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 transition-colors cursor-pointer"
-                    title="View Itemized Accrual"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
+                );
+              })}
             </div>
           </div>
 

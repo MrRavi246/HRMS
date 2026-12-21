@@ -15,7 +15,7 @@ const DEFAULT_EXEMPT_TYPES = ['Outdoor Duty', 'OD'];
  * Reads from AdminService settings store, falling back to process.env and typed defaults.
  */
 export async function getLeaveSettings(companyId: string): Promise<LeaveCompanySettings> {
-  let enforcement: LeaveSubstituteEnforcement = 'optional';
+  let enforcement: LeaveSubstituteEnforcement = 'required';
   let exemptTypes: string[] = [...DEFAULT_EXEMPT_TYPES];
   let allowMultiple = false;
 
